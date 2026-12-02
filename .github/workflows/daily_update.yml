@@ -89,12 +89,16 @@ jobs:
         run: python twitter_collector.py
 
       # שלב 4.6: איסוף טיקטוק (TikHub) - best-effort: כשל פה (ספק לא-רשמי)
-      # מדווח בהתראה אבל לא מכשיל את ה-run
+      # מדווח בהתראה אבל לא מכשיל את ה-run. הטלגרם כאן להתרעת יתרה: הקולקטור
+      # שולח בעצמו "נגמרה היתרה" / "יתרה נמוכה" עם הסיבה, כי ההתרעה הכללית
+      # למטה יודעת רק את שם השלב שנכשל.
       - name: Collect TikTok Data
         id: tiktok
         continue-on-error: true
         env:
           TIKHUB_TOKEN: ${{ secrets.TIKHUB_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
           TIKTOK_USERNAME: kan_news
         run: python tiktok_collector.py

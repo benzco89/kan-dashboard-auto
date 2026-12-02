@@ -8,6 +8,7 @@ TikTok Collector - איסוף סרטונים ומדדי מעורבות מטיק�
 """
 
 import os
+import sys
 import pandas as pd
 import gspread
 from google.oauth2.service_account import Credentials
@@ -15,7 +16,7 @@ from datetime import datetime, timedelta
 import json
 import pytz
 
-from utils import http_get_json, backfill_zero_metrics
+from utils import http_get_json, backfill_zero_metrics, send_telegram_alert
 
 # Load .env file if exists (for local development)
 try:
@@ -38,6 +39,67 @@ SHEET_NAME = "נתוני טיקטוק"
 
 IL_TZ = pytz.timezone("Asia/Jerusalem")
 
+# התרעה מוקדמת על יתרה נמוכה. ב-25.11.2026 היתרה נגמרה בשקט וטיקטוק לא נאסף
+# 5 ימים: הקולקטור הדפיס שגיאה ויצא ב-0, כך שהשלב נראה ירוק. 5$ החזיקו
+# 21.7-25.11 (~4 חודשים, כולל הסניפר, ניתוח התגובות והארכיון), כלומר ~0.04$
+# ליום - סף של 1$ נותן בערך שלושה שבועות להטעין.
+LOW_BALANCE_USD = float(os.environ.get("TIKHUB_LOW_BALANCE_USD", "1.0"))
+
+
+class OutOfBalance(Exception):
+    """TikHub החזיר 402 - נגמרה היתרה בתשלום (ה-endpoints שלנו לא מקבלים free credit)."""
+
+
+def is_out_of_balance(data):
+    """TikHub עונה על חוסר יתרה ב-HTTP 402 עם גוף {'detail': {'code': 402, ...}}."""
+    detail = (data or {}).get("detail") if isinstance(data, dict) else None
+    return isinstance(detail, dict) and str(detail.get("code")) == "402"
+
+
+def parse_balance(data):
+    """היתרה בתשלום בדולרים מתוך תשובת get_user_info, או None אם המבנה לא מוכר."""
+    if not isinstance(data, dict):
+        return None
+    for holder in (data, data.get("data") if isinstance(data.get("data"), dict) else {}):
+        user_data = holder.get("user_data")
+        if isinstance(user_data, dict) and user_data.get("balance") is not None:
+            try:
+                return float(user_data["balance"])
+            except (TypeError, ValueError):
+                return None
+    return None
+
+
+def get_balance():
+    """יתרת TikHub (endpoint חינמי - עובד גם כשהיתרה 0). None אם לא הצלחנו לקרוא."""
+    try:
+        data = http_get_json(f"{API_BASE}/api/v1/tikhub/user/get_user_info", headers=_headers())
+    except Exception as e:
+        print(f"⚠️ Could not read TikHub balance: {e}")
+        return None
+    balance = parse_balance(data)
+    if balance is None:
+        keys = list(data.keys()) if isinstance(data, dict) else type(data).__name__
+        print(f"⚠️ TikHub balance not found in response (keys: {keys})")
+    return balance
+
+
+def balance_alert(balance, out_of_balance, threshold=LOW_BALANCE_USD):
+    """הודעת הטלגרם שצריך לשלוח, או None. נגמרה היתרה גובר על יתרה נמוכה."""
+    shown = f"${balance:.2f}" if balance is not None else "לא ידועה"
+    if out_of_balance:
+        return (
+            f"🎵 טיקטוק לא נאסף היום: נגמרה היתרה ב-TikHub (יתרה: {shown}).\n"
+            f"להטעין ב-tikhub.io, ואחרי הטעינה להריץ את Test TikTok Only "
+            f"עם days_back שמכסה את הימים שהוחמצו."
+        )
+    if balance is not None and balance < threshold:
+        return (
+            f"🎵 יתרת TikHub נמוכה: {shown} (סף ההתרעה: ${threshold:.2f}).\n"
+            f"כדאי להטעין ב-tikhub.io לפני שהאיסוף של טיקטוק נעצר."
+        )
+    return None
+
 # --- TikHub Functions ---
 
 def get_api_key():
@@ -54,6 +116,8 @@ def get_sec_uid(username):
         f"{API_BASE}/api/v1/tiktok/web/fetch_user_profile",
         headers=_headers(), params={"uniqueId": username},
     )
+    if is_out_of_balance(data):
+        raise OutOfBalance(str(data.get("detail"))[:200])
     return data["data"]["userInfo"]["user"]["secUid"]
 
 
@@ -93,7 +157,10 @@ def get_videos(sec_uid, cutoff, max_pages=MAX_PAGES):
         page_videos = payload.get("aweme_list")
         if not isinstance(page_videos, list) or not page_videos:
             detail = data.get("detail") or {}
-            if detail:
+            if is_out_of_balance(data):
+                print(f"❌ TikHub out of balance on page {pages_used}: {str(detail)[:200]}")
+                stop_reason = "no_balance"
+            elif detail:
                 print(f"❌ TikHub unexpected response on page {pages_used}: {str(detail)[:200]}")
                 stop_reason = "error"
             else:
@@ -120,7 +187,7 @@ def get_videos(sec_uid, cutoff, max_pages=MAX_PAGES):
     if stop_reason == "max_pages":
         print(f"⚠️ Hit MAX_PAGES={max_pages} before reaching the {DAYS_BACK}-day window — "
               f"coverage is PARTIAL. Raise MAX_PAGES for full coverage.")
-    return all_videos
+    return all_videos, stop_reason
 
 
 def parse_video_time(video):
@@ -141,20 +208,25 @@ def classify_type(video):
 # --- Build DataFrame ---
 
 def fetch_tiktok_data():
+    """מחזיר (DataFrame, stop_reason). stop_reason: cutoff / end_of_feed / max_pages /
+    error / no_balance / no_token."""
     print(f"🚀 TikTok Collector - @{USERNAME} - {datetime.now(IL_TZ).strftime('%Y-%m-%d %H:%M')}")
 
     if not get_api_key():
         print("❌ Missing TIKHUB_TOKEN environment variable")
-        return pd.DataFrame()
+        return pd.DataFrame(), "no_token"
 
     try:
         sec_uid = get_sec_uid(USERNAME)
+    except OutOfBalance as e:
+        print(f"❌ TikHub out of balance (resolving secUid): {e}")
+        return pd.DataFrame(), "no_balance"
     except Exception as e:
         print(f"❌ Failed to resolve secUid for @{USERNAME}: {e}")
-        return pd.DataFrame()
+        return pd.DataFrame(), "error"
 
     cutoff = datetime.now(IL_TZ) - timedelta(days=DAYS_BACK)
-    raw_videos = get_videos(sec_uid, cutoff)
+    raw_videos, stop_reason = get_videos(sec_uid, cutoff)
     print(f"📥 Fetched {len(raw_videos)} raw videos")
 
     rows = []
@@ -205,7 +277,7 @@ def fetch_tiktok_data():
         })
 
     print(f"📊 {len(rows)} videos in the last {DAYS_BACK} days")
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows), stop_reason
 
 
 def save_to_sheets(new_df):
@@ -283,17 +355,34 @@ def save_to_sheets(new_df):
     return suspicious_cols
 
 
+# עצירות שבהן האיסוף לא הושלם - הקולקטור יוצא ב-1 כדי שהשלב ב-daily_update
+# ייצבע כנכשל וההתרעה של "Notify on failures" תצא (קודם יצאנו ב-0 בכל מקרה).
+FAILED_STOPS = {"error", "no_balance", "no_token"}
+
+
 def main():
     print(f"\n{'='*50}")
     print(f"🎵 TikTok Collector - {datetime.now(IL_TZ).strftime('%Y-%m-%d %H:%M')}")
     print(f"{'='*50}\n")
 
-    df = fetch_tiktok_data()
+    df, stop_reason = fetch_tiktok_data()
     if not df.empty:
         save_to_sheets(df)
         print(f"\n✅ Done! {len(df)} videos processed.")
     else:
         print("❌ No data collected.")
+
+    if stop_reason != "no_token":
+        balance = get_balance()
+        if balance is not None:
+            print(f"💰 TikHub balance: ${balance:.2f}")
+        alert = balance_alert(balance, out_of_balance=(stop_reason == "no_balance"))
+        if alert:
+            print(alert)
+            send_telegram_alert(alert)
+
+    if df.empty or stop_reason in FAILED_STOPS:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
