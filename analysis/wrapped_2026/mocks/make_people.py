@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Wrapped אישי לכל כתב: מי קיבל קרדיט באיזה פריט, ומה יצא מזה.
 
-הקרדיט הוא מה שכתוב בכיתוב של הפוסט: @handle (אינסטגרם, טיקטוק) או שם באנגלית בסוף
-(פייסבוק). אלה הכתבים בשטח, לא עורכי הסושיאל — העורכים לא מקבלים קרדיט בכיתוב.
+הקרדיט הוא מה שכתוב בכיתוב של הפוסט (ראו credits.py: @handle, שם באנגלית, שם בעברית בסוגריים
+או אחרי רווח כפול). אלה הכתבים, לא עורכי הסושיאל — העורכים לא מקבלים קרדיט בכיתוב.
 פריט שיש בו שני כתבים נספר לשניהם.
 
-הפלט, `mocks/people/people.js`, **לא נכנס לגיט** (הריפו ציבורי, וזה דירוג של אנשים בשמם).
+הפלט, `mocks/people/people.js`, וטבלת הכתיבים `people/aliases.json` **לא נכנסים לגיט** (הריפו ציבורי, וזה דירוג של אנשים בשמם).
 
     python analysis/wrapped_2026/mocks/make_people.py
 """
@@ -23,38 +23,24 @@ import findings as F  # noqa: E402
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
+from credits import credits, split_runs  # noqa: E402
+
 NETS = ['facebook', 'instagram', 'tiktok', 'youtube']
 
-# אותו אדם בכמה כתיבים (handle שונה בכל רשת, שם מלא בפייסבוק). נבדק ידנית מול רשימת הקרדיטים.
-ALIAS = {
-    'yaelciechanover': 'yaelicie', 'yaelciec': 'yaelicie',
-    'tamaralmoglevy': 'almogtamar',
-    'itsikzuarets': 'itsikz',
-    'rubihammerschlag': 'rubih',
-}
-# השם לתצוגה בעברית: people/names.json ({"handle": "שם"}), גם הוא מחוץ לגיט. מי שאין לו שם מוצג לפי ה-handle.
-_names = os.path.join(HERE, 'people', 'names.json')
-NAMES = json.load(open(_names, encoding='utf-8')) if os.path.exists(_names) else {}
-
-
-def key(s):
-    k = re.sub(r'\d+$', '', re.sub(r'[^a-z0-9]', '', s.lower()))
-    return ALIAS.get(k, k)
-
-
-def credits(t):
-    ks = {key(h) for h in re.findall(r'@([A-Za-z0-9_.]+)', t)}
-    m = re.search(r'([A-Z][a-z]+(?: [A-Z][a-z]+){1,2})\s*$', t.strip())
-    if m:
-        ks.add(key(m.group(1)))
-    return ks
+# אותו אדם בכמה כתיבים: people/aliases.json ({"שם בעברית": ["@handle", "English Name", ...]}),
+# נבנה ביד מרשימת הקרדיטים. גם הוא מחוץ לגיט. כתיב שלא ממופה נשאר אדם נפרד.
+_aliases = os.path.join(HERE, 'people', 'aliases.json')
+ALIASES = json.load(open(_aliases, encoding='utf-8')) if os.path.exists(_aliases) else {}
+CANON = {sp: heb for heb, sps in ALIASES.items() if heb != '_' for sp in sps + [heb]}
 
 
 a = pd.concat([F.norm(n) for n in NETS], ignore_index=True)
+a = a[~a['removed']].copy()
 a['text'] = a['text'].fillna('').astype(str)
-a['who'] = a['text'].map(credits)
+raw = a['text'].map(credits)
+known = {k for s in raw for k in s if not k.startswith('RUN:')}
+a['who'] = raw.map(lambda s: {CANON.get(k, k) for k in split_runs(s, known)})
 a['hour'] = pd.to_numeric(a['time'].fillna('').astype(str).str[:2], errors='coerce')
-a = a[~a['removed']]
 
 base_net = a['network'].value_counts(normalize=True)
 base_night = (a['hour'] >= 21).mean()
@@ -79,7 +65,7 @@ for k in counts[counts >= 50].index:
     top = d.nlargest(8, 'views')   # 8 כדי שיישארו 3 סיפורים גם כשאותו סיפור עלה בכמה רשתות
     with_story = [F.item(r) for _, r in top.iterrows()]
     people[k] = {
-        'key': k, 'name': NAMES.get(k, ''),
+        'key': k, 'name': k if not k.startswith('@') and re.search('[א-ת]', k) else '',
         'items': len(d), 'views': int(d['views'].sum()),
         'over_1m': int((d['views'] >= 1_000_000).sum()),
         'by_net': {n: int((d['network'] == n).sum()) for n in NETS},
@@ -103,7 +89,8 @@ for i, p in enumerate(ranked):
     p['rank_views'] = i + 1
 out = {'people': ranked, 'n': len(ranked),
        'base': {'night_pct': round(base_night * 100), 'median_views': int(base_vpi),
-                'credited_pct': round(float((a['who'].map(len) > 0).mean()) * 100)}}
+                'credited_pct': round(float((a['who'].map(len) > 0).mean()) * 100),
+                'credited_views_pct': round(float(a.loc[a['who'].map(len) > 0, 'views'].sum() / a['views'].sum()) * 100)}}
 os.makedirs(os.path.join(HERE, 'people'), exist_ok=True)
 with open(os.path.join(HERE, 'people', 'people.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write('window.P=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
