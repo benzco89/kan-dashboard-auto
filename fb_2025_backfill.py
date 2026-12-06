@@ -102,7 +102,7 @@ def list_posts(since, until):
     url = "%s/%s/published_posts" % (GRAPH, PAGE)
     params = {
         "access_token": TOKEN, "limit": 100,
-        "fields": ("id,created_time,permalink_url,attachments{type,url,target},"
+        "fields": ("id,created_time,message,permalink_url,attachments{type,url,target},"
                    "shares,comments.summary(true).limit(0),"
                    "reactions.summary(true).limit(0)"),
         "since": since, "until": until,
@@ -125,6 +125,9 @@ def list_posts(since, until):
                 "time": ct.strftime("%H:%M"),
                 "type": detect_fb_type(p),
                 "permalink": p.get("permalink_url", ""),
+                # הטקסט מגיע באותה קריאה, בלי עלות. ב-2025 הוא לא נשמר, ושני
+                # פוסטים מחמשת הגדולים נשארו בלי כותרת (ROADMAP 14).
+                "text": (p.get("message") or "").replace("\r", " ").replace("\n", " "),
                 "reactions": ((p.get("reactions") or {}).get("summary") or {}).get("total_count", 0),
                 "comments": ((p.get("comments") or {}).get("summary") or {}).get("total_count", 0),
                 "shares": (p.get("shares") or {}).get("count", 0),
@@ -182,8 +185,11 @@ def main():
     if not TOKEN:
         raise SystemExit("❌ missing FACEBOOK_TOKEN")
 
-    since = int(datetime(a.year, 1, 1, tzinfo=timezone.utc).timestamp())
-    until = int(datetime(a.year + 1, 1, 1, tzinfo=timezone.utc).timestamp())
+    # השנה נחתכת לפי תאריך ישראל (הסינון למטה), אבל `since`/`until` הם UTC:
+    # פוסט מ-1.1 בין 00:00 ל-02:00 שעון ישראל הוא עדיין 31.12 ב-UTC ונפל
+    # מחוץ לחלון. לכן יום שוליים מכל צד, והסינון לפי `date` עושה את החיתוך.
+    since = int(datetime(a.year, 1, 1, tzinfo=timezone.utc).timestamp()) - 86400
+    until = int(datetime(a.year + 1, 1, 1, tzinfo=timezone.utc).timestamp()) + 86400
 
     print("=" * 66)
     print("פייסבוק %d — משיכת מדדים ברמת פוסט" % a.year)
@@ -203,7 +209,7 @@ def main():
     enrich(rows)
 
     cols = ["post_id", "date", "time", "type", "views", "video_views",
-            "watch_min", "reactions", "comments", "shares", "permalink"]
+            "watch_min", "reactions", "comments", "shares", "permalink", "text"]
     with open(a.out, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()

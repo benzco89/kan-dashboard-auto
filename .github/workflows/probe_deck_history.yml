@@ -11,6 +11,9 @@ on:
         type: choice
         default: 'all'
         options: [all, sheets, tiktok, youtube, twitter]
+      since:
+        description: 'אופציונלי, YYYY-MM-DD: טיקטוק/יוטיוב עוצרים בתאריך הזה במקום בסוף הפיד'
+        default: ''
 
 jobs:
   probe:
@@ -33,6 +36,8 @@ jobs:
           TIKHUB_TOKEN: ${{ secrets.TIKHUB_TOKEN }}
           GETXAPI_KEY: ${{ secrets.GETXAPI_KEY }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          # דרך env ולא בתוך run: ערך של dispatch שמוחדר לסקריפט הוא הזרקת shell
+          HISTORY_SINCE: ${{ inputs.since }}
         run: python deck_history_probe.py ${{ inputs.target }}
 
       - name: Upload the pulled history
