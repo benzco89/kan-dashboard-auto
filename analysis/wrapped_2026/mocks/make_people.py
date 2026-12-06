@@ -47,23 +47,22 @@ known = {k for s in raw for k in s if not k.startswith('RUN:')}
 a['who'] = raw.map(lambda s: {CANON.get(k, k) for k in split_runs(s, known)})
 a['hour'] = pd.to_numeric(a['time'].fillna('').astype(str).str[:2], errors='coerce')
 
-a['night'] = a['hour'] >= 21
 a['cpv'] = a['comments'] / a['views'].clip(lower=1)
 a['m1'] = a['views'] >= 1_000_000
 # כל מדד נמדד מול אותה רשת: ביוטיוב כתבות המהדורה עולות בערב, ובפייסבוק הצפיות אחרות.
 # בלי זה, מי שהרבה ביוטיוב "חורג" בלילה רק בגלל הרשת.
-BASE = {n: {'night': g['night'].mean(), 'reach': g['views'].median(), 'talk': g['cpv'].median(),
+BASE = {n: {'reach': g['views'].median(), 'talk': g['cpv'].median(),
             'million': g['m1'].mean()} for n, g in a.groupby('network')}
-NIGHT_NETS = [n for n in NETS if n != 'youtube']   # שעת ההעלאה ביוטיוב היא לוח המהדורה, לא הכתב
+# אין הצטיינות לפי שעה: מתי פריט עולה מחליט העורך, לא הכתב (בן, 6.12)
 
 
-def lift_of(d, metric, nets=NETS):
+def lift_of(d, metric):
     """ממוצע משוקלל (לפי מספר הפריטים) של מדד האדם ברשת / המדד של כל כאן באותה רשת."""
     num = den = 0.0
-    for n, g in d[d['network'].isin(nets)].groupby('network'):
+    for n, g in d.groupby('network'):
         if len(g) < 10 or not BASE[n][metric]:
             continue
-        val = {'night': g['night'].mean(), 'reach': g['views'].median(), 'talk': g['cpv'].median(),
+        val = {'reach': g['views'].median(), 'talk': g['cpv'].median(),
                'million': g['m1'].mean()}[metric]
         num += len(g) * val / BASE[n][metric]
         den += len(g)
@@ -78,7 +77,6 @@ for k in counts[counts >= 50].index:
     # בלי הצטיינות לפי רשת: הקרדיט נכתב הרבה יותר באינסטגרם (@handle), אז כל אחד "חורג" שם.
     weeks = pd.to_datetime(d['date']).dt.isocalendar().week.nunique()
     lift = {
-        'night': lift_of(d, 'night', NIGHT_NETS),
         'reach': lift_of(d, 'reach'),
         'talk': lift_of(d, 'talk'),
         'million': lift_of(d, 'million'),
@@ -93,7 +91,6 @@ for k in counts[counts >= 50].index:
         'by_net': {n: int((d['network'] == n).sum()) for n in NETS},
         'views_by_net': {n: int(d.loc[d['network'] == n, 'views'].sum()) for n in NETS},
         'busiest_month': d['date'].str[5:7].value_counts().idxmax(),
-        'night_share': round(float(d.loc[d['network'] != 'youtube', 'night'].mean()) * 100),
         'active_weeks': int(weeks), 'lift': lift,
         'top': with_story,
         'first': F.item(d.sort_values(['date', 'time']).iloc[0]),
@@ -110,7 +107,7 @@ ranked = sorted(people.values(), key=lambda p: -p['views'])
 for i, p in enumerate(ranked):
     p['rank_views'] = i + 1
 out = {'people': ranked, 'n': len(ranked),
-       'base': {'night_pct': round(float(a.loc[a['network'] != 'youtube', 'night'].mean()) * 100), 'median_views': int(a['views'].median()),
+       'base': {'median_views': int(a['views'].median()),
                 'credited_pct': round(float((a['who'].map(len) > 0).mean()) * 100),
                 'credited_views_pct': round(float(a.loc[a['who'].map(len) > 0, 'views'].sum() / a['views'].sum()) * 100)}}
 os.makedirs(os.path.join(HERE, 'people'), exist_ok=True)
