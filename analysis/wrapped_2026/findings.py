@@ -226,6 +226,37 @@ def stories_block():
             'busiest_day': {'date': by_day['items'].idxmax(), 'items': int(by_day['items'].max())}}
 
 
+def desk(a):
+    """עובדות על הדסק עצמו, לחידון: מתי מעלים, על מי כותבים, ומה כמעט קרה."""
+    txt = a['text'].fillna('').astype(str)
+    hour = pd.to_numeric(a['time'].fillna('').astype(str).str[:2], errors='coerce')
+    days = (pd.Timestamp(a['date'].max()) - pd.Timestamp(a['date'].min())).days + 1
+
+    def mentions(name):          # שם עם תחיליות (ונתניהו, לטראמפ), לא בתוך מילה ארוכה יותר
+        return int(txt.str.contains(r'(?<![א-ת])[ושהלבמכ]{0,2}%s(?![א-ת])' % name).sum())
+
+    emoji = {}
+    for t in txt:
+        for ch in t:
+            if ord(ch) >= 0x1F300:
+                emoji[ch] = emoji.get(ch, 0) + 1
+    night = a[(hour >= 1) & (hour < 5)]
+    under = a[(a['views'] < 1_000_000) & ~a['removed']].nlargest(1, 'views').iloc[0]
+    tt = load('tiktok_2026.csv')
+    return {
+        'days_in_period': days, 'days_with_items': int(a['date'].nunique()),
+        'items_by_hour': {'%02d' % h: int((hour == h).sum()) for h in range(24)},
+        'night_items_01_05': len(night), 'night_top': item(night.nlargest(1, 'views').iloc[0]),
+        'mentions': {n: mentions(n) for n in ('נתניהו', 'טראמפ')},
+        'emoji_top': [{'emoji': e, 'count': c} for e, c in sorted(emoji.items(), key=lambda kv: -kv[1])[:3]],
+        'items_with_quote_marks_pct': round(100 * txt.str.contains('["״“”]').mean(), 1),
+        'items_saying_tsfu': int(txt.str.contains(r'(?<![א-ת])צפו(?![א-ת])').sum()),
+        'almost_million': dict(item(under), missing=int(1_000_000 - under['views'])),
+        'views_per_item': {n: int(a.loc[a['network'] == n, 'views'].mean()) for n in HEB},
+        'tiktok_video_hours': round(num(tt['duration_sec']).sum() / 3600, 1),
+    }
+
+
 def combined(frames):
     a = pd.concat(frames, ignore_index=True)
     by_day = a.groupby('date').agg(items=('id', 'size'), views=('views', 'sum'))
@@ -275,7 +306,7 @@ def combined(frames):
         'biggest_month_by_views_per_item': full['views_per_item'].idxmax(),
         'busiest_month_by_items': full['items'].idxmax(),
         'last_month_is_partial': by_month.index[-1],
-        'items_per_weekday': {DAYS[i]: round(by_dow.loc[i, 'items'] / n_days[i], 1) for i in range(7)},
+        'items_per_weekday': {DAYS[i]: round(by_dow.loc[i, 'items'] / n_days[i], 1) for i in range(7)},        'desk': desk(a),
     }
 
 

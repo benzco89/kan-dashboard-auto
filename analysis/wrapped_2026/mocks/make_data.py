@@ -182,6 +182,9 @@ facts = {
     'fb_watch_since': int(period_to[:4]) - round(fb_years),
     'followers': {n: fol[n]['gained'] for n in ('facebook', 'instagram', 'youtube')},
     'followers_sum': sum(fol[n]['gained'] for n in ('facebook', 'instagram', 'youtube')),
+    'desk': dict(af['desk'], night_top=show(af['desk']['night_top']),
+                 almost_million=dict(show(af['desk']['almost_million']), missing=af['desk']['almost_million']['missing'])),
+    'likes': af['likes'], 'comments': af['comments'],
 }
 
 # מאיפה כל עובדה באה (נתיב ב-findings.json, או החישוב)
@@ -210,6 +213,7 @@ src = {
     'followers': 'followers.<facebook|instagram|youtube>.gained',
     'followers_sum': 'sum of followers.<facebook|instagram|youtube>.gained',
     'period': 'period.from / period.to',
+    'desk': 'all_four.desk', 'likes': 'all_four.likes', 'comments': 'all_four.comments',
 }
 
 out = {'facts': facts, 'src': src, 'nets': NETS, 'pts': pts, 'heads': heads}
