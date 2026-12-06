@@ -251,6 +251,16 @@ def dump_youtube(outdir):
             print("   %s מזהים..." % format(len(ids), ","), flush=True)
     print("   סה\"כ %s מזהי סרטונים" % format(len(ids), ","), flush=True)
 
+    # מזהים שהגיליון מכיר והפלייליסט לא החזיר: שואלים עליהם ישירות, כדי לדעת
+    # אם הם נמחקו/הוסתרו או רק יושבים במקום אחר בפלייליסט. מזהה שלא חוזר
+    # מ-videos.list אינו קיים עוד לציבור.
+    extra_path = os.environ.get("YOUTUBE_EXTRA_IDS", "analysis/wrapped_2026/youtube_extra_ids.txt")
+    if HISTORY_SINCE and os.path.exists(extra_path):
+        with open(extra_path, encoding="utf-8") as fh:
+            extra = [x.strip() for x in fh if x.strip() and x.strip() not in set(ids)]
+        print("   + %d מזהים מהגיליון שלא הופיעו בפלייליסט" % len(extra), flush=True)
+        ids += extra
+
     # שלב ב' — סטטיסטיקות, 50 בכל קריאה
     rows = []
     for i in range(0, len(ids), 50):
@@ -401,7 +411,10 @@ def _report(label, rows, stop, cap, expected=None):
     for y in sorted(by_year):
         print("   %s: %s" % (y, format(by_year[y], ",")), flush=True)
 
-    if stop == "max_pages":
+    if stop.startswith("cutoff"):
+        print("✅ נעצרנו בתאריך שהתבקש (%s), לא בסוף הפיד — %s אינו הפריט הישן "
+              "ביותר שקיים, רק הישן ביותר שנמשך." % (HISTORY_SINCE, oldest), flush=True)
+    elif stop == "max_pages":
         print("⚠️  נעצרנו בתקרת %d עמודים — הכיסוי חלקי, יש עוד היסטוריה מעבר." % cap,
               flush=True)
     elif expected and len(rows) < expected * 0.98:
