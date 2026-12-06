@@ -301,6 +301,38 @@ What is still missing for 2025, and only that:
 The appendix coverage table says `בלי חשיפה` for FB 2025 rather than `מלא`,
 which is what it actually is.
 
+### 20. The 2026 per-post base exists — and must be re-pulled after 31.12
+`analysis/wrapped_2026/` (built 2026-12-06 for the year-end "Wrapped") holds one
+file per network for 2026-01-01 → 2026-12-06, pulled read-only through manual
+Actions runs and measured by `build.py`, which writes `COVERAGE.md` from the
+files themselves. Facebook 6,210 posts / 1,304M views (run `47648635518`),
+Instagram 3,722 / 549M (`47648241486`), TikTok 2,345 / 631M (`47649097771`,
+`stop=cutoff(2026-01-01)`, 239 calls), YouTube 4,043 / 212M (`47648788258`).
+X and Stories are the sheet period only (from 21.6 and 3.7). Cross-checks on
+identical ids against the Business Suite exports: per-post median 1.000 on both
+Facebook and Instagram.
+
+Open: **re-run everything after 2026-12-31** (commands in the folder's README);
+the last 25 days are missing and December items are still accumulating. A
+fresh YouTube Studio export is the only way to get "views watched in 2026" —
+the one on disk ends 2026-08-10.
+
+Three things found on the way, none fixed:
+
+- **The Instagram sheet over-reports views for Jan–Apr 2026.** API-now / sheet
+  is 0.62–0.82 in those four months and 1.02–1.17 from May on, while reach runs
+  1.07–1.21 throughout and the export agrees with the API (1.013). So the sheet
+  counted a different, larger thing until April. Cause not investigated; the
+  dashboard reads those rows.
+- **`fb_2025_backfill.py` cut the year in UTC.** Posts published 00:00–02:00
+  Israel time on 1 January fell outside `since`. Fixed with a day of margin on
+  each side (the Israel-date filter does the cut); 2026 had three such posts.
+  `pulled/fb_2025_metrics.csv` predates the fix and was not re-pulled. The
+  backfill now also keeps the post text — the gap item 14 names for 2025.
+- **100 YouTube videos of 2026 are gone** — in the sheet, not returned by
+  `videos.list` when asked by id (3.2M views, mostly June–July). Kept in the
+  file, flagged `source=sheet_only_removed`.
+
 ---
 
 ## Open — video archive
