@@ -118,11 +118,11 @@ const best=groups[0], bestTotal=best.reduce((s,x)=>s+x.views,0);
 const isStoryOfYear=F.stories[0].date===best[0].date&&F.stories[0].versions.some(v=>v.views===best[0].views);
 const shareOfKan=p.views/F.views*100;
 const ACC={
-  million:{t:'מועדון המיליון',s:`${L(p.over_1m)} פריטים שלך עברו מיליון צפיות`,p:`פריט שלך עובר מיליון ${L('×'+p.lift.million.toFixed(1))} יותר מפריט ממוצע של כאן.`},
-  reach:{t:'מגיע רחוק',s:'פריט טיפוסי שלך נצפה יותר מהרגיל',p:`פריט טיפוסי שלך נצפה ${L('×'+p.lift.reach.toFixed(1))} מפריט טיפוסי של כאן.`},
-  talk:{t:'מצית שיחה',s:'על הפריטים שלך מגיבים יותר',p:`על כל צפייה בפריט שלך מגיבים ${L('×'+p.lift.talk.toFixed(1))} יותר מהממוצע של כאן.`},
+  million:{t:'מועדון המיליון',s:`${L(p.over_1m)} פריטים שלך עברו מיליון צפיות`,p:`פריט שלך עובר מיליון ${L('×'+p.lift.million.toFixed(1))} יותר מפריט של כאן באותה רשת.`},
+  reach:{t:'מגיע רחוק',s:'פריט טיפוסי שלך נצפה יותר מהרגיל',p:`פריט טיפוסי שלך נצפה ${L('×'+p.lift.reach.toFixed(1))} מפריט טיפוסי של כאן באותה רשת.`},
+  talk:{t:'מצית שיחה',s:'על הפריטים שלך מגיבים יותר',p:`על כל צפייה בפריט שלך מגיבים ${L('×'+p.lift.talk.toFixed(1))} יותר מהממוצע של כאן באותה רשת.`},
   steady:{t:'תמיד בפיד',s:`${L(p.active_weeks)} שבועות עם פריט שלך`,p:'כמעט לא היה שבוע השנה בלי פריט שלך ברשתות.'},
-  night:{t:'משמרת לילה',s:`${L(p.night_share+'%')} מהפריטים שלך עלו אחרי 21:00`,p:`בכאן כולה זה ${L(P.base.night_pct+'%')}.`},
+  night:{t:'משמרת לילה',s:`${L(p.night_share+'%')} מהפריטים שלך עלו אחרי 21:00 (בלי יוטיוב)`,p:`בכאן כולה זה ${L(P.base.night_pct+'%')}.`},
 }[p.accolade];
 const weeksTotal=Math.ceil((new Date(F.period_to)-new Date(F.period_from))/6048e5);
 const nets=Object.entries(p.views_by_net).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]), nmax=nets[0][1];
