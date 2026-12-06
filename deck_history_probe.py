@@ -284,6 +284,8 @@ def dump_youtube(outdir):
                 "published_utc": sn.get("publishedAt") or "",
                 "live": sn.get("liveBroadcastContent") or "",
                 "was_live": "1" if v.get("liveStreamingDetails") else "",
+                # הקרדיט של הכתב ביוטיוב נמצא בתיאור, לא בכותרת (סיכום השנה 2026)
+                "description": sn.get("description") or "",
             })
         if i and i % 1000 == 0:
             print("   %s סרטונים..." % format(len(rows), ","), flush=True)
