@@ -107,7 +107,17 @@ def dm(d):
 frames = [F.norm(n) for n in NETS]
 a = pd.concat(frames, ignore_index=True)
 doy = (pd.to_datetime(a['date']) - pd.Timestamp('2026-01-01')).dt.days
-pts = [[int(d), int(v), NETS.index(n)] for d, v, n in zip(doy, a['views'], a['network']) if v > 0]
+def _minute(t):
+    """דקה ביום (0–1439) משעת הפרסום; -1 כשאין שעה."""
+    try:
+        h, m = str(t).split(':')[:2]
+        return int(h) * 60 + int(m)
+    except ValueError:
+        return -1
+
+
+pts = [[int(d), int(v), NETS.index(n), _minute(t)]
+       for d, v, n, t in zip(doy, a['views'], a['network'], a['time']) if v > 0]
 top = a[~a['removed']].sort_values('views', ascending=False).head(120)
 heads = []
 for _, r in top.iterrows():                    # אותו סיפור בכמה רשתות — פעם אחת במבזק

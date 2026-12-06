@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>כיוון 1 · תמונה אחת של השנה</title>
+<style>
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Light.otf) format("opentype");font-weight:300;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Regular.otf) format("opentype");font-weight:400;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Semibold.otf) format("opentype");font-weight:600;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Black.otf) format("opentype");font-weight:900;font-display:block}
+  /* שלושה צבעים בלבד: דיו, נייר, והכתום של כאן. הכתום אומר דבר אחד: עבר מיליון. */
+  :root{--ink:#0f0e0d;--paper:#f1ece1;--orange:#ff3300;--mute:rgba(241,236,225,.55)}
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:#000;overflow:hidden}
+  body{display:grid;place-items:center;font-family:"SimplerPro","Heebo",system-ui,sans-serif;color:var(--paper);
+       -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .stage{position:relative;height:min(100dvh,177.78vw);aspect-ratio:9/16;background:var(--ink);overflow:hidden;container-type:size;cursor:pointer}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .top{position:absolute;inset:3.2cqw 4.5cqw auto;display:flex;justify-content:space-between;align-items:center;font-size:3.1cqw;font-weight:600;z-index:5}
+  .bug{display:flex;align-items:center;gap:1.6cqw}
+  .bug svg{width:5.2cqw;height:5.2cqw;fill:var(--orange)}
+  .steps{display:flex;gap:1cqw;direction:ltr}
+  .steps i{width:2.6cqw;height:.5cqw;background:rgba(241,236,225,.25)}
+  .steps i.on{background:var(--paper)}
+  /* הכיתוב: תמיד באותו מקום, כמו כיתוב מתחת לתצלום */
+  .cap{position:absolute;inset:auto 0 0 0;padding:14cqw 6cqw 7cqw;z-index:4;
+       background:linear-gradient(to top,var(--ink) 74%,rgba(15,14,13,0));transition:opacity .45s}
+  .cap.out{opacity:0}
+  .cap .k{font-size:3.3cqw;font-weight:600;color:var(--mute);letter-spacing:.02em}
+  .cap .n{font-size:21cqw;font-weight:900;line-height:.95;margin:.6cqw 0 1.6cqw;letter-spacing:-.02em}
+  .cap .n.o{color:var(--orange)}
+  .cap .n small{font-size:.42em;font-weight:900;margin-inline-start:.08em}
+  .cap p{font-size:4.2cqw;line-height:1.38;font-weight:400;max-width:78cqw;text-wrap:pretty}
+  .cap p b{font-weight:600}
+  .cap .src{font-size:2.5cqw;color:var(--mute);margin-top:3cqw;line-height:1.5}
+  .legend{display:flex;gap:3.4cqw;margin-top:2.6cqw;font-size:3.1cqw;font-weight:600}
+  .legend i{display:inline-block;width:2cqw;height:2cqw;border-radius:50%;margin-inline-end:1.1cqw}
+  /* הכריכה האמיתית נפתחת מתוך הנקודה שלה */
+  .cover{position:absolute;z-index:3;width:var(--w);aspect-ratio:9/16;background:#222 center/cover;border:.5cqw solid var(--paper);
+         opacity:0;transform:translate(var(--dx),var(--dy)) scale(.02);transform-origin:0 0;
+         transition:transform .9s cubic-bezier(.2,.8,.2,1) .7s,opacity .3s .7s}
+  .cover.open{opacity:1;transform:none}
+  .cover.none{background:repeating-linear-gradient(135deg,#2a2826 0 2cqw,#1c1b19 2cqw 4cqw)}
+  .cover>span{position:absolute;inset:auto 0 0 0;background:var(--orange);color:#fff;font-size:2.9cqw;font-weight:600;padding:1.1cqw 1.6cqw;line-height:1.25}
+  .static *{transition:none!important}
+  .hint{position:absolute;inset:auto 0 2.2cqw 0;text-align:center;font-size:2.4cqw;color:var(--mute);z-index:6}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="cv"></canvas>
+  <div class="top">
+    <div class="bug"><svg viewBox="0 0 571.48 572.69"><path d="M.89,77.51v418.03c0,42.22,34.22,76.44,76.44,76.44h418.03c42.22,0,76.44-34.22,76.44-76.44V77.51c0-42.22-34.22-76.44-76.44-76.44H77.33C35.11,1.07.89,35.3.89,77.51ZM282.6,373.8l-34.17,34.17-87.28-87.27-34.17-34.17,34.17-34.17,87.28-87.27,34.17,34.17-87.28,87.27,87.28,87.27ZM377.36,450.54h-47.38V122.51h47.38v328.03Z"/></svg><span>חדשות · <span class="ltr" id="yr"></span> ברשתות</span></div>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div id="covers"></div>
+  <div class="cap" id="cap"></div>
+  <div class="hint" id="hint">הקשה = הלאה · הקשה בצד ימין = חזרה</div>
+</div>
+<script src="data.js"></script>
+<script src="img/available.js" onerror="window.IMG_OK={}"></script>
+<script>
+(()=>{
+const F=W.facts, OK=window.IMG_OK||{}, stage=document.getElementById('stage'), cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const QS=new URLSearchParams(location.search), reduce=matchMedia('(prefers-reduced-motion: reduce)').matches||QS.has('static');
+if(reduce)stage.classList.add('static');
+const Y0=new Date(F.period_from+'T00:00:00Z');
+const doy=d=>Math.round((new Date(d+'T00:00:00Z')-Y0)/864e5);
+const dm=d=>{const[,m,dd]=d.split('-');return +dd+'.'+ +m};
+const L=s=>'<span class="ltr">'+s+'</span>';
+const mf=v=>(v/1e6).toFixed(v>=1e8?0:1);
+const M=v=>L(mf(v)+'<small>M</small>');
+const Mt=v=>L(mf(v)+'M');
+const N=v=>L(v.toLocaleString('en-US'));
+document.getElementById('yr').textContent=F.period_to.slice(0,4);
+
+// כל פריט: [יום+שעה, log10 צפיות, רשת, צפיות]
+const P=W.pts.map(([d,v,n,m])=>[d+(m<0?.5:m/1440),Math.log10(Math.max(v,100)),n,v]);
+const LAST=doy(F.period_to), NETC=['#6f8cff','#ff5fae','#22e3d2','#d4ff3a'], NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'};
+const find=s=>P.find(p=>p[3]===s.views&&W.nets[p[2]]===s.network);
+const img=s=>(s.img||[]).find(k=>OK[k]);
+const S=F.stories, top=S[0], sameDay=S.filter(s=>s.date===F.big_day.date);
+const bestNet=W.nets.slice().sort((a,b)=>F.share_views[b]/F.share_items[b]-F.share_views[a]/F.share_items[a])[0];
+const ordinary=doy(F.period_from.slice(0,4)+'-05-12');   // שבוע רגיל, סתם באמצע השנה
+
+// תחנות המצלמה. cy = היום שבמרכז, days = כמה ימים נכנסים לגובה, cx/span = ציר הצפיות (log10), fy = גובה המוקד במסך
+const WHOLE={cy:LAST/2,days:LAST*1.08,cx:4.75,span:5.6,fy:.37};
+const STOPS=[
+ {...WHOLE,k:'כל מה שהעליתם השנה',n:N(F.items),p:'פריטים. כל אחד מהם הוא נקודה כאן. למעלה ינואר, למטה דצמבר. ככל שהנקודה שמאלה יותר, צפו בה יותר.'},
+ {cy:ordinary+3.5,days:7.6,cx:4.4,span:4.2,fy:.36,grid:1,k:'מקרוב: שבוע רגיל במאי',n:L(F.per_day.toFixed(0)),p:'פריטים ביום, בממוצע. כל שורה היא יום, מהבוקר עד חצות. הרווחים הריקים הם הלילות.'},
+ {cy:doy(F.quietest.date)+.5,days:5.2,cx:4.4,span:4.2,fy:.36,grid:1,mark:doy(F.quietest.date),k:'היום הכי שקט של השנה',n:L(dm(F.quietest.date)),p:`${F.quietest.note?F.quietest.note+'. ':''}<b>${F.quietest.items}</b> פריטים, והראשון עלה ב-${L(F.quietest.first_time)}. רואים את השורה הריקה.`},
+ {...WHOLE,net:1,k:'אותה תמונה, לפי רשת',n:`<span style="color:${NETC[W.nets.indexOf(bestNet)]}">${NETN[bestNet]}</span>`,small:1,
+  p:`${L(F.share_items[bestNet]+'%')} מהפריטים, ${L(F.share_views[bestNet]+'%')} מהצפיות. היא יושבת שמאלה מכולן.`,legend:1},
+ {...WHOLE,lit:1,line:1,k:'מימין לקו: כל השאר',n:N(F.over_1m),o:1,p:`פריטים עברו מיליון צפיות. ${L(F.over_5m)} מהם עברו חמישה מיליון.`},
+ {cy:doy(F.big_day.date)+.62,days:2.6,cx:6.35,span:2.7,fy:.55,lit:1,grid:1,covers:sameDay,k:'היום הכי נצפה · '+dm(F.big_day.date),n:M(F.big_day.views),o:1,
+  p:`צפיות למה שעלה ביום אחד. שני סרטונים עשו את רובו: ${sameDay.map(s=>Mt(s.views)).join(' ו-')}.`},
+ {cy:doy(F.big_week.start)+3.5,days:13,cx:4.9,span:5.4,fy:.36,lit:1,grid:1,band:[doy(F.big_week.start),doy(F.big_week.end)+1],k:'השבוע הכי נצפה · '+L(dm(F.big_week.start).split('.')[0]+'–'+dm(F.big_week.end)),n:M(F.big_week.views),o:1,
+  p:`השבוע המלא הראשון של המלחמה עם איראן. ${N(F.big_week.items)} פריטים, והענן כולו זז שמאלה.`},
+ {cy:find(top)[0],days:2.4,cx:6.7,span:2.3,fy:.55,lit:1,grid:1,covers:[top],big:1,k:'הנקודה הכי שמאלית של השנה · '+dm(top.date),n:M(top.views),o:1,
+  p:`${top.label}. ${NETN[top.network]}; ואותו סיפור ב${top.versions.slice(1).map(v=>NETN[v.network]+' '+Mt(v.views)).join(', ')}.`},
+ {...WHOLE,lit:1,k:'כאן חדשות · הדיגיטל',n:'זו השנה שלכם.',small:1,p:`${N(F.items)} פריטים, ${L((F.views/1e9).toFixed(1))} מיליארד צפיות.`,
+  src:`פייסבוק, אינסטגרם, טיקטוק ויוטיוב · פריטים שפורסמו ${L(dm(F.period_from)+'–'+dm(F.period_to)+'.'+F.period_to.slice(0,4))} · צפיות שנצברו עד יום המשיכה · טיוטה פנימית`},
+];
+
+let Wp=0,Hp=0,dpr=1;
+function size(){const r=stage.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);Wp=r.width;Hp=r.height;cv.width=Wp*dpr;cv.height=Hp*dpr;draw()}
+const KEYS=['cy','days','cx','span','fy'];
+let cam={...WHOLE,net:0,lit:0}, from=null, to=null, t0=0, cur=0, raf=0;
+const sx=lv=>Wp/2-(lv-cam.cx)/cam.span*Wp, sy=d=>Hp*cam.fy+(d-cam.cy)/cam.days*Hp*.62;
+const MON=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'], DAYS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+
+function draw(){
+  const s=STOPS[cur];
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,Wp,Hp);
+  const zoom=WHOLE.days/cam.days, r=Math.min(4.2,.62*Math.pow(zoom,.42))*Wp/375, fs=Wp*.027;
+  ctx.font=`600 ${fs}px SimplerPro,Heebo,sans-serif`;ctx.textBaseline='middle';
+  // קווי הצפיות
+  ctx.textAlign='center';
+  for(let e=3;e<=7;e++){const x=sx(e);if(x<0||x>Wp)continue;
+    ctx.fillStyle='rgba(241,236,225,.09)';ctx.fillRect(x,Hp*.085,1,Hp*.7);
+    ctx.fillStyle='rgba(241,236,225,.45)';ctx.fillText(['1K','10K','100K','1M','10M'][e-3],x,Hp*.072)}
+  // ציר הזמן: חודשים מרחוק, ימים מקרוב
+  ctx.textAlign='right';
+  if(cam.days>40){let d=0;for(let m=0;m<12;m++){const y=sy(d+15);if(y>Hp*.09&&y<Hp*.72){ctx.fillStyle='rgba(241,236,225,.4)';ctx.fillText(MON[m],Wp*.975,y)}d+=new Date(Date.UTC(2026,m+1,0)).getUTCDate()}}
+  else for(let d=Math.floor(cam.cy-cam.days);d<=cam.cy+cam.days;d++){if(d<0||d>LAST)continue;const y=sy(d),dt=new Date(Y0.getTime()+d*864e5);
+    if(y<Hp*.085||y>Hp*.74)continue;
+    ctx.fillStyle='rgba(241,236,225,.1)';ctx.fillRect(0,y,Wp,1);
+    ctx.fillStyle=s.mark===d?'#ff3300':'rgba(241,236,225,.5)';ctx.fillText(DAYS[dt.getUTCDay()]+' '+dt.getUTCDate()+'.'+(dt.getUTCMonth()+1),Wp*.975,sy(d+.5))}
+  if(s.band&&!from){ctx.fillStyle='rgba(255,51,0,.09)';ctx.fillRect(0,sy(s.band[0]),Wp,sy(s.band[1])-sy(s.band[0]))}
+  // הנקודות
+  const y0=Hp*.085,y1=Hp*.8, lit=cam.lit, net=cam.net;
+  for(let pass=0;pass<2;pass++)for(const p of P){
+    const big=p[3]>=1e6; if(big!=(pass===1))continue;
+    const y=sy(p[0]); if(y<y0||y>y1)continue; const x=sx(p[1]); if(x<-5||x>Wp+5)continue;
+    if(net>.5){ctx.fillStyle=NETC[p[2]];ctx.globalAlpha=big?.95:.5}
+    else if(big&&lit>.02){ctx.fillStyle=lit>.5?'#ff3300':'#f1ece1';ctx.globalAlpha=1}
+    else{ctx.fillStyle='#f1ece1';ctx.globalAlpha=(zoom>4?.8:.42)*(1-lit*.45)}
+    const rr=big?r*(1.5+lit*1.1+Math.min(1.6,(p[1]-6)*1.3)):r;
+    if(rr<1.3)ctx.fillRect(x-rr,y-rr,rr*2,rr*2);else{ctx.beginPath();ctx.arc(x,y,rr,0,7);ctx.fill()}
+  }
+  ctx.globalAlpha=1;
+  if(s.line&&!from){const x=sx(6);ctx.fillStyle='#ff3300';ctx.fillRect(x-.75,Hp*.085,1.5,Hp*.7)}
+  // קו מהנקודה אל הכריכה שלה
+  if(s.covers&&!from){ctx.strokeStyle='#f1ece1';ctx.lineWidth=1;
+    document.querySelectorAll('.cover').forEach(c=>{const p=c._p,b=c.getBoundingClientRect(),o=stage.getBoundingClientRect();
+      ctx.beginPath();ctx.moveTo(sx(p[1]),sy(p[0]));ctx.lineTo(b.left-o.left+b.width/2,c._y+b.height);ctx.stroke()})}
+}
+
+function caption(){
+  const s=STOPS[cur], cap=document.getElementById('cap');
+  cap.innerHTML=`<div class="k">${s.k}</div><div class="n${s.o?' o':''}"${s.small?' style="font-size:13cqw;line-height:1.05"':''}>${s.n}</div><p>${s.p}</p>`+
+    (s.legend?'<div class="legend">'+W.nets.map((n,i)=>`<span><i style="background:${NETC[i]}"></i>${NETN[n]}</span>`).join('')+'</div>':'')+(s.src?`<div class="src">${s.src}</div>`:'');
+  cap.classList.remove('out');
+  const box=document.getElementById('covers');box.innerHTML='';
+  (s.covers||[]).forEach((st,i,a)=>{const p=find(st),k=img(st),c=document.createElement('div');c.className='cover'+(k?'':' none');
+    const w=s.big?.36:.29, x=a.length>1?(i?.53:.18):.32, y=.1;
+    c.style.cssText=`--w:${w*100}cqw;left:${x*100}cqw;top:${y*Hp}px;--dx:${sx(p[1])-x*Wp}px;--dy:${sy(p[0])-y*Hp}px`+(k?`;background-image:url(img/${k}.jpg)`:'');
+    c.innerHTML=`<span>${st.tag||st.label} · ${Mt(st.views)}</span>`;c._p=p;c._y=y*Hp;box.appendChild(c);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('open')))});
+  setTimeout(draw,reduce?0:1700);
+}
+
+function go(i,instant){
+  i=Math.max(0,Math.min(STOPS.length-1,i)); if(i===cur&&!instant)return; cur=i;
+  document.querySelectorAll('#steps i').forEach((e,j)=>e.classList.toggle('on',j<=i));
+  document.getElementById('hint').style.opacity=i?0:1;
+  document.getElementById('covers').innerHTML='';
+  const s=STOPS[i], target={};KEYS.forEach(k=>target[k]=s[k]);target.net=s.net?1:0;target.lit=s.lit?1:0;
+  if(instant||reduce){cam=target;from=null;caption();draw();return}
+  document.getElementById('cap').classList.add('out');
+  from={...cam};to=target;t0=performance.now();cancelAnimationFrame(raf);
+  const dur=1500, tick=now=>{let t=Math.min(1,(now-t0)/dur);const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    for(const k of ['cy','cx','span','fy','net','lit'])cam[k]=from[k]+(to[k]-from[k])*e;
+    cam.days=Math.exp(Math.log(from.days)+(Math.log(to.days)-Math.log(from.days))*e);
+    if(t<1){draw();raf=requestAnimationFrame(tick)}else{from=null;caption();draw()}};
+  raf=requestAnimationFrame(tick);
+}
+
+document.getElementById('steps').innerHTML=STOPS.map(()=>'<i></i>').join('');
+stage.addEventListener('click',e=>{const r=stage.getBoundingClientRect();go(cur+((e.clientX-r.left)/r.width>.72?-1:1))});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key===' ')go(cur+1);if(e.key==='ArrowRight')go(cur-1)});
+addEventListener('resize',()=>{size();go(cur,true)});
+const start=+(QS.get('c')||1)-1;
+(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{size();go(start,true)});
+})();
+</script>
+</body>
+</html>
