@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>השנה שלכם ברשתות · כאן חדשות</title>
+<link rel="icon" href="data:,">
+<style>
+  /* תמונה כללית לשיתוף (לא אישית): 1080×1920 לסטורי, ‎?sq‎ ל-1080×1080.
+     כל מספר נקרא מ-data.js (W.facts). צילום: shoot.py --general → mocks/out/.
+     אותה שפה כמו person.html: דיו ונייר, הכתום של כאן רק לסימן ולפס התחתון. */
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Regular.otf) format("opentype");font-weight:400;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Semibold.otf) format("opentype");font-weight:600;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Bold.otf) format("opentype");font-weight:700;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Black.otf) format("opentype");font-weight:900;font-display:block}
+  :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300}
+  *{box-sizing:border-box;margin:0;padding:0}
+  i,em{font-style:normal}
+  html,body{background:#000}
+  body{font-family:"SimplerPro","Heebo",system-ui,sans-serif;color:var(--paper)}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  #card{position:relative;width:1080px;height:1920px;background:var(--ink);overflow:hidden}
+  .sq #card{height:1080px}
+
+  .top{position:absolute;top:80px;inset-inline:72px;display:flex;justify-content:space-between;align-items:center}
+  .bug{display:flex;align-items:center;gap:16px;font-size:40px;font-weight:600}
+  .bug svg{width:62px;height:62px;fill:var(--kan)}
+  .yr{font-size:40px;font-weight:700;opacity:.75}
+
+  .body{position:absolute;top:196px;inset-inline:72px}
+  .lead{font-size:46px;font-weight:600;opacity:.78}
+  .big{font-size:206px;font-weight:900;line-height:.86;letter-spacing:-.025em;margin-top:22px;white-space:nowrap}
+  .unit{font-size:58px;font-weight:900;line-height:1.05;margin-top:12px}
+  .unit small{display:block;font-size:36px;font-weight:400;opacity:.72;margin-top:8px}
+  .gap{height:44px}
+  .row{display:flex;align-items:flex-end;gap:30px}
+  .row .big{margin-top:0}.row .unit{margin:0 0 14px;line-height:1}
+  .after{font-size:36px;font-weight:400;opacity:.72;margin-top:10px}
+
+  /* מאיפה הגיעו הצפיות: פס אחד, מימין לשמאל לפי הגודל */
+  .split{margin-top:28px}
+  .split .bar{display:flex;height:30px;border-radius:15px;overflow:hidden;gap:6px}
+  .split .bar i{display:block;height:100%;background:var(--paper)}
+  .split .lg{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:18px;font-size:32px;font-weight:600}
+  .split .lg span{display:flex;align-items:center;gap:12px}
+  .split .lg i{width:22px;height:22px;border-radius:6px;background:var(--paper)}
+  .split .lg b{font-weight:900}
+
+  /* הסיפור של השנה */
+  .story{display:flex;gap:52px;align-items:flex-start;margin-top:72px}
+  .pol{flex:none;width:318px;background:#fff;padding:14px 14px 52px;box-shadow:0 24px 60px rgba(0,0,0,.55);transform:rotate(-3deg);margin-top:10px}
+  .pol div{aspect-ratio:5/6;background:#222 center top/cover}
+  .scol{flex:1;min-width:0}
+  .kick{font-size:36px;font-weight:700;opacity:.72}
+  .title{font-size:62px;font-weight:900;line-height:1.02;margin-top:12px;text-wrap:balance}
+  .tot{font-size:92px;font-weight:900;line-height:1;margin-top:26px}
+  .tot small{font-size:38px;font-weight:600;opacity:.8;margin-inline-start:12px}
+  .vers{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;margin-top:26px;padding-top:22px;border-top:3px solid rgba(243,237,228,.22);font-size:31px;font-weight:600}
+  .vers div{display:flex;align-items:center;gap:10px}
+  .vers b{margin-inline-start:auto;font-weight:900}
+  .dot{width:14px;height:14px;border-radius:50%;flex:none}
+
+  .stats{display:flex;gap:56px;margin-top:48px;padding-top:28px;border-top:3px solid rgba(243,237,228,.22)}
+  .stats div{flex:1}
+  .stats b{display:block;font-size:84px;font-weight:900;line-height:1}
+  .stats div>span{display:block;font-size:32px;font-weight:600;opacity:.8;margin-top:10px;line-height:1.2}
+
+  /* פס תחתון בנוסח הכותרת התחתונה של כאן */
+  .l3{position:absolute;inset-inline:0;bottom:108px}
+  .l3 .k{background:var(--paper);color:var(--ink);font-size:36px;font-weight:900;padding:16px 72px}
+  .l3 .o{height:12px;background:var(--kan)}
+  .fn{position:absolute;inset-inline:72px;bottom:24px;font-size:24px;line-height:1.45;opacity:.62}
+
+  /* ריבוע: שני מספרים מימין, הסיפור של השנה משמאל */
+  .sq .top{top:60px}
+  .sq .body{top:150px}
+  .sq .lead{font-size:44px}
+  .sq .big{font-size:160px;margin-top:18px}
+  .sq .unit{font-size:50px}
+  .sq .unit small{display:none}
+  .sq .gap{height:34px}
+  .sq .split,.sq .story .scol{display:none}
+  .sq .stats{width:566px;margin-top:36px;padding-top:22px;gap:36px}.sq .stats b{font-size:64px}.sq .stats div>span{font-size:26px}
+  .sq .story{position:absolute;top:0;left:-4px;margin:0}
+  .sq .pol{width:300px}
+  .sq .sqcap{display:block}
+  .sqcap{display:none;position:absolute;top:612px;left:72px;width:300px;font-size:30px;font-weight:700;line-height:1.2}
+  .sqcap b{display:block;font-size:56px;font-weight:900;margin-top:6px}
+  .sq .l3{bottom:70px}.sq .l3 .k{font-size:34px;padding:16px 72px}
+  .sq .fn{bottom:22px;font-size:22px}
+</style>
+</head>
+<body>
+<div id="card"></div>
+<svg width="0" height="0" style="position:absolute"><path id="kanpath" d="M.89,77.51v418.03c0,42.22,34.22,76.44,76.44,76.44h418.03c42.22,0,76.44-34.22,76.44-76.44V77.51c0-42.22-34.22-76.44-76.44-76.44H77.33C35.11,1.07.89,35.3.89,77.51ZM282.6,373.8l-34.17,34.17-87.28-87.27-34.17-34.17,34.17-34.17,87.28-87.27,34.17,34.17-87.28,87.27,87.28,87.27ZM377.36,450.54h-47.38V122.51h47.38v328.03Z"/></svg>
+<script src="data.js"></script>
+<script src="img/available.js" onerror="window.IMG_OK={}"></script>
+<script>
+(()=>{
+const F=W.facts, QS=new URLSearchParams(location.search), SQ=QS.has('sq');
+if(SQ)document.body.classList.add('sq');
+const YEAR=F.period_from.slice(0,4), TO=(([,m,d])=>+d+'.'+(+m))(F.period_to.split('-'));
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'};
+const NETB={facebook:'בפייסבוק',instagram:'באינסטגרם',tiktok:'בטיקטוק',youtube:'ביוטיוב'};
+const NETC={facebook:'#1877F2',instagram:'#E4405F',tiktok:'#00c2c7',youtube:'#FF0000'};
+const L=s=>'<span class="ltr">'+s+'</span>';
+const fN=v=>Math.round(v).toLocaleString('en-US');
+const fM=v=>v>=1e6?(v/1e6).toFixed(v>=1e8?0:1)+'M':v>=1e4?Math.round(v/1e3)+'K':fN(v);
+const long=d=>{const[,m,dd]=d.split('-');return +dd+' ב'+MONTHS[m-1]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KAN=document.getElementById('kanpath').getAttribute('d');
+
+// מיליארד בשבר עשרוני אחד; אם יורדים מתחת למיליארד, מיליונים שלמים
+const bil=F.views>=1e9?[(F.views/1e9).toFixed(1),'מיליארד צפיות']:[fN(F.views/1e6),'מיליון צפיות'];
+const nets=Object.entries(F.share_views).sort((a,b)=>b[1]-a[1]);
+const top=nets[0];
+const st=F.stories[0], stTot=st.versions.reduce((a,v)=>a+v.views,0);
+const stImg=(st.img||[]).find(k=>window.IMG_OK&&IMG_OK[k]);
+// גוני נייר יורדים לפי הגודל: בלי צבעי הרשתות על הפס, כדי שלא ייראה כמו לוח מחוונים
+const tint=i=>`rgba(243,237,228,${[1,.62,.4,.24][i]||.18})`;
+
+document.getElementById('card').innerHTML=`
+  <div class="top"><div class="bug"><svg viewBox="0 0 571.48 572.69"><path d="${KAN}"/></svg><span>חדשות</span></div><div class="yr">${L(YEAR)}</div></div>
+  <div class="body">
+    <div class="lead">השנה שלכם ברשתות של כאן</div>
+    <div class="big">${L(fN(F.items))}</div>
+    <div class="unit">פריטים שהעליתם השנה<small>${L(fN(F.per_day))} ביום, כל יום, גם בשבת ובחג.</small></div>
+    <div class="gap"></div>
+    <div class="row"><div class="big">${L(bil[0])}</div><div class="unit">${bil[1].replace(' ','<br>')}</div></div>
+    <div class="after">${L(Math.round(top[1])+'%')} מהן ${NETB[top[0]]}.</div>
+    <div class="split"><div class="bar">${nets.map(([n,v],i)=>`<i style="width:${v}%;background:${tint(i)}"></i>`).join('')}</div>
+      <div class="lg">${nets.map(([n,v],i)=>`<span><i style="background:${tint(i)}"></i>${NETN[n]} <b>${L(Math.round(v)+'%')}</b></span>`).join('')}</div></div>
+    <div class="story">
+      ${stImg?`<div class="pol"><div style="background-image:url(img/${stImg}.jpg)"></div></div>`:''}
+      <div class="scol"><div class="kick">הסיפור של השנה</div><div class="title">${esc(st.label)}</div>
+        <div class="tot">${L(fM(stTot))}<small>צפיות</small></div>
+        <div class="kick" style="margin-top:10px">${long(st.date)}, ב-${L(st.versions.length)} רשתות</div>
+        </div>
+    </div>
+    <div class="stats">
+      <div><b>${L(fN(F.over_1m))}</b><span>פריטים עברו מיליון צפיות</span></div>
+      <div><b>${L('+'+fM(F.followers_sum))}</b><span>עוקבים חדשים</span></div>
+    </div>
+  </div>
+  <div class="sqcap">הסיפור של השנה<b>${L(fM(stTot))}</b>${esc(st.label)}</div>
+  <div class="l3"><div class="k">כאן חדשות · ${L(YEAR)} ברשתות</div><div class="o"></div></div>
+  <div class="fn">פייסבוק, אינסטגרם, טיקטוק ויוטיוב, ${L('1.1–'+TO+'.'+YEAR)} · צפיות שנצברו עד יום המשיכה${SQ?'':'<br>הסיפור של השנה: סכום הצפיות של אותו סיפור בכל הרשתות · עוקבים: בלי טיקטוק'}</div>`;
+
+// מקטינים מספר שלא נכנס ברוחב (למשל אם השנה תסתיים ביותר פריטים)
+document.fonts.ready.then(()=>{
+  document.querySelectorAll('.big').forEach(el=>{const W0=el.closest('.body').clientWidth-(SQ?370:0);let s=parseFloat(getComputedStyle(el).fontSize);const w=()=>el.firstElementChild.getBoundingClientRect().width;while(w()>W0&&s>80){s-=4;el.style.fontSize=s+'px'}});
+  const imgs=[...document.querySelectorAll('.pol div')].map(d=>new Promise(r=>{const m=new Image();m.onload=m.onerror=r;m.src=d.style.backgroundImage.slice(5,-2)}));
+  return Promise.all(imgs)}).then(()=>{document.body.dataset.ready=1});
+})();
+</script>
+</body>
+</html>
