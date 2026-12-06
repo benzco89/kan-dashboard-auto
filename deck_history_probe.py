@@ -60,6 +60,20 @@ YOUTUBE_CHANNEL_ID = "UC_HwfTAcjBESKZRJq6BTCpg"
 TIKTOK_MAX_PAGES = int(os.environ.get("TIKTOK_MAX_PAGES", "700"))
 TWITTER_MAX_PAGES = int(os.environ.get("TWITTER_MAX_PAGES", "250"))
 
+# אופציונלי: YYYY-MM-DD. כשמוגדר, טיקטוק ויוטיוב מפסיקים לדפדף כששני עמודים
+# רצופים כולם ישנים מהתאריך (פחות יום שוליים, כי התאריכים כאן UTC), ומדווחים
+# `stop=cutoff`. בלי זה ההתנהגות כמו תמיד: עד סוף הפיד. נועד למשיכה של שנה
+# אחת בלי לשלם על שש שנים של עמודים.
+HISTORY_SINCE = (os.environ.get("HISTORY_SINCE") or "").strip()
+
+
+def _cutoff():
+    if not HISTORY_SINCE:
+        return None
+    from datetime import timedelta
+    d = datetime.strptime(HISTORY_SINCE, "%Y-%m-%d") - timedelta(days=1)
+    return d.strftime("%Y-%m-%d")
+
 
 def _get(url, **kw):
     r = requests.get(url, timeout=60, **kw)
@@ -130,7 +144,9 @@ def dump_tiktok(outdir):
         format(stats.get("videoCount", 0), ",")), flush=True)
 
     rows, seen, cursor, stop = [], set(), 0, "max_pages"
+    cutoff, old_pages, calls = _cutoff(), 0, 1
     for page in range(TIKTOK_MAX_PAGES):
+        calls += 1
         data = _get("%s/api/v1/tiktok/app/v3/fetch_user_post_videos" % TIKHUB_BASE,
                     headers=h, params={"sec_user_id": sec_uid, "max_cursor": cursor,
                                        "count": 20, "sort_type": 0})
@@ -161,18 +177,30 @@ def dump_tiktok(outdir):
                 "shares": int(s.get("share_count") or 0),
                 "whatsapp_shares": int(s.get("whatsapp_share_count") or 0),
                 "saves": int(s.get("collect_count") or 0),
+                # בסוף, כדי לא להזיז עמודות: חותמת מדויקת לחיתוך לפי שעון ישראל
+                "created_utc": int(ts),
             })
         if not payload.get("has_more"):
             stop = "end_of_feed"
             break
+        if cutoff:
+            days = [datetime.fromtimestamp(int(v["create_time"]), tz=timezone.utc).strftime("%Y-%m-%d")
+                    for v in batch if v.get("create_time")]
+            # נעוצים יושבים רק בעמוד הראשון, אז עמוד שלם ישן הוא באמת ישן;
+            # שניים רצופים כדי שעמוד אחד משובש לא יחתוך את השנה.
+            old_pages = old_pages + 1 if days and max(days) < cutoff else 0
+            if old_pages >= 2:
+                stop = "cutoff(%s)" % HISTORY_SINCE
+                break
         cursor = payload.get("max_cursor", 0)
         if page % 20 == 0 and rows:
             print("   עמוד %d — %d סרטונים, הישן ביותר %s" % (
                 page + 1, len(rows), min(r["date"] for r in rows)), flush=True)
 
     _write(os.path.join(outdir, "tiktok_history.csv"), rows)
+    print("   %d קריאות ל-TikHub בריצה הזאת" % calls, flush=True)
     _report("טיקטוק", rows, stop, TIKTOK_MAX_PAGES,
-            expected=stats.get("videoCount") or None)
+            expected=None if cutoff else (stats.get("videoCount") or None))
 
 
 # --- יוטיוב: כל הסרטונים אי פעם ---
@@ -201,6 +229,7 @@ def dump_youtube(outdir):
 
     # שלב א' — כל מזהי הסרטונים מפלייליסט ההעלאות
     ids, token = [], None
+    cutoff, old_pages, stop = _cutoff(), 0, "end_of_feed"
     while True:
         p = {"part": "contentDetails", "playlistId": uploads, "maxResults": 50, "key": key}
         if token:
@@ -210,15 +239,33 @@ def dump_youtube(outdir):
         token = data.get("nextPageToken")
         if not token:
             break
+        if cutoff:
+            days = [(i["contentDetails"].get("videoPublishedAt") or "")[:10]
+                    for i in data.get("items", [])]
+            days = [d for d in days if d]
+            old_pages = old_pages + 1 if days and max(days) < cutoff else 0
+            if old_pages >= 2:
+                stop = "cutoff(%s)" % HISTORY_SINCE
+                break
         if len(ids) % 1000 == 0:
             print("   %s מזהים..." % format(len(ids), ","), flush=True)
     print("   סה\"כ %s מזהי סרטונים" % format(len(ids), ","), flush=True)
+
+    # מזהים שהגיליון מכיר והפלייליסט לא החזיר: שואלים עליהם ישירות, כדי לדעת
+    # אם הם נמחקו/הוסתרו או רק יושבים במקום אחר בפלייליסט. מזהה שלא חוזר
+    # מ-videos.list אינו קיים עוד לציבור.
+    extra_path = os.environ.get("YOUTUBE_EXTRA_IDS", "analysis/wrapped_2026/youtube_extra_ids.txt")
+    if HISTORY_SINCE and os.path.exists(extra_path):
+        with open(extra_path, encoding="utf-8") as fh:
+            extra = [x.strip() for x in fh if x.strip() and x.strip() not in set(ids)]
+        print("   + %d מזהים מהגיליון שלא הופיעו בפלייליסט" % len(extra), flush=True)
+        ids += extra
 
     # שלב ב' — סטטיסטיקות, 50 בכל קריאה
     rows = []
     for i in range(0, len(ids), 50):
         data = _get("%s/videos" % api, params={
-            "part": "snippet,statistics,contentDetails",
+            "part": "snippet,statistics,contentDetails,liveStreamingDetails",
             "id": ",".join(ids[i:i + 50]), "key": key})
         for v in data.get("items", []):
             sn, vs = v.get("snippet") or {}, v.get("statistics") or {}
@@ -233,12 +280,16 @@ def dump_youtube(outdir):
                 "views": int(vs.get("viewCount") or 0),
                 "likes": int(vs.get("likeCount") or 0),
                 "comments": int(vs.get("commentCount") or 0),
+                # בסוף, כדי לא להזיז עמודות
+                "published_utc": sn.get("publishedAt") or "",
+                "live": sn.get("liveBroadcastContent") or "",
+                "was_live": "1" if v.get("liveStreamingDetails") else "",
             })
         if i and i % 1000 == 0:
             print("   %s סרטונים..." % format(len(rows), ","), flush=True)
 
     _write(os.path.join(outdir, "youtube_history.csv"), rows)
-    _report("יוטיוב", rows, "end_of_feed", 0, expected=reported)
+    _report("יוטיוב", rows, stop, 0, expected=None if cutoff else reported)
 
 
 def _iso_seconds(dur):
@@ -360,7 +411,10 @@ def _report(label, rows, stop, cap, expected=None):
     for y in sorted(by_year):
         print("   %s: %s" % (y, format(by_year[y], ",")), flush=True)
 
-    if stop == "max_pages":
+    if stop.startswith("cutoff"):
+        print("✅ נעצרנו בתאריך שהתבקש (%s), לא בסוף הפיד — %s אינו הפריט הישן "
+              "ביותר שקיים, רק הישן ביותר שנמשך." % (HISTORY_SINCE, oldest), flush=True)
+    elif stop == "max_pages":
         print("⚠️  נעצרנו בתקרת %d עמודים — הכיסוי חלקי, יש עוד היסטוריה מעבר." % cap,
               flush=True)
     elif expected and len(rows) < expected * 0.98:
