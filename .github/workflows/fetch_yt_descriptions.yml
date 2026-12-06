@@ -1,0 +1,34 @@
+name: Fetch YouTube descriptions (manual)
+
+# מושך את תיאורי הסרטונים לרשימת מזהים, לקרדיטים של סיכום השנה. קריאה בלבד:
+# videos.list עם YOUTUBE_API_KEY, לא נוגע בגיליונות ולא בטלגרם. ידני בלבד.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids_csv:
+        description: "CSV with a video_id column (path in repo)"
+        required: true
+        default: "analysis/wrapped_2026/youtube_2026.csv"
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Fetch descriptions
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          # דרך env ולא בתוך run: ערך של dispatch שמוחדר לסקריפט הוא הזרקת shell
+          IDS_CSV: ${{ inputs.ids_csv }}
+        run: python fetch_yt_descriptions.py "$IDS_CSV" yt_out/youtube_descriptions.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: youtube-descriptions
+          path: yt_out
+          retention-days: 7
