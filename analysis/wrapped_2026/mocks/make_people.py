@@ -45,63 +45,89 @@ yt = a['network'] == 'youtube'
 raw[yt] = [r | _ytc.get(i, set()) for r, i in zip(raw[yt], a.loc[yt, 'id'])]
 known = {k for s in raw for k in s if not k.startswith('RUN:')}
 a['who'] = raw.map(lambda s: {CANON.get(k, k) for k in split_runs(s, known)})
-a['hour'] = pd.to_numeric(a['time'].fillna('').astype(str).str[:2], errors='coerce')
 
-a['cpv'] = a['comments'] / a['views'].clip(lower=1)
+v = a['views'].clip(lower=1)
+for c in ('comments', 'shares', 'likes', 'follows'):
+    a[c] = pd.to_numeric(a[c], errors='coerce')
+a['r_talk'], a['r_share'], a['r_like'] = a['comments'] / v, a['shares'] / v, a['likes'] / v
 a['m1'] = a['views'] >= 1_000_000
-# כל מדד נמדד מול אותה רשת: ביוטיוב כתבות המהדורה עולות בערב, ובפייסבוק הצפיות אחרות.
-# בלי זה, מי שהרבה ביוטיוב "חורג" בלילה רק בגלל הרשת.
-BASE = {n: {'reach': g['views'].median(), 'talk': g['cpv'].median(),
-            'million': g['m1'].mean()} for n, g in a.groupby('network')}
-# אין הצטיינות לפי שעה: מתי פריט עולה מחליט העורך, לא הכתב (בן, 6.12)
+a['grp'] = a['network'] + '/' + a['type'].fillna('')   # רילס מול רילס, תמונה מול תמונה
+
+# ── התגים (ההצטיינות) ──────────────────────────────────────────────────────────────
+# כמו Accolades של Spotify for Artists. כל מדד נמדד מול אותה רשת ואותו סוג פריט, ואז מחולק
+# בכתב הטיפוסי ברשימה (לא בכל כאן: פריטים של כתבים חזקים מראש מפריטים בלי קרדיט).
+# בן, 6.12: בלי תג לפי שעה או תדירות — את אלה מחליט העורך. מהרעיונות החדשים נשארו
+# אהוב הקהל, מביא עוקבים, עובר מיד ליד (נפלו: וואטסאפ, בעלייה, פרסום ראשון; ראו RESEARCH.md).
+TAGS = ['million', 'reach', 'talk', 'like', 'share', 'follow']
+BAR, CAP = 1.4, 12   # תג רק מעל ×1.4 מהכתב הטיפוסי; עד 12 לתג, כדי שיהיה גיוון
+_base = {g: x for g, x in a.groupby('grp')}
 
 
-def lift_of(d, metric):
-    """ממוצע משוקלל (לפי מספר הפריטים) של מדד האדם ברשת / המדד של כל כאן באותה רשת."""
+def lift(d, col, nets=None):
+    """ממוצע משוקלל (לפי פריטים) של חציון האדם / חציון כאן, באותה רשת+סוג."""
     num = den = 0.0
-    for n, g in d.groupby('network'):
-        if len(g) < 10 or not BASE[n][metric]:
+    for g, x in d.groupby('grp'):
+        if nets and g.split('/')[0] not in nets:
             continue
-        val = {'reach': g['views'].median(), 'talk': g['cpv'].median(),
-               'million': g['m1'].mean()}[metric]
-        num += len(g) * val / BASE[n][metric]
-        den += len(g)
-    return num / den if den else 0.0
+        b, x = _base[g][col].dropna(), x[col].dropna()
+        if len(x) < 10 or len(b) < 30 or not b.median() or not x.median():
+            continue
+        num += len(x) * x.median() / b.median()
+        den += len(x)
+    return num / den if den else float('nan')
+
+
+def raw_tags(d):
+    ig = d[d['network'] == 'instagram']
+    all_ig = a[a['network'] == 'instagram']
+    return {
+        'million': d['m1'].mean(),   # מול כולם; רק מי שיש לו 5 מעל מיליון יכול לקבל (להלן)
+        'reach': lift(d, 'views'),
+        'talk': lift(d, 'r_talk'),
+        'like': lift(d, 'r_like'),
+        'share': lift(d, 'r_share', ['facebook', 'instagram', 'tiktok']),     # ביוטיוב אין שיתופים
+        # רוב הפוסטים מביאים 0 עוקבים, אז סכום מול סכום ולא חציון; רק עם 40 פריטים באינסטגרם
+        'follow': (ig['follows'].sum() / ig['views'].sum()) / (all_ig['follows'].sum() / all_ig['views'].sum())
+                  if len(ig) >= 40 else float('nan'),
+    }
 
 
 people = {}
 counts = pd.Series([k for s in a['who'] for k in s]).value_counts()
 for k in counts[counts >= 50].index:
     d = a[a['who'].map(lambda s: k in s)]
-    # ההצטיינות: איפה האדם הזה חורג הכי הרבה מהממוצע של כאן (כמו Accolades של Spotify for Artists)
-    # בלי הצטיינות לפי רשת: הקרדיט נכתב הרבה יותר באינסטגרם (@handle), אז כל אחד "חורג" שם.
     weeks = pd.to_datetime(d['date']).dt.isocalendar().week.nunique()
-    lift = {
-        'reach': lift_of(d, 'reach'),
-        'talk': lift_of(d, 'talk'),
-        'million': lift_of(d, 'million'),
-        'steady': weeks,   # מחולק בחציון של כולם אחרי הלולאה
-    }
     top = d.nlargest(8, 'views')   # 8 כדי שיישארו 3 סיפורים גם כשאותו סיפור עלה בכמה רשתות
-    with_story = [F.item(r) for _, r in top.iterrows()]
+    ig = d[d['network'] == 'instagram']
     people[k] = {
         'key': k, 'name': k if not k.startswith('@') and re.search('[א-ת]', k) else '',
         'items': len(d), 'views': int(d['views'].sum()),
-        'over_1m': int((d['views'] >= 1_000_000).sum()),
+        'over_1m': int(d['m1'].sum()),
         'by_net': {n: int((d['network'] == n).sum()) for n in NETS},
         'views_by_net': {n: int(d.loc[d['network'] == n, 'views'].sum()) for n in NETS},
         'busiest_month': d['date'].str[5:7].value_counts().idxmax(),
-        'active_weeks': int(weeks), 'lift': lift,
-        'top': with_story,
+        'active_weeks': int(weeks), 'ig_follows': int(ig['follows'].sum()),
+        'shares': int(d['shares'].sum()), 'likes': int(d['likes'].sum()), 'comments': int(d['comments'].sum()),
+        'raw': raw_tags(d),
+        'top': [F.item(r) for _, r in top.iterrows()],
         'first': F.item(d.sort_values(['date', 'time']).iloc[0]),
     }
 
-# "תמיד בפיד" נמדד מול הכתב הטיפוסי ברשימה, לא מול מספר שהוקלד
-base_weeks = float(pd.Series([p['active_weeks'] for p in people.values()]).median())
+# מול הכתב הטיפוסי, ואז חלוקה: קודם מי שיש לו הכי מעט אפשרויות, כל אחד לוקח את החזק שלו שעוד יש בו מקום
+typical = {t: pd.Series([p['raw'][t] for p in people.values()]).median() for t in TAGS}
 for p in people.values():
-    p['lift']['steady'] = p['lift']['steady'] / base_weeks
-    p['lift'] = {k2: round(float(v), 2) for k2, v in p['lift'].items()}
-    p['accolade'] = max(p['lift'], key=p['lift'].get)
+    p['lift'] = {t: (None if pd.isna(p['raw'][t]) else round(float(p['raw'][t] / typical[t]), 2)) for t in TAGS}
+    if p['over_1m'] < 5:   # "מועדון" של פריט אחד מעל מיליון הוא לא מועדון
+        p['lift']['million'] = None
+    del p['raw']
+    p['accolade'] = None
+used = {t: 0 for t in TAGS}
+elig = lambda p: {t: x for t, x in p['lift'].items() if x is not None and x >= BAR}
+for p in sorted(people.values(), key=lambda p: (len(elig(p)), -max(elig(p).values(), default=0))):
+    for t, x in sorted(elig(p).items(), key=lambda kv: -kv[1]):
+        if used[t] < CAP:
+            p['accolade'], used[t] = t, used[t] + 1
+            break
 
 ranked = sorted(people.values(), key=lambda p: -p['views'])
 for i, p in enumerate(ranked):
@@ -113,6 +139,6 @@ out = {'people': ranked, 'n': len(ranked),
 os.makedirs(os.path.join(HERE, 'people'), exist_ok=True)
 with open(os.path.join(HERE, 'people', 'people.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write('window.P=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
-print(len(ranked), 'people with 50+ credited items;', out['base']['credited_pct'], '% of items carry a credit')
+print(len(ranked), 'people with 50+ credited items;', out['base']['credited_pct'], '% of items carry a credit;', sum(1 for p in ranked if p['accolade']), 'with a tag', used)
 for p in ranked[:12]:
     print(p['rank_views'], p['key'], p['items'], p['views'], p['accolade'], p['top'][0]['views'])

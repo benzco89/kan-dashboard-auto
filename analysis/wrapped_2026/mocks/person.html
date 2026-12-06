@@ -117,12 +117,16 @@ const groups=[];p.top.forEach(it=>{const g=groups.find(g=>g[0].date===it.date&&h
 const best=groups[0], bestTotal=best.reduce((s,x)=>s+x.views,0);
 const isStoryOfYear=F.stories[0].date===best[0].date&&F.stories[0].versions.some(v=>v.views===best[0].views);
 const shareOfKan=p.views/F.views*100;
-const ACC={
-  million:{t:'מועדון המיליון',s:`${L(p.over_1m)} פריטים שלך עברו מיליון צפיות`,p:`פריט שלך עובר מיליון ${L('×'+p.lift.million.toFixed(1))} יותר מפריט של כאן באותה רשת.`},
-  reach:{t:'מגיע רחוק',s:'פריט טיפוסי שלך נצפה יותר מהרגיל',p:`פריט טיפוסי שלך נצפה ${L('×'+p.lift.reach.toFixed(1))} מפריט טיפוסי של כאן באותה רשת.`},
-  talk:{t:'מצית שיחה',s:'על הפריטים שלך מגיבים יותר',p:`על כל צפייה בפריט שלך מגיבים ${L('×'+p.lift.talk.toFixed(1))} יותר מהממוצע של כאן באותה רשת.`},
-  steady:{t:'תמיד בפיד',s:`${L(p.active_weeks)} שבועות עם פריט שלך`,p:'כמעט לא היה שבוע השנה בלי פריט שלך ברשתות.'},
-}[p.accolade];
+// התג: רק למי שחורג ×1.4 מהכתב הטיפוסי (make_people.py). מי שאין לו תג מקבל את מה שהקהל עשה איתו.
+const X=t=>p.lift[t]==null?'':L('×'+p.lift[t].toFixed(1));   // כל המשפטים נבנים; רק של התג מוצג
+const ACC=p.accolade?{
+  million:{t:'מועדון המיליון',s:`${L(p.over_1m)} פריטים שלך עברו מיליון צפיות`,p:`פריט שלך עובר מיליון ${X('million')} יותר מפריט של כתב טיפוסי.`},
+  reach:{t:'מגיע רחוק',s:'פריט טיפוסי שלך נצפה יותר מהרגיל',p:`פריט טיפוסי שלך נצפה ${X('reach')} מפריט של כתב טיפוסי, באותה רשת.`},
+  talk:{t:'מצית שיחה',s:'על הפריטים שלך מגיבים יותר',p:`על כל צפייה בפריט שלך מגיבים ${X('talk')} יותר מאצל כתב טיפוסי, באותה רשת.`},
+  like:{t:'אהוב הקהל',s:`${N(p.likes)} לייקים השנה`,p:`על כל צפייה בפריט שלך עושים לייק ${X('like')} יותר מאצל כתב טיפוסי, באותה רשת.`},
+  share:{t:'עובר מיד ליד',s:`${N(p.shares)} שיתופים השנה`,p:`את הפריטים שלך משתפים ${X('share')} יותר מאת של כתב טיפוסי, באותה רשת.`},
+  follow:{t:'מביא עוקבים',s:`${N(p.ig_follows)} עוקבים חדשים באינסטגרם`,p:`על כל צפייה בפריט שלך מצטרפים לכאן באינסטגרם ${X('follow')} יותר עוקבים מאצל כתב טיפוסי.`},
+}[p.accolade]:null;
 const weeksTotal=Math.ceil((new Date(F.period_to)-new Date(F.period_from))/6048e5);
 const nets=Object.entries(p.views_by_net).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]), nmax=nets[0][1];
 const S=[
@@ -138,15 +142,17 @@ const S=[
    <div class="hero">${ph(best[0],'ph')}<div class="vers">${best.map(v=>`<div>${NETN[v.network]}<b>${Mt(v.views)}</b></div>`).join('')}</div></div>
    ${isStoryOfYear?'<div class="stamp">זה גם הסיפור של השנה של כאן כולה</div>':''}
    <div class="p">${head(best[0].text)}. ${long(best[0].date)}.</div></div>`},
- {bg:'var(--orange)',fg:'#14110f',h:`<div class="in"><div class="k">ההצטיינות שלך השנה</div><div class="badge"><div><b>${ACC.t}</b><span>${ACC.s}</span></div></div>
-   <div class="p" style="margin-top:9cqw">${ACC.p}</div><div class="foot"><div class="src">ההצטיינות היא המדד שבו הכי חרגת מהממוצע של כאן. כל אחד ואחת מקבלים אחת.</div></div></div>`},
+ ACC?{bg:'var(--orange)',fg:'#14110f',h:`<div class="in"><div class="k">ההצטיינות שלך השנה</div><div class="badge"><div><b>${ACC.t}</b><span>${ACC.s}</span></div></div>
+   <div class="p" style="margin-top:9cqw">${ACC.p}</div><div class="foot"><div class="src">תג מקבל רק מי שחורג לפחות ${L('×1.4')} מהכתב הטיפוסי, באותה רשת ובאותו סוג פריט.</div></div></div>`}
+ :{bg:'var(--orange)',fg:'#14110f',h:`<div class="in"><div class="k">וככה הקהל ענה לך</div><div class="big" style="font-size:22cqw">${N(p.comments)}</div><div class="u">תגובות</div>
+   <div class="p">${N(p.likes)} לייקים, ${N(p.shares)} שיתופים.</div></div>`},
  {bg:'var(--cream)',fg:'#14110f',h:`<div class="in"><div class="k">איפה צפו בך</div><div class="h">${NETN[nets[0][0]]}, ${L(Math.round(nets[0][1]/p.views*100)+'%')} מהצפיות</div>
    <div class="nets">${nets.map(([n,v])=>`<div style="color:${NETC[n]}"><span style="color:#14110f">${NETN[n]}</span><i style="width:${(v/nmax*100).toFixed(1)}%"></i><span style="color:#14110f">${Mt(v)}</span></div>`).join('')}</div>
    <div class="p">והפריט הראשון שלך השנה: ${head(p.first.text)}, ${long(p.first.date)}.</div></div>`},
  {bg:'var(--pink)',fg:'#14110f',h:`<div class="blob" style="width:80cqw;height:80cqw;background:var(--orange);inset:-30cqw auto auto -30cqw"></div><div class="in"><div class="h" style="font-size:8.6cqw">${first}, תודה על השנה.</div>
    <div class="card"><div class="t"><b>${p.name||'@'+p.key}<br>${L(YEAR)} ברשתות</b><svg viewBox="0 0 571.48 572.69"><path d="M.89,77.51v418.03c0,42.22,34.22,76.44,76.44,76.44h418.03c42.22,0,76.44-34.22,76.44-76.44V77.51c0-42.22-34.22-76.44-76.44-76.44H77.33C35.11,1.07.89,35.3.89,77.51ZM282.6,373.8l-34.17,34.17-87.28-87.27-34.17-34.17,34.17-34.17,87.28-87.27,34.17,34.17-87.28,87.27,87.28,87.27ZM377.36,450.54h-47.38V122.51h47.38v328.03Z"/></svg></div>
     <div class="c">פריטים<b>${N(p.items)}</b></div><div class="c">צפיות<b>${Mt(p.views)}</b></div>
-    <div class="c">הכי נצפה<b>${Mt(bestTotal)}</b></div><div class="c">ההצטיינות<b style="font-size:5.6cqw">${ACC.t}</b></div></div>
+    <div class="c">הכי נצפה<b>${Mt(bestTotal)}</b></div>${ACC?`<div class="c">ההצטיינות<b style="font-size:5.6cqw">${ACC.t}</b></div>`:`<div class="c">תגובות<b>${Mt(p.comments)}</b></div>`}</div>
    <div class="src">פריטים שבכיתוב שלהם מופיע השם או ה-handle שלך, ${L('1.1–'+F.period_to.split('-').slice(1).reverse().map(Number).join('.'))} · צפיות שנצברו עד יום המשיכה · פריט עם שני כתבים נספר לשניהם · טיוטה פנימית</div></div>`},
 ];
 const box=document.getElementById('screens');
