@@ -75,3 +75,4 @@ analysis/presentation/shots/
 # Fonts come from Ben; images are re-fetched with mocks/fetch_images.py.
 analysis/wrapped_2026/mocks/fonts/
 analysis/wrapped_2026/mocks/img/
+analysis/wrapped_2026/mocks/people/

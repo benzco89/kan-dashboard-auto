@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>השנה שלך ברשתות · כאן חדשות</title>
+<style>
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Regular.otf) format("opentype");font-weight:400;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Semibold.otf) format("opentype");font-weight:600;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Black.otf) format("opentype");font-weight:900;font-display:block}
+  /* Wrapped אישי לכתב, בנוסח Spotify for Artists: מה העבודה שלך עשתה השנה. בלי דירוג מול עמיתים. */
+  :root{--orange:#ff3300;--pink:#ff4fa3;--blue:#2b3bff;--lime:#c8ff2e;--purple:#3a0ca3;--teal:#00b39b;--cream:#fff1e0;--ink:#14110f}
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:#000;overflow:hidden}
+  body{display:grid;place-items:center;font-family:"SimplerPro","Heebo",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .stage{position:relative;height:min(100dvh,177.78vw);aspect-ratio:9/16;overflow:hidden;container-type:size;cursor:pointer;background:var(--ink)}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .static *{transition:none!important;animation:none!important}
+  .prog{position:absolute;inset:2.6cqw 3cqw auto;display:flex;gap:1cqw;z-index:20}
+  .prog i{flex:1;height:.7cqw;border-radius:1cqw;background:rgba(255,255,255,.35)}
+  .prog i.on{background:#fff}
+  .bug{position:absolute;inset:5.4cqw 4.5cqw auto auto;display:flex;align-items:center;gap:1.5cqw;font-size:3.1cqw;font-weight:600;z-index:20;color:var(--fg)}
+  .bug svg{width:5.2cqw;height:5.2cqw;fill:currentColor}
+  .scr{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg);overflow:hidden}
+  .scr.on{display:block}
+  .in{position:absolute;inset:16cqw 5.5cqw 9cqw;display:flex;flex-direction:column}
+  .k{font-size:4.2cqw;font-weight:600;opacity:.85}
+  .h{font-size:10cqw;font-weight:900;line-height:1.02;margin-top:2cqw;text-wrap:balance}
+  .big{font-size:30cqw;font-weight:900;line-height:.86;letter-spacing:-.035em;margin-top:6cqw}
+  .big small{font-size:.38em;letter-spacing:0}
+  .u{font-size:6cqw;font-weight:900;margin-top:2cqw}
+  .p{font-size:4.6cqw;line-height:1.38;font-weight:600;margin-top:4cqw;text-wrap:pretty}
+  .p b{font-weight:900}
+  .foot{margin-top:auto}
+  .scr.on .k,.scr.on .h,.scr.on .big,.scr.on .u,.scr.on .p,.scr.on .foot{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+  .scr.on .h{animation-delay:.1s}.scr.on .big{animation-delay:.25s}.scr.on .u{animation-delay:.4s}.scr.on .p{animation-delay:.55s}.scr.on .foot{animation-delay:.7s}
+  @keyframes rise{from{opacity:0;transform:translateY(6cqw)}}
+  .blob{position:absolute;border-radius:50%;animation:float 8s ease-in-out infinite alternate}
+  @keyframes float{to{transform:translate(5cqw,-7cqw) scale(1.1)}}
+
+  /* פתיחה: השם ענק, והכריכות של השנה שלך מסתובבות מאחוריו */
+  .name{font-size:19cqw;font-weight:900;line-height:.9;letter-spacing:-.02em;margin-top:auto}
+  .deck{position:absolute;inset:20cqw 0 auto;height:92cqw}
+  .deck div{position:absolute;width:38cqw;aspect-ratio:9/16;border-radius:3cqw;border:.8cqw solid var(--cream);background:#333 center top/cover;box-shadow:0 2cqw 6cqw rgba(0,0,0,.35)}
+  .deck .none{background:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 2.4cqw,rgba(255,255,255,.08) 2.4cqw 4.8cqw)}
+  .scr.on .deck div{animation:deal .8s cubic-bezier(.2,.9,.3,1.2) both}
+  .scr.on .deck div:nth-child(2){animation-delay:.12s}.scr.on .deck div:nth-child(3){animation-delay:.24s}
+  @keyframes deal{from{opacity:0;transform:translateY(40cqw) rotate(0)}}
+
+  /* שבועות בפיד */
+  .weeks{display:grid;grid-template-columns:repeat(10,1fr);gap:1.4cqw;direction:ltr}
+  .weeks i{aspect-ratio:1;border-radius:50%;border:.5cqw solid currentColor;opacity:.4}
+  .weeks i.on{background:currentColor;opacity:1}
+  .scr.on .weeks i.on{animation:popin .3s both}
+  @keyframes popin{from{transform:scale(0)}}
+
+  /* הפריט הכי גדול */
+  .hero{display:flex;gap:4cqw;margin-top:5cqw;align-items:flex-end}
+  .hero .ph{flex:none;width:44cqw;aspect-ratio:9/16;border-radius:3cqw;border:.8cqw solid var(--fg);background:#222 center top/cover;transform:rotate(-3deg)}
+  .hero .ph.none{background:repeating-linear-gradient(135deg,rgba(0,0,0,.25) 0 2.4cqw,rgba(0,0,0,.1) 2.4cqw 4.8cqw)}
+  .vers{display:grid;gap:1.6cqw;font-size:3.6cqw;font-weight:600}
+  .vers b{display:block;font-size:7.4cqw;font-weight:900;line-height:1}
+  .stamp{align-self:flex-start;margin-top:4cqw;background:var(--orange);color:#fff;font-size:4.2cqw;font-weight:900;padding:1.6cqw 3.4cqw;transform:rotate(-2deg)}
+
+  /* ההצטיינות: תג גדול */
+  .badge{align-self:center;margin-top:8cqw;width:66cqw;aspect-ratio:1;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;text-align:center;padding:8cqw;
+         box-shadow:0 0 0 2.4cqw var(--bg),0 0 0 3.2cqw var(--fg)}
+  .badge b{display:block;font-size:10cqw;font-weight:900;line-height:1}
+  .badge span{font-size:3.6cqw;font-weight:600;margin-top:2cqw;display:block}
+  .scr.on .badge{animation:spin 1s cubic-bezier(.2,.9,.3,1.3) .2s both}
+  @keyframes spin{from{opacity:0;transform:scale(.3) rotate(-160deg)}}
+
+  /* רשתות */
+  .nets{display:grid;gap:3cqw;margin-top:6cqw}
+  .nets div{display:grid;grid-template-columns:24cqw 1fr 16cqw;align-items:center;gap:2cqw;font-size:4.4cqw;font-weight:900}
+  .nets i{height:9cqw;border-radius:1.6cqw;background:currentColor;justify-self:start}
+  .nets span:last-child{text-align:left}
+
+  /* כרטיס לשיתוף */
+  .card{margin-top:4cqw;background:var(--cream);color:var(--ink);border-radius:5cqw;padding:5cqw;box-shadow:2cqw 2cqw 0 var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:4cqw 3cqw}
+  .card .t{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+  .card .t b{font-size:7.4cqw;font-weight:900;line-height:1.05}
+  .card .t svg{width:10cqw;height:10cqw;fill:var(--orange)}
+  .card div.c{font-size:3.1cqw;font-weight:600;border-top:.4cqw solid var(--ink);padding-top:1.6cqw}
+  .card div.c b{display:block;font-size:7.6cqw;font-weight:900;line-height:1.05}
+  .src{font-size:2.5cqw;line-height:1.5;opacity:.85;margin-top:3cqw}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="prog" id="prog"></div>
+  <div class="bug" id="bug"><svg viewBox="0 0 571.48 572.69"><path d="M.89,77.51v418.03c0,42.22,34.22,76.44,76.44,76.44h418.03c42.22,0,76.44-34.22,76.44-76.44V77.51c0-42.22-34.22-76.44-76.44-76.44H77.33C35.11,1.07.89,35.3.89,77.51ZM282.6,373.8l-34.17,34.17-87.28-87.27-34.17-34.17,34.17-34.17,87.28-87.27,34.17,34.17-87.28,87.27,87.28,87.27ZM377.36,450.54h-47.38V122.51h47.38v328.03Z"/></svg><span>חדשות</span></div>
+  <div id="screens"></div>
+</div>
+<script src="data.js"></script>
+<script src="people/people.js" onerror="window.P=null"></script>
+<script src="img/available.js" onerror="window.IMG_OK={}"></script>
+<script>
+(()=>{
+const QS=new URLSearchParams(location.search), stage=document.getElementById('stage');
+if(QS.has('static')||matchMedia('(prefers-reduced-motion: reduce)').matches)stage.classList.add('static');
+if(!window.P){document.getElementById('screens').innerHTML='<section class="scr on" style="--bg:#14110f;--fg:#fff1e0"><div class="in"><div class="h">חסר people/people.js</div><div class="p">הריצו את make_people.py. הקובץ לא בגיט בכוונה.</div></div></section>';return}
+const F=W.facts, OK=window.IMG_OK||{}, YEAR=F.period_to.slice(0,4);
+const p=P.people.find(x=>x.key===(QS.get('p')||''))||P.people[0];
+const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'}, NETC={facebook:'#2b3bff',instagram:'#ff4fa3',tiktok:'#00b39b',youtube:'#c8ff2e'};
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const L=s=>'<span class="ltr">'+s+'</span>', N=v=>L(Math.round(v).toLocaleString('en-US'));
+const mf=v=>(v/1e6).toFixed(v>=1e8?0:1), M=v=>L(mf(v)+'<small>M</small>'), Mt=v=>L(v>=1e6?mf(v)+'M':Math.round(v/1e3)+'K');
+const long=d=>{const[,m,dd]=d.split('-');return +dd+' ב'+MONTHS[m-1]};
+const head=t=>{t=(t||'').replace(/[‎‏‪-‮⁦-⁩]/g,'').replace(/@\S+|[A-Z][a-z]+( [A-Z][a-z]+){1,2}\s*$|https?:\S+/g,'').split(/[:\-–|]\s| - /)[0].trim();return t.length>58?t.slice(0,t.lastIndexOf(' ',56))+'…':t};
+const first=(p.name||p.key).split(' ')[0];
+// כריכה: לפי מפתח התמונה של הפריט, או של אותו סיפור ברשת אחרת (findings.top_stories)
+const imgKey=it=>{const k=it.network+'_'+it.id;if(OK[k])return k;const s=F.stories.find(s=>s.date===it.date&&s.versions.some(v=>v.views===it.views));return s?(s.img||[]).find(x=>OK[x]):null};
+const ph=(it,cls='',st='')=>{const k=it&&imgKey(it);return `<div class="${cls}${k?'':' none'}" style="${st}${k?`;background-image:url(img/${k}.jpg)`:''}"></div>`};
+// אותו סיפור בכמה רשתות = סיפור אחד
+const groups=[];p.top.forEach(it=>{const g=groups.find(g=>g[0].date===it.date&&head(g[0].text).slice(0,20)===head(it.text).slice(0,20));g?g.push(it):groups.push([it])});
+const best=groups[0], bestTotal=best.reduce((s,x)=>s+x.views,0);
+const isStoryOfYear=F.stories[0].date===best[0].date&&F.stories[0].versions.some(v=>v.views===best[0].views);
+const shareOfKan=p.views/F.views*100;
+const ACC={
+  million:{t:'מועדון המיליון',s:`${L(p.over_1m)} פריטים שלך עברו מיליון צפיות`,p:`פריט שלך עובר מיליון ${L('×'+p.lift.million.toFixed(1))} יותר מפריט ממוצע של כאן.`},
+  reach:{t:'מגיע רחוק',s:'פריט טיפוסי שלך נצפה יותר מהרגיל',p:`פריט טיפוסי שלך נצפה ${L('×'+p.lift.reach.toFixed(1))} מפריט טיפוסי של כאן.`},
+  talk:{t:'מצית שיחה',s:'על הפריטים שלך מגיבים יותר',p:`על כל צפייה בפריט שלך מגיבים ${L('×'+p.lift.talk.toFixed(1))} יותר מהממוצע של כאן.`},
+  steady:{t:'תמיד בפיד',s:`${L(p.active_weeks)} שבועות עם פריט שלך`,p:'כמעט לא היה שבוע השנה בלי פריט שלך ברשתות.'},
+  night:{t:'משמרת לילה',s:`${L(p.night_share+'%')} מהפריטים שלך עלו אחרי 21:00`,p:`בכאן כולה זה ${L(P.base.night_pct+'%')}.`},
+}[p.accolade];
+const weeksTotal=Math.ceil((new Date(F.period_to)-new Date(F.period_from))/6048e5);
+const nets=Object.entries(p.views_by_net).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]), nmax=nets[0][1];
+const S=[
+ {bg:'var(--purple)',fg:'#fff1e0',h:`<div class="blob" style="width:90cqw;height:90cqw;background:var(--pink);inset:auto -40cqw -30cqw auto"></div>
+   <div class="deck">${groups.slice(0,3).reverse().map((g,i,a)=>ph(g[0],'',['right:8cqw;top:6cqw;transform:rotate(7deg)','right:31cqw;top:0;transform:rotate(-5deg)','right:54cqw;top:9cqw;transform:rotate(9deg)'][a.length-1-i])).join('')}</div>
+   <div class="in"><div class="name">${p.name||L('@'+p.key)}</div><div class="h" style="font-size:8cqw">השנה שלך ברשתות של כאן, ${L(YEAR)}</div></div>`},
+ {bg:'var(--lime)',fg:'#14110f',h:`<div class="in"><div class="k">${first}, השם שלך הופיע השנה על</div><div class="big">${N(p.items)}</div><div class="u">פריטים ברשתות של כאן</div>
+   <div class="p">היית בפיד ב-${L(p.active_weeks)} שבועות מתוך ${L(weeksTotal)}. החודש הכי עמוס שלך: ${MONTHS[+p.busiest_month-1]}.</div>
+   <div class="foot"><div class="weeks">${Array.from({length:weeksTotal},(_,i)=>`<i class="${i<p.active_weeks?'on':''}" style="animation-delay:${(.6+i*.02).toFixed(2)}s"></i>`).join('')}</div></div></div>`},
+ {bg:'var(--blue)',fg:'#fff',h:`<div class="blob" style="width:70cqw;height:70cqw;background:var(--purple);inset:-20cqw -25cqw auto auto"></div><div class="in"><div class="k">וכמה צפו בהם?</div><div class="big">${M(p.views)}</div><div class="u">צפיות</div>
+   <div class="p">אחת מכל ${L(Math.round(100/shareOfKan))} צפיות בכאן השנה הייתה בפריט שלך. מתוך ${L((F.views/1e9).toFixed(1))} מיליארד.</div></div>`},
+ {bg:'#14110f',fg:'#fff1e0',h:`<div class="in"><div class="k">הפריט שלך שהכי נצפה</div>
+   <div class="hero">${ph(best[0],'ph')}<div class="vers">${best.map(v=>`<div>${NETN[v.network]}<b>${Mt(v.views)}</b></div>`).join('')}</div></div>
+   ${isStoryOfYear?'<div class="stamp">זה גם הסיפור של השנה של כאן כולה</div>':''}
+   <div class="p">${head(best[0].text)}. ${long(best[0].date)}.</div></div>`},
+ {bg:'var(--orange)',fg:'#14110f',h:`<div class="in"><div class="k">ההצטיינות שלך השנה</div><div class="badge"><div><b>${ACC.t}</b><span>${ACC.s}</span></div></div>
+   <div class="p" style="margin-top:9cqw">${ACC.p}</div><div class="foot"><div class="src">ההצטיינות היא המדד שבו הכי חרגת מהממוצע של כאן. כל אחד ואחת מקבלים אחת.</div></div></div>`},
+ {bg:'var(--cream)',fg:'#14110f',h:`<div class="in"><div class="k">איפה צפו בך</div><div class="h">${NETN[nets[0][0]]}, ${L(Math.round(nets[0][1]/p.views*100)+'%')} מהצפיות</div>
+   <div class="nets">${nets.map(([n,v])=>`<div style="color:${NETC[n]}"><span style="color:#14110f">${NETN[n]}</span><i style="width:${(v/nmax*100).toFixed(1)}%"></i><span style="color:#14110f">${Mt(v)}</span></div>`).join('')}</div>
+   <div class="p">והפריט הראשון שלך השנה: ${head(p.first.text)}, ${long(p.first.date)}.</div></div>`},
+ {bg:'var(--pink)',fg:'#14110f',h:`<div class="blob" style="width:80cqw;height:80cqw;background:var(--orange);inset:-30cqw auto auto -30cqw"></div><div class="in"><div class="h" style="font-size:8.6cqw">${first}, תודה על השנה.</div>
+   <div class="card"><div class="t"><b>${p.name||'@'+p.key}<br>${L(YEAR)} ברשתות</b><svg viewBox="0 0 571.48 572.69"><path d="M.89,77.51v418.03c0,42.22,34.22,76.44,76.44,76.44h418.03c42.22,0,76.44-34.22,76.44-76.44V77.51c0-42.22-34.22-76.44-76.44-76.44H77.33C35.11,1.07.89,35.3.89,77.51ZM282.6,373.8l-34.17,34.17-87.28-87.27-34.17-34.17,34.17-34.17,87.28-87.27,34.17,34.17-87.28,87.27,87.28,87.27ZM377.36,450.54h-47.38V122.51h47.38v328.03Z"/></svg></div>
+    <div class="c">פריטים<b>${N(p.items)}</b></div><div class="c">צפיות<b>${Mt(p.views)}</b></div>
+    <div class="c">הכי נצפה<b>${Mt(bestTotal)}</b></div><div class="c">ההצטיינות<b style="font-size:5.6cqw">${ACC.t}</b></div></div>
+   <div class="src">פריטים שבכיתוב שלהם מופיע השם או ה-handle שלך, ${L('1.1–'+F.period_to.split('-').slice(1).reverse().map(Number).join('.'))} · צפיות שנצברו עד יום המשיכה · פריט עם שני כתבים נספר לשניהם · טיוטה פנימית</div></div>`},
+];
+const box=document.getElementById('screens');
+box.innerHTML=S.map(s=>`<section class="scr" style="--bg:${s.bg};--fg:${s.fg}">${s.h}</section>`).join('');
+document.getElementById('prog').innerHTML=S.map(()=>'<i></i>').join('');
+let cur=-1;
+function go(i){i=Math.max(0,Math.min(S.length-1,i));cur=i;[...box.children].forEach((e,j)=>e.classList.toggle('on',j===i));
+  [...document.getElementById('prog').children].forEach((e,j)=>e.classList.toggle('on',j<=i));document.getElementById('bug').style.color=S[i].fg}
+stage.addEventListener('click',e=>{const r=stage.getBoundingClientRect();go(cur+((e.clientX-r.left)/r.width>.72?-1:1))});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key===' ')go(cur+1);if(e.key==='ArrowRight')go(cur-1)});
+go(+(QS.get('c')||1)-1);
+})();
+</script>
+</body>
+</html>
