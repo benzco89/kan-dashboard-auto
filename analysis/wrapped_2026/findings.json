@@ -1,0 +1,1814 @@
+{
+ "period": {
+  "from": "2026-01-01",
+  "to": "2026-12-06",
+  "full_year": false,
+  "basis": "מצטבר לפריט ליום המשיכה (2026-12-06); X וסטוריז בערכי הגיליון"
+ },
+ "all_four": {
+  "networks": [
+   "facebook",
+   "instagram",
+   "tiktok",
+   "youtube"
+  ],
+  "first_date": "2026-01-01",
+  "last_date": "2026-12-06",
+  "items": 16320,
+  "views": 2696343713,
+  "likes": 49192475,
+  "comments": 4008945,
+  "items_per_day": 48.0,
+  "items_over_1m_views": 219,
+  "items_over_5m_views": 8,
+  "share_of_views_pct": {
+   "facebook": 48.4,
+   "instagram": 20.4,
+   "tiktok": 23.4,
+   "youtube": 7.9
+  },
+  "share_of_items_pct": {
+   "facebook": 38.1,
+   "instagram": 22.8,
+   "tiktok": 14.4,
+   "youtube": 24.8
+  },
+  "top_by_views": [
+   {
+    "network": "facebook",
+    "date": "2026-06-11",
+    "type": "Reel",
+    "views": 20442317,
+    "text": "החרדים חסמו כבישים בגוש דן - עימותים פרצו במספר מוקדים בין המפגינים לנהגים שנתקעו בפקקים @hadasgrinberg",
+    "permalink": "https://www.facebook.com/reel/1364589658946540/"
+   },
+   {
+    "network": "tiktok",
+    "date": "2026-01-04",
+    "type": "Video",
+    "views": 16378364,
+    "text": "תיעוד משיראז שבדרום-מערב איראן: צעיר איראני מבעיר שוטרים באמצעות מטף כיבוי, ולאחר מרדף נתפס בידי כוחות המשטר. בהמשך, פרסמה סוכנות הידיעות האיראנית תיעוד של הודאתו במעשה, כשהוא מחזיק באותו מטף שבו השתמש, כך לדברי הסוכנות,…",
+    "permalink": "https://www.tiktok.com/@kan_news/video/7591527347518508309"
+   },
+   {
+    "network": "tiktok",
+    "date": "2026-01-04",
+    "type": "Video",
+    "views": 13388840,
+    "text": "ילדה קטנה הוברחה דרך גדר ההפרדה - לוחמי מג\"ב עצרו חשוד במעשה @roysharon11",
+    "permalink": "https://www.tiktok.com/@kan_news/video/7591508545921764628"
+   },
+   {
+    "network": "tiktok",
+    "date": "2026-11-28",
+    "type": "Video",
+    "views": 10219475,
+    "text": "שלושה בני 20, שניים מהם חיילים בשירות סדיר בצה״ל, נעצרו - גבר פלסטיני נורה בכתפו ופונה לבית החולים. בתיעוד אחר נראים השלושה נכנסים בהליכה לכפר א-תוואני הסמוך לחברון, שם בוצע הירי @anastasia.stu7",
+    "permalink": "https://www.tiktok.com/@kan_news/video/7713276814914866450"
+   },
+   {
+    "network": "instagram",
+    "date": "2026-06-11",
+    "type": "Reel",
+    "views": 5668929,
+    "text": "החרדים חסמו כבישים בגוש דן - עימותים פרצו במספר מוקדים בין המפגינים לנהגים שנתקעו בפקקים @hadasgrinberg",
+    "permalink": "https://www.instagram.com/reel/DZc1KuIEaDv/"
+   },
+   {
+    "network": "tiktok",
+    "date": "2026-03-01",
+    "type": "Video",
+    "views": 5589076,
+    "text": "\"תודה אמריקה, עם ישראל חי\": איראנים ברחבי העולם חוגגים את סוף שלטון הטרור של חמינאי אחרי 36 שנה",
+    "permalink": "https://www.tiktok.com/@kan_news/video/7612196429330681108"
+   },
+   {
+    "network": "tiktok",
+    "date": "2026-05-25",
+    "type": "Video",
+    "views": 5466913,
+    "text": "בלתי נתפס: מטוס קל פגע במצנח רחיפה באלפים. הצונחת בת ה-44 הצליחה לפתוח את מצנח החירום ולנחות בבטחה (דב גיל-הר) 📸: שימוש לפי סעיף 27 א' לפי חוק זכויות יוצרים",
+    "permalink": "https://www.tiktok.com/@kan_news/video/7643712357356670229"
+   },
+   {
+    "network": "tiktok",
+    "date": "2026-02-11",
+    "type": "Video",
+    "views": 5355931,
+    "text": "אגרופים בשידור חי: חברי הפרלמנט בטורקיה ניסו למנוע בגופם את השבעת שר המשפטים החדש של ארדואן 👊 אקין גורלק, האיש שהוביל את הרדיפה נגד האופוזיציה, הגיע להישבע אמונים - ונתקל בחומה אנושית וקטטה המונית עומר שחר 📷סעיף 27א",
+    "permalink": "https://www.tiktok.com/@kan_news/video/7605617411156495634"
+   },
+   {
+    "network": "tiktok",
+    "date": "2026-08-10",
+    "type": "Video",
+    "views": 4269574,
+    "text": "המשטרה בצ'כיה מבקשת את עזרת הציבור בזיהוי האיש שניפץ את המראה (יחזקאל קורנברג) 📸: televize spolu",
+    "permalink": "https://www.tiktok.com/@kan_news/video/7672385617296149768"
+   },
+   {
+    "network": "facebook",
+    "date": "2026-01-04",
+    "type": "Reel",
+    "views": 3722983,
+    "text": "תיעוד משיראז שבדרום-מערב איראן: צעיר איראני מבעיר שוטרים באמצעות מטף כיבוי, ולאחר מרדף נתפס בידי כוחות המשטר. בהמשך, פרסמה סוכנות הידיעות האיראנית תיעוד של הודאתו במעשה, כשהוא מחזיק באותו מטף שבו השתמש, כך לדברי הסוכנות,…",
+    "permalink": "https://www.facebook.com/reel/916518494277075/"
+   }
+  ],
+  "top_by_comments": [
+   {
+    "network": "tiktok",
+    "date": "2026-03-02",
+    "type": "Video",
+    "comments": 24194,
+    "views": 2679124,
+    "text": "תמיר כהן איבד את אימו ברוריה כהן ואחיו יוסף כהן בפגיעת הטיל האיראני בבית שמש @haimgoldich",
+    "permalink": "https://www.tiktok.com/@kan_news/video/7612666647538584833"
+   },
+   {
+    "network": "tiktok",
+    "date": "2026-03-26",
+    "type": "Video",
+    "comments": 11806,
+    "views": 1368657,
+    "text": "״היינו אמורים לחכות שתחזור מהודו״: אחות של סמ״ר אורי גרינברג ז״ל נפרדת @haimgoldich",
+    "permalink": "https://www.tiktok.com/@kan_news/video/7621586443756113160"
+   },
+   {
+    "network": "tiktok",
+    "date": "2026-03-02",
+    "type": "Video",
+    "comments": 10597,
+    "views": 630959,
+    "text": "קורע לב: סבתא של יעקב, אסתר ושרה ביטון ז״ל, שנ@צחו אתמול בפגיעת הט*ל האיראני בבית שמש, מלווה אותם בדרכם האחרונה @nofar_moshe_ferdo",
+    "permalink": "https://www.tiktok.com/@kan_news/video/7612760724573539604"
+   },
+   {
+    "network": "facebook",
+    "date": "2026-05-14",
+    "type": "Reel",
+    "comments": 9158,
+    "views": 2536345,
+    "text": "מתנחלים חסמו סיור שקיימה תנועת \"שלום עכשיו\" לפעילים מרכזיים של מפלגת \"הדמוקרטים\" במעיין עין סמיה שביהודה ושומרון. ליאור עמיחי, מנכ\"ל \"שלום עכשיו\" הוכה ונחבל בפניו במהלך עימות עם המתנחלים Haim Goldich 📸: תנועת \"שלום עכשיו…",
+    "permalink": "https://www.facebook.com/reel/26670981942565107/"
+   },
+   {
+    "network": "tiktok",
+    "date": "2026-11-28",
+    "type": "Video",
+    "comments": 9061,
+    "views": 10219475,
+    "text": "שלושה בני 20, שניים מהם חיילים בשירות סדיר בצה״ל, נעצרו - גבר פלסטיני נורה בכתפו ופונה לבית החולים. בתיעוד אחר נראים השלושה נכנסים בהליכה לכפר א-תוואני הסמוך לחברון, שם בוצע הירי @anastasia.stu7",
+    "permalink": "https://www.tiktok.com/@kan_news/video/7713276814914866450"
+   }
+  ],
+  "busiest_days": [
+   {
+    "date": "2026-09-30",
+    "items": 96,
+    "views": 21549452,
+    "by_network": {
+     "facebook": 11185440,
+     "instagram": 5067674,
+     "tiktok": 3271167,
+     "youtube": 2025171
+    },
+    "top_items": [
+     {
+      "network": "facebook",
+      "date": "2026-09-30",
+      "type": "Reel",
+      "views": 1478729,
+      "text": "מדינה שלמה חיכתה לרגע הזה: נוסעי טיסת פליי דובאי סוף סוף בישראל Hadas Grinberg Itay Blumental",
+      "permalink": "https://www.facebook.com/reel/4772912536328525/"
+     },
+     {
+      "network": "facebook",
+      "date": "2026-09-30",
+      "type": "Reel",
+      "views": 1451477,
+      "text": "\"היו שני טייסים, אחד דקר את השני, והיו עוד שני טייסים 'ספייר'\": אלמוג איטלי, נוסע שהיה על טיסת פליי דובאי, משחזר את רגעי הבהלה מיד לאחר הנחיתה בסעודיה | הריאיון המלא - הערב ב-17:00 במשדר מיוחד",
+      "permalink": "https://www.facebook.com/reel/1435105585197792/"
+     },
+     {
+      "network": "facebook",
+      "date": "2026-09-30",
+      "type": "Photo",
+      "views": 1314639,
+      "text": "ינינה רוסינובה ז\"ל, אם לתינוק בן חודשיים, נרצחה ביום שישי האחרון בביתה בחיפה. עלי מסוודא, בעלה, נעצר בחשד לרצח המזעזע. לילי בן עמי, מקימת פורום מיכל סלה, כתבה בפוסט בפייסבוק: \"אנה, אימה של ינינה ז\"ל, פנתה אליי וסיפרה לי …",
+      "permalink": "https://www.facebook.com/1240372834788281/posts/1537543721737856"
+     }
+    ]
+   },
+   {
+    "date": "2026-02-28",
+    "items": 85,
+    "views": 18706287,
+    "by_network": {
+     "facebook": 7220975,
+     "instagram": 2688173,
+     "tiktok": 7823506,
+     "youtube": 973633
+    },
+    "top_items": [
+     {
+      "network": "tiktok",
+      "date": "2026-02-28",
+      "type": "Video",
+      "views": 2344995,
+      "text": "מבצע \"שאגת הארי\": מטוס קרב בשמי בירת איראן",
+      "permalink": "https://www.tiktok.com/@kan_news/video/7611814493802286356"
+     },
+     {
+      "network": "tiktok",
+      "date": "2026-02-28",
+      "type": "Video",
+      "views": 1235331,
+      "text": "נתניהו בהתייחסות ראשונה לתק*פה באיראן: \"פועלים יחד עם ארה\"ב, המבצע יימשך ככל הדרוש\"",
+      "permalink": "https://www.tiktok.com/@kan_news/video/7611837310702750994"
+     },
+     {
+      "network": "tiktok",
+      "date": "2026-02-28",
+      "type": "Video",
+      "views": 996314,
+      "text": "קריאות \"תודה לנתניהו\" במגפון באיזור מרכזי בעיר ברלין - הגולים האיראניים בהכרת תודה פומבית בעקבות התקיפה הישראלית באיראן דב גיל-הר",
+      "permalink": "https://www.tiktok.com/@kan_news/video/7611906505813626129"
+     }
+    ]
+   },
+   {
+    "date": "2026-03-02",
+    "items": 83,
+    "views": 24246935,
+    "by_network": {
+     "facebook": 12022700,
+     "instagram": 4067611,
+     "tiktok": 6827747,
+     "youtube": 1328877
+    },
+    "top_items": [
+     {
+      "network": "tiktok",
+      "date": "2026-03-02",
+      "type": "Video",
+      "views": 2679124,
+      "text": "תמיר כהן איבד את אימו ברוריה כהן ואחיו יוסף כהן בפגיעת הטיל האיראני בבית שמש @haimgoldich",
+      "permalink": "https://www.tiktok.com/@kan_news/video/7612666647538584833"
+     },
+     {
+      "network": "facebook",
+      "date": "2026-03-02",
+      "type": "Reel",
+      "views": 1176754,
+      "text": "\"איך נפרדים ממך אמא?\": תמיר כהן איבד את אימו ברוריה כהן ואחיו יוסי כהן, שנרצחו שניהם מפגיעת טיל בזמן שהיו במקלט בבית שמש Haim Goldich",
+      "permalink": "https://www.facebook.com/reel/1551531602608673/"
+     },
+     {
+      "network": "facebook",
+      "date": "2026-03-02",
+      "type": "Photo",
+      "views": 1124064,
+      "text": "המלחמה תימשך עד פסח? בכיר ישראלי: נערכים להתארכות המלחמה עד החג | https://bit.ly/4aNN5Ms @suleimanmas",
+      "permalink": "https://www.facebook.com/1240372834788281/posts/1349666600525570"
+     }
+    ]
+   }
+  ],
+  "biggest_publish_days": [
+   {
+    "date": "2026-01-04",
+    "items": 55,
+    "views": 41795159,
+    "by_network": {
+     "facebook": 7774171,
+     "instagram": 1625560,
+     "tiktok": 31658271,
+     "youtube": 737157
+    },
+    "top_items": [
+     {
+      "network": "tiktok",
+      "date": "2026-01-04",
+      "type": "Video",
+      "views": 16378364,
+      "text": "תיעוד משיראז שבדרום-מערב איראן: צעיר איראני מבעיר שוטרים באמצעות מטף כיבוי, ולאחר מרדף נתפס בידי כוחות המשטר. בהמשך, פרסמה סוכנות הידיעות האיראנית תיעוד של הודאתו במעשה, כשהוא מחזיק באותו מטף שבו השתמש, כך לדברי הסוכנות,…",
+      "permalink": "https://www.tiktok.com/@kan_news/video/7591527347518508309"
+     },
+     {
+      "network": "tiktok",
+      "date": "2026-01-04",
+      "type": "Video",
+      "views": 13388840,
+      "text": "ילדה קטנה הוברחה דרך גדר ההפרדה - לוחמי מג\"ב עצרו חשוד במעשה @roysharon11",
+      "permalink": "https://www.tiktok.com/@kan_news/video/7591508545921764628"
+     },
+     {
+      "network": "facebook",
+      "date": "2026-01-04",
+      "type": "Reel",
+      "views": 3722983,
+      "text": "תיעוד משיראז שבדרום-מערב איראן: צעיר איראני מבעיר שוטרים באמצעות מטף כיבוי, ולאחר מרדף נתפס בידי כוחות המשטר. בהמשך, פרסמה סוכנות הידיעות האיראנית תיעוד של הודאתו במעשה, כשהוא מחזיק באותו מטף שבו השתמש, כך לדברי הסוכנות,…",
+      "permalink": "https://www.facebook.com/reel/916518494277075/"
+     }
+    ]
+   },
+   {
+    "date": "2026-06-11",
+    "items": 63,
+    "views": 40161641,
+    "by_network": {
+     "facebook": 27837985,
+     "instagram": 7892582,
+     "tiktok": 2832621,
+     "youtube": 1598453
+    },
+    "top_items": [
+     {
+      "network": "facebook",
+      "date": "2026-06-11",
+      "type": "Reel",
+      "views": 20442317,
+      "text": "החרדים חסמו כבישים בגוש דן - עימותים פרצו במספר מוקדים בין המפגינים לנהגים שנתקעו בפקקים @hadasgrinberg",
+      "permalink": "https://www.facebook.com/reel/1364589658946540/"
+     },
+     {
+      "network": "instagram",
+      "date": "2026-06-11",
+      "type": "Reel",
+      "views": 5668929,
+      "text": "החרדים חסמו כבישים בגוש דן - עימותים פרצו במספר מוקדים בין המפגינים לנהגים שנתקעו בפקקים @hadasgrinberg",
+      "permalink": "https://www.instagram.com/reel/DZc1KuIEaDv/"
+     },
+     {
+      "network": "facebook",
+      "date": "2026-06-11",
+      "type": "Reel",
+      "views": 1024762,
+      "text": "באמצע המלחמה, המשטרה מקבלת דיווח של תושב מרכז הארץ שחושד ששני שב\"חים פרצו לאחד המחסנים בבניין המגורים שלו - אבל כשהשוטרים מגיעים לזירה הם נדהמים לגלות תמונה אחרת לגמרי | הכתבה המלאה - השבוע בחדשות השבת שלי טפיירו",
+      "permalink": "https://www.facebook.com/reel/966763729503813/"
+     }
+    ]
+   },
+   {
+    "date": "2026-03-02",
+    "items": 83,
+    "views": 24246935,
+    "by_network": {
+     "facebook": 12022700,
+     "instagram": 4067611,
+     "tiktok": 6827747,
+     "youtube": 1328877
+    },
+    "top_items": [
+     {
+      "network": "tiktok",
+      "date": "2026-03-02",
+      "type": "Video",
+      "views": 2679124,
+      "text": "תמיר כהן איבד את אימו ברוריה כהן ואחיו יוסף כהן בפגיעת הטיל האיראני בבית שמש @haimgoldich",
+      "permalink": "https://www.tiktok.com/@kan_news/video/7612666647538584833"
+     },
+     {
+      "network": "facebook",
+      "date": "2026-03-02",
+      "type": "Reel",
+      "views": 1176754,
+      "text": "\"איך נפרדים ממך אמא?\": תמיר כהן איבד את אימו ברוריה כהן ואחיו יוסי כהן, שנרצחו שניהם מפגיעת טיל בזמן שהיו במקלט בבית שמש Haim Goldich",
+      "permalink": "https://www.facebook.com/reel/1551531602608673/"
+     },
+     {
+      "network": "facebook",
+      "date": "2026-03-02",
+      "type": "Photo",
+      "views": 1124064,
+      "text": "המלחמה תימשך עד פסח? בכיר ישראלי: נערכים להתארכות המלחמה עד החג | https://bit.ly/4aNN5Ms @suleimanmas",
+      "permalink": "https://www.facebook.com/1240372834788281/posts/1349666600525570"
+     }
+    ]
+   },
+   {
+    "date": "2026-03-09",
+    "items": 67,
+    "views": 21745627,
+    "by_network": {
+     "facebook": 9803740,
+     "instagram": 3643600,
+     "tiktok": 6505222,
+     "youtube": 1793065
+    },
+    "top_items": [
+     {
+      "network": "tiktok",
+      "date": "2026-03-09",
+      "type": "Video",
+      "views": 3539564,
+      "text": "תיעוד מרמלה: למרות שלא נשמעה Xזעקה, משפחה החליטה לקום לממ\"ד כי התקבלו התרעות ביישובים סמוכים - תוך שניות הבית נפ_גע מהדף והחלונות התנפצ! מעל ראשם של הילדים (נוב ראובני)",
+      "permalink": "https://www.tiktok.com/@kan_news/video/7615336059215367444"
+     },
+     {
+      "network": "facebook",
+      "date": "2026-03-09",
+      "type": "Photo",
+      "views": 1216338,
+      "text": "\"לא בשבילכם\": שכני נתניהו סורבו להיכנס למרחב המוגן של המאבטחים - שנמצא מחוץ לבית רה\"מ | https://bit.ly/3PqVahy אורלי אלקלעי 📸: שאול גולן",
+      "permalink": "https://www.facebook.com/1240372834788281/posts/1355037863321777"
+     },
+     {
+      "network": "instagram",
+      "date": "2026-03-09",
+      "type": "Reel",
+      "views": 1132838,
+      "text": "תיעוד מרמלה: למרות שלא נשמעה אזעקה, משפחה החליטה לקום לממ\"ד כי התקבלו התרעות ביישובים סמוכים - תוך שניות הבית נפגע מהדף והחלונות התנפצו מעל ראשם של הילדים @nov_reuveny",
+      "permalink": "https://www.instagram.com/reel/DVrMWqNgcxi/"
+     }
+    ]
+   },
+   {
+    "date": "2026-03-03",
+    "items": 68,
+    "views": 21631172,
+    "by_network": {
+     "facebook": 10292146,
+     "instagram": 2927152,
+     "tiktok": 7647897,
+     "youtube": 763977
+    },
+    "top_items": [
+     {
+      "network": "tiktok",
+      "date": "2026-03-03",
+      "type": "Video",
+      "views": 2876272,
+      "text": "נס: בזמן שהכול סביבה מתנפץ - שושנה בת ה-96 שרדה את ההדף העוצמתי של הטיל האיראני 🙏 @itsikzuarets",
+      "permalink": "https://www.tiktok.com/@kan_news/video/7613115360740379920"
+     },
+     {
+      "network": "tiktok",
+      "date": "2026-03-03",
+      "type": "Video",
+      "views": 2553914,
+      "text": "בזירת נפילת הטיל ברמת גן: גבר ניסה לחסום את רכבו של יאיר גולן והתעמת עם סגן ראש העיר רועי ברזילי. בין השאר, הוא קרא לעבר גולן: ״ב-7 באוקטובר היית עם חיוך מאוזן לאוזן, עם מדים מגוהצים״ @roiyanovsky",
+      "permalink": "https://www.tiktok.com/@kan_news/video/7613063925331954965"
+     },
+     {
+      "network": "facebook",
+      "date": "2026-03-03",
+      "type": "Photo",
+      "views": 1518669,
+      "text": "סמדר, אלמנתו של אורן כ\"ץ שנרצח שלשום בפגיעת הטיל האיראני בבית שמש, אמרה: \"אורן היה מלאך. הוא היה איש של נתינה אינסופית. בן אדם שקודם כל ראה את האחר ורק אז את עצמו\". לדבריה, הוא היה \"בעל למופת\", ש\"תמיד דואג שיהיה אוכל בבי…",
+      "permalink": "https://www.facebook.com/1240372834788281/posts/1350185890473641"
+     }
+    ]
+   }
+  ],
+  "quietest_day": {
+   "date": "2026-09-21",
+   "items": 14
+  },
+  "biggest_weeks": [
+   {
+    "week_starting_sunday": "2026-03-01",
+    "items": 408,
+    "views": 111985635
+   },
+   {
+    "week_starting_sunday": "2026-03-08",
+    "items": 364,
+    "views": 94539609
+   },
+   {
+    "week_starting_sunday": "2026-01-04",
+    "items": 292,
+    "views": 80633002
+   }
+  ],
+  "months": [
+   {
+    "month": "2026-01",
+    "items": 1415,
+    "views": 271419371,
+    "views_per_item": 191816
+   },
+   {
+    "month": "2026-02",
+    "items": 1456,
+    "views": 272579307,
+    "views_per_item": 187211
+   },
+   {
+    "month": "2026-03",
+    "items": 1670,
+    "views": 387263669,
+    "views_per_item": 231894
+   },
+   {
+    "month": "2026-04",
+    "items": 1464,
+    "views": 276205394,
+    "views_per_item": 188665
+   },
+   {
+    "month": "2026-05",
+    "items": 1562,
+    "views": 269518518,
+    "views_per_item": 172547
+   },
+   {
+    "month": "2026-06",
+    "items": 1356,
+    "views": 234767536,
+    "views_per_item": 173132
+   },
+   {
+    "month": "2026-07",
+    "items": 1431,
+    "views": 189466890,
+    "views_per_item": 132402
+   },
+   {
+    "month": "2026-08",
+    "items": 1562,
+    "views": 224181452,
+    "views_per_item": 143522
+   },
+   {
+    "month": "2026-09",
+    "items": 1294,
+    "views": 181313741,
+    "views_per_item": 140119
+   },
+   {
+    "month": "2026-10",
+    "items": 1460,
+    "views": 196605387,
+    "views_per_item": 134661
+   },
+   {
+    "month": "2026-11",
+    "items": 1400,
+    "views": 166945203,
+    "views_per_item": 119247
+   },
+   {
+    "month": "2026-12",
+    "items": 250,
+    "views": 26077245,
+    "views_per_item": 104309
+   }
+  ],
+  "biggest_month_by_views": "2026-03",
+  "biggest_month_by_views_per_item": "2026-03",
+  "busiest_month_by_items": "2026-03",
+  "last_month_is_partial": "2026-12",
+  "items_per_weekday": {
+   "שני": 51.2,
+   "שלישי": 52.2,
+   "רביעי": 57.9,
+   "חמישי": 52.0,
+   "שישי": 36.6,
+   "שבת": 36.5,
+   "ראשון": 49.9
+  }
+ },
+ "networks": {
+  "facebook": {
+   "items": 6210,
+   "views": 1304320611,
+   "median_views": 129103,
+   "mean_views": 210035,
+   "likes": 11015002,
+   "comments": 2400261,
+   "first_date": "2026-01-01",
+   "last_date": "2026-12-06",
+   "days_with_items": 340,
+   "items_per_day": 18.3,
+   "items_over_1m_views": 124,
+   "top1_share_of_views_pct": 1.6,
+   "top10_share_of_views_pct": 3.4,
+   "busiest_day": {
+    "date": "2026-09-30",
+    "items": 33
+   },
+   "biggest_publish_day": {
+    "date": "2026-06-11",
+    "views": 27837985,
+    "items": 28
+   },
+   "biggest_week": {
+    "week_starting_sunday": "2026-03-01",
+    "views": 56693592,
+    "items": 147
+   },
+   "peak_publish_hour": {
+    "hour": "10:00",
+    "items": 560
+   },
+   "months": [
+    {
+     "month": "2026-01",
+     "items": 490,
+     "views": 118793655,
+     "views_per_item": 242436
+    },
+    {
+     "month": "2026-02",
+     "items": 545,
+     "views": 132098608,
+     "views_per_item": 242383
+    },
+    {
+     "month": "2026-03",
+     "items": 626,
+     "views": 199948592,
+     "views_per_item": 319407
+    },
+    {
+     "month": "2026-04",
+     "items": 591,
+     "views": 144000185,
+     "views_per_item": 243655
+    },
+    {
+     "month": "2026-05",
+     "items": 603,
+     "views": 137841463,
+     "views_per_item": 228593
+    },
+    {
+     "month": "2026-06",
+     "items": 536,
+     "views": 132231791,
+     "views_per_item": 246701
+    },
+    {
+     "month": "2026-07",
+     "items": 555,
+     "views": 93828505,
+     "views_per_item": 169060
+    },
+    {
+     "month": "2026-08",
+     "items": 597,
+     "views": 110782217,
+     "views_per_item": 185565
+    },
+    {
+     "month": "2026-09",
+     "items": 473,
+     "views": 78390147,
+     "views_per_item": 165730
+    },
+    {
+     "month": "2026-10",
+     "items": 565,
+     "views": 82977646,
+     "views_per_item": 146863
+    },
+    {
+     "month": "2026-11",
+     "items": 532,
+     "views": 62017076,
+     "views_per_item": 116573
+    },
+    {
+     "month": "2026-12",
+     "items": 97,
+     "views": 11410726,
+     "views_per_item": 117636
+    }
+   ],
+   "types": [
+    {
+     "type": "Photo",
+     "items": 2878,
+     "views": 739578187,
+     "share_of_items_pct": 46.3,
+     "share_of_views_pct": 56.7
+    },
+    {
+     "type": "Reel",
+     "items": 3329,
+     "views": 564442113,
+     "share_of_items_pct": 53.6,
+     "share_of_views_pct": 43.3
+    },
+    {
+     "type": "Status",
+     "items": 3,
+     "views": 300311,
+     "share_of_items_pct": 0.0,
+     "share_of_views_pct": 0.0
+    }
+   ],
+   "top_by_views": [
+    {
+     "network": "facebook",
+     "date": "2026-06-11",
+     "type": "Reel",
+     "views": 20442317,
+     "text": "החרדים חסמו כבישים בגוש דן - עימותים פרצו במספר מוקדים בין המפגינים לנהגים שנתקעו בפקקים @hadasgrinberg",
+     "permalink": "https://www.facebook.com/reel/1364589658946540/"
+    },
+    {
+     "network": "facebook",
+     "date": "2026-01-04",
+     "type": "Reel",
+     "views": 3722983,
+     "text": "תיעוד משיראז שבדרום-מערב איראן: צעיר איראני מבעיר שוטרים באמצעות מטף כיבוי, ולאחר מרדף נתפס בידי כוחות המשטר. בהמשך, פרסמה סוכנות הידיעות האיראנית תיעוד של הודאתו במעשה, כשהוא מחזיק באותו מטף שבו השתמש, כך לדברי הסוכנות,…",
+     "permalink": "https://www.facebook.com/reel/916518494277075/"
+    },
+    {
+     "network": "facebook",
+     "date": "2026-03-11",
+     "type": "Reel",
+     "views": 3469919,
+     "text": "אנטישמיות באמריקה: ליאור הותקף במסעדה בקליפורניה עם חברו רק בגלל שדיברו בעברית - \"אלו היו מכות אכזריות מאוד, החבר שלי איבד את ההכרה מהאגרוף הראשון. אנשים שהיו בסביבה לא עזרו. זה עצוב\" יפעת גליקTamar Almog Levy",
+     "permalink": "https://www.facebook.com/reel/911804455082463/"
+    },
+    {
+     "network": "facebook",
+     "date": "2026-04-26",
+     "type": "Reel",
+     "views": 2673876,
+     "text": "תיעוד באישור הצנזורה: רחפן נפץ של חיזבאללה פוגע מטרים ספורים מכוחות צה\"ל ומסוק החילוץ אחרי התקרית בה נפל סמל עידן פוקס ז\"ל (רובי המרשלג, Itay Blumental, כרמלה מנשה)",
+     "permalink": "https://www.facebook.com/reel/1294701139296131/"
+    },
+    {
+     "network": "facebook",
+     "date": "2026-01-26",
+     "type": "Reel",
+     "views": 2635825,
+     "text": "לוחמי הפלוגה שחילצו את גווילי כשהם מתבשרים שזוהה Roy Sharon",
+     "permalink": "https://www.facebook.com/reel/1606360084133588/"
+    }
+   ],
+   "top_by_comments": [
+    {
+     "network": "facebook",
+     "date": "2026-05-14",
+     "type": "Reel",
+     "comments": 9158,
+     "views": 2536345,
+     "text": "מתנחלים חסמו סיור שקיימה תנועת \"שלום עכשיו\" לפעילים מרכזיים של מפלגת \"הדמוקרטים\" במעיין עין סמיה שביהודה ושומרון. ליאור עמיחי, מנכ\"ל \"שלום עכשיו\" הוכה ונחבל בפניו במהלך עימות עם המתנחלים Haim Goldich 📸: תנועת \"שלום עכשיו…",
+     "permalink": "https://www.facebook.com/reel/26670981942565107/"
+    },
+    {
+     "network": "facebook",
+     "date": "2026-03-13",
+     "type": "Photo",
+     "comments": 7665,
+     "views": 810196,
+     "text": "הנשיא הרצוג: ״ציפיתי שנתניהו יגנה את דברי טראמפ על החנינה - זו פגיעה בוטה בריבונות של המדינה״ (חן ביאר) 📸: פלאש90",
+     "permalink": "https://www.facebook.com/1240372834788281/posts/1357850893040474"
+    },
+    {
+     "network": "facebook",
+     "date": "2026-03-18",
+     "type": "Reel",
+     "comments": 7446,
+     "views": 1222191,
+     "text": "\"אני בהלם, הילדים מפוחדים\": עדות מזירת נפילה ברמת גן Hadas Grinberg",
+     "permalink": "https://www.facebook.com/reel/1182874123759348/"
+    }
+   ],
+   "top_by_likes": [
+    {
+     "network": "facebook",
+     "date": "2026-06-11",
+     "type": "Reel",
+     "likes": 68396,
+     "views": 20442317,
+     "text": "החרדים חסמו כבישים בגוש דן - עימותים פרצו במספר מוקדים בין המפגינים לנהגים שנתקעו בפקקים @hadasgrinberg",
+     "permalink": "https://www.facebook.com/reel/1364589658946540/"
+    },
+    {
+     "network": "facebook",
+     "date": "2026-07-29",
+     "type": "Reel",
+     "likes": 52860,
+     "views": 882050,
+     "text": "נתניהו לא חושש מממדאני, שרמז שידאג למעצרו כשיגיע לעצרת האו\"ם בניו יורק (איתמר מרגלית) צילום: פוקס ניוז",
+     "permalink": "https://www.facebook.com/reel/1420961086509722/"
+    },
+    {
+     "network": "facebook",
+     "date": "2026-09-12",
+     "type": "Reel",
+     "likes": 38794,
+     "views": 850433,
+     "text": "חזרה ובגדול: סלין דיון לא יכולה לעצור את הדמעות💙 הזמרת הקנדית לא הופיעה הופעה מלאה מאז שנת 2020 בעקבות מאבק בהפרעה הנוירולוגית הנדירה \"תסמונת האדם הנוקשה\" (Stiff Person Syndrome), שאילצה אותה לבטל את סיבובי ההופעות שלה. …",
+     "permalink": "https://www.facebook.com/reel/1065813686365884/"
+    }
+   ],
+   "shares": 631224,
+   "top_by_shares": [
+    {
+     "network": "facebook",
+     "date": "2026-01-14",
+     "type": "Reel",
+     "shares": 4522,
+     "views": 2063679,
+     "text": "\"מגיעה לו קבורה צבאית\" - הלומי קרב וחבריו של החייל ג'וש בון, ששם קץ לחייו אחרי מעל 700 ימי מילואים, חסמו היום את צומת ביהמ\"ש עליון בירושלים בדרישה לקבורה צבאית והכרה בג'וש כחלל צה\"ל",
+     "permalink": "https://www.facebook.com/reel/926913543197730/"
+    },
+    {
+     "network": "facebook",
+     "date": "2026-07-29",
+     "type": "Reel",
+     "shares": 3079,
+     "views": 882050,
+     "text": "נתניהו לא חושש מממדאני, שרמז שידאג למעצרו כשיגיע לעצרת האו\"ם בניו יורק (איתמר מרגלית) צילום: פוקס ניוז",
+     "permalink": "https://www.facebook.com/reel/1420961086509722/"
+    },
+    {
+     "network": "facebook",
+     "date": "2026-06-11",
+     "type": "Reel",
+     "shares": 2975,
+     "views": 20442317,
+     "text": "החרדים חסמו כבישים בגוש דן - עימותים פרצו במספר מוקדים בין המפגינים לנהגים שנתקעו בפקקים @hadasgrinberg",
+     "permalink": "https://www.facebook.com/reel/1364589658946540/"
+    }
+   ],
+   "watch_hours": 2588679
+  },
+  "instagram": {
+   "items": 3722,
+   "views": 549061398,
+   "median_views": 104384,
+   "mean_views": 147517,
+   "likes": 10225413,
+   "comments": 735509,
+   "first_date": "2026-01-01",
+   "last_date": "2026-12-06",
+   "days_with_items": 340,
+   "items_per_day": 10.9,
+   "items_over_1m_views": 10,
+   "top1_share_of_views_pct": 1.0,
+   "top10_share_of_views_pct": 3.0,
+   "busiest_day": {
+    "date": "2026-02-28",
+    "items": 30
+   },
+   "biggest_publish_day": {
+    "date": "2026-06-11",
+    "views": 7892582,
+    "items": 15
+   },
+   "biggest_week": {
+    "week_starting_sunday": "2026-09-27",
+    "views": 19130037,
+    "items": 96
+   },
+   "peak_publish_hour": {
+    "hour": "16:00",
+    "items": 299
+   },
+   "months": [
+    {
+     "month": "2026-01",
+     "items": 302,
+     "views": 38986265,
+     "views_per_item": 129094
+    },
+    {
+     "month": "2026-02",
+     "items": 318,
+     "views": 44227441,
+     "views_per_item": 139080
+    },
+    {
+     "month": "2026-03",
+     "items": 429,
+     "views": 67622304,
+     "views_per_item": 157628
+    },
+    {
+     "month": "2026-04",
+     "items": 363,
+     "views": 54831507,
+     "views_per_item": 151051
+    },
+    {
+     "month": "2026-05",
+     "items": 355,
+     "views": 46677397,
+     "views_per_item": 131486
+    },
+    {
+     "month": "2026-06",
+     "items": 328,
+     "views": 51448940,
+     "views_per_item": 156857
+    },
+    {
+     "month": "2026-07",
+     "items": 314,
+     "views": 44254169,
+     "views_per_item": 140937
+    },
+    {
+     "month": "2026-08",
+     "items": 324,
+     "views": 44127292,
+     "views_per_item": 136195
+    },
+    {
+     "month": "2026-09",
+     "items": 288,
+     "views": 44881011,
+     "views_per_item": 155837
+    },
+    {
+     "month": "2026-10",
+     "items": 358,
+     "views": 58174764,
+     "views_per_item": 162499
+    },
+    {
+     "month": "2026-11",
+     "items": 294,
+     "views": 45871292,
+     "views_per_item": 156025
+    },
+    {
+     "month": "2026-12",
+     "items": 49,
+     "views": 7959016,
+     "views_per_item": 162429
+    }
+   ],
+   "types": [
+    {
+     "type": "Reel",
+     "items": 1578,
+     "views": 248714848,
+     "share_of_items_pct": 42.4,
+     "share_of_views_pct": 45.3
+    },
+    {
+     "type": "Photo",
+     "items": 1698,
+     "views": 224688602,
+     "share_of_items_pct": 45.6,
+     "share_of_views_pct": 40.9
+    },
+    {
+     "type": "Carousel",
+     "items": 446,
+     "views": 75657948,
+     "share_of_items_pct": 12.0,
+     "share_of_views_pct": 13.8
+    }
+   ],
+   "top_by_views": [
+    {
+     "network": "instagram",
+     "date": "2026-06-11",
+     "type": "Reel",
+     "views": 5668929,
+     "text": "החרדים חסמו כבישים בגוש דן - עימותים פרצו במספר מוקדים בין המפגינים לנהגים שנתקעו בפקקים @hadasgrinberg",
+     "permalink": "https://www.instagram.com/reel/DZc1KuIEaDv/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-01-21",
+     "type": "Photo",
+     "views": 1499294,
+     "text": "סוף טוב: אזרח זיהה את אשגרה מנגיסטו ברכבת לאחר שראה את תמונתו בפרסומים בתקשורת, צילם אותו - ושלח למשטרה. הזיהוי של האזרח הוביל לאיתורו של אשגרה, אחיו של שורד השבי אברה מנגיסטו, שהוגדר נעדר @itsik_z",
+     "permalink": "https://www.instagram.com/p/DTxULdiEZ59/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-04-24",
+     "type": "Reel",
+     "views": 1319132,
+     "text": "\"שיזכרו את החיוך שלו, כולם אהבו אותו״: תמיר זילבר, מנהל הסניף, עבד עם ימנו (בנימין) ז''ל שנים ארוכות. בשיחה הוא משתף גם על ליל האירוע, בו הוא שהתקשר לאמבולנס וחיכה לצידו @yaeli_cie 📸: צילומי מסך מהרשתות החברתיות",
+     "permalink": "https://www.instagram.com/reel/DXgm4fNgEj5/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-06-01",
+     "type": "Reel",
+     "views": 1256333,
+     "text": "עדכון מהשטח: המפגינים פרצו גם לשטח הרכבת, ותנועת הרכבות הופסקה זמנית צמתים בירושלים, צפת נתיבות ומחלף גנות סמוך לבני ברק נחסמו היום על ידי מפגינים חרדים נגד גיוס בני ישיבות בגשר המיתרים בבירה, חייל שנקלע להפגנת חרדים, המ…",
+     "permalink": "https://www.instagram.com/reel/DZDEHbyjNg0/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-07-08",
+     "type": "Carousel",
+     "views": 1153483,
+     "text": "\"פה זאת מדינה יהודית, פה מדברים אך ורק בעברית, ערבית זה רק בבית\": עובדים ערבים הונחו שלא לשוחח ביניהם בערבית בסניף של \"קסטרו\" בעפולה👇 מנהלת סניף \"קסטרו\" בעפולה דרשה מעובדי הסניף הערבים שלא לדבר בערבית בחנות. היא שלחה את …",
+     "permalink": "https://www.instagram.com/p/DahdC-1DnNP/"
+    }
+   ],
+   "top_by_comments": [
+    {
+     "network": "instagram",
+     "date": "2026-07-08",
+     "type": "Carousel",
+     "comments": 4181,
+     "views": 1153483,
+     "text": "\"פה זאת מדינה יהודית, פה מדברים אך ורק בעברית, ערבית זה רק בבית\": עובדים ערבים הונחו שלא לשוחח ביניהם בערבית בסניף של \"קסטרו\" בעפולה👇 מנהלת סניף \"קסטרו\" בעפולה דרשה מעובדי הסניף הערבים שלא לדבר בערבית בחנות. היא שלחה את …",
+     "permalink": "https://www.instagram.com/p/DahdC-1DnNP/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-10-01",
+     "type": "Reel",
+     "comments": 3938,
+     "views": 917582,
+     "text": "\"כל כלב ביג'י יומו, והכלב זה אתה \": עימות סוער בין טיבי וג'בארין לבן גביר וגוטליב, בתום הדיון על פסילת אבו-שחאדה ממפלגת בל\"ד @dikla_aharon",
+     "permalink": "https://www.instagram.com/reel/Dd8zAlDmQof/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-03-31",
+     "type": "Reel",
+     "comments": 3618,
+     "views": 904647,
+     "text": "שובר לב: אימו של סרן נועם מדמוני ז\"ל נפרדת מבנה 💔",
+     "permalink": "https://www.instagram.com/reel/DWjU1LclHxF/"
+    }
+   ],
+   "top_by_likes": [
+    {
+     "network": "instagram",
+     "date": "2026-05-24",
+     "type": "Reel",
+     "likes": 54972,
+     "views": 1044728,
+     "text": "סולימאן בן ה-108 מגלה מה הסוד לחיים ארוכים ולזוגיות מאושרת - ולא שוכח לברך @maya_rachlin 📺 מתוך כאן בשש",
+     "permalink": "https://www.instagram.com/reel/DYu3GQJmedW/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-04-24",
+     "type": "Reel",
+     "likes": 46744,
+     "views": 1319132,
+     "text": "\"שיזכרו את החיוך שלו, כולם אהבו אותו״: תמיר זילבר, מנהל הסניף, עבד עם ימנו (בנימין) ז''ל שנים ארוכות. בשיחה הוא משתף גם על ליל האירוע, בו הוא שהתקשר לאמבולנס וחיכה לצידו @yaeli_cie 📸: צילומי מסך מהרשתות החברתיות",
+     "permalink": "https://www.instagram.com/reel/DXgm4fNgEj5/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-09-30",
+     "type": "Reel",
+     "likes": 45326,
+     "views": 993508,
+     "text": "אסף רג'ואן, ממנטרלי הטייס הדוקר בטיסת פליי דובאי, משחזר: \"נטרלנו את המחבל מהר מאוד, בזמן שהטייס השני חרחר. אנחנו לא גיבורים. חששנו שננחת במדינה עוינת\" @ofirhalperin",
+     "permalink": "https://www.instagram.com/reel/Dd69vrriCxX/"
+    }
+   ],
+   "shares": 1974690,
+   "top_by_shares": [
+    {
+     "network": "instagram",
+     "date": "2026-08-20",
+     "type": "Reel",
+     "shares": 39617,
+     "views": 830611,
+     "text": "ההשוואה ששלחה את אייל שני למחשבות - והשלווה החדשה שמצא בצל עצי הפרי במושב | מחר בחדשות שישי Yuval Agassi",
+     "permalink": "https://www.instagram.com/reel/DcQ4DQWjh1h/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-04-15",
+     "type": "Reel",
+     "shares": 37831,
+     "views": 728812,
+     "text": "האזנות המשטרה נחשפות: איך סבתא לחמישה מאילת הפכה לסוחרת סמים? @itsik_z",
+     "permalink": "https://www.instagram.com/reel/DXKlA3yj3r6/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-03-23",
+     "type": "Reel",
+     "shares": 25567,
+     "views": 451757,
+     "text": "\"חשבתי שמי שמאמין לא מפחד, עכשיו אני מבין שחובה להיכנס לממ\"ד\": נקש, שביתו בראשל\"צ נפגע מטיל, מספר על רגעי הפחד @yaeli_cie",
+     "permalink": "https://www.instagram.com/reel/DWPHtKfgplS/"
+    }
+   ],
+   "saves": 408811,
+   "top_by_saves": [
+    {
+     "network": "instagram",
+     "date": "2026-06-03",
+     "type": "Reel",
+     "saves": 2436,
+     "views": 206909,
+     "text": "טעים, כשר - ובחינם: הראמן הקוריאני של לים וצ’ה כובש את סמטאות העיר העתיקה בירושלים @anastasia.stu",
+     "permalink": "https://www.instagram.com/reel/DZIlfQsCdUd/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-05-24",
+     "type": "Reel",
+     "saves": 2339,
+     "views": 1044728,
+     "text": "סולימאן בן ה-108 מגלה מה הסוד לחיים ארוכים ולזוגיות מאושרת - ולא שוכח לברך @maya_rachlin 📺 מתוך כאן בשש",
+     "permalink": "https://www.instagram.com/reel/DYu3GQJmedW/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-07-18",
+     "type": "Reel",
+     "saves": 2092,
+     "views": 812715,
+     "text": "הטרנד החדש שכובש את חטיבות הביניים: בני נוער משקיעים עשרות אלפי דולרים בבורסה (יותם ווקס)",
+     "permalink": "https://www.instagram.com/reel/Da7vawgkdNo/"
+    }
+   ],
+   "follows_attributed_to_posts": 11236,
+   "top_by_follows": [
+    {
+     "network": "instagram",
+     "date": "2026-04-08",
+     "type": "Photo",
+     "follows": 168,
+     "views": 667540,
+     "text": "למרות ״הפסקת האש״ - הערכות בישראל: איראן שוקלת לבצע ירי נוסף בעקבות התקיפות בלבנון 👇 לפי המידע שנמצא בידי ישראל, איראן שוקלת לשוב ולירות לעבר הארץ בעקבות המשך התקיפות הישראליות בלבנון. גורמים איראניים אף איימו בכך באופן …",
+     "permalink": "https://www.instagram.com/p/DW4TgciDqH1/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-10-27",
+     "type": "Carousel",
+     "follows": 124,
+     "views": 780499,
+     "text": "רעידת אדמה פוליטית או עוד בחירות בדרך? מדגם כאן חדשות מציג תמונה דרמטית: נתניהו עם 50 מנדטים בלבד בגוש, איזנקוט עם 21 מנדטים, ואף אחד מהגושים לא מגיע ל-61 בכוחות עצמו עדכון למדגם, נכון לשעה 1:40: מנדט אחד עבר מגוש נתניהו…",
+     "permalink": "https://www.instagram.com/p/DfAqlBJDK3J/"
+    },
+    {
+     "network": "instagram",
+     "date": "2026-01-21",
+     "type": "Photo",
+     "follows": 114,
+     "views": 1499294,
+     "text": "סוף טוב: אזרח זיהה את אשגרה מנגיסטו ברכבת לאחר שראה את תמונתו בפרסומים בתקשורת, צילם אותו - ושלח למשטרה. הזיהוי של האזרח הוביל לאיתורו של אשגרה, אחיו של שורד השבי אברה מנגיסטו, שהוגדר נעדר @itsik_z",
+     "permalink": "https://www.instagram.com/p/DTxULdiEZ59/"
+    }
+   ]
+  },
+  "tiktok": {
+   "items": 2345,
+   "views": 630930066,
+   "median_views": 140165,
+   "mean_views": 269053,
+   "likes": 25950971,
+   "comments": 523660,
+   "first_date": "2026-01-01",
+   "last_date": "2026-12-06",
+   "days_with_items": 337,
+   "items_per_day": 7.0,
+   "items_over_1m_views": 83,
+   "top1_share_of_views_pct": 2.6,
+   "top10_share_of_views_pct": 11.2,
+   "busiest_day": {
+    "date": "2026-09-30",
+    "items": 22
+   },
+   "biggest_publish_day": {
+    "date": "2026-01-04",
+    "views": 31658271,
+    "items": 7
+   },
+   "biggest_week": {
+    "week_starting_sunday": "2026-01-04",
+    "views": 41632860,
+    "items": 44
+   },
+   "peak_publish_hour": {
+    "hour": "23:00",
+    "items": 202
+   },
+   "months": [
+    {
+     "month": "2026-01",
+     "items": 235,
+     "views": 96784721,
+     "views_per_item": 411850
+    },
+    {
+     "month": "2026-02",
+     "items": 226,
+     "views": 80955043,
+     "views_per_item": 358208
+    },
+    {
+     "month": "2026-03",
+     "items": 240,
+     "views": 94384579,
+     "views_per_item": 393269
+    },
+    {
+     "month": "2026-04",
+     "items": 175,
+     "views": 63950187,
+     "views_per_item": 365430
+    },
+    {
+     "month": "2026-05",
+     "items": 234,
+     "views": 66989800,
+     "views_per_item": 286281
+    },
+    {
+     "month": "2026-06",
+     "items": 190,
+     "views": 37207218,
+     "views_per_item": 195827
+    },
+    {
+     "month": "2026-07",
+     "items": 193,
+     "views": 35211414,
+     "views_per_item": 182443
+    },
+    {
+     "month": "2026-08",
+     "items": 243,
+     "views": 50593241,
+     "views_per_item": 208203
+    },
+    {
+     "month": "2026-09",
+     "items": 187,
+     "views": 32852749,
+     "views_per_item": 175683
+    },
+    {
+     "month": "2026-10",
+     "items": 189,
+     "views": 29899659,
+     "views_per_item": 158199
+    },
+    {
+     "month": "2026-11",
+     "items": 194,
+     "views": 38170182,
+     "views_per_item": 196754
+    },
+    {
+     "month": "2026-12",
+     "items": 39,
+     "views": 3931273,
+     "views_per_item": 100802
+    }
+   ],
+   "types": [
+    {
+     "type": "Video",
+     "items": 2317,
+     "views": 628396350,
+     "share_of_items_pct": 98.8,
+     "share_of_views_pct": 99.6
+    },
+    {
+     "type": "Photo",
+     "items": 28,
+     "views": 2533716,
+     "share_of_items_pct": 1.2,
+     "share_of_views_pct": 0.4
+    }
+   ],
+   "top_by_views": [
+    {
+     "network": "tiktok",
+     "date": "2026-01-04",
+     "type": "Video",
+     "views": 16378364,
+     "text": "תיעוד משיראז שבדרום-מערב איראן: צעיר איראני מבעיר שוטרים באמצעות מטף כיבוי, ולאחר מרדף נתפס בידי כוחות המשטר. בהמשך, פרסמה סוכנות הידיעות האיראנית תיעוד של הודאתו במעשה, כשהוא מחזיק באותו מטף שבו השתמש, כך לדברי הסוכנות,…",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7591527347518508309"
+    },
+    {
+     "network": "tiktok",
+     "date": "2026-01-04",
+     "type": "Video",
+     "views": 13388840,
+     "text": "ילדה קטנה הוברחה דרך גדר ההפרדה - לוחמי מג\"ב עצרו חשוד במעשה @roysharon11",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7591508545921764628"
+    },
+    {
+     "network": "tiktok",
+     "date": "2026-11-28",
+     "type": "Video",
+     "views": 10219475,
+     "text": "שלושה בני 20, שניים מהם חיילים בשירות סדיר בצה״ל, נעצרו - גבר פלסטיני נורה בכתפו ופונה לבית החולים. בתיעוד אחר נראים השלושה נכנסים בהליכה לכפר א-תוואני הסמוך לחברון, שם בוצע הירי @anastasia.stu7",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7713276814914866450"
+    },
+    {
+     "network": "tiktok",
+     "date": "2026-03-01",
+     "type": "Video",
+     "views": 5589076,
+     "text": "\"תודה אמריקה, עם ישראל חי\": איראנים ברחבי העולם חוגגים את סוף שלטון הטרור של חמינאי אחרי 36 שנה",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7612196429330681108"
+    },
+    {
+     "network": "tiktok",
+     "date": "2026-05-25",
+     "type": "Video",
+     "views": 5466913,
+     "text": "בלתי נתפס: מטוס קל פגע במצנח רחיפה באלפים. הצונחת בת ה-44 הצליחה לפתוח את מצנח החירום ולנחות בבטחה (דב גיל-הר) 📸: שימוש לפי סעיף 27 א' לפי חוק זכויות יוצרים",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7643712357356670229"
+    }
+   ],
+   "top_by_comments": [
+    {
+     "network": "tiktok",
+     "date": "2026-03-02",
+     "type": "Video",
+     "comments": 24194,
+     "views": 2679124,
+     "text": "תמיר כהן איבד את אימו ברוריה כהן ואחיו יוסף כהן בפגיעת הטיל האיראני בבית שמש @haimgoldich",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7612666647538584833"
+    },
+    {
+     "network": "tiktok",
+     "date": "2026-03-26",
+     "type": "Video",
+     "comments": 11806,
+     "views": 1368657,
+     "text": "״היינו אמורים לחכות שתחזור מהודו״: אחות של סמ״ר אורי גרינברג ז״ל נפרדת @haimgoldich",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7621586443756113160"
+    },
+    {
+     "network": "tiktok",
+     "date": "2026-03-02",
+     "type": "Video",
+     "comments": 10597,
+     "views": 630959,
+     "text": "קורע לב: סבתא של יעקב, אסתר ושרה ביטון ז״ל, שנ@צחו אתמול בפגיעת הט*ל האיראני בבית שמש, מלווה אותם בדרכם האחרונה @nofar_moshe_ferdo",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7612760724573539604"
+    }
+   ],
+   "top_by_likes": [
+    {
+     "network": "tiktok",
+     "date": "2026-11-28",
+     "type": "Video",
+     "likes": 328922,
+     "views": 10219475,
+     "text": "שלושה בני 20, שניים מהם חיילים בשירות סדיר בצה״ל, נעצרו - גבר פלסטיני נורה בכתפו ופונה לבית החולים. בתיעוד אחר נראים השלושה נכנסים בהליכה לכפר א-תוואני הסמוך לחברון, שם בוצע הירי @anastasia.stu7",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7713276814914866450"
+    },
+    {
+     "network": "tiktok",
+     "date": "2026-01-04",
+     "type": "Video",
+     "likes": 315625,
+     "views": 16378364,
+     "text": "תיעוד משיראז שבדרום-מערב איראן: צעיר איראני מבעיר שוטרים באמצעות מטף כיבוי, ולאחר מרדף נתפס בידי כוחות המשטר. בהמשך, פרסמה סוכנות הידיעות האיראנית תיעוד של הודאתו במעשה, כשהוא מחזיק באותו מטף שבו השתמש, כך לדברי הסוכנות,…",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7591527347518508309"
+    },
+    {
+     "network": "tiktok",
+     "date": "2026-03-01",
+     "type": "Video",
+     "likes": 214373,
+     "views": 5589076,
+     "text": "\"תודה אמריקה, עם ישראל חי\": איראנים ברחבי העולם חוגגים את סוף שלטון הטרור של חמינאי אחרי 36 שנה",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7612196429330681108"
+    }
+   ],
+   "shares": 2424453,
+   "top_by_shares": [
+    {
+     "network": "tiktok",
+     "date": "2026-08-04",
+     "type": "Video",
+     "shares": 58024,
+     "views": 2080137,
+     "text": "חכו עד שתראו איך החדר שלהם במלון נראה 😵‍💫 @itsikzuarets",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7669926929545350420"
+    },
+    {
+     "network": "tiktok",
+     "date": "2026-11-28",
+     "type": "Video",
+     "shares": 33473,
+     "views": 10219475,
+     "text": "שלושה בני 20, שניים מהם חיילים בשירות סדיר בצה״ל, נעצרו - גבר פלסטיני נורה בכתפו ופונה לבית החולים. בתיעוד אחר נראים השלושה נכנסים בהליכה לכפר א-תוואני הסמוך לחברון, שם בוצע הירי @anastasia.stu7",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7713276814914866450"
+    },
+    {
+     "network": "tiktok",
+     "date": "2026-04-15",
+     "type": "Video",
+     "shares": 27646,
+     "views": 1504167,
+     "text": "האזנות המשטרה נחשפות: איך סבתא לחמישה מאילת הפכה לסוחרת סמ*ם? @itsikzuarets",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7629082631354764560"
+    }
+   ],
+   "saves": 1437166,
+   "top_by_saves": [
+    {
+     "network": "tiktok",
+     "date": "2026-01-04",
+     "type": "Video",
+     "saves": 25048,
+     "views": 16378364,
+     "text": "תיעוד משיראז שבדרום-מערב איראן: צעיר איראני מבעיר שוטרים באמצעות מטף כיבוי, ולאחר מרדף נתפס בידי כוחות המשטר. בהמשך, פרסמה סוכנות הידיעות האיראנית תיעוד של הודאתו במעשה, כשהוא מחזיק באותו מטף שבו השתמש, כך לדברי הסוכנות,…",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7591527347518508309"
+    },
+    {
+     "network": "tiktok",
+     "date": "2026-11-28",
+     "type": "Video",
+     "saves": 24686,
+     "views": 10219475,
+     "text": "שלושה בני 20, שניים מהם חיילים בשירות סדיר בצה״ל, נעצרו - גבר פלסטיני נורה בכתפו ופונה לבית החולים. בתיעוד אחר נראים השלושה נכנסים בהליכה לכפר א-תוואני הסמוך לחברון, שם בוצע הירי @anastasia.stu7",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7713276814914866450"
+    },
+    {
+     "network": "tiktok",
+     "date": "2026-03-01",
+     "type": "Video",
+     "saves": 11713,
+     "views": 5589076,
+     "text": "\"תודה אמריקה, עם ישראל חי\": איראנים ברחבי העולם חוגגים את סוף שלטון הטרור של חמינאי אחרי 36 שנה",
+     "permalink": "https://www.tiktok.com/@kan_news/video/7612196429330681108"
+    }
+   ],
+   "whatsapp_shares": 497007
+  },
+  "youtube": {
+   "items": 4043,
+   "views": 212031638,
+   "median_views": 27867,
+   "mean_views": 52444,
+   "likes": 2001089,
+   "comments": 349515,
+   "first_date": "2026-01-01",
+   "last_date": "2026-12-06",
+   "days_with_items": 339,
+   "items_per_day": 11.9,
+   "items_over_1m_views": 2,
+   "top1_share_of_views_pct": 0.7,
+   "top10_share_of_views_pct": 3.7,
+   "busiest_day": {
+    "date": "2026-04-28",
+    "items": 23
+   },
+   "biggest_publish_day": {
+    "date": "2026-03-25",
+    "views": 2598014,
+    "items": 21
+   },
+   "biggest_week": {
+    "week_starting_sunday": "2026-03-22",
+    "views": 8011132,
+    "items": 96
+   },
+   "peak_publish_hour": {
+    "hour": "21:00",
+    "items": 1580
+   },
+   "months": [
+    {
+     "month": "2026-01",
+     "items": 388,
+     "views": 16854730,
+     "views_per_item": 43440
+    },
+    {
+     "month": "2026-02",
+     "items": 367,
+     "views": 15298215,
+     "views_per_item": 41685
+    },
+    {
+     "month": "2026-03",
+     "items": 375,
+     "views": 25308194,
+     "views_per_item": 67489
+    },
+    {
+     "month": "2026-04",
+     "items": 335,
+     "views": 13423515,
+     "views_per_item": 40070
+    },
+    {
+     "month": "2026-05",
+     "items": 370,
+     "views": 18009858,
+     "views_per_item": 48675
+    },
+    {
+     "month": "2026-06",
+     "items": 302,
+     "views": 13879587,
+     "views_per_item": 45959
+    },
+    {
+     "month": "2026-07",
+     "items": 369,
+     "views": 16172802,
+     "views_per_item": 43829
+    },
+    {
+     "month": "2026-08",
+     "items": 398,
+     "views": 18678702,
+     "views_per_item": 46931
+    },
+    {
+     "month": "2026-09",
+     "items": 346,
+     "views": 25189834,
+     "views_per_item": 72803
+    },
+    {
+     "month": "2026-10",
+     "items": 348,
+     "views": 25553318,
+     "views_per_item": 73429
+    },
+    {
+     "month": "2026-11",
+     "items": 380,
+     "views": 20886653,
+     "views_per_item": 54965
+    },
+    {
+     "month": "2026-12",
+     "items": 65,
+     "views": 2776230,
+     "views_per_item": 42711
+    }
+   ],
+   "types": [
+    {
+     "type": "Regular",
+     "items": 3508,
+     "views": 142706273,
+     "share_of_items_pct": 86.8,
+     "share_of_views_pct": 67.3
+    },
+    {
+     "type": "Shorts",
+     "items": 535,
+     "views": 69325365,
+     "share_of_items_pct": 13.2,
+     "share_of_views_pct": 32.7
+    }
+   ],
+   "top_by_views": [
+    {
+     "network": "youtube",
+     "date": "2026-03-24",
+     "type": "Shorts",
+     "views": 1421085,
+     "text": "דרמה בב\"ש: אישה חמושה בסכינים נוטרלה ברחוב ע\"י חייל באמצעות חגורה, הרקע לאירוע - נפשי",
+     "permalink": "https://www.youtube.com/watch?v=DodlhgOHEIs"
+    },
+    {
+     "network": "youtube",
+     "date": "2026-03-25",
+     "type": "Shorts",
+     "views": 1377927,
+     "text": "\"אמא, את שומעת אותי?\": אביאל, רק בן 8, סייע לאמו שעברה התקף חרדה (יונתן אוחיון)",
+     "permalink": "https://www.youtube.com/watch?v=TIIyfJonkJ8"
+    },
+    {
+     "network": "youtube",
+     "date": "2026-03-09",
+     "type": "Shorts",
+     "views": 843742,
+     "text": "למרות שלא נשמעה אזעקה: משפחה קמה לממ\"ד עקב התרעות ביישובים סמוכים. אין נפגעים באירוע (נוב ראובני)",
+     "permalink": "https://www.youtube.com/watch?v=pQHTlo_ZTSg"
+    },
+    {
+     "network": "youtube",
+     "date": "2026-09-23",
+     "type": "Shorts",
+     "views": 763224,
+     "text": "חיים שתה חומר שפגע לו בוושט, ובמשך 16 שנים לא יכל לאכול ולשתות - עד שעבר ניתוח מיוחד (נוב ראובני)",
+     "permalink": "https://www.youtube.com/watch?v=kxWd2MOSVqg"
+    },
+    {
+     "network": "youtube",
+     "date": "2026-01-30",
+     "type": "Shorts",
+     "views": 689241,
+     "text": "עירום ומושפל: מ\"פ בחמאס נתפס ברפיח ע”י מיליציית אבו שבאב - והועבר לצה”ל",
+     "permalink": "https://www.youtube.com/watch?v=2s4OjjfvzvA"
+    }
+   ],
+   "top_by_comments": [
+    {
+     "network": "youtube",
+     "date": "2026-07-31",
+     "type": "Regular",
+     "comments": 2238,
+     "views": 105346,
+     "text": "הפטריוטים שנפרדו מישראל בלי להביט לאחור: \"לא בושה לעזוב - ואעודד אחרים להצטרף\"",
+     "permalink": "https://www.youtube.com/watch?v=YfjNuPnQB60"
+    },
+    {
+     "network": "youtube",
+     "date": "2026-02-17",
+     "type": "Regular",
+     "comments": 1569,
+     "views": 267065,
+     "text": "\"לא רוצים לעבוד\": דור ה-Z משנה את חוקי המשחק בשוק העבודה",
+     "permalink": "https://www.youtube.com/watch?v=hKX2TUNbqFs"
+    },
+    {
+     "network": "youtube",
+     "date": "2026-04-04",
+     "type": "Regular",
+     "comments": 1430,
+     "views": 285870,
+     "text": "סוזי ירתה בבעלה לאחר שבגד בה - ומספרת את גרסתה לראשונה ממעצר הבית",
+     "permalink": "https://www.youtube.com/watch?v=QPNblAvufz0"
+    }
+   ],
+   "top_by_likes": [
+    {
+     "network": "youtube",
+     "date": "2026-03-25",
+     "type": "Shorts",
+     "likes": 14953,
+     "views": 1377927,
+     "text": "\"אמא, את שומעת אותי?\": אביאל, רק בן 8, סייע לאמו שעברה התקף חרדה (יונתן אוחיון)",
+     "permalink": "https://www.youtube.com/watch?v=TIIyfJonkJ8"
+    },
+    {
+     "network": "youtube",
+     "date": "2026-03-24",
+     "type": "Shorts",
+     "likes": 11770,
+     "views": 1421085,
+     "text": "דרמה בב\"ש: אישה חמושה בסכינים נוטרלה ברחוב ע\"י חייל באמצעות חגורה, הרקע לאירוע - נפשי",
+     "permalink": "https://www.youtube.com/watch?v=DodlhgOHEIs"
+    },
+    {
+     "network": "youtube",
+     "date": "2026-04-24",
+     "type": "Shorts",
+     "likes": 11233,
+     "views": 629541,
+     "text": "\"שיזכרו את החיוך שלו, כולם אהבו אותו״",
+     "permalink": "https://www.youtube.com/watch?v=KPl2Dh25vLA"
+    }
+   ],
+   "removed_items": 100,
+   "removed_views": 3205413
+  }
+ },
+ "followers": {
+  "facebook": {
+   "measured_from": "2025-12-07",
+   "start_date": "2026-01-01",
+   "start_value": 1109091,
+   "end_date": "2026-12-06",
+   "end_value": 1223972,
+   "gained": 114881,
+   "covers_year_from_jan_1": true
+  },
+  "instagram": {
+   "measured_from": "2025-12-07",
+   "start_date": "2026-01-01",
+   "start_value": 263875,
+   "end_date": "2026-12-06",
+   "end_value": 293231,
+   "gained": 29356,
+   "covers_year_from_jan_1": true
+  },
+  "tiktok": {
+   "measured_from": "2026-07-21",
+   "start_date": "2026-07-21",
+   "start_value": 821500,
+   "end_date": "2026-12-06",
+   "end_value": 866800,
+   "gained": 45300,
+   "covers_year_from_jan_1": false
+  },
+  "x": {
+   "measured_from": "2026-06-28",
+   "start_date": "2026-06-28",
+   "start_value": 370256,
+   "end_date": "2026-12-06",
+   "end_value": 378510,
+   "gained": 8254,
+   "covers_year_from_jan_1": false
+  },
+  "youtube": {
+   "measured_from": "2025-12-07",
+   "start_date": "2026-01-01",
+   "start_value": 774000,
+   "end_date": "2026-12-06",
+   "end_value": 809000,
+   "gained": 35000,
+   "covers_year_from_jan_1": true
+  }
+ },
+ "x_sheet_period": {
+  "note": "תקופת הגיליון בלבד (מ-21.6), ערכי שבוע ראשון, בלי ריטוויטים. לא נכנס לשום סכום שנתי.",
+  "first_date": "2026-06-21",
+  "last_date": "2026-12-06",
+  "tweets": 8447,
+  "retweets_excluded": 47,
+  "views": 84203903,
+  "median_views": 6233,
+  "tweets_per_day": 50.0,
+  "busiest_day": {
+   "date": "2026-07-29",
+   "items": 74
+  },
+  "biggest_publish_day": {
+   "date": "2026-09-19",
+   "views": 2942162
+  },
+  "top_by_views": [
+   {
+    "network": "x",
+    "date": "2026-09-19",
+    "type": "Video",
+    "views": 2502998,
+    "text": "שנה אחרי שקרא \"שלום\" בעברית בעצרת האו\"ם ואמור היה לשלוח אלפי חיילים לכוח הייצוב הבין-לאומי ברצועה, נשיא אינדונזיה קרא היום \"תשוחרר פלסטין\" בטקס בו נאם בארצו @kaisos1987 https://www.kan.org.il/content/kan-news/global/1101…",
+    "permalink": "https://x.com/kann_news/status/2101295096154947973"
+   },
+   {
+    "network": "x",
+    "date": "2026-10-25",
+    "type": "Video",
+    "views": 1463098,
+    "text": "תיעוד: משתתפים בכנס הבחירות של יהדות התורה שרו \"בשלטון הכופרים אין אנו מאמינים ובלשכותיהם אין אנו מתייצבים\" בנוכחות בכירי המפלגה @daniel_grovais https://t.co/UwSuhcvJM0",
+    "permalink": "https://x.com/kann_news/status/2114434326729519336"
+   },
+   {
+    "network": "x",
+    "date": "2026-09-30",
+    "type": "Video",
+    "views": 405293,
+    "text": "זה מסלול טיסת \"פליי דובאי\" שהוסטה לסעודיה @ItayBlumental https://www.kan.org.il/content/kan-news/defense/1104562/ https://t.co/2o1N5TMQCi",
+    "permalink": "https://x.com/kann_news/status/2105212366740926802"
+   },
+   {
+    "network": "x",
+    "date": "2026-10-22",
+    "type": "Video",
+    "views": 402803,
+    "text": "בשירת \"בשלטון הכופרים אין אנו מאמינים\" ו\"נשבור לציונים את השיניים\": תיעוד מחתונה בהשתתפות נערי גבעות | בלעדי @HGoldich https://t.co/0X0I7WH6px",
+    "permalink": "https://x.com/kann_news/status/2113322127554187737"
+   },
+   {
+    "network": "x",
+    "date": "2026-11-09",
+    "type": "Video",
+    "views": 368112,
+    "text": "טראמפ לתוכנית '60 דקות': לא רואה סיבה להסלים את המלחמה באיראן. ישראל תפצה אותנו על עלויות המלחמה, כי בלעדינו היא לא הייתה קיימת @nathanguttman https://t.co/uUBJtCS9LF",
+    "permalink": "https://x.com/kann_news/status/2119591145215009185"
+   }
+  ],
+  "top_by_likes": [
+   {
+    "network": "x",
+    "date": "2026-09-19",
+    "type": "Video",
+    "likes": 2571,
+    "views": 2502998,
+    "text": "שנה אחרי שקרא \"שלום\" בעברית בעצרת האו\"ם ואמור היה לשלוח אלפי חיילים לכוח הייצוב הבין-לאומי ברצועה, נשיא אינדונזיה קרא היום \"תשוחרר פלסטין\" בטקס בו נאם בארצו @kaisos1987 https://www.kan.org.il/content/kan-news/global/1101…",
+    "permalink": "https://x.com/kann_news/status/2101295096154947973"
+   },
+   {
+    "network": "x",
+    "date": "2026-10-13",
+    "type": "Video",
+    "likes": 2285,
+    "views": 140844,
+    "text": "ח\"כ ניסים ואטורי נטש את הריאיון עם @mayarachlin כשנשאל על אחריות ועדת המשנה לפינוי מוקשים ונפלים לאסון שאירע אמש בצפון: \"האחריות צריכה להיות של המדינה, לא של ניסים ואטורי\". ואטורי הוא יו\"ר הוועדה והחבר היחיד בה, והיא התכ…",
+    "permalink": "https://x.com/kann_news/status/2110039738224934987"
+   },
+   {
+    "network": "x",
+    "date": "2026-11-30",
+    "type": "Video",
+    "likes": 1821,
+    "views": 289283,
+    "text": "רה\"מ לשעבר אהוד אולמרט הצטרף למשפחות פלסטיניות מאזור קוסרא וג'אלוד למסיק הזיתים: \"אם הממשלה הנוכחית לא תטפל בטרור היהודי, ולאחר מכן לא תייצר איזשהו מומנטום של דיאלוג עם הפלסטינים - הלך עלינו\" @ItayBlumental https://t.co/…",
+    "permalink": "https://x.com/kann_news/status/2127409533446496362"
+   }
+  ]
+ },
+ "stories_sheet_period": {
+  "note": "מ-3.7 בלבד; לכידה פעם ביום, כלומר ערך בזמן הלכידה ולא הסופי.",
+  "first_date": "2026-07-03",
+  "last_date": "2026-12-06",
+  "stories": 1262,
+  "views": 8157463,
+  "median_views": 5899,
+  "busiest_day": {
+   "date": "2026-09-30",
+   "items": 22
+  }
+ }
+}
