@@ -92,6 +92,20 @@ def raw_tags(d):
     }
 
 
+def credit_line(d, k):
+    """כיתוב אמיתי שבו רואים את הקרדיט: הפריט הכי נצפה שהשם מופיע בכיתוב שלו כמו שהוא.
+    בשביל מסך "ככה מצאנו אותך" (person.html), שמדגיש את השם בתוך הכיתוב. יוטיוב לא, כי שם
+    הקרדיט בתיאור ולא בכותרת."""
+    spell = sorted({s.lstrip('@') for s in ALIASES.get(k, []) + [k]}, key=len, reverse=True)
+    for _, r in d[d['network'] != 'youtube'].sort_values('views', ascending=False).head(40).iterrows():
+        t = r['text']
+        for s in spell:
+            m = re.search(r'@?' + re.escape(s), t, re.I)
+            if m:
+                return {**F.item(r), 'credit': m.group(0)}
+    return None
+
+
 people = {}
 counts = pd.Series([k for s in a['who'] for k in s]).value_counts()
 for k in counts[counts >= 50].index:
@@ -106,11 +120,13 @@ for k in counts[counts >= 50].index:
         'by_net': {n: int((d['network'] == n).sum()) for n in NETS},
         'views_by_net': {n: int(d.loc[d['network'] == n, 'views'].sum()) for n in NETS},
         'busiest_month': d['date'].str[5:7].value_counts().idxmax(),
+        'by_month': [int((d['date'].str[5:7] == f'{m:02d}').sum()) for m in range(1, 13)],
         'active_weeks': int(weeks), 'ig_follows': int(ig['follows'].sum()),
         'shares': int(d['shares'].sum()), 'likes': int(d['likes'].sum()), 'comments': int(d['comments'].sum()),
         'raw': raw_tags(d),
         'top': [F.item(r) for _, r in top.iterrows()],
         'first': F.item(d.sort_values(['date', 'time']).iloc[0]),
+        'caption': credit_line(d, k),
     }
 
 # מול הכתב הטיפוסי, ואז חלוקה: קודם מי שיש לו הכי מעט אפשרויות, כל אחד לוקח את החזק שלו שעוד יש בו מקום

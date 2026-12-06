@@ -76,3 +76,6 @@ analysis/presentation/shots/
 analysis/wrapped_2026/mocks/fonts/
 analysis/wrapped_2026/mocks/img/
 analysis/wrapped_2026/mocks/people/
+# Soundtrack (generated, licence per provider) and test exports (names, post covers).
+analysis/wrapped_2026/mocks/audio/
+analysis/wrapped_2026/mocks/out/
