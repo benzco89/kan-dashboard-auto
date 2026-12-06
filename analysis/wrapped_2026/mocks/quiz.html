@@ -49,13 +49,33 @@
   .opt.right{background:var(--lime);color:var(--ink)}
   .opt.wrongpick{animation:shake .4s}
   @keyframes shake{25%{transform:translateX(-2cqw) rotate(-2deg)}75%{transform:translateX(2cqw) rotate(2deg)}}
-  .hint{position:absolute;inset:auto 0 5cqw;text-align:center;font-size:3cqw;font-weight:600;opacity:.7}
+  .hint{position:absolute;inset:auto 0 4.2cqw;text-align:center;font-size:3.4cqw;font-weight:900}
+  .hint span{display:inline-block;padding:1.4cqw 5cqw 1.6cqw;border-radius:99cqw;border:.5cqw solid currentColor;animation:nudge 1.6s ease-in-out 2.2s infinite}
+  @keyframes nudge{50%{transform:translateX(-1.6cqw)}}
+  /* מספר השאלה, ענק ושקוף, ממלא את החלל שבין השאלה לתשובות */
+  .ghost{position:absolute;inset:50cqw auto auto 4cqw;font-size:78cqw;font-weight:900;line-height:.8;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:.7cqw var(--fg);opacity:.22;
+         transform:rotate(-9deg);animation:sway 7s ease-in-out infinite alternate;pointer-events:none;direction:ltr}
+  @keyframes sway{to{transform:rotate(-4deg) translateY(-4cqw)}}
+  .chips{display:flex;gap:2cqw;align-items:center;align-self:flex-start}
+  .streak{font-size:3.8cqw;font-weight:900;padding:1.2cqw 3.2cqw 1.4cqw;border-radius:99cqw;border:.5cqw solid currentColor;transform:rotate(2deg);display:none}
+  .streak.on{display:block}
+  .rev.open .streak{animation:pop .5s .7s cubic-bezier(.3,1.5,.5,1) both}
+  .cap{font-size:3.3cqw;font-weight:600;margin-bottom:2cqw;opacity:.85}
+  .kgrid{display:grid;grid-template-columns:repeat(40,1fr);gap:.5cqw;direction:ltr}
+  .kgrid i{aspect-ratio:1;background:currentColor;opacity:.9;border-radius:.2cqw}
+  .kgrid i.gap{background:var(--orange);opacity:1;animation:blink 1s steps(2) infinite}
+  .kgrid i.half{background:linear-gradient(90deg,currentColor 50%,var(--orange) 50%);opacity:1}
+  @keyframes blink{50%{opacity:.25}}
+  .hgrid{display:grid;grid-template-columns:repeat(24,1fr);gap:.8cqw;direction:ltr}
+  .hgrid i{aspect-ratio:1;background:currentColor;border-radius:.4cqw}
+  .q .ctx.pic{display:flex;gap:3cqw;align-items:center}
+  .q .ctx .ph{flex:none;width:20cqw;aspect-ratio:9/16;border-radius:2cqw;background:#222 center top/cover;border:.5cqw solid currentColor;transform:rotate(3deg)}
 
   /* התשובה נשפכת מנקודת ההקשה */
   .rev{position:absolute;inset:0;background:var(--bg2);color:var(--fg2);clip-path:circle(0 at var(--x,50%) var(--y,70%));transition:clip-path .7s cubic-bezier(.6,0,.2,1);z-index:5;cursor:pointer}
   .rev.open{clip-path:circle(160% at var(--x,50%) var(--y,70%))}
-  .rev .in{position:absolute;inset:15cqw 5.5cqw 12cqw;display:flex;flex-direction:column}
-  .chip{align-self:flex-start;font-size:4.2cqw;font-weight:900;padding:1.3cqw 3.6cqw 1.5cqw;border-radius:99cqw;background:var(--fg2);color:var(--bg2);transform:rotate(-3deg)}
+  .rev .in{position:absolute;inset:15cqw 5.5cqw 15.5cqw;display:flex;flex-direction:column}
+  .chip{font-size:4.2cqw;font-weight:900;padding:1.3cqw 3.6cqw 1.5cqw;border-radius:99cqw;background:var(--fg2);color:var(--bg2);transform:rotate(-3deg)}
   .chip.ok{background:var(--lime);color:var(--ink)}
   .big{font-size:29cqw;font-weight:900;line-height:.9;letter-spacing:-.035em;margin-top:5cqw}
   .big.w{font-size:19cqw;letter-spacing:-.02em;line-height:1}
@@ -150,45 +170,47 @@ const hh=h=>L(String(h).padStart(2,'0')+':00');
 
 // כל שאלה: שאלה, תשובות (ok = הנכונה), ומה נחשף
 const QUESTIONS=[
- {bg:C.u,fg:W_,bg2:C.l,fg2:C.k,q:'כמה פריטים העליתם השנה לרשתות?',
+ {bg:C.u,fg:W_,bg2:C.l,fg2:C.k,q:'כמה פריטים העליתם השנה לרשתות?',ok:'בול.',no:'רחוק.',
   opts:[[near(F.items/2)],[near(F.items*2)],[near(F.items),1]],
   big:N(F.items),count:F.items,unit:'פריטים',line:`${L(F.per_day.toFixed(0))} ביום, בממוצע. זה פריט כל ${L(Math.round(1440/F.per_day))} דקות, מסביב לשעון.`,
   viz:`<div class="kick" style="margin-bottom:2cqw">יום ממוצע אחד, פריט אחרי פריט:</div><div class="mill" style="grid-template-columns:repeat(12,1fr);gap:2cqw">${Array.from({length:Math.round(F.per_day)},()=>'<i></i>').join('')}</div>`},
- {bg:C.p,fg:C.k,bg2:C.k,fg2:C.c,q:'בכמה ימים השנה לא עלה אף פריט?',
+ {bg:C.p,fg:C.k,bg2:C.k,fg2:C.c,q:'בכמה ימים השנה לא עלה אף פריט?',ok:'נכון. אין חופש.',no:'הלוואי.',
   opts:[[L(11)],[L(D.days_in_period-D.days_with_items),1],[L(4)]],
   big:L(D.days_in_period-D.days_with_items),unit:'ימים בלי פריט',line:`${L(D.days_with_items)} ימים, ובכולם עלה משהו. גם ב${F.quietest.note||dm(F.quietest.date)}: ${L(F.quietest.items)} פריטים, הראשון ב-${L(F.quietest.first_time)}.`,
   viz:`<div class="cal">${Array.from({length:D.days_in_period},(_,i)=>`<i${i===Math.round((new Date(F.quietest.date)-new Date(F.period_from))/864e5)?' class="m"':''}></i>`).join('')}</div>`},
- {bg:C.b,fg:W_,bg2:C.c,fg2:C.k,q:'באיזו שעה אתם מעלים הכי הרבה?',
+ {bg:C.b,fg:W_,bg2:C.c,fg2:C.k,q:'באיזו שעה אתם מעלים הכי הרבה?',ok:'מכירים אתכם.',no:'ערב ערב.',
   opts:[[hh(10)],[hh(peak[0]),1],[hh(16)]],
   big:hh(peak[0]),unit:`${N(peak[1])} פריטים בשעה הזו`,line:`ו-${L(D.night_items_01_05)} פריטים עלו בין 1 ל-5 בלילה. מישהו שם לא ישן.`,
   viz:`<div class="hours">${hours.map(([h,n])=>`<i class="${h===peak[0]?'top':''}" style="height:${(n/peak[1]*100).toFixed(1)}%"></i>`).join('')}</div><div class="hx"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>`},
- {bg:C.l,fg:C.k,bg2:C.u,fg2:W_,q:'על מי כתבתם ביותר פריטים?',
+ {bg:C.l,fg:C.k,bg2:C.u,fg2:W_,q:'על מי כתבתם ביותר פריטים?',ok:'בפוטו-פיניש.',no:'כמעט תיקו.',
   opts:[[names[1][0]],[names[0][0],1]],
   big:names[0][0],bigClass:'w',unit:`בהפרש של ${L(names[0][1]-names[1][1])} פריטים בלבד`,line:'שנה שלמה, וכמעט תיקו.',
   viz:`<div class="duel">${names.map(([n,c],i)=>`<div class="${i?'':'win'}"><span>${n}</span><i style="width:${(c/names[0][1]*100).toFixed(1)}%"></i><span>${N(c)}</span></div>`).join('')}</div>`},
- {bg:C.t,fg:C.k,bg2:C.p,fg2:C.k,q:'האימוג\'י של השנה שלכם?',row:1,
+ {bg:C.t,fg:C.k,bg2:C.p,fg2:C.k,q:'האימוג\'י של השנה שלכם?',ok:'קליק.',no:'לא הפעם.',row:1,
   opts:[[D.emoji_top[1].emoji],[D.emoji_top[0].emoji,1],['💔']],
   big:D.emoji_top[0].emoji,bigClass:'e',unit:`${N(D.emoji_top[0].count)} פעמים`,line:`אחריו ${D.emoji_top[1].emoji}, ${N(D.emoji_top[1].count)} פעמים. קודם כול קרדיט לצלם.`,
   viz:`<div class="duel">${D.emoji_top.map((e,i)=>`<div class="${i?'':'win'}"><span style="font-size:8cqw">${e.emoji}</span><i style="width:${(e.count/D.emoji_top[0].count*100).toFixed(1)}%"></i><span>${N(e.count)}</span></div>`).join('')}</div>`},
- {bg:C.o,fg:W_,bg2:C.k,fg2:C.c,q:'באיזו רשת פריט ממוצע מקבל הכי הרבה צפיות?',
+ {bg:C.o,fg:W_,bg2:C.k,fg2:C.c,q:'באיזו רשת פריט ממוצע מקבל הכי הרבה צפיות?',ok:'חד.',no:'הפתעה.',
   opts:[[NETN.facebook,vpi[0][0]==='facebook'],[NETN.tiktok,vpi[0][0]==='tiktok'],[NETN.instagram,vpi[0][0]==='instagram']],
   big:NETN[vpi[0][0]],bigClass:'w',unit:`${K(vpi[0][1])} צפיות לפריט`,line:`רק ${L(F.share_items[vpi[0][0]]+'%')} מהפריטים שלכם עולים שם, והם מביאים ${L(F.share_views[vpi[0][0]]+'%')} מהצפיות.`,
   viz:`<div class="duel">${vpi.map(([n,c],i)=>`<div class="${i?'':'win'}"><span>${NETN[n]}</span><i style="width:${(c/vpi[0][1]*100).toFixed(1)}%"></i><span>${K(c)}</span></div>`).join('')}</div>`},
- {bg:C.c,fg:C.k,bg2:C.o,fg2:C.k,q:'כמה פריטים עברו מיליון צפיות?',
+ {bg:C.c,fg:C.k,bg2:C.o,fg2:C.k,q:'כמה פריטים עברו מיליון צפיות?',ok:'בול.',no:'לא הפעם.',
   opts:[[L(Math.round(F.over_1m*.27))],[L(F.over_1m),1],[L(Math.round(F.over_1m*2.4))]],
   big:L(F.over_1m),count:F.over_1m,unit:'במועדון המיליון',line:`${L(F.over_5m)} מהם עברו חמישה מיליון. הם הנקודות הבהירות.`,
   viz:`<div class="mill">${Array.from({length:F.over_1m},(_,i)=>`<i${i<F.over_5m?' class="five"':''}></i>`).join('')}</div>`},
- {bg:C.u,fg:W_,bg2:C.k,fg2:C.c,q:'מה היה הסיפור הכי נצפה של השנה?',small:1,
+ {bg:C.u,fg:W_,bg2:C.k,fg2:C.c,q:'מה היה הסיפור הכי נצפה של השנה?',ok:'ברור.',no:'זה היה ביוני.',small:1,
   opts:[[st[1].tag||st[1].label],[st[2].tag||st[2].label],[st[0].tag||st[0].label,1]],
   big:M(st[0].views),unit:`צפיות ב${NETN[st[0].network]} · ${dm(st[0].date)}`,line:'',
   viz:`<div class="card">${ph(st[0])}<div class="tx"><div class="l3"><span class="k">הסיפור של השנה</span><div class="t">${st[0].label}</div></div><br>אותו סיפור ברשתות האחרות: ${st[0].versions.slice(1).map(v=>NETN[v.network]+' '+(v.views>=1e6?M(v.views):K(v.views))).join(', ')}.</div></div>`},
  {quiet:1,bg:C.k,fg:C.c},
- {bg:C.l,fg:C.k,bg2:C.b,fg2:W_,q:'הפריט הזה נעצר רגע לפני מיליון. כמה צפיות חסרו לו?',small:1,ctx:`${NETN[D.almost_million.network]} · ${dm(D.almost_million.date)}<br>${D.almost_million.label}`,
+ {bg:C.l,fg:C.k,bg2:C.b,fg2:W_,q:'הפריט הזה נעצר רגע לפני מיליון. כמה צפיות חסרו לו?',ok:'כואב, אבל נכון.',no:'זה כואב יותר.',small:1,ctxPic:imgOf(D.almost_million)?ph(D.almost_million):'',ctx:`${NETN[D.almost_million.network]} · ${dm(D.almost_million.date)}<br>${D.almost_million.label}`,
   opts:[[near(150000)],[N(D.almost_million.missing),1],[near(15000)]],
-  big:N(D.almost_million.missing),count:D.almost_million.missing,unit:'צפיות חסרו',line:`${N(D.almost_million.views)} צפיות. חבר הכבוד של מועדון הכמעט.`},
- {bg:C.p,fg:C.k,bg2:C.t,fg2:C.k,q:'כל סרטוני הטיקטוק של השנה, ברצף. כמה זמן זה?',small:1,
+  big:N(D.almost_million.missing),count:D.almost_million.missing,unit:'צפיות חסרו',line:`${N(D.almost_million.views)} צפיות. חבר הכבוד של מועדון הכמעט.`,
+  viz:`<div class="cap">כל ריבוע הוא אלף צפיות. מיליון זה כל הלוח; חסר ריבוע וחצי.</div><div class="kgrid">${Array.from({length:1000},(_,i)=>{const full=Math.floor(D.almost_million.views/1000);return `<i${i<full?'':i===full?' class="half"':' class="gap"'}></i>`}).join('')}</div>`},
+ {bg:C.p,fg:C.k,bg2:C.t,fg2:C.k,q:'כל סרטוני הטיקטוק של השנה, ברצף. כמה זמן זה?',ok:'בדיוק.',no:'יותר ממה שחושבים.',small:1,
   opts:[[L(ttDays)+' שעות'],['יממה'],[L(ttDays)+' ימים',1]],
-  big:L(ttDays)+' ימים',bigClass:'w',unit:`${L(Math.round(D.tiktok_video_hours))} שעות של וידאו`,line:'בלי לישון, בלי לאכול, ובלי לגלול הלאה.'},
+  big:L(ttDays)+' ימים',bigClass:'w',unit:`${L(Math.round(D.tiktok_video_hours))} שעות של וידאו`,line:'בלי לישון, בלי לאכול, ובלי לגלול הלאה.',
+  viz:`<div class="cap">כל ריבוע הוא שעה של וידאו, כל שורה היא יממה:</div><div class="hgrid">${Array.from({length:Math.round(D.tiktok_video_hours)},()=>'<i></i>').join('')}</div>`},
 ];
 const NQ=QUESTIONS.filter(q=>!q.quiet).length;
 const RIGHT=['בול.','נכון.','בדיוק.','חד.'], WRONG=['לא הפעם.','כמעט.','הפתעה.','זה היה קשה.'];
@@ -205,14 +227,15 @@ QUESTIONS.forEach((q,i)=>{
     <div class="kick">רגע בלי ניחושים</div><div class="big" style="margin-top:3cqw">${M(wk.views)}</div><div class="unit">צפיות בשבוע אחד · ${L(dm(wk.start).split('.')[0]+'–'+dm(wk.end))}</div>
     <div class="line">השבוע המלא הראשון של המלחמה עם איראן. ${N(wk.items)} פריטים בשבעה ימים. השבוע הכי נצפה של השנה.</div>
     <div class="viz"><div class="wk">${wk.days.map(d=>`<div class="${d.views===wmax?'top':''}">${M(d.views)}<i style="height:${(d.views/wmax*80).toFixed(1)}%"></i></div>`).join('')}</div></div></div>
-    <div class="hint">הקישו להמשך</div></div></section>`;return}
+    <div class="hint"><span>הלאה ←</span></div></div></section>`;return}
   qn++;
   html+=`<section class="scr" style="--bg:${q.bg};--fg:${q.fg}" data-fg="${q.fg}" data-fg2="${q.fg2}" data-q="${qn}">
-   <div class="q"><div class="kick">שאלה ${L(qn)} מתוך ${L(NQ)}</div><h1${q.small?' style="font-size:8.6cqw"':''}>${q.q}</h1>${q.ctx?`<div class="ctx">${q.ctx}</div>`:''}</div>
+   <div class="q"><div class="kick">שאלה ${L(qn)} מתוך ${L(NQ)}</div><h1${q.small?' style="font-size:8.6cqw"':''}>${q.q}</h1>${q.ctx?`<div class="ctx${q.ctxPic?' pic':''}">${q.ctxPic||''}<div>${q.ctx}</div></div>`:''}</div>
+   <div class="ghost">${qn}</div>
    <div class="opts${q.row?' row':''}">${q.opts.map(o=>`<button class="opt"${o[1]?' data-ok':''}>${o[0]}</button>`).join('')}</div>
-   <div class="rev" style="--bg2:${q.bg2};--fg2:${q.fg2}"><div class="in"><div class="chip"></div>
+   <div class="rev" style="--bg2:${q.bg2};--fg2:${q.fg2}"><div class="in"><div class="chips"><div class="chip"></div><div class="streak"></div></div>
      <div class="big ${q.bigClass||''}"${q.count?` data-count="${q.count}"`:''}>${q.big}</div><div class="unit">${q.unit}</div>${q.line?`<div class="line">${q.line}</div>`:''}
-     ${q.viz?`<div class="viz">${q.viz}</div>`:''}</div><div class="hint">הקישו להמשך</div></div></section>`;
+     ${q.viz?`<div class="viz">${q.viz}</div>`:''}</div><div class="hint"><span>הלאה ←</span></div></div></section>`;
 });
 html+=`<section class="scr" id="end" style="--bg:var(--orange);--fg:#14110f" data-fg="#14110f">
   <div class="blob" style="width:80cqw;height:80cqw;background:var(--pink);inset:-26cqw -30cqw auto auto"></div>
@@ -224,7 +247,8 @@ html+=`<section class="scr" id="end" style="--bg:var(--orange);--fg:#14110f" dat
 box.innerHTML=html;
 const scr=[...box.children], dots=document.getElementById('dots'), bar=document.getElementById('bar');
 dots.innerHTML=Array.from({length:NQ},()=>'<i></i>').join('');
-let cur=0, score=0, res=[];
+let cur=0, score=0, res=[], streak=0;
+const QQ=QUESTIONS.filter(q=>!q.quiet);
 
 function show(i){cur=Math.max(0,Math.min(scr.length-1,i));
   scr.forEach((s,j)=>s.classList.toggle('on',j===cur));
@@ -237,23 +261,25 @@ function show(i){cur=Math.max(0,Math.min(scr.length-1,i));
 function confetti(host){if(STATIC)return;const c=document.createElement('div');c.className='conf';const cols=['#ff3300','#ff4fa3','#2b3bff','#c8ff2e','#fff1e0','#00b39b'];
   c.innerHTML=Array.from({length:44},(_,i)=>`<i style="--l:${Math.random()*100}%;--c:${cols[i%6]};--t:${1.3+Math.random()*1.3}s;--dl:${Math.random()*.35}s;--r:${Math.random()*360}deg;--sx:${(Math.random()-.5)*40}cqw"></i>`).join('');
   host.appendChild(c);setTimeout(()=>c.remove(),3200)}
-function countUp(el){const to=+el.dataset.count;if(!to||STATIC)return;const t0=performance.now(),dur=1100;
-  const f=n=>{const t=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-t,3);el.innerHTML=L(Math.round(to*e).toLocaleString('en-US'));if(t<1)requestAnimationFrame(f)};setTimeout(()=>requestAnimationFrame(f),450)}
+function countUp(el){const to=+el.dataset.count;if(!to||STATIC)return;const dur=1100;
+  el.innerHTML=L('0');setTimeout(()=>{const t0=performance.now(),iv=setInterval(()=>{const t=Math.min(1,(performance.now()-t0)/dur),e=1-Math.pow(1-t,3);el.innerHTML=L(Math.round(to*e).toLocaleString('en-US'));if(t>=1)clearInterval(iv)},33)},450)}
 function answer(s,btn,ev){if(s.dataset.done)return;s.dataset.done=1;
   const ok=btn.hasAttribute('data-ok'), q=+s.dataset.q, rev=s.querySelector('.rev'), r=stage.getBoundingClientRect();
   btn.classList.add(ok?'right':'pick');if(!ok){btn.classList.add('wrongpick');s.querySelector('.opt[data-ok]').classList.add('right')}
   res[q-1]=ok?1:0;if(ok)score++;
-  const chip=rev.querySelector('.chip');chip.textContent=(ok?RIGHT:WRONG)[q%4];chip.classList.toggle('ok',ok);
+  const Q=QQ[q-1], chip=rev.querySelector('.chip'), sk=rev.querySelector('.streak');chip.textContent=ok?(Q.ok||RIGHT[q%4]):(Q.no||WRONG[q%4]);chip.classList.toggle('ok',ok);
+  streak=ok?streak+1:0;sk.classList.toggle('on',streak>=2);sk.innerHTML='🔥 '+L(streak)+' ברצף';
   if(ev&&ev.clientX){rev.style.setProperty('--x',((ev.clientX-r.left)/r.width*100)+'%');rev.style.setProperty('--y',((ev.clientY-r.top)/r.height*100)+'%')}
   setTimeout(()=>{rev.classList.add('open');bar.style.setProperty('--fg',s.dataset.fg2);countUp(rev.querySelector('.big'));if(ok)confetti(rev)},STATIC?0:480);
   show(cur)}
 stage.addEventListener('click',e=>{const s=scr[cur], b=e.target.closest('.opt');
   if(b)return answer(s,b,e);
-  if(e.target.closest('#again')){res=[];score=0;scr.forEach(x=>{delete x.dataset.done;x.querySelectorAll('.opt').forEach(o=>o.className='opt');const r=x.querySelector('.rev');if(r&&x.dataset.q)r.classList.remove('open')});return show(0)}
+  if(e.target.closest('#again')){res=[];score=0;streak=0;scr.forEach(x=>{delete x.dataset.done;x.querySelectorAll('.opt').forEach(o=>o.className='opt');const r=x.querySelector('.rev');if(r&&x.dataset.q)r.classList.remove('open')});return show(0)}
   if(e.target.closest('[data-next]')||e.target.closest('.rev.open'))show(cur+1)});
 // לבדיקה: ?c=N פותח מסך N, &r=1 עונה נכון, &r=0 עונה לא נכון
 show(+(QS.get('c')||1)-1);
 if(QS.has('r')){const s=scr[cur],b=QS.get('r')==='1'?s.querySelector('.opt[data-ok]'):s.querySelector('.opt:not([data-ok])');if(b)answer(s,b)}
+if(QS.has('streak'))streak=+QS.get('streak');
 if(QS.has('score')){score=+QS.get('score');show(cur)}
 })();
 </script>
