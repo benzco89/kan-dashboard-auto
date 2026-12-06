@@ -69,3 +69,9 @@ mintty.*.png
 
 # צילומי שקפים — נוצרים מחדש ב-shoot.py
 analysis/presentation/shots/
+
+# Wrapped 2026: SimplerPro is licensed and the post images belong to Kan, agencies
+# and members of the public. This repository is PUBLIC — neither is ever committed.
+# Fonts come from Ben; images are re-fetched with mocks/fetch_images.py.
+analysis/wrapped_2026/mocks/fonts/
+analysis/wrapped_2026/mocks/img/

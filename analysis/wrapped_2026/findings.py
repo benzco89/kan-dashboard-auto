@@ -18,6 +18,7 @@
 """
 import json
 import os
+import re
 import sys
 
 import pandas as pd
@@ -73,9 +74,48 @@ def item(r, metric='views'):
     text = str(r['text'] if pd.notna(r['text']) else '')
     # סימני כיווניות נסתרים (נפוצים בכיתובי אינסטגרם) הופכים טקסט בתצוגה
     text = ' '.join(''.join(ch for ch in text if ch not in BIDI).split())
-    return {'network': r['network'], 'date': r['date'], 'type': r['type'],
+    # id: מזהה הפריט ברשת (בפייסבוק post id מלא) — כדי למשוך את התמונה שלו לסיכום
+    return {'network': r['network'], 'id': str(r['id']), 'date': r['date'], 'type': r['type'],
             metric: int(r[metric]), 'views': int(r['views']),
             'text': text[:220] + ('…' if len(text) > 220 else ''), 'permalink': r['permalink']}
+
+
+def _tokens(t):
+    t = re.sub(r'@\S+|https?://\S+', '', str(t if pd.notna(t) else ''))
+    return set(re.findall(r'[֐-׿A-Za-z0-9]{2,}', t))
+
+
+def top_stories(a, n=5, scan=60, min_overlap=0.6):
+    """הסיפורים הגדולים: אותו סיפור בכמה רשתות הוא סיפור אחד עם כמה מספרים.
+
+    עוברים על הפריטים לפי צפיות. לכל פריט שעוד לא שויך מחפשים ברשתות האחרות, באותו
+    יום או ביום שלפני/אחרי, פריט שמילותיו מכסות לפחות `min_overlap` מהכיתוב הקצר
+    מבין השניים (כך נמצא שחסימות הכבישים עלו בכל ארבע הרשתות). פריט אחד לכל רשת.
+    המספרים לא מסוכמים — אותו אדם יכול לראות את הסיפור בכמה רשתות."""
+    live = a[~a['removed']].copy()
+    live['_tk'] = live['text'].map(_tokens)
+    live['_dt'] = pd.to_datetime(live['date'])
+    used, out = set(), []
+    for idx, r in live.sort_values('views', ascending=False).head(scan).iterrows():
+        if idx in used:
+            continue
+        near = live[(live['network'] != r['network']) & ((live['_dt'] - r['_dt']).dt.days.abs() <= 1)
+                    & ~live.index.isin(used)]
+        versions = {r['network']: idx}
+        for net, grp in near.groupby('network'):
+            best, best_c = None, 0
+            for j, s in grp.iterrows():
+                c = len(r['_tk'] & s['_tk']) / max(1, min(len(r['_tk']), len(s['_tk'])))
+                if c >= min_overlap and (c > best_c or (c == best_c and s['views'] > live.loc[best, 'views'])):
+                    best, best_c = j, c
+            if best is not None:
+                versions[net] = best
+        used.update(versions.values())
+        vs = sorted((item(live.loc[j]) for j in versions.values()), key=lambda x: -x['views'])
+        out.append({'lead': vs[0], 'versions': vs, 'networks': len(vs)})
+        if len(out) == n:
+            break
+    return out
 
 
 def top(d, metric, n=TOP):
@@ -199,9 +239,18 @@ def combined(frames):
     n_days = pd.to_datetime(pd.Series(sorted(a['date'].unique()))).dt.dayofweek.value_counts()
 
     def day(dt):
+        # publish_times: שעת הפרסום (שעון ישראל) של כל פריט באותו יום, לשעון של הסיכום.
+        # יוצא דופן: סרטוני יוטיוב שנמחקו נשארו עם שעת הגיליון (UTC).
         return {'date': dt, 'items': int(by_day.loc[dt, 'items']), 'views': int(by_day.loc[dt, 'views']),
                 'by_network': {k: int(v) for k, v in per_net.loc[dt].items()},
+                'publish_times': sorted(a.loc[a['date'] == dt, 'time'].dropna().str[:5].tolist()),
                 'top_items': top(a[a['date'] == dt], 'views', 3)}
+
+    def week(w, r):
+        days = [(pd.Timestamp(w) + pd.Timedelta(days=i)).strftime('%Y-%m-%d') for i in range(7)]
+        return {'week_starting_sunday': w, 'items': int(r['items']), 'views': int(r['views']),
+                'days': [{'date': d, 'items': int(by_day['items'].get(d, 0)),
+                          'views': int(by_day['views'].get(d, 0))} for d in days]}
 
     return {
         'networks': list(HEB), 'first_date': a['date'].min(), 'last_date': a['date'].max(),
@@ -214,12 +263,12 @@ def combined(frames):
                                for n in HEB},
         'share_of_items_pct': {n: round(100 * (a['network'] == n).mean(), 1) for n in HEB},
         'top_by_views': top(a, 'views', 10),
+        'top_stories': top_stories(a),
         'top_by_comments': top(a, 'comments', 5),
         'busiest_days': [day(d) for d in by_day['items'].nlargest(3).index],
         'biggest_publish_days': [day(d) for d in by_day['views'].nlargest(5).index],
-        'quietest_day': {'date': by_day['items'].idxmin(), 'items': int(by_day['items'].min())},
-        'biggest_weeks': [{'week_starting_sunday': w, 'items': int(r['items']), 'views': int(r['views'])}
-                          for w, r in by_week.nlargest(3, 'views').iterrows()],
+        'quietest_day': day(by_day['items'].idxmin()),
+        'biggest_weeks': [week(w, r) for w, r in by_week.nlargest(3, 'views').iterrows()],
         'months': [{'month': m, 'items': int(r['items']), 'views': int(r['views']),
                     'views_per_item': int(r['views_per_item'])} for m, r in by_month.iterrows()],
         'biggest_month_by_views': full['views'].idxmax(),
@@ -252,6 +301,12 @@ def md(F):
     for i, t in enumerate(c['top_by_views'], 1):
         L.append('| %d | %s | %s | %s | [%s](%s) |' % (
             i, HEB[t['network']], t['date'], fmt(t['views']), t['text'][:90].replace('|', '/'), t['permalink']))
+    L += ['', '### חמשת הסיפורים הגדולים (אותו סיפור בכמה רשתות = סיפור אחד, המספרים לא מסוכמים)', '',
+          '| # | תאריך | סיפור | לפי רשת |', '|---|---|---|---|']
+    for i, s in enumerate(c['top_stories'], 1):
+        L.append('| %d | %s | %s | %s |' % (
+            i, s['lead']['date'], s['lead']['text'][:70].replace('|', '/'),
+            ' · '.join('%s %s' % (HEB[v['network']], fmt(v['views'])) for v in s['versions'])))
     L += ['', '### הימים', '',
           '**הכי הרבה פריטים:** ' + '; '.join('%s (%s פריטים)' % (d['date'], d['items']) for d in c['busiest_days']) + '.',
           '', '**ימי הפרסום שצברו הכי הרבה צפיות** (צפיות של מה שפורסם באותו יום, עד היום):', '',
