@@ -38,18 +38,43 @@ LABELS = {
     'https://www.instagram.com/reel/DYu3GQJmedW/': 'סולימאן בן ה-108 והסוד לחיים ארוכים',
     'https://www.youtube.com/watch?v=TIIyfJonkJ8': 'אביאל, רק בן 8, סייע לאמו בהתקף חרדה',
 }
+# תגית של שתיים-שלוש מילים לסיפורים הגדולים, לשדה (שם אין מקום לכותרת)
+TAGS = {
+    'https://www.facebook.com/reel/1364589658946540/': 'חסימות הכבישים',
+    'https://www.tiktok.com/@kan_news/video/7591527347518508309': 'שיראז',
+    'https://www.tiktok.com/@kan_news/video/7591508545921764628': 'גדר ההפרדה',
+    'https://www.tiktok.com/@kan_news/video/7713276814914866450': 'שלושה בני 20',
+    'https://www.tiktok.com/@kan_news/video/7612196429330681108': '"תודה אמריקה"',
+}
 # הערה ליום השקט — רק אם זה עדיין אותו תאריך
 DAY_NOTES = {'2026-09-21': 'יום כיפור'}
+
+
+# אימוג'י, תווי כיוון, סימוני *אזהרה* וקרדיט בסוגריים בסוף — לא שייכים לכותרת על המסך
+JUNK = re.compile('[️‍‎‏‪-‮⁦-⁩]')
+EMOJI = re.compile('[\U0001F000-\U0001FAFF☀-➿]+')       # אימוג'י באמצע משפט מפריד בין חלקים
+# למבזק בלבד: התאבדות ואזהרות צפייה לא רצים בפס כותרות של סיכום שנה; וגם כיתוב משובש
+# (אות לטינית או סימן קריאה שדבוקים למילה עברית, למשל "הש!דדים")
+TICKER_SKIP = re.compile(r'קץ לחיי|התאבד|אזהרת צפייה|תיעוד קשה|[A-Za-z!][֐-׿]')
 
 
 def headline(it, n=46):
     if it['permalink'] in LABELS:
         return LABELS[it['permalink']]
-    t = re.sub(r'@\S+|https?://\S+|\|.*$', '', it['text']).strip(' -…')
+    t = EMOJI.sub(' · ', JUNK.sub('', it['text']))
+    t = re.sub(r'\*[^*\n]*\*', '', t)
+    t = re.sub(r'@\S+|https?://\S+|\|.*$', '', t)
+    t = re.sub(r'\s*\([^()]*\)\s*$', '', t.strip())
+    t = re.sub(r'\s+[A-Za-z]+(?: [A-Za-z]+)+\s*$', '', t)      # קרדיט צלם באנגלית בסוף
+    t = re.sub(r'\s+', ' ', t)
+    t = re.sub(r'(?: ·)+', ' ·', t).strip(' -…·')
     if len(t) <= n:
         return t
     cut = t[:n]
-    return cut[:cut.rfind(' ')].rstrip(' -,:') + '…'
+    cut = cut[:cut.rfind(' ')].rstrip(' -,:')
+    if cut.count('(') > cut.count(')'):          # סוגר שנחתך באמצע
+        cut = cut[:cut.rfind('(')].rstrip(' -,:')
+    return cut + '…'
 
 
 IMAGES = {}   # key -> רשומה ב-images.json
@@ -86,7 +111,11 @@ pts = [[int(d), int(v), NETS.index(n)] for d, v, n in zip(doy, a['views'], a['ne
 top = a[~a['removed']].sort_values('views', ascending=False).head(120)
 heads = []
 for _, r in top.iterrows():                    # אותו סיפור בכמה רשתות — פעם אחת במבזק
+    if TICKER_SKIP.search(str(r['text'])):
+        continue
     h = headline(F.item(r), 70)
+    if len(re.findall('[֐-׿]', h)) < 12:        # כיתוב שהוא רק קרדיט או אימוג'י
+        continue
     if not any(h[:24] == x[:24] for x in heads):
         heads.append(h)
 
@@ -95,6 +124,7 @@ stories = []
 for s in af['top_stories']:
     lead = s['lead']
     st = show(lead, extra=[v for v in s['versions'] if v['permalink'] != lead['permalink']])
+    st['tag'] = TAGS.get(lead['permalink'], '')
     st['versions'] = [{'network': v['network'], 'views': v['views']} for v in s['versions']]
     stories.append(st)
 
