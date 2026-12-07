@@ -17,13 +17,16 @@
      4 · חידה — "איזה פוסט שלך נצפה הכי הרבה השנה?" שלושה פוסטים בודדים (הכי נצפה מכל סיפור), עם כריכות; הקשה מריצה את הצפיות ופוסקת.
      5 · הקהל — "והקהל ענה לך." המדד החזק שלך (תגובות / לייקים / שיתופים / עוקבים) בסצנה חיה משלו, השאר כצ'יפים צפים.
      6 · איפה בלטת — הרשת שבה החלק שלך מהצפיות עולה הכי הרבה על החלק שלה בכאן כולה: מסך בית של טלפון, האייקון שלה קופץ החוצה עם תג אדום.
+     7 · ונחזור להתחלה — מונה התאריך נגלל מסוף השנה אחורה, ערימת הכריכות מתקלפת איתו בסדר תאריכים הפוך, והכול ננעל על הפוסט הראשון;
+         ואז "ומאז: N פוסטים", והכריכות יוצאות מאחוריו קדימה.
      ?p=<שם>  ?c=N (מסך, מ-1)  &static (המצב הסופי, בלי תנועה)  &notes (הגרסאות זו מול זו)  &mute
      מסך 2: &g=cal|rows|cols (הגרף; cal = לוח שנה)  &cg=3|4 (לוחות בשורה)  &x=auto|weeks|none (שורת התמיכה)  &bg=code|horizon
      מסך 3: &cmp=city|venue (ערים, ברירת מחדל; או מקומות מפורסמים מ-venues.json)  &ven=mix (במקומות: בחירה מגוונת במקום הגדול שמתאים)
      מסך 4: &r=1|0|a (מצב התשובה: נכון / טעות / בלי הקשה, יחד עם &static)  &qm=0 (בלי זיהוי אותו סיפור מאותו יום)
             מקשים 1/2/3 בוחרים תשובה; בלי הקשה, אחרי 7.5 שניות "הנה התשובה:"
      מסך 5: &hero=talk|like|share|follow (לראות כל סצנה על כל אדם)
-     מסך 6: &net=facebook|instagram|tiktok|youtube (כל רשת שיש לאדם בה צפיות)  &nf=0 (הרשתות בסדר קבוע, במקום הבולטת ראשונה מימין) */
+     מסך 6: &net=facebook|instagram|tiktok|youtube (כל רשת שיש לאדם בה צפיות)  &nf=0 (הרשתות בסדר קבוע, במקום הבולטת ראשונה מימין)
+     מסך 7: &nocv=1 (המצב שבלי כריכה, על כל אדם)  &rm=1 (הגרסה של "פחות תנועה", בלי לשנות את הגדרות המכשיר) */
   :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300;--beat:0}
   *{box-sizing:border-box;margin:0;padding:0}
   i,em{font-style:normal}
@@ -317,6 +320,77 @@
   .N.n-tiktok{--nt:#a6fffb;--ng:rgba(37,244,238,.42)}
   .N.n-youtube{--nt:#ffaaa0;--ng:rgba(255,0,0,.6)}
   .N.fall{--nt:#ffc2a3;--ng:rgba(255,120,60,.45)}
+
+  /* ═════ 7 · ונחזור להתחלה: השנה נגללת אחורה עד הפוסט הראשון, ואז "ומאז" ═════
+     הכול ממורכז. התאריך (.fd) הוא שני גלגלים (יום, חודש) שמיקומם נקבע ב-firstScene. ערימת הכריכות ומסגרות הזכוכית על קנבס
+     (.fx) בגודל המסך כולו. הכרטיס של הפוסט הראשון הוא DOM, בכריכה ביחס האמיתי שלה, ואחרי הנעילה הוא דוהה ומתחמם מעט
+     (--old, 0 עד 1) כדי שייקרא כעבר. הסדר בעומק: האור (מתחת) · הכרטיס (1) · הטקסט (3); הקנבס מעל הכרטיס בזמן הגלילה (2)
+     ומתחתיו ב"ומאז" (0), ונמוג לפני הכותרת שלמעלה ולפני "ומאז" שלמטה (--fbt: איפה הבלוק מתחיל). ב"ומאז" (.fwd) הוא נמוג
+     כבר מתחת לכרטיס (--fc1, --fc2), כדי שהכריכות לא ירוצו מאחורי הכותרת של הפוסט. */
+  .F{background:#0b0605}
+  .F .fpast,.F .fnow{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0}
+  .F .fpast{background:radial-gradient(66% 32% at 50% var(--cy,56%),rgba(255,184,112,.62),rgba(206,98,40,.27) 56%,transparent 84%)}
+  .F .fnow{background:radial-gradient(95% 40% at 50% 106%,rgba(255,51,0,.95),rgba(206,0,34,.5) 52%,transparent 80%)}
+  .F .fdefs{position:absolute}
+  .F .fw{position:absolute;inset:16.2cqw 5cqw 7.4cqw;z-index:10;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .F .fx{position:absolute;left:-5cqw;top:-16.2cqw;z-index:2;width:100cqw;height:177.78cqw;pointer-events:none;
+    --fm:linear-gradient(to bottom,rgba(0,0,0,.4) 28cqw,#000 58cqw,#000 calc(var(--fbt,160cqw) - 19cqw),rgba(0,0,0,.16) calc(var(--fbt,160cqw) - 1cqw));-webkit-mask-image:var(--fm);mask-image:var(--fm)}
+  .F .fx.fwd{--fm:linear-gradient(to bottom,rgba(0,0,0,.2) 32cqw,#000 58cqw,#000 var(--fc1,140cqw),rgba(0,0,0,.3) var(--fc2,150cqw),rgba(0,0,0,.14) calc(var(--fbt,160cqw) - 1cqw))}
+  .F .fh,.F .fl1,.F .fd,.F .fb{position:relative;z-index:3}
+  .F .fh{font-size:9.6cqw;font-weight:900;line-height:1.06;letter-spacing:-.015em;text-shadow:0 0 6cqw rgba(255,90,60,.4)}
+  .F .fl1{font-size:5.4cqw;font-weight:600;line-height:1.2;margin-top:3.6cqw;opacity:0}
+  .F .fg{background:linear-gradient(180deg,#fff 24%,#ffc2a3 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* התאריך: גובה שורה אחת; בפנים הכול במיקום מוחלט (ב-cqw, נכתב ב-firstScene). הגלגל (.frw) גבוה מעט מהשורה ונמוג בקצוות. */
+  .F .fd{align-self:stretch;height:1.02em;margin-top:.9cqw;font-size:var(--fs,15cqw);font-weight:900;line-height:1.02;direction:ltr;opacity:0;
+    filter:drop-shadow(0 0 4cqw rgba(255,90,40,.58))}
+  .F .fdj{position:absolute;inset:0}
+  .F .fdj>*{position:absolute;top:0;height:1.02em;white-space:nowrap}
+  .F .fpre,.F .fcol{opacity:0;direction:rtl}
+  .F .frw{top:-.2em!important;height:1.42em!important;overflow:hidden;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 15%,#000 85%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 15%,#000 85%,transparent 100%)}
+  .F .frs{position:absolute;inset:0}
+  .F .fri{position:absolute;top:0;height:1.42em;line-height:1.42em;white-space:nowrap;direction:rtl;will-change:transform}
+  .F .fdw .fri{left:.5cqw;direction:ltr}.F .fmw .fri{right:.5cqw}
+  .F .fms{position:absolute;visibility:hidden;white-space:pre;direction:rtl}
+  /* הכרטיס: אזור (.fz) שממלא את מה שנשאר בין התאריך ל"ומאז"; הכריכה בגודל שמחושב ממנו */
+  .F .fz{position:relative;flex:1;align-self:stretch;min-height:0;display:flex;align-items:flex-start;justify-content:center}
+  .F .fcard{position:relative;display:flex;flex-direction:column;align-items:center}
+  .F .fglow{position:absolute;z-index:-1;left:50%;top:0;translate:-50% 0;background:center/cover;filter:blur(7cqw) saturate(1.7) sepia(.4) brightness(1.25);opacity:0;pointer-events:none}
+  .F.nocv .fglow{background:radial-gradient(closest-side,rgba(255,150,80,.9),rgba(200,60,20,.4) 60%,transparent)}
+  .F .fcv{position:relative;z-index:1;padding:.8cqw;border-radius:4cqw;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;
+    background:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,255,255,.18) 40%,rgba(255,255,255,.36));box-shadow:0 3cqw 8cqw rgba(16,3,0,.55)}
+  .F .fim{position:relative;display:block;border-radius:3.2cqw;overflow:hidden;isolation:isolate;background:#1a0f0b}
+  /* "ישן": דהוי וחם מעט, עם גרעין של הדפסה. בלי פסים, בלי רעש וידאו. ה-filter של .fpic נכתב ב-firstScene לפי --old. */
+  .F .fpic{position:absolute;inset:0;background:center/cover}
+  .F .fim::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(150deg,rgba(255,214,160,.3),rgba(255,170,110,.06) 46%,rgba(70,24,0,.26));mix-blend-mode:soft-light;opacity:var(--old,1)}
+  .F .fim::after{content:"";position:absolute;inset:-4%;z-index:2;background-image:var(--grain);background-size:20cqw;mix-blend-mode:overlay;opacity:calc(var(--old,1)*.5)}
+  /* בלי כריכה: כרטיס טקסט באותה מסגרת, הכותרת בתוכו */
+  .F .fim.tx{width:84.4cqw;min-height:52cqw;padding:7.4cqw 6.4cqw;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(105% 78% at 90% -8%,rgba(226,120,50,.78),transparent 64%),linear-gradient(158deg,#7c3b1c,#44190f 60%,#250d0a)}
+  .F .fwm{position:absolute;left:-8cqw;bottom:-11cqw;width:46cqw;height:46cqw;opacity:.07;transform:rotate(-9deg);pointer-events:none}
+  .F .fwm svg{display:block;width:100%;height:100%;fill:#fff}
+  .F .ftt{position:relative;z-index:3;font-size:7.4cqw;font-weight:900;line-height:1.14;letter-spacing:-.01em;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;text-shadow:0 .3cqw 2cqw rgba(30,6,0,.5)}
+  .F .fcap{position:relative;z-index:3;width:88cqw;margin-top:3.2cqw;display:flex;flex-direction:column;align-items:center}
+  .F .ftitle{font-size:5.2cqw;font-weight:800;line-height:1.19;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-shadow:0 .2cqw 1.8cqw rgba(12,4,2,.75);opacity:0}
+  .F .fmeta{display:flex;align-items:center;justify-content:center;gap:2cqw;margin-top:2.4cqw;font-size:3.7cqw;font-weight:600;line-height:1.1;white-space:nowrap;color:rgba(243,237,228,.88);text-shadow:0 .2cqw 1.6cqw rgba(12,4,2,.7);opacity:0}
+  .F.nocv .fmeta{margin-top:0}
+  .F .fmeta b{font-weight:800;color:var(--paper)}
+  .F .fmeta .ch{display:inline-flex;align-items:center;gap:1.2cqw}
+  .F .fmeta .ch i{width:2cqw;height:2cqw;border-radius:50%;background:var(--nc);box-shadow:0 0 0 .25cqw rgba(255,255,255,.2)}
+  .F .fmeta .sep{width:.7cqw;height:.7cqw;border-radius:50%;background:currentColor;opacity:.6}
+  /* "ומאז": שורה אחת; למי שהתחיל מאוחר שתי שורות וצ'יפ של קצב */
+  .F .fb{margin-top:3cqw;display:flex;flex-direction:column;align-items:center}
+  .F .fs1{font-size:5.6cqw;font-weight:700;line-height:1.2;opacity:0}
+  .F .fs1 b{font-weight:900;display:inline-block;direction:ltr;white-space:nowrap}
+  .F .fs2{font-size:9.6cqw;font-weight:900;line-height:1.12;letter-spacing:-.015em;white-space:nowrap;text-shadow:0 0 6cqw rgba(255,90,60,.45);opacity:0}
+  .F.late .fs2{margin-top:.6cqw}
+  /* המספר שרץ: תא לכל ספרה (.fcells; הרוחב של כל תא, והכיווץ של ספרה שרק נחתה, נכתבים ב-firstScene) */
+  .F .fs1 b.fcells,.F .fnum.fcells{display:inline-flex;justify-content:flex-end}
+  .F .fcells i{display:flex;justify-content:center;flex:none;font-style:normal}
+  .F .fcells i span{display:block;flex:none;transform-origin:50% 50%}
+  .F .fnum{display:inline-block;direction:ltr;white-space:nowrap;text-shadow:none;filter:drop-shadow(0 0 3cqw rgba(255,90,40,.7))}
+  .F .fpace{margin-top:2.8cqw;display:inline-flex;align-items:center;gap:2cqw;font-size:3.8cqw;font-weight:700;line-height:1;padding:2.1cqw 4.2cqw;border-radius:99cqw;white-space:nowrap;opacity:0}
+  .F .fpace i{width:1.9cqw;height:1.9cqw;border-radius:50%;flex:none;background:radial-gradient(circle,#fffaf5 0 35%,#ffb08a 70%);box-shadow:0 0 1.6cqw .3cqw rgba(255,80,30,.7)}
   /* הערות לבן (?notes): נוסחים חלופיים, מחוץ למסך */
   #notes{position:fixed;left:16px;top:16px;width:min(380px,calc(50vw - 30cqw - 40px));max-height:calc(100vh - 32px);overflow:auto;background:#1c1917;border:1px solid #3b3430;border-radius:12px;padding:16px 18px;font-size:14.5px;line-height:1.5;color:var(--paper);cursor:auto;-webkit-user-select:text;user-select:text}
   #notes h3{font-size:16px;font-weight:900;margin-bottom:6px}
@@ -1490,6 +1564,334 @@ function netScene(sec){
       tm.textContent=String(Math.floor(ts/3600)%24).padStart(2,'0')+':'+String(mm%60).padStart(2,'0')}}
   return {frame,end}}
 
+// ═════ 7 · ונחזור להתחלה ═════
+// בן (כיוון א', "rewind"): המסך נפתח בסוף השנה (6.12, סוף הנתונים) עם ערימת הכריכות של הכתב/ת, האחרונה למעלה. מונה התאריך נגלל
+// אחורה אל היום של הפוסט הראשון, והערימה מתקלפת איתו בסדר תאריכים הפוך: כריכה אחרי כריכה נשאבת פנימה, אל העומק, ומתגלה זו
+// שלפניה. המהירות עולה על הפעמה, נחלשת כמו גלגל, וננעלת בקליק על מה שנשאר בתחתית: כרטיס הפוסט הראשון (כריכה ביחס האמיתי
+// שלה, כותרת, רשת, צפיות), שמתיישן מעט מול העיניים. אחר כך "ומאז: N פוסטים", והכריכות יוצאות מאחוריו קדימה, אל העין, על
+// הפעמה. פנימה בדרך אחורה, החוצה בדרך קדימה.
+// המונה הוא הגיבור והוא חלק (מאיץ ומאט). הכריכות מתקלפות במקצב משלהן שנפרש על כל הגלילה, כדי שכל אחת תיראה: התאריכים שלהן
+// צפופים (רובן מכמה חודשים), ואילו כל אחת הייתה יוצאת בדיוק כשהמונה עובר את התאריך שלה, כולן היו מהבהבות בחצי שנייה.
+// בתוך המשבצת שלה כל כריכה מתקרבת לרגע הזה כמה שאפשר.
+// בלי קלטת וידאו: בלי פסים, בלי רעש, בלי "REW"; רק עומק, מהירות ואור.
+// כללי הטקסט (בן, 7.12):
+//  · תמיד "פוסטים".
+//  · רגיל: "הפוסט הראשון שלך השנה עלה ב־6 בינואר:".
+//  · first.swapped (הפוסט המוצג הוא לא הראשון באמת; make_people.py + first_pick.json): לא אומרים "הראשון": "מהפוסטים הראשונים שלך
+//    השנה, 4 בינואר:". בלי שום רמז לכך שמשהו דולג: הכריכות שבערימה הן רק מתאריך מאוחר מהתאריך המוצג.
+//  · התחלה מאוחרת (התאריך המוצג ב־1 במרץ או אחריו): המונה נעצר בתאריך שלהם, והמסך עובר מ"ההתחלה" לקצב: "...עלה רק ב־16 ביוני."
+//    ואז "ומאז, ב־173 ימים: 210 פוסטים", ושורת קצב רק כשהיא נכונה ומחמיאה (מ-0.9 פוסטים ליום). לא "הצטרפת", לא "חדש/ה".
+//  · גם הוחלף וגם מאוחר: הנוסח של "מהפוסטים הראשונים" (בלי "הראשון", בלי "רק"), עם שורות הקצב.
+//  · "ומאז" נספר מהתאריך המוצג (by_day), כדי שיהיה נכון: מי שלא הוחלף מקבל את כל הפוסטים (items, כמו במסך 2); מי שהוחלף, בלי מה
+//    שעלה לפני התאריך הזה (עד 6 פוסטים פחות).
+const FP=p.first;
+const F_HEAD='ונחזור להתחלה.';   // בשורה אחת, קל להחליף. אותה כותרת גם למי שהתחיל מאוחר (חלופה שבן עוד לא ראה: "ונחזור להתחלה שלך.")
+const F_LATE='03-01';            // מהתאריך הזה והלאה: "התחלה מאוחרת"
+const fDay=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5;
+const firstOf=q=>{const f=q.first;if(!f)return null;const span=fDay(F.period_to)-fDay(f.date), mmdd=f.date.slice(5,7)+f.date.slice(8,10);
+  const since=Object.entries(q.by_day).reduce((a,[k,v])=>a+(k>=mmdd?v:0),0), late=f.date.slice(5)>=F_LATE, rate=span?since/span:0;
+  return {sw:!!f.swapped,late,span,since,rate,pace:!late?'':rate>=1.1?'יותר מפוסט ביום':rate>=1?'פוסט ביום, בממוצע':rate>=.9?'כמעט פוסט ביום':''}};
+const FV=FP?firstOf(p):null, FK=FP?FP.network+'_'+FP.id:'';
+const FRM=REDUCED||QS.get('rm')==='1';   // ?rm=1: לראות את הגרסה של "פחות תנועה" בלי לשנות את הגדרות המכשיר
+// הכריכות שבערימה: הפוסטים של הכתב/ת שיש להם כריכה (הכי נצפים, top + covers, והראשונים, early), פעם אחת לכל סיפור (אותו תאריך
+// ואותה פתיחת כיתוב, כמו בקיבוץ של מסך 1), ורק מתאריך מאוחר מהתאריך המוצג. מהמאוחר למוקדם. ?nocv=1: לראות את המצב שבלי כריכה.
+const FF=FP?await (async()=>{const seen=new Set([FK]), st=[], out=[];
+  for(const it of [...p.top,...(p.covers||[]),...(p.early||[])]){const k=it.network+'_'+it.id, h=it.date+'|'+head(it.text).slice(0,18);
+    if(seen.has(k))continue;seen.add(k);if(!OK[k]||it.date<=FP.date||st.includes(h))continue;st.push(h);out.push({k,date:it.date})}
+  out.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  const [fim]=await Promise.all([OK[FK]&&QS.get('nocv')!=='1'?loadImg(`img/${FK}.jpg`):null,
+    ...out.map(async f=>{f.im=await loadImg(`img/${f.k}.jpg`);f.ar=f.im&&f.im.naturalWidth?f.im.naturalWidth/f.im.naturalHeight:0})]);
+  return {frames:out.filter(f=>f.ar),ar:fim&&fim.naturalWidth?fim.naturalWidth/fim.naturalHeight:0}})():null;
+const FHAS=!!(FF&&FF.ar);
+const F_L1=!FV?'':FV.sw?'מהפוסטים הראשונים שלך השנה,':FV.late?'הפוסט הראשון שלך השנה עלה רק':'הפוסט הראשון שלך השנה עלה';
+const F_PRE=FV&&!FV.sw?'ב־':'', F_END=FV&&FV.late&&!FV.sw?'.':':';
+// הכותרת המלאה של הפוסט. אותו ניקוי כמו בחידה (qTitle: קישורים, @, #, קרדיטים, אמוג'י כגבול, אזהרת צפייה), עם שני הבדלים, כי כאן
+// יש מקום לשלוש שורות: פתיח קצר לפני נקודתיים נשאר ("בלב פתח תקווה:", "נתניהו:" לפני ציטוט, "הניו יורק טיימס:"), והאורך עד ~100
+// תווים במשפטים שלמים. נקודה אחת בסוף, ">>>" וסימן פיסוק שנשאר בהתחלה יורדים. סוגריים יורדים רק כשהם קרדיט (בסוף, או אחרי סוף
+// משפט); סוגריים באמצע משפט הם תוכן ("לאיראן (שוב) נרגע") ונשארים. ציטוט שנחתך בסוף משפט נסגר במירכאות. לא ממציאים מילה;
+// החיתוך לשלוש שורות נעשה אחרי הפריסה, במילים שלמות ועם "…" (fit).
+const fTitle=t=>{const wc=x=>x.split(' ').length;
+  t=(t||'').replace(BIDI,'').replace(/[\r\n]+/g,' ').replace(/[\u{1F4F8}\u{1F4F7}\u{1F3A5}][\s\S]*$/u,'').split(/\s\|\s/)[0]
+    .replace(/https?:\S+/g,' ').replace(/(^|\s)[@#]\S+/g,' ')
+    .replace(/\s[א-ת'׳"״-]+\s[א-ת'׳"״-]+,\sכאן חדשות[\s\S]*$/,'').replace(/\s\(?(צילום|צילומים|קרדיט|באדיבות)\s*:[\s\S]*$/,'')
+    .replace(/\(([^()]*)\)/g,(a,x,o,s)=>/[א-תA-Za-z]/.test(x)&&x.trim().split(/\s+/).length<=4&&(!s.slice(o+a.length).split(/\p{Extended_Pictographic}/u)[0].trim()||/(^|[.!?])\s*$/.test(s.slice(0,o)))?' ':a)
+    .replace(/^\s*\*[^*]{1,30}\*\s*/,'');
+  const sg=t.split(/[\p{Extended_Pictographic}\ufe0f\u200d]+/u).map(x=>x.replace(/\s+/g,' ').replace(/^[\s.,:;|–-]+/,'').trim()).filter(Boolean);if(!sg.length)return '';
+  if(sg.length>1&&/אזהר|קשי?ם? לצפייה|קשה לצפייה/.test(sg[0])&&wc(sg[0])<=6)sg.shift();
+  let h=sg[0];
+  if(sg[1]&&(wc(h)<4||/^["״“].*["״”]$/.test(h))){const nx=sg[1].split(/(?<=[.!?:])\s/)[0];h=h+(/[.!?:"״”]$/.test(h)?' ':': ')+nx}
+  let r='';for(const x of h.split(/(?<=[.!?…])\s+/)){if(r&&(r.length>=50||r.length+x.length>100))break;r=r?r+' '+x:x}
+  r=r.replace(/\s*\([^()]*\)\s*$/,'').replace(/\s+[A-Z][a-z]+(\s+[A-Z][a-z]+){0,2}\s*$/,'');
+  for(let k=1;k;){k=0;for(const n of QNAMES)if(r.endsWith(n)&&r.length>n.length+12&&/[\s,(–-]$/.test(r.slice(0,-n.length))){r=r.slice(0,-n.length).replace(/[\s,(–-]+$/,'');k=1;break}}
+  r=r.replace(/\s+([,.:;!?])/g,'$1').replace(/[\s,:>»–-]+$/,'').replace(/([^.])\.$/,'$1').trim();
+  const op=[...r.matchAll(/(?:^|[\s(–:-])(["״“])(?=\S)/g)], cl=r.match(/(?<=\S)["״”](?=$|[\s,.:;!?)–…-])/g)||[];
+  if(op.length>cl.length){const c=op[op.length-1][1];r+=c==='“'?'”':c}
+  return r};
+const FTITLE=FP?fTitle(FP.text)||head(FP.text):'';
+// הרקע: כהה וחם. האור עצמו מגיע מהסצנה: צבעי הכריכות בזמן הגלילה, אור חם מאחורי הכרטיס בנעילה, והכתום של כאן עם "ומאז"
+MESH.first=[{c:'#6a0c1a',x:'86%',y:'18%',s:'110cqw',dx:'-12cqw',dy:'9cqw',t:'18s',o:.95},{c:'#341008',x:'12%',y:'28%',s:'95cqw',dx:'10cqw',dy:'8cqw',t:'16s',o:.95},
+  {c:'#8a2c0a',x:'20%',y:'64%',s:'92cqw',dx:'12cqw',dy:'-8cqw',t:'15s',o:.75},{c:'#4a0c24',x:'84%',y:'70%',s:'104cqw',dx:'-10cqw',dy:'-10cqw',t:'17s',o:.9},
+  {c:'#ff3300',x:'52%',y:'90%',s:'74cqw',dx:'-8cqw',dy:'-3cqw',t:'13s',o:.36}];
+const firstHtml=()=>{const dd=+FP.date.slice(8,10), mm=+FP.date.slice(5,7)-1;
+  const cvr=FHAS?`<div class="fim"><b class="fpic" style="background-image:url(img/${FK}.jpg)"></b></div>`:`<div class="fim tx"><i class="fwm">${kan()}</i><div class="ftt">${esc(FTITLE)}</div></div>`;
+  return `${mesh('first')}<div class="fpast"></div><div class="fnow"></div><div class="grainC"></div>
+  <svg class="fdefs" width="0" height="0" aria-hidden="true"><filter id="fvb" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="0 0"/></filter></svg>
+  <div class="fw"><canvas class="fx"></canvas>
+    <div class="fh e" style="${A_('up',.15,.6)}">${F_HEAD}</div>
+    <div class="fl1">${F_L1}</div>
+    <div class="fd" data-text="${F_PRE}${dd} ב${MONTHS[mm]}${F_END}"><div class="fdj">
+      ${F_PRE?`<span class="fpre fg">${F_PRE}</span>`:''}
+      <span class="frw fdw"><span class="frs"><i class="fri fg"></i><i class="fri fg"></i></span></span>
+      <span class="frw fmw"><span class="frs"><i class="fri fg"></i><i class="fri fg"></i></span></span>
+      <span class="fcol fg">${F_END}</span></div></div>
+    <div class="fz"><div class="fcard">
+      <div class="fglow"${FHAS?` style="background-image:url(img/${FK}.jpg)"`:''}></div>
+      <div class="fcv">${cvr}</div>
+      <div class="fcap">${FHAS?`<div class="ftitle">${esc(FTITLE)}</div>`:''}
+        <div class="fmeta">${chip(FP.network)}<i class="sep"></i><span><b>${L(fN(FP.views))}</b> צפיות</span></div></div>
+    </div></div>
+    <div class="fb">${FV.late?`<div class="fs1">ומאז, ב־<b class="fdn">${FV.span}</b> ימים:</div>`:''}
+      <div class="fs2">${FV.late?'':'ומאז: '}<b class="fnum fg">${fN(FV.since)}</b> פוסטים.</div>
+      ${FV.pace?`<div class="fpace glass"><i></i>${FV.pace}</div>`:''}</div>
+  </div>`};
+
+// לוח הזמנים בפעמות של הפסקול. 1 · הכותרת, התאריך של סוף השנה והערימה. 2 · הגלילה אחורה: מתחילה לאט (רואים את הימים), המהירות
+// עולה בדחיפה על כל פעמה, ואז נחלשת כמו גלגל; חצי היום האחרון נסגר בקפיץ (הקליק), ובאותו רגע הכרטיס של הפוסט הראשון קופץ
+// מגודל של ערימה לגודל המלא. 3 · המשפט מתחבר סביב התאריך, הכותרת והצפיות נכנסות, והתמונה מתיישנת. 4 · "ומאז": המספר רץ לפי
+// הפוסטים האמיתיים יום-יום, והכריכות יוצאות מאחורי הפוסט הראשון אל העין, מהמוקדמת למאוחרת, על רבעי הפעמה.
+// הכול פונקציה של השעון (T), כך שהקשה שמדלגת לסוף וגם ?static מציירים בדיוק את המצב הסופי.
+function firstScene(sec){
+  const $=s=>sec.querySelector(s), u=stage.clientWidth/100, B=60000/BPM, dpr=Math.min(2,devicePixelRatio||1), RM=FRM, V=FV;
+  const fd=$('.fd'), dj=$('.fdj'), l1=$('.fl1'), zone=$('.fz'), card=$('.fcard'), cv=$('.fcv'), im=$('.fim'), pic=$('.fpic'), cap=$('.fcap'), ttl=$('.ftitle'), meta=$('.fmeta'), glow=$('.fglow'),
+    s1=$('.fs1'), s2=$('.fs2'), num=$('.fnum'), dn=$('.fdn'), pace=$('.fpace'), past=$('.fpast'), nowL=$('.fnow'), cvs=$('.fx'), gb=$('#fvb feGaussianBlur');
+  const pre=$('.fpre'), col=$('.fcol'), dW=$('.fdw'), mW=$('.fmw'), dS=dW.firstElementChild, mS=mW.firstElementChild, [da,db]=dS.children, [ma,mb]=mS.children;
+  const D0=fDay(FP.date), fDate=i=>{const x=new Date((D0+i)*864e5);return {d:x.getUTCDate(),m:x.getUTCMonth()}}, monT=m=>'ב'+MONTHS[m], T0=fDate(0);
+  const spr=(t,z,w)=>{if(t<=0)return 0;const wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t))};
+  const put=(o,el,k,v)=>{if(el&&o[k]!==v){o[k]=v;el.style[k]=v}}, txt=(o,el,v)=>{if(el&&o.t!==v){o.t=v;el.textContent=v}};
+
+  // ── התאריך. שני גלגלים: יום (הספרות צמודות לחודש) וחודש (צמוד ליום). בזמן הגלילה הם יושבים בבלוק ברוחב קבוע, כך ששום דבר
+  // לא קופץ כשהחודש מתחלף; בנעילה הבלוק מחליק למקום שלו במשפט ("ב־" מימין, נקודתיים משמאל). הגודל: מה שנכנס ב-88 מרוחב המסך.
+  const ms=document.createElement('span');ms.className='fms';fd.append(ms);
+  const fpx=parseFloat(getComputedStyle(fd).fontSize), wEm=s=>{ms.textContent=s;return ms.getBoundingClientRect().width/fpx};
+  const mset=[...new Set(Array.from({length:V.span+1},(_,i)=>fDate(i).m))];
+  const Wd2=Math.max(...Array.from({length:31},(_,i)=>wEm(String(i+1)))), WdF=wEm(String(T0.d)), WmMax=Math.max(...mset.map(m=>wEm(monT(m)))), WmF=wEm(monT(T0.m)),
+    Wsp=wEm('א א')-2*wEm('א'), Wpre=pre?wEm(F_PRE):0, Wcol=wEm(F_END);
+  ms.remove();
+  const Wb=Wd2+Wsp+WmMax, Wf=Wpre+WdF+Wsp+WmF+Wcol, fs=Math.min(15,88/Math.max(Wb,Wf)), W_=fd.clientWidth/u, PADW=.5;
+  fd.style.setProperty('--fs',fs.toFixed(3)+'cqw');
+  const Jr=W_/2+(Wb/2-Wd2-Wsp/2)*fs, Jf=W_/2+(Wf/2-Wpre-WdF-Wsp/2)*fs;   // J: אמצע הרווח שבין היום לחודש (בגלילה / במשפט)
+  dW.style.left=(Jf+Wsp/2*fs-PADW).toFixed(2)+'cqw';dW.style.width=(Wd2*fs+2*PADW).toFixed(2)+'cqw';
+  mW.style.left=(Jf-(Wsp/2+WmMax)*fs-PADW).toFixed(2)+'cqw';mW.style.width=(WmMax*fs+2*PADW).toFixed(2)+'cqw';
+  if(pre)pre.style.left=(Jf+(Wsp/2+WdF)*fs).toFixed(2)+'cqw';
+  col.style.left=(Jf-(Wsp/2+WmF+Wcol)*fs).toFixed(2)+'cqw';
+
+  // ── הכרטיס. הכריכה ביחס האמיתי שלה, בגודל הכי גדול שנכנס באזור שנשאר (אחרי הכותרת והצפיות שמתחתיה). בלי חיתוך.
+  // כשנשאר מקום (כריכה רחבה), הכרטיס יושב באמצע האזור.
+  const sr=sec.getBoundingClientRect(), rel=el=>{const r=el.getBoundingClientRect();return {l:(r.left-sr.left)/u,t:(r.top-sr.top)/u,w:r.width/u,h:r.height/u}};
+  // הכותרת: עד שלוש שורות מתחת לכריכה, עד ארבע בכרטיס שבלי כריכה (שם האות קטנה קודם, עד שזה נכנס). כותרת ארוכה יותר
+  // נחתכת בסוף מילה, עם שלוש נקודות. לפני המדידות, כי מספר השורות קובע כמה מקום נשאר לכריכה.
+  const fit=el=>{if(!el)return;const w=el.textContent.split(' ');
+    while(w.length>3&&el.scrollHeight>el.clientHeight+1){w.pop();el.textContent=w.join(' ').replace(/[\s,:;"״(–-]+$/,'')+'…'}};
+  const tt=$('.ftt');if(tt)for(const q of [7.4,6.8,6.2,5.6]){tt.style.fontSize=q+'cqw';if(tt.scrollHeight<=tt.clientHeight+1)break}
+  fit(tt);fit(ttl);
+  const RIM=.8, REST=-1.4, PSC=.86, PRE=.6, z=rel(zone);   // REST: ההטיה של הכרטיס במנוחה. PSC, PRE: הגודל והבהירות שלו כל עוד המונה רץ
+  if(FHAS){const hc=Math.max(22,Math.min(FF.ar<1?70:66,z.h-rel(cap).h-3.2-2*RIM-2.4)), w=Math.min(90-2*RIM,hc*FF.ar);
+    im.style.width=w.toFixed(2)+'cqw';im.style.height=(w/FF.ar).toFixed(2)+'cqw'}
+  card.style.marginTop=(Math.max(0,z.h-rel(card).h)*.5).toFixed(2)+'cqw';
+  const ir=rel(im), cx=(ir.l+ir.w/2)*u, cy=(ir.t+ir.h/2)*u, icy=ir.t+ir.h/2;
+  glow.style.width=(ir.w*1.2).toFixed(2)+'cqw';glow.style.height=(ir.h*1.2).toFixed(2)+'cqw';glow.style.top=(-ir.h*.1+RIM).toFixed(2)+'cqw';
+  past.style.setProperty('--cy',(icy/177.78*100).toFixed(1)+'%');
+  // הערימה יושבת באותו אזור, סביב אותו מרכז (גם מעל המקום של הכותרת, שעוד לא שם)
+  const PH=Math.max(30,Math.min(70,2*(icy-z.t-2.6),2*(z.t+z.h-1-icy)));
+
+  // ── לוח הזמנים
+  const NB=RM?2:V.span>=240?6:V.span>=120?5:4, R=NB*B;   // הגלילה: שש פעמות לשנה שלמה, פחות למי שהדרך שלו קצרה (ושתיים ב"פחות תנועה", שם אין מה לראות בדרך)
+  const TL={pile:B*.3,date:B*.7,rw0:B*1.5};TL.lock=TL.rw0+R;TL.asm=TL.lock+B*.25;TL.cap=TL.lock+B*.75;TL.since=TL.lock+B*3;TL.cnt=TL.since;TL.sweep=B*2.5;
+  const BD=B*1.1, PD=B*.95, CD=B*.46, FANX=2.2, FANY=.9, FANR=.085;   // FAN: כמה כריכה שמתחת לראש הערימה מציצה הצידה, לכל מדרגה
+  // כמה ימים נשארו עד התאריך, לאורך הגלילה: מהירות שעולה (עם דחיפה על כל פעמה) עד האמצע ואז דועכת; נחתכת קצת לפני העצירה
+  // המלאה, כשנשאר חצי יום, ומשם הקפיץ סוגר (באותה מהירות, כדי שלא תהיה קפיצה)
+  const NS=600, SIG=.93, YS=.5, sm=(a,b,x)=>{x=aC((x-a)/(b-a));return x*x*(3-2*x)};
+  const vel=s=>{const base=s<.5?Math.pow(s/.5,2.3):Math.pow((1-s)/.5,2.1), ph=(s/SIG*NB)%1;return base*(1+.6*(1-sm(.42,.6,s))*(Math.exp(-3*ph)-.32))+2e-4};
+  const G=[0];for(let i=1;i<=NS;i++)G.push(G[i-1]+vel((i-.5)/NS*SIG));{const gt=G[NS]||1;for(let i=0;i<=NS;i++)G[i]/=gt}
+  const gAt=s=>{const x=aC(s)*NS, i=Math.min(NS-1,Math.floor(x));return G[i]+(G[i+1]-G[i])*(x-i)};
+  const yOf=s=>YS+(V.span-YS)*(1-gAt(s)), vOf=s=>(V.span-YS)*(gAt(s+.004)-gAt(s-.004))/.008/(R/1000), vEnd=(V.span-YS)*(G[NS]-G[NS-1])*NS/(R/1000);
+  const tOf=r=>{if(r>=V.span)return TL.rw0;let a=0,b=1;for(let i=0;i<26;i++){const m=(a+b)/2;yOf(m)>r?a=m:b=m}return TL.rw0+b*R};
+  const W0=26, Z0=.5, WD=W0*Math.sqrt(1-Z0*Z0), snap=t=>t>1.5?0:Math.exp(-Z0*W0*t)*(YS*Math.cos(WD*t)+(-vEnd+Z0*W0*YS)/WD*Math.sin(WD*t));
+  // "ומאז": היום שהסריקה קדימה נמצאת בו (המספר רץ לפיו), ומתי היא עוברת יום מסוים
+  const swE=k=>k<.5?2*k*k:1-2*(1-k)*(1-k), swT=r=>{const x=aC(r/V.span);return (x<.5?Math.sqrt(x/2):1-Math.sqrt((1-x)/2))*TL.sweep};
+  const dayIx=k=>fDay(`${YEAR}-${k.slice(0,2)}-${k.slice(2)}`)-D0, cum=new Array(V.span+1).fill(0);
+  for(const [k,v] of Object.entries(p.by_day)){const i=dayIx(k);if(i>=0&&i<=V.span)cum[i]+=v}
+  for(let i=1;i<cum.length;i++)cum[i]+=cum[i-1];
+
+  // ── הקנבס: בגודל המסך, מתחת לטקסט. בזמן הגלילה הוא מעל הכרטיס (הערימה מכסה אותו עד שהיא מתקלפת); ב"ומאז" הוא יורד מתחתיו,
+  // כך שהכריכות יוצאות מאחורי הפוסט הראשון והוא נשאר נקי, עם הצל שלו עליהן.
+  // כל כריכה: חדה, רכה ורכה מאוד (עומק שדה: מה שמתקרב אל העין יוצא מהפוקוס), ועננת צבע קטנה שצובעת את הרקע בזמן שהיא בראש הערימה.
+  const W=cvs.clientWidth, H=cvs.clientHeight;cvs.width=Math.round(W*dpr);cvs.height=Math.round(H*dpr);const c=cvs.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  cvs.style.transformOrigin=`${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
+  let sd0=qHash(p.key,17)%2147483646+1;const rnd=()=>(sd0=(sd0*16807)%2147483647)/2147483647;
+  const sd=Math.min(dpr,1.5), RAD=3.6*u, rr=(x,a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+  const mkCover=(img,ar)=>{const w=Math.min(88.4,PH*ar)*u, h=w/ar, m=5*u, rim=RIM*u;
+    const s=aOff(w+2*m,h+2*m,sd,x=>{x.translate(m,m);
+      x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=3*u*sd;x.shadowOffsetY=1.4*u*sd;rr(x,0,0,w,h,RAD);x.fillStyle='#120a08';x.fill();x.restore();
+      const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'rgba(255,255,255,.62)');g.addColorStop(.4,'rgba(255,255,255,.2)');g.addColorStop(1,'rgba(255,255,255,.36)');
+      rr(x,0,0,w,h,RAD);x.fillStyle=g;x.fill();x.save();rr(x,rim,rim,w-2*rim,h-2*rim,RAD-rim);x.clip();x.drawImage(img,rim,rim,w-2*rim,h-2*rim);x.restore()});
+    s._d=sd;
+    // הרכה: רבע מהרזולוציה, מטושטשת (במקום שבו הקנבס לא יודע לטשטש, ההגדלה לבדה מרככת)
+    const q=aOff((w+2*m)/4,(h+2*m)/4,sd,x=>{x.imageSmoothingQuality='high';x.filter=`blur(${(.45*u*sd/4).toFixed(2)}px)`;x.drawImage(s,0,0,(w+2*m)/4,(h+2*m)/4)});q._d=sd/4;
+    const q2=aOff((w+2*m)/8,(h+2*m)/8,sd,x=>{x.imageSmoothingQuality='high';x.filter=`blur(${(1.2*u*sd/8).toFixed(2)}px)`;x.drawImage(s,0,0,(w+2*m)/8,(h+2*m)/8)});q2._d=sd/8;
+    // עננת הצבע: הכריכה מוקטנת ל-16 פיקסלים, מוגדלת בחזרה, ונמוגה בעיגול
+    const tw_=ar>=1?16:Math.max(6,Math.round(16*ar)), th_=ar>=1?Math.max(6,Math.round(16/ar)):16, t0=aOff(tw_,th_,1,x=>{x.imageSmoothingQuality='high';x.drawImage(img,0,0,tw_,th_)});
+    const aw=96, ah=Math.round(96*th_/tw_), am=aOff(aw,ah,1,x=>{x.imageSmoothingQuality='high';x.drawImage(t0,0,0,aw,ah);x.globalCompositeOperation='destination-in';
+      x.translate(aw/2,ah/2);x.scale(aw/2,ah/2);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.55,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2)});
+    am._d=aw/(w*2.7);return {s,q,q2,am,w,h}};
+  // כל כריכה: מתי היא עוזבת את הערימה (tl). האחרונה יוצאת קצת לפני הנעילה, כדי שהכרטיס יישאר רגע לבד.
+  const NF=RM?0:FF.frames.length;
+  // המשבצות: מקצב של גלגל (לאט, מהר, לאט) מקצת אחרי שהמונה זז ועד קצת לפני הנעילה. slot(j): מתי המשבצת של הכריכה ה-j.
+  const sA=.16, sB=1-(CD+B*.35)/R, Fw=x=>(x+.382*(1-Math.cos(Math.PI*x)))/1.764, xOf=h=>{let a=0,b=1;for(let i=0;i<22;i++){const m=(a+b)/2;Fw(m)<h?a=m:b=m}return b};
+  const slot=j=>TL.rw0+(sA+(sB-sA)*(NF>1?xOf(aC(j/(NF-1))):.5))*R;
+  const frs=RM?[]:FF.frames.map((f,i)=>{const r=fDay(f.date)-D0, t=slot(i), lo=i?t-.3*(t-slot(i-1)):t, hi=i<NF-1?t+.3*(slot(i+1)-t):t;
+    return {...mkCover(f.im,f.ar),k:f.k,r,tl:Math.max(lo,Math.min(hi,tOf(r))),ox:(rnd()-.5)*2.6*u,oy:(rnd()-.5)*2*u,rot:(rnd()-.5)*.13,r0:(rnd()-.5)*.5}});
+  const tLast=NF?frs[NF-1].tl:TL.pile;   // מהרגע הזה הכרטיס של הפוסט הראשון לבד
+  // היציאות של "ומאז": הכריכות מהמוקדמת למאוחרת, על שמיניות הפעמה, כל אחת לכיוון אחר (זווית הזהב). כשיש מעט כריכות הן יוצאות
+  // פעמיים, כדי שהזרם לא ייראה דליל; המספר שרץ הוא האמת, הכריכות הן רק הטעימה.
+  const NFL=NF?Math.max(8,Math.min(12,NF*2)):0;
+  const fls=Array.from({length:NFL},(_,j)=>{const a2=6.2832*((.11+j*.618034)%1);
+    return {f:frs[NF-1-j%NF],tb:TL.cnt+Math.round(j*(TL.sweep-B/4)/Math.max(1,NFL-1)/(B/8))*(B/8),bx:Math.cos(a2)*96*u,by:Math.sin(a2)*128*u,r1:(rnd()-.5)*.8}});
+  // מסגרות זכוכית לימים הפעילים (יום בלי כריכה הוא עדיין יום עם פוסטים), ואדווה בצורת הכרטיס לרגע הנעילה
+  const mkPane=(w,h)=>{w*=u;h*=u;const m=1*u, s=aOff(w+2*m,h+2*m,1,x=>{x.translate(m,m);rr(x,0,0,w,h,2.6*u);
+    const g=x.createLinearGradient(0,0,w*.7,h);g.addColorStop(0,'rgba(255,220,196,.36)');g.addColorStop(.5,'rgba(255,150,100,.1)');g.addColorStop(1,'rgba(255,190,150,.24)');x.fillStyle=g;x.fill();
+    x.lineWidth=.3*u;x.strokeStyle='rgba(255,236,220,.7)';x.stroke()});s._d=1;return s};
+  const mkRing=(w,h)=>{w*=u;h*=u;const m=3*u, s=aOff(w+2*m,h+2*m,1,x=>{x.translate(m,m);rr(x,0,0,w,h,4*u);
+    x.shadowColor='rgba(255,120,60,.9)';x.shadowBlur=2.2*u;x.lineWidth=.6*u;x.strokeStyle='rgba(255,236,220,.95)';x.stroke()});s._d=1;return s};
+  const PSP=[mkPane(24,30),mkPane(18,32),mkPane(34,19.1)], RIP=mkRing(ir.w+2*RIM,ir.h+2*RIM);   // האדווה נשמרת בגודל הכרטיס
+  const act=Object.keys(p.by_day).map(dayIx).filter(r=>r>0&&r<=V.span).sort((a,b)=>b-a), NPN=RM?0:Math.min(40,act.length);
+  const panes=Array.from({length:NPN},(_,i)=>{const r=act[Math.floor((i+.5)*act.length/NPN)], a=rnd()*6.2832, dd=(12+rnd()*18)*u;
+    return {r,t1:tOf(r)-PD*.45,t2:TL.cnt+swT(r),ox:Math.cos(a)*dd,oy:Math.sin(a)*dd*1.15,rot:(rnd()-.5)*.5,s:PSP[Math.floor(rnd()*3)],al:.55+rnd()*.45}});
+  const CORE=sprite(34*u,1,[[0,'rgba(255,214,186,.9)'],[.3,'rgba(255,120,60,.4)'],[1,'rgba(255,51,0,0)']]);CORE._d=1;
+  // הטקסט נשאר נקי: הקנבס נמוג לפני "ומאז" (המסכה ב-CSS, לפי המקום של הבלוק), וב"ומאז" גם מתחת לכרטיס, מאחורי הכותרת שלו
+  {const bt=rel($('.fb')).t, ct=rel(cap).t;cvs.style.setProperty('--fbt',bt.toFixed(1)+'cqw');
+    cvs.style.setProperty('--fc1',Math.min(ct-5,bt-19).toFixed(1)+'cqw');cvs.style.setProperty('--fc2',Math.min(ct+4,bt-1).toFixed(1)+'cqw')}
+  TL.pace=TL.cnt+TL.sweep+B*.2;
+  const end=Math.max(TL.cnt+TL.sweep,TL.pace+(pace?350:0),...fls.map(q=>q.tb+BD*.85))+400;
+  // כריכה אחת: הרכה מתחת והחדה מעליה (כך היא אטומה גם באמצע המעבר); dim מכהה כריכה שמכוסה בערימה
+  const drawC=(f,x,y,sc,rot,a,m,dim)=>{if(a<=.004)return;if(m>0)aDraw(c,f.q,x,y,sc,rot,a);if(m<1)aDraw(c,f.s,x,y,sc,rot,a*(1-m));
+    if(dim>0){c.save();c.translate(x,y);c.rotate(rot);c.scale(sc,sc);c.globalAlpha=Math.min(1,dim*a);rr(c,-f.w/2,-f.h/2,f.w,f.h,RAD);c.fillStyle='#0b0504';c.fill();c.restore()}};
+  // פנימה: הכריכה מתרחקת אל נקודת המגוז שבמרכז הערימה. החוצה: מאחורי הכרטיס ואל העין.
+  const inn=(f,k)=>{const sc=1/(1+7*Math.pow(k,1.7)), m=(1-sc)/.875;return [cx+f.ox*(1-m),cy+f.oy*(1-m),sc,f.rot+f.r0*m]}, innA=k=>1-Math.pow(aC((k-.15)/.75),1.25);
+  const out=(f,k)=>{const tr=Math.pow(k,1.35), sc=.5+1.75*Math.pow(k,1.9);return [cx+f.bx*tr,cy+f.by*tr,sc,f.r1*tr]};
+
+  // המספרים שרצים ("ומאז" והימים): תא לכל ספרה. בזמן הריצה כל התאים ברוחב של הספרה הרחבה ביותר, כך שהשורה לא רועדת ואין רווחים
+  // סביב מספר קטן. ספרה חדשה משמאל (tVal: מתי היא מגיעה, ובאיזה מספר; שניהם ידועים מראש): התא שלה נפתח מעט רגע לפני, והיא
+  // נוחתת בו צרה (MIN מהרוחב שלה) ומתרחבת יחד איתו. כך שום דבר לא קופץ, אין חור בשורה, והספרה לא נחתכת ולא חסרה אפילו
+  // לפריים אחד ("04" במקום "104"). בסוף התאים נרגעים לרוחב הטבעי של הספרות.
+  const cells=(el,fin,cls,tVal)=>{if(!el||RM)return null;const m=s=>{el.textContent=s;return el.getBoundingClientRect().width/u}, adv={};
+    for(const ch of '0123456789,')adv[ch]=m(ch);const dw=Math.max(...[...'0123456789'].map(ch=>adv[ch])), n=fin.length, MIN=.6;
+    el.textContent='';el.classList.add('fcells');el.classList.remove('fg');
+    const cs=Array.from({length:n},(_,j)=>{const i=document.createElement('i'), b=document.createElement('span');if(cls)b.className=cls;i.append(b);el.append(i);
+      let v=1;while(fN(v).length<n-j)v*=10;const [t,land]=n-j>1?tVal(v):[-1e9,0], ls=fN(land);
+      return {el:i,b,o:{},ob:{},c:fin[j]===',',t,a1:adv[ls[j-n+ls.length]]||0}});
+    return (s,X)=>{const off=n-s.length, kf=aE3(aC((X-TL.cnt-TL.sweep)/260));
+      for(let j=0;j<n;j++){const q=cs[j], ch=j>=off?s[j-off]:'', w0=q.c?adv[',']:dw, d=X-q.t;
+        const wr=d<0?q.a1*MIN*aE3(aC(1+d/40)):q.a1*(MIN+(1-MIN)*aE3(aC(d/110)))+(w0-q.a1)*aE3(aC((d-60)/120)), w=ch?wr+(adv[ch]-wr)*kf:wr, sx=ch?Math.min(1,w/adv[ch]):1;
+        txt(q.ob,q.b,ch||'\u200b');put(q.o,q.el,'width',w.toFixed(3)+'cqw');put(q.ob,q.b,'transform',sx>.999?'none':`scaleX(${sx.toFixed(3)})`)}}};
+  // "ומאז" נכנס כשהמספרים כבר ברבים (2 ומעלה), כדי שלא ייכתב "1 פוסטים" או "ב־1 ימים" אפילו לרגע (עיכוב של עד רבע שנייה)
+  const tS1=RM?TL.since:Math.max(TL.since,TL.cnt+swT(1.5)), tS2=RM?TL.since+(s1?110:0):Math.max(s1?tS1+110:TL.since,TL.cnt+swT(Math.max(0,cum.findIndex(v=>v>=Math.min(2,V.since)))));
+  const cN=cells(num,fN(V.since),'fg',v=>{const i=cum.findIndex(x=>x>=v);return [i?TL.cnt+swT(i):-1e9,cum[i]]}), cD=cells(dn,String(V.span),'',v=>[TL.cnt+swT(v-.5),v]);
+  const g={d:{},j:{},p:{},c:{},l:{},v:{},t:{},m:{},w:{},a:{},n:{},z:{},s1:{},s2:{},pc:{},da:{},db:{},ma:{},mb:{},ds:{},msx:{},num:{},dn:{}};let sig=-1, oldS=-1;
+  function reel(pv,v){const fast=v>32, a=Math.floor(pv+1e-7), f=Math.max(0,pv-a), A=fDate(a), Bn=fDate(a+1), mr=A.m!==Bn.m&&f>0&&!fast;
+    txt(g.da,da,String(A.d));txt(g.db,db,String(Bn.d));
+    put(g.da,da,'transform',f?`translateY(${(-f*100).toFixed(2)}%)`:'none');put(g.db,db,'transform',`translateY(${((1-f)*100).toFixed(2)}%)`);put(g.db,db,'visibility',f?'visible':'hidden');
+    // החודש נגלל יחד עם היום שמחליף אותו; כשהגלגל מהיר מדי בשביל לראות את זה, הוא פשוט מתחלף
+    txt(g.ma,ma,monT(fast&&f>=.5?Bn.m:A.m));put(g.ma,ma,'transform',mr?`translateY(${(-f*100).toFixed(2)}%)`:'none');
+    if(mr){txt(g.mb,mb,monT(Bn.m));put(g.mb,mb,'transform',`translateY(${((1-f)*100).toFixed(2)}%)`)}put(g.mb,mb,'visibility',mr?'visible':'hidden');
+    // מריחה אנכית עדינה לפי המהירות (ימים לשנייה): הגלגל נראה מסתובב, והספרות עדיין ספרות
+    const hp=1.42*fs*u, sg=RM||STATIC?0:Math.round(Math.min(.07*hp,v*hp*.003)*2)/2;
+    if(sg!==sig){sig=sg;gb.setAttribute('stdDeviation','0 '+sg)}
+    put(g.ds,dS,'filter',sg>=1?'url(#fvb)':'none');put(g.msx,mS,'filter',sg>=1&&mr?'url(#fvb)':'none')}
+
+  const DBG=window.__first={key:FK,cover:FHAS?FK:null,ar:FHAS?+FF.ar.toFixed(4):0,date:FP.date,sw:V.sw,late:V.late,span:V.span,since:V.since,pace:V.pace,title:FTITLE,
+    frames:frs.length,flights:NFL,peel:frs.map(f=>Math.round(f.tl)),panes:panes.length,fs:+fs.toFixed(2),nb:NB,lock:Math.round(TL.lock),sinceAt:Math.round(TL.cnt),end:Math.round(end),cumOK:cum[V.span]===V.since,rm:RM,T:0};
+  function frame(T,now,beat){const X=STATIC?1e9:T;DBG.T=T;
+    // 1 · המונה
+    let pv=0, vv=0;const mid=TL.rw0+R/2, sN=(X-TL.rw0)/R;
+    if(RM)pv=X<mid?V.span:0;
+    else if(X<=TL.rw0)pv=V.span;
+    else if(X<TL.lock){pv=yOf(sN);vv=Math.abs(vOf(sN))}
+    else{const t=(X-TL.lock)/1000;pv=snap(t);vv=t<.25?vEnd*Math.exp(-t*14):0}
+    reel(pv,vv);
+    const kd=aE3(aC((X-TL.date)/380));
+    put(g.d,fd,'opacity',(aC(kd*1.6)*(RM?1-Math.max(0,1-Math.abs(X-mid)/200):1)).toFixed(3));put(g.d,fd,'transform',kd>=1||RM?'none':`translateY(${((1-kd)*3.5).toFixed(2)}cqw)`);
+    // 3 · המשפט מתחבר סביב התאריך
+    const ka=aE3(aC((X-TL.asm)/450)), sj=RM?aE3(aC((X-TL.asm)/300)):spr((X-TL.asm)/1000,.62,19), kp=aC((X-TL.asm-60)/240);
+    put(g.l,l1,'opacity',aC(ka*1.5).toFixed(3));put(g.l,l1,'transform',ka>=1||RM?'none':`translateY(${((1-ka)*3).toFixed(2)}cqw)`);
+    put(g.j,dj,'transform',Math.abs(1-sj)<.0006?'none':`translateX(${((Jr-Jf)*(1-sj)).toFixed(3)}cqw)`);
+    put(g.p,pre,'opacity',kp.toFixed(3));put(g.c,col,'opacity',kp.toFixed(3));
+    // 2 · הערימה והכרטיס של הפוסט הראשון. top: הכריכה שבראש הערימה עכשיו (NF: הערימה התקלפה, נשאר הכרטיס). stp: 1 ברגע
+    // שכריכה עוזבת ויורד ל-0, כדי שמה שמתחתיה יעלה מדרגה ברכות. depC: כמה כריכות עוד מעל הכרטיס.
+    let top=NF;for(let i=0;i<NF;i++)if(X<frs[i].tl){top=i;break}
+    const stp=top>0?1-aC((X-frs[top-1].tl)/150):0, kin=aE3(aC((X-TL.pile)/450)), depC=NF-top+stp;
+    const ti=(X-TL.lock)/1000, bn=ti>0&&!RM?Math.exp(-10*ti)*Math.sin(24*ti):0, sp=spr(ti,.5,22);
+    const kick=NFL&&!STATIC?beat*aC((X-TL.cnt)/200)*(1-aC((X-TL.cnt-TL.sweep)/BD)):0;   // בזמן "ומאז" הכרטיס פועם עם הפסקול
+    if(RM){put(g.v,cv,'opacity',aE3(aC((X-TL.lock+150)/500)).toFixed(3));put(g.v,cv,'transform',`rotate(${REST}deg)`)}
+    else{const fy=!STATIC&&X>end?Math.sin((X-end)/1700)*.35:0, sg=NF%2?1:-1;
+      put(g.v,cv,'opacity',(kin*aC(3-depC)).toFixed(3));
+      put(g.v,cv,'transform',`translate(${(sg*FANX*depC).toFixed(3)}cqw,${(fy+FANY*depC).toFixed(3)}cqw) rotate(${(REST+bn*1.1+sg*FANR*57.3*depC).toFixed(3)}deg) scale(${((PSC+(1-PSC)*sp)*(1-.03*depC)*(1+.012*kick)).toFixed(4)})`);
+      // עד הנעילה הכרטיס כהה ומעט מחוץ לפוקוס, גם כשהוא כבר לבד; בקליק הוא נדלק ומתחדד
+      const lk=aC(ti/.14), br=(1-.26*Math.min(3,depC))*(PRE+(1-PRE)*lk);
+      put(g.v,cv,'filter',lk>=1&&br>.995?'none':`brightness(${br.toFixed(3)})`+(lk<1?` blur(${((1-lk)*.45).toFixed(2)}cqw)`:''))}
+    // התמונה מתיישנת אחרי הנעילה: דוהה ומתחממת מעט, כמו תצלום
+    const old=RM||STATIC?1:Math.round(aE3(aC((X-TL.lock-B*.4)/1100))*100)/100;
+    if(old!==oldS){oldS=old;im.style.setProperty('--old',old);
+      if(pic)pic.style.filter=old?`sepia(${(.42*old).toFixed(3)}) saturate(${(1-.22*old).toFixed(3)}) contrast(${(1-.1*old).toFixed(3)}) brightness(${(1+.06*old).toFixed(3)})`:'none'}
+    const kt=aE3(aC((X-TL.cap)/450)), km=aE3(aC((X-TL.cap-B*.3)/450));
+    put(g.t,ttl,'opacity',aC(kt*1.5).toFixed(3));put(g.t,ttl,'transform',kt>=1||RM?'none':`translateY(${((1-kt)*2.4).toFixed(2)}cqw)`);
+    put(g.m,meta,'opacity',aC(km*1.5).toFixed(3));put(g.m,meta,'transform',km>=1||RM?'none':`translateY(${((1-km)*2).toFixed(2)}cqw)`);
+    // האור: חם מאחורי הכרטיס (העבר), והכתום של כאן עולה מלמטה עם "ומאז" (עכשיו)
+    const kn=aE3(aC((X-TL.cnt)/(TL.sweep+B)));
+    put(g.w,glow,'opacity',(.8*aC((X-(RM?TL.lock-150:tLast))/600)*(.9+.1*beat)).toFixed(3));
+    put(g.a,past,'opacity',(aC((X-(TL.lock-B*.4))/(B*1.4))*(1-.3*kn)).toFixed(3));put(g.n,nowL,'opacity',(kn*(.9+.1*beat)).toFixed(3));
+    // 4 · "ומאז"
+    const ks=aE3(aC((X-tS1)/420)), k2=aE3(aC((X-tS2)/420)), kq=aC((X-TL.cnt)/TL.sweep), rq=V.span*swE(kq);
+    put(g.s1,s1,'opacity',aC(ks*1.5).toFixed(3));put(g.s1,s1,'transform',ks>=1||RM?'none':`translateY(${((1-ks)*3).toFixed(2)}cqw)`);
+    put(g.s2,s2,'opacity',aC(k2*1.5).toFixed(3));put(g.s2,s2,'transform',k2>=1||RM?'none':`translateY(${((1-k2)*3).toFixed(2)}cqw)`);
+    {const vn=fN(kq>=1||RM?V.since:cum[Math.floor(rq)]), vd=String(kq>=1||RM?V.span:Math.round(rq));cN?cN(vn,X):txt(g.num,num,vn);if(dn){cD?cD(vd,X):txt(g.dn,dn,vd)}}
+    if(pace){const sp=RM?aE3(aC((X-TL.pace)/300)):spr((X-TL.pace)/1000,.6,16);put(g.pc,pace,'opacity',aC((X-TL.pace)/160).toFixed(3));put(g.pc,pace,'transform',sp>=.9995?'none':`scale(${(.8+.2*sp).toFixed(4)})`)}
+
+    // ── הקנבס
+    c.clearRect(0,0,W,H);if(RM||X>end+200){put(g.z,cvs,'transform','none');return}
+    // דחיפה קטנה של כל התמונה על כל פעמה, כל עוד הגלגל מאיץ
+    const push=X>TL.rw0&&X<TL.lock?.028*Math.exp(-5*((sN*NB)%1))*(1-sm(.45,.62,sN)):0;
+    put(g.z,cvs,'transform',push>.0008?`scale(${(1+push).toFixed(4)})`:'none');
+    const fwd=X>=TL.cnt-60;put(g.z,cvs,'zIndex',fwd?'0':'2');if(g.z.f!==fwd){g.z.f=fwd;cvs.classList.toggle('fwd',fwd)}
+    // הצבע של הכריכה שבראש הערימה נשפך אל הרקע, ומתחלף איתה
+    if(!fwd){if(top>0&&stp>0)aDraw(c,frs[top-1].am,cx,cy,1,0,.62*stp);if(top<NF)aDraw(c,frs[top].am,cx,cy,1,0,.62*(1-stp)*kin)}
+    c.globalCompositeOperation='lighter';
+    if(X<TL.lock+700){   // האור בנקודת המגוז: חזק כשהגלגל מהיר, והבזק בנעילה
+      const a=.5*aC(vv/110)+(ti>0?.5*Math.exp(-ti*6):0);if(a>.01)aDraw(c,CORE,cx,cy,1+.2*aC(vv/200)+(ti>0?ti*1.4:0),0,a)}
+    if(!fwd)for(const P_ of panes){   // מסגרות הזכוכית של הימים נבלעות אל המרכז
+      const k=(X-P_.t1)/PD;if(k<=0||k>=1)continue;
+      const sc=1/(.37+2.96*k);aDraw(c,P_.s,cx+P_.ox*sc,cy+P_.oy*sc,sc,P_.rot,P_.al*.5*aC(k/.14)*Math.pow(1-aC((k-.45)/.55),1.2))}
+    if(ti>0&&ti<.45){const k=ti/.45;aDraw(c,RIP,cx,cy,(PSC+(1-PSC)*sp)*(1+.012*aE3(k)),(REST+bn*1.1)*Math.PI/180,Math.pow(1-k,2))}   // הקליק: המסגרת של הכרטיס נדלקת
+    c.globalCompositeOperation='source-over';
+    if(!fwd&&X<tLast+CD){   // הערימה: שלוש העליונות, התחתונות כהות יותר; ומעליהן הכריכות שנשאבות פנימה (הרחוקה יותר מעל)
+      for(let i=Math.min(NF-1,top+2);i>=top;i--){const f=frs[i], dep=i-top+stp, sg=i%2?1:-1;
+        drawC(f,cx+f.ox+sg*FANX*u*dep,cy+f.oy+FANY*u*dep,(1-.03*dep)*(.94+.06*kin),f.rot+sg*FANR*dep,kin*aC(3-dep),0,.28*dep)}
+      for(let i=top-1;i>=0;i--){const f=frs[i], k=(X-f.tl)/CD;if(k>=1)break;
+        {const kk=k-.1;if(kk>0){const [x,y,sc,ro]=inn(f,kk);aDraw(c,f.q,x,y,sc,ro,.2*innA(kk))}}
+        const [x,y,sc,ro]=inn(f,k);drawC(f,x,y,sc,ro,innA(k),0,0)}}
+    if(fwd){   // "ומאז": מהמוקדמת למאוחרת, מאחורי הפוסט הראשון ואל העין. הקרובה יותר מצוירת אחרונה, וככל שהיא קרובה היא יוצאת מהפוקוס.
+      c.globalCompositeOperation='lighter';
+      for(const q of fls){const d=X-q.tb;if(d>0&&d<320)aDraw(c,CORE,cx,cy,1.5+d/320*.7,0,.42*Math.exp(-d/100))}   // הבזק מאחורי הכרטיס בכל יציאה
+      for(const P_ of panes){const k=(X-P_.t2)/PD;if(k<=0||k>=1)continue;
+        const sc=1/(3.33-2.96*k);aDraw(c,P_.s,cx+P_.ox*sc,cy+P_.oy*sc,sc,P_.rot,P_.al*.85*aC(k/.2)*Math.pow(1-aC((k-.6)/.4),1.2))}
+      c.globalCompositeOperation='source-over';
+      for(let i=NFL-1;i>=0;i--){const q=fls[i], f=q.f, k=(X-q.tb)/BD;if(k<=0||k>=1)continue;
+        const [x,y,sc,ro]=out(q,k), a=aC(k*7)*Math.pow(1-aC((k-.72)/.28),1.3), m2=aC((sc-1.15)/.6);
+        for(let j=2;j>=1;j--){const kk=k-.045*j;if(kk>0){const [x2,y2,s2,r2]=out(q,kk);aDraw(c,m2>.5?f.q2:f.q,x2,y2,s2,r2,.2/j*a)}}
+        if(m2>0){aDraw(c,f.q2,x,y,sc,ro,a);if(m2<1)aDraw(c,f.q,x,y,sc,ro,a*(1-m2))}else drawC(f,x,y,sc,ro,a,aC((sc-.78)/.37),0)}}
+  }
+  return {frame,end}}
+
 // ═════ המנוע: מסכים, שעון שעוצר בהחזקה, הקשה/רווח לבא ═════
 const S=[
   {id:'open',cls:'C',wait:true,html:openHtml,after:sec=>{fitAll(sec);deckRoom(sec)},revealEnd:0},   // "הקישו להתחלה": הקשה תמיד מתחילה
@@ -1501,6 +1903,8 @@ if(QZ)S.push({id:'quiz',cls:'Q',html:quizHtml,after:sec=>{sec.scene=quizScene(se
 S.push({id:'aud',cls:'A h-'+HERO,html:audHtml,after:sec=>{fitAud(sec);sec.scene=audScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+3500}});
 // 6 · איפה בלטת: אחרי הקהל (מסך התגים ירד, TARGET.md)
 S.push({id:'net',cls:'N n-'+NET+(NFALL?' fall':''),html:netHtml,after:sec=>{sec.scene=netScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+3500}});
+// 7 · ונחזור להתחלה: אחרי "איפה בלטת"
+if(FP)S.push({id:'first',cls:'F'+(FV.late?' late':'')+(FV.sw?' swp':'')+(FHAS?'':' nocv'),html:firstHtml,after:sec=>{sec.scene=firstScene(sec)},get revealEnd(){return this.scene?this.scene.end:7500},get dur(){return this.revealEnd+3500}});
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');
 prog.innerHTML=Array.from({length:Math.max(d.nScr,S.length)},()=>'<i><b></b></i>').join('');
@@ -1557,7 +1961,7 @@ addEventListener('keydown',e=>{const sc=S[cur]&&S[cur].scene;
   if(sc&&sc.open&&/^[1-3]$/.test(e.key)){const c=secs[cur].querySelectorAll('.opt')[+e.key-1];if(c){if(revealing())finish();sc.answer(+c.dataset.i)}return}   // 1/2/3: תשובה בחידה
   if(e.key===' '||e.key==='ArrowLeft'){e.preventDefault();sndStart();if(sc&&sc.open){if(revealing())finish();else sc.answer(-1);return}if(revealing())finish();else go(cur+1)}if(e.key==='ArrowRight')go(cur-1,-1)});
 
-// ── הערות לבן (?notes): הגרסאות של מסכים 2-4 זו מול זו ──
+// ── הערות לבן (?notes): הגרסאות של המסכים זו מול זו, והמספרים שמאחורי כל מסך ──
 if(QS.has('notes')){const n=document.createElement('aside');n.id='notes';
   const link=(k,v)=>{const u=new URL(location);u.searchParams.set(k,v);u.searchParams.set('c',2);return u.search};
   const opt=(k,v,cur,t)=>`<a href="${link(k,v)}" class="${v===cur?'on':''}"><b>${t}</b></a>`;
@@ -1597,7 +2001,19 @@ if(QS.has('notes')){const n=document.createElement('aside');n.id='notes';
     החלק שלה בצפיות שלך, רק אם יש לך בה פוסטים. הכותרת: N_HEAD ("${N_HEAD}"), ובלי רשת בולטת N_HEAD_FALL ("${N_HEAD_FALL}").</p>
   ${NHOT?(()=>{const u=new URL(location);u.searchParams.set('c',6);if(N_FIRST)u.searchParams.set('nf','0');else u.searchParams.delete('nf');
     return `<a href="${u.search}"><b>${N_FIRST?'לראות את הרשתות בסדר קבוע (?nf=0)':'להחזיר את הבולטת למקום הראשון'}</b></a>`})():''}
-  <p>בכל 72: ${(()=>{const c={};let f=0;P.people.forEach(q=>{const n=netOf(q);if(n)c[n]=(c[n]||0)+1;else f++});return NETS.map(n=>`${NETN[n]} ${c[n]||0}`).join(' · ')+` · בערך כמו כאן ${f}`})()}</p>`;
+  <p>בכל 72: ${(()=>{const c={};let f=0;P.people.forEach(q=>{const n=netOf(q);if(n)c[n]=(c[n]||0)+1;else f++});return NETS.map(n=>`${NETN[n]} ${c[n]||0}`).join(' · ')+` · בערך כמו כאן ${f}`})()}</p>
+  ${FP?`<h3 style="margin-top:14px">מסך 7 · ונחזור להתחלה</h3>
+  ${[['nocv','בלי כריכה (?nocv=1)'],['rm','"פחות תנועה" (?rm=1)']].map(([k,t])=>{const u=new URL(location), on=QS.get(k)==='1';on?u.searchParams.delete(k):u.searchParams.set(k,'1');u.searchParams.set('c',S.findIndex(s=>s.id==='first')+1);
+    return `<a href="${u.search}" class="${on?'on':''}"><b>${on?'להחזיר: ':'לראות: '}${t}</b></a>`}).join('')}
+  <p>הנוסח: <b>${FV.sw&&FV.late?'הוחלף וגם מאוחר':FV.sw?'"מהפוסטים הראשונים" (הפוסט המוצג נבחר ביד; הוא לא הראשון, ולא אומרים שהוא)':FV.late?'התחלה מאוחרת (מ-1 במרץ)':'רגיל'}</b>.
+    התאריך המוצג: ${L(+FP.date.slice(8,10)+'.'+(+FP.date.slice(5,7)))}, ${L(FV.span)} ימים לפני סוף הנתונים. "ומאז": ${L(fN(FV.since))} פוסטים מהתאריך הזה
+    ${FV.since!==p.items?`(מתוך ${L(fN(p.items))} בשנה; ${L(p.items-FV.since)} עלו לפניו)`:'(כל הפוסטים של השנה, כמו במסך 2)'}.
+    ${FV.late?`קצב: ${L(FV.rate.toFixed(2))} פוסטים ליום, ${FV.pace?'"'+FV.pace+'"':'בלי שורת קצב (מתחת ל-0.9)'}.`:''}</p>
+  <p>בערימה: ${FF.frames.length} כריכות (הכי נצפים והראשונים, פעם אחת לכל סיפור, רק מתאריך מאוחר מהמוצג); הן מתקלפות בסדר תאריכים הפוך, במקצב שנפרש על כל הגלילה.
+    הכרטיס: ${FHAS?`כריכה ביחס האמיתי שלה (${FF.ar>=1.3?'16:9':FF.ar>=.9?'1:1':FF.ar>=.7?'4:5':'9:16'}), בלי חיתוך`:'בלי כריכה, כרטיס טקסט עם הכותרת'}.
+    הכותרת של המסך: F_HEAD ("${F_HEAD}"), אותה כותרת בכל הנוסחים.</p>
+  <p>בכל 72: ${(()=>{let a=0,s=0,l=0,b=0,nc=0,pc=0;P.people.forEach(q=>{const v=firstOf(q);if(!v)return;v.sw&&v.late?b++:v.sw?s++:v.late?l++:a++;if(!OK[q.first.network+'_'+q.first.id])nc++;if(v.pace)pc++});
+    return `רגיל ${a} · "מהפוסטים הראשונים" ${s} · התחלה מאוחרת ${l} · גם וגם ${b} · בלי כריכה ${nc} · עם שורת קצב ${pc}`})()}</p>`:''}`;
   document.body.append(n)}
 
 await document.fonts.load('900 40px SimplerPro');await document.fonts.load('600 40px SimplerPro');await document.fonts.load('400 40px SimplerPro');await document.fonts.load('700 40px SimplerPro');

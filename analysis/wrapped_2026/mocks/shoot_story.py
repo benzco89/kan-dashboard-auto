@@ -14,8 +14,10 @@
     python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 4 --extra r=1  # החידה אחרי התשובה (r=1 נכון, r=0 טעות, r=a בלי הקשה)
     python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 5            # הקהל (--extra hero=talk|like|share|follow לסצנה אחרת)
     python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 6            # איפה בלטת (--extra net=facebook|instagram|tiktok|youtube, או nf=0 לסדר קבוע)
+    python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 7            # ונחזור להתחלה (--extra nocv=1 בלי כריכה, rm=1 "פחות תנועה")
 
-יוצא עם 1 אם הייתה שגיאת קונסול, או אם משהו במסך 2, 3, 4, 5 או 6 גולש או נוגע בטקסט.
+יוצא עם 1 אם הייתה שגיאת קונסול, או אם משהו במסך 2, 3, 4, 5, 6 או 7 גולש או נוגע בטקסט (במסכים 6 ו-7: גם אם מה שכתוב
+על המסך לא תואם לנתונים).
 """
 import argparse
 import os
@@ -165,9 +167,72 @@ CHECK6 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRec
   if(!a.fall&&!sent.includes(pct(K[a.net])))out.push('the sentence does not carry Kan '+pct(K[a.net]));
   return out})()'''
 
+# מסך 7: ונחזור להתחלה. הכול מחושב כאן שוב מהנתונים, לא ממה שהמסך חישב: התאריך המוצג (עם "ב־" ונקודתיים; בלי "ב־" למי שהפוסט
+# שלו הוחלף; עם נקודה למי שהתחיל מאוחר), הנוסח של השורה שמעליו לפי המצב (רגיל / הוחלף / מאוחר), "ומאז" (הפוסטים מהתאריך המוצג,
+# לפי by_day), הימים ושורת הקצב למי שהתחיל מ-1 במרץ, והרשת והצפיות של הפוסט. כריכה: כשיש קובץ היא מוצגת ביחס האמיתי שלה, בלי
+# חיתוך; כשאין, כרטיס טקסט (מדווח, לא נכשל). הכותרת: מתוך הכיתוב של הפוסט, בלי קישורים, @ או אמוג'י, עד שלוש שורות (ארבע בכרטיס
+# טקסט), ולא גולשת. מי שהפוסט שלו הוחלף: "הפוסט הראשון" לא מופיע. אף פעם לא "פריט", "הצטרפת" או "חדש". ושום דבר לא גולש או נוגע.
+CHECK7 = r'''(async()=>{const st=document.getElementById('stage').getBoundingClientRect(), sec=document.querySelector('.scr.on'), out=[];
+  if(!sec||!sec.classList.contains('F'))return ['not the first-post screen'];
+  const u=st.width/100, R=e=>e.getBoundingClientRect(), $=s=>sec.querySelector(s), a=window.__first||{}, qs=new URLSearchParams(location.search),
+    tx=e=>e?(e.textContent||'').replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim():null,
+    op=e=>{let o=1;for(let x=e;x&&x!==sec;x=x.parentElement)o*=+getComputedStyle(x).opacity;return o}, n=v=>v.toLocaleString('en-US');
+  // מהנתונים
+  const pp=P.people.find(x=>x.key===qs.get('p'))||P.people[0], f=pp.first, day=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5,
+    MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'], NET={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'},
+    mmdd=f.date.slice(5,7)+f.date.slice(8,10), since=Object.entries(pp.by_day).reduce((s,[k,v])=>s+(k>=mmdd?v:0),0), span=day(W.facts.period_to)-day(f.date),
+    sw=!!f.swapped, late=f.date.slice(5)>='03-01', rate=span?since/span:0, pace=!late?'':rate>=1.1?'יותר מפוסט ביום':rate>=1?'פוסט ביום, בממוצע':rate>=.9?'כמעט פוסט ביום':'';
+  if(!sw&&since!==pp.items)out.push('the first post is not on the first day ('+since+' of '+pp.items+')');
+  // הנוסח
+  const want1=sw?'מהפוסטים הראשונים שלך השנה,':late?'הפוסט הראשון שלך השנה עלה רק':'הפוסט הראשון שלך השנה עלה';
+  if(tx($('.fl1'))!==want1)out.push('line 1 says "'+tx($('.fl1'))+'"');
+  const own=['.fh','.fl1','.fd','.fb'].map(s=>tx($(s))||'').join(' | ');
+  if(sw&&/הפוסט הראשון/.test(own))out.push('swapped, but the screen says "the first post"');
+  if(/פריט/.test(tx(sec)))out.push('"פריט" on the screen');if(/הצטרפ|חדש/.test(own))out.push('"joined/new" in the copy');
+  // התאריך: מה שרואים בגלגלים, מימין לשמאל, והחלקים צמודים
+  const vis=s=>[...sec.querySelectorAll(s)].filter(e=>getComputedStyle(e).visibility!=='hidden'), dI=vis('.fdw .fri'), mI=vis('.fmw .fri'), pre=$('.fpre'), col=$('.fcol');
+  const got=(pre?tx(pre):'')+(dI.length===1?tx(dI[0]):'?')+' '+(mI.length===1?tx(mI[0]):'?')+tx(col), want=(sw?'':'ב־')+(+f.date.slice(8,10))+' ב'+MON[+f.date.slice(5,7)-1]+(late&&!sw?'.':':');
+  if(got!==want)out.push('date says "'+got+'", the data says "'+want+'"');
+  if(dI.length===1&&mI.length===1){const seq=[pre,dI[0],mI[0],col].filter(Boolean).map(R);
+    for(let i=1;i<seq.length;i++){const gap=seq[i-1].left-seq[i].right;if(gap<-1||gap>(seq.length-i===2?6:1.6)*u)out.push('date part '+i+' is '+(gap/u).toFixed(1)+'cqw from the one before')}
+    if(seq[0].right>st.right-2*u||seq[seq.length-1].left<st.left+2*u)out.push('date too wide')}
+  // "ומאז"
+  const s1=$('.fs1'), s2=$('.fs2'), pc=$('.fpace');
+  if(tx($('.fnum'))!==n(since))out.push('since says '+tx($('.fnum'))+', the data says '+n(since));
+  if(tx(s2)!==(late?'':'ומאז: ')+n(since)+' פוסטים.')out.push('since line says "'+tx(s2)+'"');
+  if(late?tx(s1)!=='ומאז, ב־'+span+' ימים:':!!s1)out.push('days line says "'+tx(s1)+'", expected '+(late?span+' days':'none'));
+  if((pc?tx(pc):'')!==pace)out.push('pace says "'+(pc?tx(pc):'')+'", expected "'+pace+'"');
+  if(a.cumOK===false)out.push('the running count does not end on the total');
+  // הכרטיס: כריכה ביחס האמיתי שלה, או כרטיס טקסט
+  const key=f.network+'_'+f.id, has=!!(window.IMG_OK||{})[key]&&qs.get('nocv')!=='1', im=$('.fim'), pic=$('.fpic'), ttl=$('.ftitle')||$('.ftt'), cv=$('.fcv');
+  if(has){if(!pic||!getComputedStyle(pic).backgroundImage.includes(key))out.push('the cover exists but is not shown');
+    else{const g=new Image();g.src='img/'+key+'.jpg';await g.decode();const ar=g.naturalWidth/g.naturalHeight, dr=im.offsetWidth/im.offsetHeight;
+      if(Math.abs(dr/ar-1)>.015)out.push('cover drawn at '+dr.toFixed(3)+', the file is '+ar.toFixed(3));
+      if(im.offsetWidth<28*u||im.offsetHeight<22*u)out.push('cover only '+(im.offsetWidth/u).toFixed(0)+'x'+(im.offsetHeight/u).toFixed(0)+'cqw');
+      if(getComputedStyle(pic).filter==='none')out.push('the cover does not look old')}}
+  else{if(!im.classList.contains('tx')||$('.ftitle'))out.push('no cover, but not the text card');out.push('(note) no cover'+(qs.get('nocv')==='1'?' (forced)':''))}
+  // הכותרת (מתוך הכיתוב, בלי להמציא), הרשת והצפיות
+  const t=tx(ttl)||'', lh=parseFloat(getComputedStyle(ttl).lineHeight), nz=s=>s.replace(/[^\p{L}\p{N}]+/gu,''), raw=nz(f.text||''), tn=nz(t.replace(/…$/,''));
+  if(!t)out.push('no title');
+  if(/https?:|www\.|[@#]\S|\p{Extended_Pictographic}/u.test(t))out.push('link, handle or emoji in the title');
+  if(ttl.offsetHeight>lh*(ttl.classList.contains('ftt')?4.2:3.2)||ttl.scrollHeight>ttl.clientHeight+1||ttl.scrollWidth>ttl.clientWidth+1)out.push('title too long for its box');
+  if(t&&!raw.includes(tn.slice(0,12)))out.push('the title does not come from the post');else if(t&&!raw.includes(tn))out.push('(note) title is not one run of the post text: "'+t+'"');
+  if(t.endsWith('…'))out.push('(note) title cut after "'+t.slice(-26,-1)+'"');
+  if(tx($('.fmeta .ch'))!==NET[f.network])out.push('network says '+tx($('.fmeta .ch')));
+  if(tx($('.fmeta b'))!==n(f.views))out.push('views say '+tx($('.fmeta b'))+', the data says '+n(f.views));
+  // הפריסה: בתוך המסך, מתחת ללוגו, בסדר מלמעלה למטה, בלי נגיעות, והכול נראה
+  const bug=R(document.getElementById('bug')), parts=[['heading','.fh'],['line 1','.fl1'],['date','.fd'],['card','.fcv'],['caption','.fcap'],['since','.fb']].map(([k,s])=>[k,$(s)]);
+  for(const [k,e] of parts){const b=R(e);if(b.left<st.left+1.5*u||b.right>st.right-1.5*u||b.bottom>st.bottom-2*u)out.push(k+' outside the screen');if(op(e)<.99)out.push(k+' not fully shown')}
+  for(const e of [ttl,$('.fmeta'),s1,s2,pc].filter(Boolean))if(op(e)<.99)out.push(e.className.split(' ')[0]+' not fully shown');
+  if(R(parts[0][1]).top<bug.bottom)out.push('heading under the logo');
+  for(let i=1;i<parts.length;i++){const up=R(parts[i-1][1]), b=R(parts[i][1]);if(b.top<up.bottom-(parts[i][0]==='caption'?.6*u:1))out.push(parts[i][0]+' overlaps '+parts[i-1][0])}
+  const cb=R(cv);if(Math.abs((cb.left+cb.right)/2-(st.left+st.right)/2)>1.5*u)out.push('card off centre');
+  if((a.frames||0)<3&&!a.rm)out.push('(note) only '+(a.frames||0)+' covers in the pile');
+  return out})()'''
+
 # רגע באמצע התנועה, לכל מסך (ברירת מחדל 4300ms, באמצע הנפילה של מסך 2); במסך 5 הקהל עדיין מתאסף ב-2300,
-# ובמסך 6 האייקון כבר קפץ והתג עוד סופר ב-3000
-MOTION_AT = {'5': 2300, '6': 3000}
+# במסך 6 האייקון כבר קפץ והתג עוד סופר ב-3000, ובמסך 7 המונה באמצע הגלילה אחורה והערימה מתקלפת ב-2400
+MOTION_AT = {'5': 2300, '6': 3000, '7': 2400}
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chrome')
@@ -193,8 +258,8 @@ with sync_playwright() as pw:
                 pg.wait_for_timeout(MOTION_AT.get(c, 4300) if motion else 250)
                 name = f'{slug[who]}-s{c}{tag}{"-motion" if motion else ""}.png'
                 pg.screenshot(path=os.path.join(OUT, name))
-                if c in ('2', '3', '4', '5', '6') and not motion:
-                    bad = pg.evaluate({'2': CHECK, '3': CHECK3, '4': CHECK4, '5': CHECK5, '6': CHECK6}[c])
+                if c in ('2', '3', '4', '5', '6', '7') and not motion:
+                    bad = pg.evaluate({'2': CHECK, '3': CHECK3, '4': CHECK4, '5': CHECK5, '6': CHECK6, '7': CHECK7}[c])
                     notes = [x for x in bad if x.startswith('(note)')]
                     bad = [x for x in bad if not x.startswith('(note)')]
                     if notes:
