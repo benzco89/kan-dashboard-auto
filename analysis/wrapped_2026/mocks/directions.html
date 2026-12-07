@@ -164,6 +164,13 @@
   @keyframes leak{to{transform:scale(1.12) rotate(4deg)}}
   .C .grainC{position:absolute;inset:-6%;z-index:3;pointer-events:none;background-image:var(--grain);background-size:26cqw;mix-blend-mode:overlay;opacity:.55}
   .C .deck{position:absolute;inset:15cqw 0 auto;height:104cqw;z-index:5}
+  /* פתיחה, מבנה של בן (7.12): כותרת למעלה, כריכות, שם, ואז "השנה שלך" */
+  .C .deck.o2{inset:31cqw 0 auto;height:92cqw}
+  .C .ttl{position:absolute;inset:13cqw 6cqw auto;z-index:10;display:flex;align-items:baseline;gap:2.4cqw;direction:ltr;justify-content:flex-end;font-weight:900;line-height:1}
+  .C .ttl b{font-size:11cqw;letter-spacing:-.03em}
+  .C .ttl span{font-size:11cqw;font-weight:300;letter-spacing:-.01em;opacity:.92}
+  .C .nb.o2 .lead{margin-top:2.6cqw}
+  .C .bgimg{position:absolute;inset:-4%;z-index:1;background:center/cover;animation:leak 22s ease-in-out infinite alternate}
   .C .gc{position:absolute;perspective:110cqw}
   .C .gi{position:absolute;inset:0;transform:translateZ(var(--tz)) rotateY(var(--ry));animation:float 5s ease-in-out var(--fd,0s) infinite alternate}
   @keyframes float{to{transform:translateZ(var(--tz)) rotateY(var(--ry)) translateY(-1.8cqw)}}
@@ -215,7 +222,7 @@
 <script src="sound.js"></script>
 <script>
 (async()=>{
-const QS=new URLSearchParams(location.search), STATIC=QS.has('static'), SOLO=QS.get('solo'), SCR=QS.get('s')||'open';
+const QS=new URLSearchParams(location.search), BG=({ribbons:1,orbs:1,shapes:1,'light-leak':1})[QS.get('bg')]?QS.get('bg'):'', STATIC=QS.has('static'), SOLO=QS.get('solo'), SCR=QS.get('s')||'open';
 if(STATIC)document.body.classList.add('static');
 if(SOLO)document.body.classList.add('solo');
 if(!window.P){document.getElementById('dirs').innerHTML='<p style="font-size:22px;padding:30px">חסר people/people.js. הריצו את make_people.py (הקובץ לא בגיט בכוונה).</p>';return}
@@ -400,8 +407,10 @@ C:{name:'צבע חי',en:'Living colour',
        '<b>טיפוגרפיה:</b> Black ענק עם זוהר רך; במסך המספר הכול במרכז, סביב האור. תוויות ומשפטים בכרטיס זכוכית.',
        '<b>כריכות:</b> בצבע מלא בפינות מעוגלות, ומאחורי כל אחת עותק מטושטש שלה, צבוע כתום, שמאיר את הרקע בצורה שלה (כך כחול או צהוב מהכריכה לא נשפכים לרקע). כריכה רחבה היא "מסך" רחב במרכז, והאנכיות מסתובבות לצדדים בתלת-ממד.',
        '<b>תנועה:</b> כתמי הצבע נעים לאט כל הזמן (ופועמים עם הפסקול כשהוא מופעל), הכרטיסים מרחפים, המספר עולה ונדלק. שכבת האור במסך הצפיות נוצרה ב-Codex; כל השאר בקוד.'],
-  open:d=>`${meshC('open')}<div class="grainC"></div><div class="deck">${deckC(d.FAN)}</div>
-    <div class="nb"><div class="lead e" style="${A_('up',.7,.6)}">השנה שלך ברשתות של כאן, ${L(YEAR)}</div><div class="nm e fitw" style="${A_('up',.85,.8)}">${esc(d.name)}</div>
+  open:d=>`${meshC('open')}${BG?`<div class="bgimg" style="background-image:url(gen/${BG}.png)"></div>`:''}<div class="grainC"></div>
+    <div class="ttl e" style="${A_('up',.2,.6)}"><b>${YEAR}</b><span>wrapped</span></div>
+    <div class="deck o2">${deckC(d.FAN)}</div>
+    <div class="nb o2"><div class="nm e fitw" style="${A_('up',.7,.8)}">${esc(d.name)}</div><div class="lead e" style="${A_('up',.9,.6)}">השנה שלך ברשתות של כאן</div>
     <div class="go glass e" style="${A_('up',1.3,.6)}"><i></i>הקישו להתחלה</div></div>`,
   views:d=>`${meshC('views')}<div class="leak"></div><div class="amb">${d.FAN.filter(g=>g.img).map((g,i)=>`<i style="background-image:url(${src(g)});left:${[44,0,22][i]}cqw;top:${[4,30,96][i]}cqw"></i>`).join('')}</div><div class="grainC"></div>
     <div class="vw"><div class="lead e" style="${A_('up',.2,.6)}">וכמה פעמים צפו בהם?</div>
@@ -448,6 +457,7 @@ page.innerHTML=`<h1>שלושה כיוונים לשפה החזותית</h1>
   כל כריכה מוצגת ביחס האמיתי שלה (9:16, 4:5 או 16:9). הדוגמאות כוללות גם פתיחות עם כריכה רחבה; התווית על כל כפתור אומרת מה יש בפתיחה. כל 72 האנשים בתפריט.</p>
   <div class="who">${(await Promise.all(EXK.map(prep))).map(d=>`<button data-p="${esc(d.p.key)}">${esc(d.name)}<span class="tag">${shape(d)}</span></button>`).join('')}
   <select id="all"><option value="">כל 72 האנשים…</option>${P.people.map(x=>`<option>${esc(x.key)}</option>`).join('')}</select><span class="sp"></span>
+  <select id="bgsel" title="רקע לצבע חי">${[['','רקע: בקוד'],['ribbons','רקע: סרטים (Codex)'],['orbs','רקע: אורות (Codex)'],['shapes','רקע: צורות (Codex)'],['light-leak','רקע: הבזק (Codex)']].map(([v,t])=>`<option value="${v}"${v===BG?' selected':''}>${t}</option>`).join('')}</select>
   <button id="snd">פסקול: כבוי</button></div>`;
 const main=document.getElementById('dirs');
 main.innerHTML=Object.entries(D).map(([K,x],i)=>`<section class="dir"><h2>${'אבג'[i]} · ${x.name}<small>${x.en}</small></h2><div class="idea">${x.idea}</div>
@@ -463,6 +473,7 @@ main.addEventListener('click',e=>{const st=e.target.closest('.st');if(st)render(
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>stages.forEach(fitAll),150)});
 
 // פסקול: כשהוא פועל, --beat קופץ על כל פעמה (116 BPM, הלופ מתחיל על גבול תיבה) וכמה דברים פועמים איתו
+document.getElementById('bgsel').addEventListener('change',e=>{const u=new URL(location);e.target.value?u.searchParams.set('bg',e.target.value):u.searchParams.delete('bg');location=u});
 const sndBtn=document.getElementById('snd');let au=null;
 sndBtn.addEventListener('click',()=>{if(!window.SOUND)return;
   if(!au){au=new Audio(SOUND.src);au.loop=true;const bpm=37*4*60/(SOUND.loopEnd-SOUND.loopStart);
