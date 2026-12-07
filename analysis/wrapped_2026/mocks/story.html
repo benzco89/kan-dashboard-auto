@@ -13,7 +13,8 @@
   /* הסיפור האישי בשפת "צבע חי" (כיוון ג', בן 7.12). נבנה מסך אחרי מסך:
      1 · פתיחה — המסך המאושר מ-directions.html, כמו שהוא.
      2 · כמה פוסטים — המספר הופך לתמונה: כל פוסט נקודה, 12 עמודות לפי חודש.
-     ?p=<שם>  ?c=N (מסך, מ-1)  &static (המצב הסופי, בלי תנועה)  &notes (נוסחים חלופיים)  &copy=0|1|2  &mute */
+     ?p=<שם>  ?c=N (מסך, מ-1)  &static (המצב הסופי, בלי תנועה)  &notes (הגרסאות זו מול זו)  &mute
+     מסך 2: &g=rows|cols (הגרף)  &x=auto|weeks|span|none (שורת התמיכה)  &bg=code|horizon */
   :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300;--beat:0}
   *{box-sizing:border-box;margin:0;padding:0}
   i,em{font-style:normal}
@@ -25,7 +26,7 @@
   /* כניסה: כל רכיב .e מקבל --a (שם האנימציה), --d (השהיה), --du (משך) */
   .e{animation:var(--a,none) var(--du,.8s) cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
   .static .stage *,.static .stage *::before,.static .stage *::after{animation:none!important;transition:none!important}
-  .done .e,.done .credit{animation:none!important}
+  .done .e{animation:none!important}
   .paused .scr *{animation-play-state:paused!important}
   @keyframes up{from{transform:translateY(8cqw);opacity:0}}
   @keyframes fade{from{opacity:0}}
@@ -88,31 +89,32 @@
   @keyframes breathe{50%{transform:scale(.55);opacity:.55}}
 
   /* ═════ 2 · כמה פוסטים: המספר הופך לתמונה ═════
-     דיו למעלה, אופק כתום-אדום למטה; כל פוסט נקודת אור, וקו הרקיע של השנה עומד על האופק. */
+     דיו למעלה, אופק כתום-אדום למטה; כל פוסט נקודת אור. הגרף בשתי גרסאות (&g=rows|cols). */
   .K{background:#110c0b}
-  .K .cw{position:absolute;inset:17cqw 6cqw 6cqw;display:flex;flex-direction:column;z-index:10}
-  .K .lead{font-size:5.2cqw;font-weight:600;line-height:1.28;opacity:.94;text-wrap:balance}
-  .K .proof{margin-top:4.4cqw;border-radius:4cqw;padding:3cqw 4cqw 3.4cqw;box-shadow:0 3cqw 8cqw rgba(0,0,0,.35)}
-  .K .proof header{display:flex;align-items:center;gap:1.6cqw;font-size:2.9cqw;font-weight:700;line-height:1}
-  .K .proof header svg{width:4.8cqw;height:4.8cqw;fill:var(--kan);flex:none}
-  .K .proof header small{margin-inline-start:auto;display:flex;align-items:center;gap:1.2cqw;font-size:2.8cqw;font-weight:600;opacity:.78}
-  .K .proof p{font-size:3.6cqw;line-height:1.5;margin-top:2.2cqw;color:rgba(243,237,228,.9);text-wrap:pretty}
-  .K .credit{font-weight:900;color:#fff;padding:0 .9cqw;border-radius:.8cqw;-webkit-box-decoration-break:clone;box-decoration-break:clone;
-    background:linear-gradient(90deg,#ff5a1f,#ff3300) no-repeat right/100% 100%;box-shadow:0 0 3.4cqw rgba(255,60,10,.6);animation:hl .8s cubic-bezier(.6,0,.2,1) var(--d,1.5s) both}
-  .K .credit.ltr{background-position:left}
-  @keyframes hl{from{background-size:0% 100%;box-shadow:0 0 0 rgba(255,60,10,0)}}
-  .K .found{font-size:5.4cqw;font-weight:600;line-height:1.2;margin-top:6.4cqw;opacity:.94}
-  .K .big{display:flex;align-items:baseline;gap:3cqw;margin-top:1.6cqw}
-  .K .num{font-size:30cqw;font-weight:900;line-height:.8;letter-spacing:-.045em;white-space:nowrap;direction:ltr;unicode-bidi:isolate;text-align:right;
+  .K .cw{position:absolute;inset:17cqw 6cqw 5cqw;display:flex;flex-direction:column;z-index:10}
+  .K .l1,.K .l3{font-size:6.4cqw;font-weight:600;line-height:1.2;opacity:.94;text-wrap:balance}
+  .K .l3 b{font-weight:900}
+  .K .big{display:flex;align-items:baseline;gap:1.4cqw;margin-top:2.6cqw}
+  /* "ב־" צמוד למספר, באותה שורה: כך המקף לא נשאר תלוי בסוף שורה */
+  .K .pre{font-size:12cqw;font-weight:900;line-height:.8;color:#ffc2a3;filter:drop-shadow(0 0 3cqw rgba(255,90,40,.5))}
+  .K .num{font-size:32cqw;font-weight:900;line-height:.8;letter-spacing:-.045em;white-space:nowrap;direction:ltr;unicode-bidi:isolate;text-align:right;
     background:linear-gradient(180deg,#fff 22%,#ffc2a3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 4cqw rgba(255,90,40,.6))}
-  .K .unit{font-size:8cqw;font-weight:900;line-height:1}
-  .K .sky{position:relative;flex:1;margin-top:5.6cqw;min-height:36cqw}
-  .K .sky canvas{position:absolute;left:-6cqw;right:-6cqw;top:0;bottom:8.6cqw;width:calc(100% + 12cqw);height:calc(100% - 8.6cqw)}
-  .K .mons{position:absolute;left:0;right:0;bottom:4.6cqw;height:3cqw}
-  .K .mons>span{position:absolute;top:0;transform:translateX(50%);font-size:2.5cqw;font-weight:600;line-height:1;opacity:.7;white-space:nowrap;text-align:center}
-  .K .mons small{display:block;font-size:2.3cqw;font-weight:600;opacity:.9;margin-top:.8cqw;color:#ffc2a3}
-  .K .key{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:1.4cqw;font-size:2.7cqw;font-weight:600;line-height:1;opacity:.72}
-  .K .key i{width:1.7cqw;height:1.7cqw;border-radius:50%;background:radial-gradient(circle,#fffaf5 0 35%,#ffb08a 70%);box-shadow:0 0 1.6cqw .3cqw rgba(255,80,30,.7)}
+  .K .l3{margin-top:3.4cqw}
+  .K .xtra{align-self:flex-start;margin-top:4.4cqw;display:inline-flex;align-items:center;gap:2cqw;font-size:3.8cqw;font-weight:600;line-height:1;padding:2.1cqw 4.2cqw;border-radius:99cqw;white-space:nowrap}
+  .K .xtra b{font-weight:900}
+  .K .xtra i,.K .key i{width:1.9cqw;height:1.9cqw;border-radius:50%;flex:none;background:radial-gradient(circle,#fffaf5 0 35%,#ffb08a 70%);box-shadow:0 0 1.6cqw .3cqw rgba(255,80,30,.7)}
+  .K .sky{position:relative;flex:1;margin-top:5cqw;min-height:60cqw}
+  .K .sky canvas{position:absolute;left:-6cqw;top:0;width:calc(100% + 12cqw);height:100%}
+  .K .lab>span{position:absolute;line-height:1;white-space:nowrap}
+  .K .mon{font-size:3.3cqw;font-weight:700;opacity:.88}
+  .K .mon small{display:block;font-size:2.5cqw;font-weight:600;color:#ffc2a3;margin-top:.7cqw}
+  .K .cnt{font-size:3.2cqw;font-weight:800;color:#ffd9c4;direction:ltr;unicode-bidi:isolate}
+  .K .cnt.z{opacity:.45}
+  .K .rows .mon,.K .rows .cnt{transform:translate(-100%,-50%);text-align:right}
+  .K .rows .mon small{position:absolute;right:0;top:100%}   /* "עד 6.12" מתחת, בלי להזיז את "דצמבר" מקו הנקודות */
+  .K .cols .mon{transform:translateX(-50%);text-align:center;font-size:3cqw}
+  .K .cols .cnt{transform:translate(-50%,-100%);font-size:2.9cqw}
+  .K .key{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:1.4cqw;font-size:2.8cqw;font-weight:600;line-height:1;opacity:.72}
 
   /* הערות לבן (?notes): נוסחים חלופיים, מחוץ למסך */
   #notes{position:fixed;left:16px;top:16px;width:min(380px,calc(50vw - 30cqw - 40px));max-height:calc(100vh - 32px);overflow:auto;background:#1c1917;border:1px solid #3b3430;border-radius:12px;padding:16px 18px;font-size:14.5px;line-height:1.5;color:var(--paper);cursor:auto;-webkit-user-select:text;user-select:text}
@@ -235,68 +237,85 @@ function deckRoom(sec){
   deck.style.transformOrigin='50% 0';deck.style.transform=`translateY(${(-up/u).toFixed(2)}cqw) scale(${s.toFixed(3)})`}
 
 // ═════ 2 · כמה פוסטים ═════
-// הנוסח. בן: "כל פוסט שהשם שלך הופיע בכיתוב שלו, ספרנו." לא נשמע עברית טבעית. 0 = ההמלצה; 1-2 להשוואה (?notes).
-const COPY=[
-  {lead:'חיפשנו את השם שלך<br>בכל הפוסטים של כאן השנה',found:'ומצאנו אותו ב־',why:'המלצה: מספר מה עשינו, ואז את התוצאה. "ומצאנו אותו ב־" מחבר בין הכיתוב לבין המספר.'},
-  {lead:'עברנו על כל הפוסטים של כאן השנה',found:'השם שלך הופיע ב־',why:'יותר יבש ועובדתי; השם הוא הנושא של המשפט השני.'},
-  {lead:'ככה נראה השם שלך<br>בפוסטים של כאן:',found:'והשנה הוא הופיע ב־',why:'מתחיל מהכיתוב עצמו, ורק אחר כך המספר. הכי קצר.'}];
-const CV=Math.max(0,Math.min(COPY.length-1,+(QS.get('copy')||0)));
-// הכיתוב האמיתי, והשם שלך מסומן בו. עד 130 תווים — כולו; ארוך יותר — הפתיחה, "…", והמשפט שבו השם (כדי שיישאר "הוכחה" קטנה).
-const capHtml=c=>{let t=c.text.replace(BIDI,'').replace(/\s*https?:\S+/g,'').replace(/\s+/g,' ').trim();const at=t.toLowerCase().lastIndexOf(c.credit.toLowerCase());
-  if(at<0)return esc(t.length>120?t.slice(0,t.lastIndexOf(' ',116))+'…':t);
-  let a=t.slice(0,at), b=t.slice(at,at+c.credit.length), z=t.slice(at+c.credit.length);
-  if(t.length>130&&a.length>88){const h=a.slice(0,a.lastIndexOf(' ',50)).replace(/[\s,.:;–-]+$/,''), tl=a.slice(a.indexOf(' ',a.length-34)+1);a=h+' … '+tl}
-  if(t.length>130&&z.trim().length>22){const k=z.indexOf(' ',16);z=(k>0?z.slice(0,k):z.slice(0,22)).replace(/[\s,.:;–-]+$/,'')+'…'}
-  return esc(a)+`<span class="credit${/[A-Za-z]/.test(b)?' ltr':''}" style="--d:${(T2.mark/1000).toFixed(2)}s">${esc(b)}</span>`+esc(z)};
+// הנוסח (בן, 7.12): "השם שלך הופיע ב־418 פוסטים בסושיאל של כאן חדשות השנה." בלי כרטיס הכיתוב.
+// "ב־" יושב צמוד למספר באותה שורה, כדי שהמקף לא ייתלה בסוף השורה הראשונה.
 // לוח הזמנים (מ"ש). חודש כל שמינית פעמה של הפסקול (indie, ~116 BPM), אז ההתמלאות נשמעת "על הקצב".
 const SND0=window.SOUND, BPM=SND0&&SND0.loopEnd?37*4*60/(SND0.loopEnd-SND0.loopStart):116;
-const T2={lead:200,card:800,mark:1500,found:2500,fill:2900,step:60000/BPM/2,fall:520};
+const T2={l1:200,big:500,l3:800,lab:1000,fill:1400,step:60000/BPM/2,fall:520};
 const BG2=({horizon:1,orbs:1,code:1})[QS.get('bg')]?QS.get('bg'):'code';   // רקע למסך 2: code = אור בקוד; horizon = אופק מ-Codex (gen/, לא בגיט)
-const countHtml=()=>{const c=p.caption, cp=COPY[CV];
-  return `${mesh('count')}${BG2!=='code'?`<div class="bgimg" style="background-image:url(gen/${BG2}.png)"></div>`:''}<div class="grainC"></div>
+// הגרף: rows = 12 שורות כמו לוח שנה (ברירת המחדל); cols = 12 עמודות, קו רקיע
+const GV=({rows:1,cols:1})[QS.get('g')]?QS.get('g'):'rows';
+// שורת התמיכה. auto: "הופעת ב־X מתוך Y השבועות" למי שהופיע ברוב השבועות (60%+), ולשאר "מ־... ועד ...":
+// "18 מתוך 49" אצל כתב עם 53 פוסטים נשמע כמו היעדרות, לא כמו הישג.
+const WK=P.base.period_weeks, XQ=QS.get('x'), XV=['auto','weeks','span','none'].includes(XQ)?XQ:'auto';
+const XK=XV==='auto'?(p.active_weeks/WK>=.6?'weeks':'span'):XV;
+const xtraHtml=()=>'<i></i><span>'+(XK==='weeks'?`הופעת ב־<b>${p.active_weeks}</b> מתוך ${WK} השבועות`
+  :XK==='span'?`מ־${long(p.first.date)} ועד ${long(p.last.date)}`:'')+'</span>';
+const countHtml=()=>`${mesh('count')}${BG2!=='code'?`<div class="bgimg" style="background-image:url(gen/${BG2}.png)"></div>`:''}<div class="grainC"></div>
   <div class="cw">
-    <div class="lead e" style="${A_('up',T2.lead/1000,.6)}">${cp.lead}</div>
-    ${c?`<div class="proof glass e" style="${A_('rise',T2.card/1000,.8)}"><header>${kan()}<span>כאן חדשות</span><small><i class="dot" style="--nc:${NETC[c.network]}"></i>${NETN[c.network]} · ${long(c.date)}</small></header><p>${capHtml(c)}</p></div>`:''}
-    <div class="found e" style="${A_('up',T2.found/1000,.6)}">${cp.found}</div>
-    <div class="big e" style="${A_('up',(T2.fill-250)/1000,.6)}"><b class="num">${fN(p.items)}</b><span class="unit">פוסטים</span></div>
-    <div class="sky"><canvas></canvas>
-      <div class="mons">${MSHORT.map((m,i)=>`<span class="e" style="${A_('fade',(T2.fill+i*T2.step)/1000,.5)}">${m}${i===11?`<small>עד ${L(TO)}</small>`:''}</span>`).join('')}</div>
-      <div class="key e" style="${A_('fade',(T2.fill+12*T2.step+300)/1000,.6)}"><i></i>כל נקודה היא פוסט אחד</div></div>
-  </div>`};
+    <div class="l1 e" style="${A_('up',T2.l1/1000,.6)}">השם שלך הופיע</div>
+    <div class="big e" style="${A_('up',T2.big/1000,.6)}"><span class="pre">ב־</span><b class="num">${fN(p.items)}</b></div>
+    <div class="l3 e" style="${A_('up',T2.l3/1000,.6)}"><b>פוסטים</b> בסושיאל של&nbsp;כאן&nbsp;חדשות השנה.</div>
+    ${XK!=='none'?`<div class="xtra glass e" style="--a:up;--d:99s">${xtraHtml()}</div>`:''}
+    <div class="sky ${GV}"><canvas></canvas><div class="lab"></div><div class="key e" style="--a:fade;--d:99s"><i></i>כל נקודה היא פוסט אחד</div></div>
+  </div>`;
 
-// קו הרקיע: 12 עמודות, ינואר מימין. לכל עמודה k נקודות ברוחב; בוחרים את k שנותן את הנקודה הכי גדולה
-// שעוד נכנסת בגובה וברוחב, כך שגם 53 פוסטים וגם 694 ממלאים את המסגרת (בלי נקודות ענק: עד 5.4cqw).
-// כשהגדלים קרובים (418: שתיים או שלוש ברוחב) מנצח מה שממלא את הגובה, כדי שזה ייראה כמו קו רקיע ולא כמו חומה.
-function skyLayout(sky,u){
-  const cw=sky.clientWidth, ch=sky.querySelector('canvas').clientHeight, bm=p.by_month, mx=Math.max(1,...bm), G=1.5*u, MAXP=5.4*u;
+// ── הגרף. כל פריסה מחזירה נקודות (x,y בפיקסלים, ביחס ל-.sky), תוויות, וגודל נקודה (pitch) ──
+const TW=document.createElement('canvas').getContext('2d'), tw=(s,f)=>{TW.font=f;return TW.measureText(s).width};
+const KEYH=u=>6.4*u;   // רצועת המקרא בתחתית (מקום גם ל"עד 6.12" שמתחת לדצמבר)
+// שורות: ינואר למעלה; שם החודש מימין, הנקודות זורמות ממנו שמאלה, והמספר בסוף השורה.
+// גודל הנקודה לפי החודש הגבוה של אותו אדם: 9 פוסטים = נקודות גדולות, 57 = גשם דק.
+// רק כשגם זה צפוף מדי (מעל ~90 בחודש) כל שורה נעשית שתי נקודות בגובה, כך שאורך השורה עדיין יחסי לכמות.
+function rowsLayout(sky,u){
+  const cw=sky.clientWidth, H=sky.clientHeight-KEYH(u), bm=p.by_month, mx=Math.max(1,...bm), rowH=H/12;
+  const LW=Math.max(...MONTHS.map(m=>tw(m,`700 ${3.3*u}px SimplerPro`)),tw('עד '+TO,`600 ${2.5*u}px SimplerPro`))+2.8*u;
+  const CW=tw(fN(mx),`800 ${3.2*u}px SimplerPro`)+2.2*u, AW=cw-LW-CW;
+  let two=AW/mx<.8*u, per=two?Math.ceil(mx/2):mx, pitch=Math.min(two?rowH*.44:rowH*.6,AW/per,4.4*u);
+  const dots=[], labels=[];
+  bm.forEach((n,m)=>{const yc=(m+.5)*rowH;
+    for(let j=0;j<n;j++){const col=two?Math.floor(j/2):j, ln=two?j%2:0;dots.push({m,j,n,x:cw-LW-(col+.5)*pitch,y:yc+(two?(ln-.5)*pitch:0)})}
+    const len=(two?Math.ceil(n/2):n)*pitch;
+    labels.push({cls:'mon',m,x:cw,y:yc,html:MONTHS[m]+(m===11?`<small>עד ${L(TO)}</small>`:'')});
+    labels.push({cls:'cnt'+(n?'':' z'),m,n,x:cw-LW-len-(n?1.6*u:0),y:yc,html:fN(n)})});
+  return {kind:'rows',pitch,dots,labels,cw,H,mx,two,rowH,base:null}}
+// עמודות: ינואר מימין, מספר מעל כל עמודה, קו בסיס, ושמות חודשים גדולים מתחתיו.
+// לכל עמודה k נקודות ברוחב; בוחרים את k שנותן את הנקודה הכי גדולה שעוד נכנסת (עד 5.4cqw),
+// וכשהגדלים קרובים מנצח מה שממלא את הגובה, כדי שזה ייראה כמו קו רקיע ולא כמו חומה.
+function colsLayout(sky,u){
+  const cw=sky.clientWidth, H=sky.clientHeight-KEYH(u), bm=p.by_month, mx=Math.max(1,...bm), G=1.5*u, MAXP=5.4*u;
+  const CT=4.6*u, LB=8.4*u, y0=H-LB, ch=y0-CT;   // רצועת המספרים למעלה, רצועת החודשים למטה
   let best=null;
-  // ציון: גודל הנקודה, כפול כמה מהגובה מתמלא, כפול איזון בין רוחב המגדל לרווח שאחריו (לא חוטים דלילים)
   for(let k=1;k<=8;k++){const rows=Math.ceil(mx/k), pitch=Math.min(ch/rows,(cw-11*G)/(12*k),MAXP), fill=Math.min(1,rows*pitch/ch);
     const gap=(cw-12*k*pitch)/11, bal=Math.max(.75,1-.25*Math.max(0,gap/(k*pitch)-1.2)), score=pitch*(.7+.3*fill)*bal;
     if(!best||score>best.score*1.0001)best={k,rows,pitch,score}}
-  const {k,pitch}=best, colW=k*pitch, gap=(cw-12*colW)/11, dots=[];
-  const cx=m=>cw-m*(colW+gap)-colW/2;   // מרכז העמודה, מימין
-  bm.forEach((n,m)=>{for(let j=0;j<n;j++){const row=Math.floor(j/k), c=j%k;
-    dots.push({m,j,n,x:cx(m)+colW/2-(c+.5)*pitch,y:ch-(row+.5)*pitch})}});
-  return {k,pitch,colW,gap,cx,dots,cw,ch,mx}}
+  const {k,pitch}=best, colW=k*pitch, gap=(cw-12*colW)/11, dots=[], labels=[];
+  const cx=m=>cw-m*(colW+gap)-colW/2;
+  bm.forEach((n,m)=>{for(let j=0;j<n;j++){const row=Math.floor(j/k), c=j%k;dots.push({m,j,n,x:cx(m)+colW/2-(c+.5)*pitch,y:y0-(row+.5)*pitch})}
+    labels.push({cls:'mon',m,x:cx(m),y:y0+2*u,html:MSHORT[m]+(m===11?`<small>עד ${L(TO)}</small>`:'')});
+    labels.push({cls:'cnt'+(n?'':' z'),m,n,x:cx(m),y:y0-Math.ceil(n/k)*pitch-1*u,html:fN(n)})});
+  return {kind:'cols',pitch,dots,labels,cw,H,mx,k,colW,base:{y:y0+.7*u,x0:cx(11)-colW/2-1.5*u,x1:cx(0)+colW/2+1.5*u}}}
 
 function skyScene(sec){
-  const sky=sec.querySelector('.sky'), cv=sky.querySelector('canvas'), num=sec.querySelector('.num');
+  const sky=sec.querySelector('.sky'), cv=sky.querySelector('canvas'), num=sec.querySelector('.num'), lab=sky.querySelector('.lab');
   const u=stage.clientWidth/100, dpr=Math.min(2,devicePixelRatio||1);
-  const Lo=skyLayout(sky,u), OX=6*u;   // הקנבס חורג 6cqw לכל צד, בשביל ההילה
-  window.__sky={ch:Lo.ch,rows:Math.ceil(Lo.mx/Lo.k),pitch:Lo.pitch,k:Lo.k};   // לבדיקה ב-shoot_story.py
+  const Lo=(GV==='cols'?colsLayout:rowsLayout)(sky,u), OX=6*u;   // הקנבס חורג 6cqw לכל צד, בשביל ההילה
+  // הנפילה: כל נקודה צונחת אל מקומה; חודש אחרי חודש, ובתוך חודש לפי הסדר
+  const D=(GV==='cols'?15:4.5)*u, tStart=Lo.dots.map(o=>T2.fill+o.m*T2.step+o.j*Math.min(16,300/o.n));
+  const mEnd=m=>T2.fill+m*T2.step+Math.max(0,p.by_month[m]-1)*Math.min(16,300/Math.max(1,p.by_month[m]))+T2.fall;
+  const tEnd=Math.max(T2.fill,...tStart)+T2.fall, total=Lo.dots.length;
+  window.__sky={dotsTop:Math.min(...Lo.dots.map(o=>o.y))-Lo.pitch/2,kind:Lo.kind,pitch:Lo.pitch};   // לבדיקה ב-shoot_story.py
+  // תוויות: החודשים קודם (השלד), כל מספר כשהחודש שלו נגמר, ושורת התמיכה אחרי שהכול נחת
+  lab.innerHTML=Lo.labels.map(l=>`<span class="${l.cls} e" style="left:${l.x.toFixed(1)}px;top:${l.y.toFixed(1)}px;${A_('fade',((l.cls==='mon'?T2.lab+l.m*35:mEnd(l.m)-120)/1000).toFixed(2),.45)}">${l.html}</span>`).join('');
+  const xt=sec.querySelector('.xtra');if(xt)xt.style.cssText=A_('up',((tEnd+150)/1000).toFixed(2),.7);
+  sky.querySelector('.key').style.cssText=A_('fade',((tEnd+400)/1000).toFixed(2),.6);
   cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);
   const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
-  sky.querySelectorAll('.mons span').forEach((s,m)=>s.style.right=(Lo.cw-Lo.cx(m)).toFixed(1)+'px');
   // ספרייט: גרעין לבן-אפרסק, והילה כתומה רכה
   const R=Lo.pitch*.36, sprite=(r,stops)=>{const s=Math.ceil(r*2*dpr)+2, o=document.createElement('canvas');o.width=o.height=s;const g=o.getContext('2d'),gr=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
     stops.forEach(([t,col])=>gr.addColorStop(t,col));g.fillStyle=gr;g.fillRect(0,0,s,s);return o};
-  const CORE=sprite(R*1.12,[[0,'#fffbf7'],[.5,'#ffe3d1'],[.78,'rgba(255,176,130,.95)'],[1,'rgba(255,120,70,0)']]);
+  const CORE=sprite(Math.max(R*1.12,.9),[[0,'#fffbf7'],[.5,'#ffe3d1'],[.78,'rgba(255,176,130,.95)'],[1,'rgba(255,120,70,0)']]);
   const HALO=sprite(R*3.2,[[0,'rgba(255,120,60,.55)'],[.35,'rgba(255,70,20,.22)'],[1,'rgba(255,51,0,0)']]);
-  // הנפילה: כל נקודה צונחת 15cqw אל מקומה; חודש אחרי חודש, ובתוך חודש מלמטה למעלה
-  const D=15*u, tStart=Lo.dots.map(o=>T2.fill+o.m*T2.step+o.j*Math.min(16,300/o.n));
-  const tEnd=Math.max(T2.fill,...tStart)+T2.fall, total=Lo.dots.length;
-  const H0=Lo.ch, dec=Lo.cx(11)+OX, decTop=H0-Math.ceil(p.by_month[11]/Lo.k)*Lo.pitch;
+  const H0=Lo.base?Lo.base.y:Lo.H;
   let shown=-1;
   const easeOut=x=>1-Math.pow(1-x,3);
   function frame(T,now,beat){
@@ -304,17 +323,12 @@ function skyScene(sec){
     const fillK=STATIC?1:Math.max(0,Math.min(1,(T-T2.fill)/(tEnd-T2.fill)));
     // האופק נדלק ככל שהנקודות מתמלאות
     const gx=OX+Lo.cw/2, gy=H0+2*u, gr=c.createRadialGradient(gx,gy,0,gx,gy,Lo.cw*.75);
-    gr.addColorStop(0,`rgba(255,80,30,${(.1+.32*fillK)*(1+beat*.35)})`);gr.addColorStop(1,'rgba(255,51,0,0)');
+    gr.addColorStop(0,`rgba(255,80,30,${(.1+.3*fillK)*(1+beat*.35)})`);gr.addColorStop(1,'rgba(255,51,0,0)');
     c.save();c.translate(gx,gy);c.scale(1,.62);c.translate(-gx,-gy);c.fillStyle=gr;c.fillRect(0,gy-Lo.cw,cv.clientWidth,Lo.cw*1.2);c.restore();
-    // קו הקרקע
-    const lg=c.createLinearGradient(OX,0,OX+Lo.cw,0);lg.addColorStop(0,'rgba(255,200,170,0)');lg.addColorStop(.12,'rgba(255,200,170,.38)');lg.addColorStop(.88,'rgba(255,200,170,.38)');lg.addColorStop(1,'rgba(255,200,170,0)');
-    c.fillStyle=lg;c.fillRect(OX-2*u,H0+.9*u,Lo.cw+4*u,.22*u);
-    // דצמבר עוד לא נגמר: מעל העמודה, מקומות פתוחים שדועכים למעלה
-    const decA=STATIC?1:Math.max(0,Math.min(1,(T-(T2.fill+11*T2.step+250))/500));
-    if(decA>0){c.strokeStyle='rgba(255,210,185,.9)';c.lineWidth=Math.max(1,.16*u);
-      for(let r=0;r<3;r++){const cy=decTop-(r+.5)*Lo.pitch;c.globalAlpha=decA*[.5,.3,.14][r];
-        for(let q=0;q<Lo.k;q++){c.beginPath();c.arc(dec+Lo.colW/2-(q+.5)*Lo.pitch,cy,R*.78,0,7);c.stroke()}}
-      c.globalAlpha=1}
+    // עמודות: קו בסיס ברור
+    if(Lo.base){const a=STATIC?1:Math.max(0,Math.min(1,(T-T2.lab)/500)), b=Lo.base, lg=c.createLinearGradient(OX+b.x0,0,OX+b.x1,0);
+      lg.addColorStop(0,'rgba(255,215,190,0)');lg.addColorStop(.06,'rgba(255,215,190,.7)');lg.addColorStop(.94,'rgba(255,215,190,.7)');lg.addColorStop(1,'rgba(255,215,190,0)');
+      c.globalAlpha=a;c.fillStyle=lg;c.fillRect(OX+b.x0,b.y-.15*u,b.x1-b.x0,.3*u);c.globalAlpha=1}
     let landed=0;const pts=[];
     for(let i=0;i<total;i++){const o=Lo.dots[i], t=STATIC?1:(T-tStart[i])/T2.fall;if(t<=0)continue;
       const k=Math.min(1,t);if(k>=1)landed++;
@@ -328,14 +342,14 @@ function skyScene(sec){
     c.globalAlpha=1;
     const n=STATIC||T>=tEnd?p.items:landed;if(n!==shown){shown=n;num.textContent=fN(n)}
   }
-  // המספר תופס מראש את הרוחב הסופי, כדי ש"פוסטים" לא יזוז כשהוא עולה
+  // המספר תופס מראש את הרוחב הסופי, כדי ש"ב־" לא יזוז כשהוא עולה
   num.style.minWidth='';num.textContent=fN(p.items);num.style.minWidth=num.getBoundingClientRect().width+'px';
-  return {frame,end:tEnd,layout:Lo}}
+  return {frame,end:tEnd+900,layout:Lo}}
 
 // ═════ המנוע: מסכים, שעון שעוצר בהחזקה, הקשה/רווח לבא ═════
 const S=[
   {id:'open',cls:'C',wait:true,html:openHtml,after:sec=>{fitAll(sec);deckRoom(sec)},revealEnd:0},   // "הקישו להתחלה": הקשה תמיד מתחילה
-  {id:'count',cls:'K',html:countHtml,after:sec=>{sec.scene=skyScene(sec)},get revealEnd(){return this.scene?this.scene.end+600:7000},get dur(){return this.revealEnd+3200}}];
+  {id:'count',cls:'K',html:countHtml,after:sec=>{sec.scene=skyScene(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3200}}];
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');
 prog.innerHTML=Array.from({length:Math.max(d.nScr,S.length)},()=>'<i><b></b></i>').join('');
@@ -386,16 +400,18 @@ stage.addEventListener('pointerup',e=>{clearTimeout(hold);if(held){paused=false;
   if(cur<S.length-1)go(cur+1)});
 addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowLeft'){e.preventDefault();sndStart();if(revealing())finish();else go(cur+1)}if(e.key==='ArrowRight')go(cur-1,-1)});
 
-// ── הערות לבן (?notes): הנוסחים זה מול זה, ומה המסך מחשב ──
+// ── הערות לבן (?notes): הגרסאות של מסך 2 זו מול זו ──
 if(QS.has('notes')){const n=document.createElement('aside');n.id='notes';
-  const link=i=>{const u=new URL(location);u.searchParams.set('copy',i);u.searchParams.set('c',2);return u.search};
-  n.innerHTML=`<h3>מסך 2 · הנוסח</h3>${COPY.map((x,i)=>`<a href="${link(i)}" class="${i===CV?'on':''}"><b>${i?'חלופה '+i:'מומלץ'}:</b> ${x.lead.replace('<br>',' ')} / [הכיתוב] / ${x.found}${L(fN(p.items))} פוסטים<br><small>${x.why}</small></a>`).join('')}
+  const link=(k,v)=>{const u=new URL(location);u.searchParams.set(k,v);u.searchParams.set('c',2);return u.search};
+  const opt=(k,v,cur,t)=>`<a href="${link(k,v)}" class="${v===cur?'on':''}"><b>${t}</b></a>`;
+  n.innerHTML=`<h3>מסך 2 · הגרף</h3>${opt('g','rows',GV,'שורות, כמו לוח שנה (ברירת מחדל)')}${opt('g','cols',GV,'עמודות, קו רקיע')}
+  <h3 style="margin-top:14px">שורת התמיכה</h3>${opt('x','auto',XV,'אוטומטי: שבועות, או טווח למי שהופיע בפחות מ־60% מהשבועות')}${opt('x','weeks',XV,'שבועות')}${opt('x','span',XV,'מהפוסט הראשון עד האחרון')}${opt('x','none',XV,'בלי')}
   <p>לא נכנס, בכוונה: "החודש הכי עמוס שלך" (הכמות בחודש תלויה במשימות ובחדשות, לא בכתב).</p><p id="nlay"></p>`;
   document.body.append(n)}
 
 await document.fonts.load('900 40px SimplerPro');await document.fonts.load('600 40px SimplerPro');await document.fonts.load('400 40px SimplerPro');await document.fonts.load('700 40px SimplerPro');
 await go(Math.max(0,Math.min(S.length,+(QS.get('c')||1))-1),1);
-if(QS.has('notes')&&S[cur].scene){const l=S[cur].scene.layout;document.getElementById('nlay').textContent=`קו הרקיע: ${l.k} נקודות ברוחב כל עמודה, החודש הגבוה ${l.mx} פוסטים.`}
+if(QS.has('notes')&&S[cur].scene){const l=S[cur].scene.layout;document.getElementById('nlay').textContent=`החודש הגבוה: ${l.mx} פוסטים; נקודה ${(l.pitch/stage.clientWidth*100).toFixed(1)}cqw`+(l.k?`, ${l.k} ברוחב כל עמודה`:'')+(l.two?', שתי נקודות בגובה':'')+`. ${p.active_weeks} מתוך ${WK} שבועות.`}
 requestAnimationFrame(loop);
 await Promise.all([...document.querySelectorAll('.scr.on img')].map(i=>i.complete?0:new Promise(r=>i.onload=i.onerror=r)));
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.dataset.ready=1));

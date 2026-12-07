@@ -10,6 +10,7 @@
     python analysis/wrapped_2026/mocks/shoot_story.py --people "<שם>,<שם>" --screens 2
     python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 2      # כל 72, לבדיקת גלישה
     python analysis/wrapped_2026/mocks/shoot_story.py --motion             # גם רגע באמצע הנפילה
+    python analysis/wrapped_2026/mocks/shoot_story.py --screens 2 --extra g=cols   # הגרסה השנייה של הגרף (וגם x=weeks|span|none)
 
 יוצא עם 1 אם הייתה שגיאת קונסול, או אם משהו במסך 2 גולש או נוגע בטקסט.
 """
@@ -41,19 +42,18 @@ PICK = '''(()=>{const ps=P.people, by=f=>[...ps].sort(f)[0].key, s=[...ps].sort(
   return [...new Set([by((a,b)=>b.items-a.items), by((a,b)=>a.items-b.items), s[Math.floor(s.length/2)].key,
     by((a,b)=>Math.max(...b.by_month)-Math.max(...a.by_month)), by((a,b)=>(b.name||b.key).length-(a.name||a.key).length)])]})()'''
 
-# מסך 2: שום דבר לא גולש מהמסך, הטקסטים לא נוגעים זה בזה, והנקודות לא עולות על המספר
+# מסך 2: שום דבר לא גולש מהמסך, הטקסטים לא נוגעים זה בזה, הנקודות לא עולות על הטקסט, והתוויות של הגרף לא נוגעות זו בזו
 CHECK = '''(()=>{const st=document.getElementById('stage').getBoundingClientRect(), sec=document.querySelector('.scr.on'), out=[];
   const r=s=>{const e=sec.querySelector(s);return e?e.getBoundingClientRect():null};
-  const parts=['.lead','.proof','.found','.big','.sky'].map(s=>[s,r(s)]).filter(x=>x[1]);
+  const parts=['.l1','.big','.l3','.xtra','.sky'].map(s=>[s,r(s)]).filter(x=>x[1]);
   for(const [s,b] of parts){if(b.left<st.left-1||b.right>st.right+1||b.bottom>st.bottom+1)out.push(s+' outside the screen')}
   for(let i=1;i<parts.length;i++){if(parts[i][1].top<parts[i-1][1].bottom-1)out.push(parts[i][0]+' overlaps '+parts[i-1][0])}
-  const p=sec.querySelector('.proof p');if(p&&p.scrollHeight>p.clientHeight+2)out.push('caption clipped');
-  const big=r('.big'), num=r('.num'), unit=r('.unit');if(num&&unit&&unit.left<st.left)out.push('unit off screen');
-  const sc=sec.querySelector('.sky').getBoundingClientRect(), l=window.__sky;
-  if(l&&big&&sc.top+(l.ch-l.rows*l.pitch)<big.bottom-1)out.push('dots reach the number');
-  const sp=[...sec.querySelectorAll('.mons>span')].map(e=>e.getBoundingClientRect());
-  for(let i=1;i<sp.length;i++)if(sp[i].right>sp[i-1].left+1&&sp[i].top<sp[i-1].bottom)out.push('month labels touch '+i);
-  const key=r('.key'), dec=sp[11];if(key&&dec&&key.left<dec.right&&key.top<dec.bottom)out.push('key touches december note');
+  const sc=r('.sky'), l=window.__sky, above=parts.filter(x=>x[0]!=='.sky').pop();
+  if(l&&above&&sc.top+l.dotsTop<above[1].bottom-1)out.push('dots reach the text');
+  const labs=[...sec.querySelectorAll('.lab>span'),sec.querySelector('.sky .key')].filter(Boolean).map(e=>[e.className.split(' ')[0]+(e.textContent||'').slice(0,6),e.getBoundingClientRect()]);
+  for(const [n,b] of labs)if(b.left<st.left-1||b.right>st.right+1||b.bottom>st.bottom+1)out.push(n+' outside the screen');
+  for(let i=0;i<labs.length;i++)for(let j=i+1;j<labs.length;j++){const a=labs[i][1],b=labs[j][1];
+    if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)out.push(labs[i][0]+' touches '+labs[j][0])}
   return out})()'''
 
 with sync_playwright() as pw:

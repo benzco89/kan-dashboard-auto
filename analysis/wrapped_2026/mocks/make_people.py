@@ -130,6 +130,7 @@ for k in counts[counts >= 50].index:
         # לפתיחה: הכי נצפים מהרשתות שיש להן כריכה (טיקטוק לא: אין לנו כריכות משם, בן 7.12)
         'covers': [F.item(r) for _, r in d[d['network'] != 'tiktok'].nlargest(6, 'views').iterrows()],
         'first': F.item(d.sort_values(['date', 'time']).iloc[0]),
+        'last': F.item(d.sort_values(['date', 'time']).iloc[-1]),   # "מ־... ועד ..." במסך 2
         'caption': credit_line(d, k),
     }
 
@@ -154,6 +155,8 @@ for i, p in enumerate(ranked):
     p['rank_views'] = i + 1
 out = {'people': ranked, 'n': len(ranked),
        'base': {'median_views': int(a['views'].median()),
+                # כמה שבועות (ISO, כמו active_weeks) יש בתקופת הנתונים, מהיום הראשון עד האחרון: "הופעת ב־X מתוך Y השבועות"
+                'period_weeks': int(pd.Series(pd.date_range(a['date'].min(), a['date'].max())).dt.isocalendar().week.nunique()),
                 'credited_pct': round(float((a['who'].map(len) > 0).mean()) * 100),
                 'credited_views_pct': round(float(a.loc[a['who'].map(len) > 0, 'views'].sum() / a['views'].sum()) * 100)}}
 os.makedirs(os.path.join(HERE, 'people'), exist_ok=True)
