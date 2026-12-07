@@ -469,7 +469,10 @@ const VEN=await fetch('venues.json').then(r=>r.ok?r.json():null).then(j=>j&&j.ve
 const RLO=1.5, RHI=5, hash=s=>{let x=2166136261;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)>>>0}return x};
 const fitsOf=q=>VEN.filter(v=>{const r=q.median_post/v.capacity;return r>=RLO&&r<=RHI});
 const FITN={};P.people.forEach(q=>fitsOf(q).forEach(v=>FITN[v.id]=(FITN[v.id]||0)+1));
-const venueOf=q=>{const f=fitsOf(q);if(!f.length)return null;const w=f.map(v=>1/FITN[v.id]), tot=w.reduce((a,b)=>a+b,0);
+// בן (7.12): תמיד המקום הכי גדול שמתאים (יותר "וואו" לגדולים, על חשבון גיוון). הבחירה האקראית נשארה ב-?ven=mix
+const venueOf=q=>{const f=fitsOf(q);if(!f.length)return null;
+  if(QS.get('ven')!=='mix')return f.reduce((a,v)=>v.capacity>a.capacity?v:a);
+  const w=f.map(v=>1/FITN[v.id]), tot=w.reduce((a,b)=>a+b,0);
   let x=(hash(q.key)%10000)/10000*tot, i=0;while(i<f.length-1&&x>w[i]){x-=w[i];i++}return f[i]};
 // בחצאים ובלי להגזים: "פעמיים" (±0.1), "כמעט שלוש פעמים" (עד רבע מתחת), "פעמיים וחצי" (2.5–2.75), "יותר משלוש פעמים" (3.1–3.5)
 const NUMW=['','פעם אחת','פעמיים','שלוש פעמים','ארבע פעמים','חמש פעמים'], NUMF=['','פעם','פעמיים','שלוש','ארבע','חמש'];
