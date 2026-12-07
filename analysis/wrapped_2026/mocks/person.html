@@ -243,7 +243,12 @@ const groups=[];p.top.forEach(it=>{const g=groups.find(g=>g.items[0].date===it.d
 groups.forEach(g=>{const s=story(g.items[0])||g.items.map(story).find(Boolean);g.story=s;g.vers=s?s.versions:g.items.map(i=>({network:i.network,views:i.views}));
   g.total=g.vers.reduce((a,v)=>a+v.views,0);g.label=s?s.label:head(g.items[0].text);g.img=g.items.map(imgKey).find(Boolean)||null;g.date=g.items[0].date;g.net=g.vers[0].network});
 groups.sort((a,b)=>b.total-a.total);
-const FAN=[...groups.filter(g=>g.img),...groups.filter(g=>!g.img)].slice(0,3);   // הפתיחה: קודם פוסטים עם כריכה
+// הפתיחה: שלושה פוסטים עם כריכה. קודם מהגדולים, ואם חסר (כשהגדולים בטיקטוק), מהגדולים בשאר הרשתות
+const sameAs=(it,g)=>g.items.some(x=>x.date===it.date&&head(x.text).slice(0,18)===head(it.text).slice(0,18));
+const coverG=(p.covers||[]).filter(it=>imgKey(it)&&!groups.some(g=>g.img&&sameAs(it,g)))
+  .filter((it,i,a)=>a.findIndex(x=>x.date===it.date&&head(x.text).slice(0,18)===head(it.text).slice(0,18))===i)
+  .map(it=>({items:[it],img:imgKey(it),label:head(it.text),net:it.network,date:it.date}));
+const FAN=[...groups.filter(g=>g.img),...coverG,...groups.filter(g=>!g.img)].slice(0,3);
 const best=groups[0], isStoryOfYear=!!best.story&&best.story===F.stories[0];
 const shareOfKan=p.views/F.views, oneIn=Math.round(1/shareOfKan);
 // הרשת שלך: רשת שנותנת לך לפחות חמישית מהצפיות ובולטת אצלך ב-4 נקודות או יותר מעל כאן כולה.
