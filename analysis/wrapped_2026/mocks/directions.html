@@ -222,7 +222,7 @@
 <script src="sound.js"></script>
 <script>
 (async()=>{
-const QS=new URLSearchParams(location.search), BG=QS.get('bg')==='code'?'':({ribbons:1,orbs:1,shapes:1,'light-leak':1})[QS.get('bg')]?QS.get('bg'):'shapes',   // מסך 1 נעול על 'צורות' (בן, 7.12) STATIC=QS.has('static'), SOLO=QS.get('solo'), SCR=QS.get('s')||'open';
+const QS=new URLSearchParams(location.search), BG=QS.get('bg')==='code'?'':({ribbons:1,orbs:1,shapes:1,'light-leak':1})[QS.get('bg')]?QS.get('bg'):'shapes', STATIC=QS.has('static'), SOLO=QS.get('solo'), SCR=QS.get('s')||'open';   // מסך 1 נעול על 'צורות' (בן, 7.12)
 if(STATIC)document.body.classList.add('static');
 if(SOLO)document.body.classList.add('solo');
 if(!window.P){document.getElementById('dirs').innerHTML='<p style="font-size:22px;padding:30px">חסר people/people.js. הריצו את make_people.py (הקובץ לא בגיט בכוונה).</p>';return}
