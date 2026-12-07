@@ -462,12 +462,13 @@ function cardCtl(e){const sw=e.target.closest('.sw');if(sw){K=+sw.dataset.k;docu
 const SND={on:localStorage.getItem('wrapped-sound')!==null?localStorage.getItem('wrapped-sound')==='1':!REDUCED&&!QS.has('mute'),ctx:null,buf:null,src:null,g:null};
 const sndBtn=document.getElementById('snd');
 if(QS.has('snd'))window.__SND=SND;   // לבדיקה בלבד (?snd=…)
-const SRC=QS.get('snd')||(window.SOUND&&SOUND.src);
+const RAWSND=/[./]/.test(QS.get('snd')||'')?QS.get('snd'):null;   // ?snd=audio/x.mp3 = קובץ גולמי; ?snd=disco = טרק מ-sound.js
+const SRC=RAWSND||(window.SOUND&&SOUND.src);
 if(!STATIC&&SRC)fetch(SRC).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>{const AC=window.AudioContext||window.webkitAudioContext;
   try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}   // ב-iOS: מכבד את מתג השקט
   SND.ctx=new AC();SND.g=SND.ctx.createGain();SND.g.gain.value=0;SND.g.connect(SND.ctx.destination);return SND.ctx.decodeAudioData(a)})
  .then(b=>{SND.buf=b;sndBtn.hidden=false;sndBtn.classList.toggle('playing',SND.on);const h=document.getElementById('sndhint');if(h&&SND.on)h.textContent=' · עם סאונד'}).catch(()=>{});
-function sndStart(){if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;if(window.SOUND&&SOUND.loopEnd&&!QS.get('snd')){SND.src.loopStart=SOUND.loopStart||0;SND.src.loopEnd=SOUND.loopEnd}SND.src.connect(SND.g);SND.src.start()}
+function sndStart(){if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;if(window.SOUND&&SOUND.loopEnd&&!RAWSND){SND.src.loopStart=SOUND.loopStart||0;SND.src.loopEnd=SOUND.loopEnd}SND.src.connect(SND.g);SND.src.start()}
   sndLevel()}
 function sndLevel(){if(!SND.g)return;const v=!SND.on?0:S[cur]&&S[cur].id==='share'?.35:.8;SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setTargetAtTime(v,SND.ctx.currentTime,.35)}
 sndBtn.addEventListener('pointerup',e=>{e.stopPropagation();SND.on=!SND.on;localStorage.setItem('wrapped-sound',SND.on?'1':'0');sndBtn.classList.toggle('playing',SND.on);if(SND.on)sndStart();else sndLevel()});

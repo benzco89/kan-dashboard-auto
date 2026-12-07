@@ -1,0 +1,21 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><title>פסקול — שלוש אופציות</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;background:#111;color:#eee}
+section{background:#1d1d1d;border-radius:12px;padding:16px 20px;margin:16px 0}h2{margin:0 0 8px}audio{width:100%}
+button{font:inherit;margin:8px 8px 0 0;padding:6px 14px;border-radius:8px;border:0;background:#ff3300;color:#fff;cursor:pointer}a{color:#ff9a7a}small{color:#999}</style>
+<h1>פסקול ל-Wrapped — שלוש אופציות</h1>
+<p><small>Google Lyria 3.5, כ-90 שניות כל אחת, בלי שירה. "שמע את החיבור" קופץ 4 שניות לפני סוף הלופ וממשיך מתחילתו, כדי לשמוע אם התפר חלק.</small></p>
+<div id="list"></div>
+<script src="sound.js"></script>
+<script>
+const names={indie:'אינדי-אלקטרוני',disco:'נו-דיסקו',marimba:'מרימבה, האוס רגוע'};
+const ctx=new AudioContext();let cur=null;
+function stop(){if(cur){cur.stop();cur=null}}
+async function seam(k){stop();document.querySelectorAll('audio').forEach(a=>a.pause());const t=SOUNDS[k];
+ const buf=await ctx.decodeAudioData(await (await fetch(t.src)).arrayBuffer());
+ const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=t.loopStart;s.loopEnd=t.loopEnd;s.connect(ctx.destination);ctx.resume();s.start(0,t.loopEnd-4);cur=s}
+for(const k in SOUNDS){const el=document.createElement('section');
+ el.innerHTML=`<h2>${names[k]}</h2><audio controls preload="none" src="${SOUNDS[k].src}"></audio>
+ <button data-k="${k}">שמע את החיבור</button><button class="st">עצור</button> <a href="person.html?snd=${k}">בתוך הסיפור ←</a>`;
+ el.querySelector('[data-k]').onclick=()=>seam(k);el.querySelector('.st').onclick=stop;
+ el.querySelector('audio').onplay=stop;list.append(el)}
+</script></html>
