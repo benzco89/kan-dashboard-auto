@@ -8,5 +8,5 @@ window.SOUNDS = {
   disco:   {src: 'audio/disco.mp3',   loopStart: 8.150, loopEnd: 84.149},  // נו-דיסקו, ~118 BPM
   marimba: {src: 'audio/marimba.mp3', loopStart: 6.664, loopEnd: 80.527},  // מרימבה/האוס רגוע, ~112 BPM
 };
-const TRACK = 'indie';   // עד שבן בוחר
+const TRACK = 'indie';   // נבחר ע"י בן, 2026-12-07
 window.SOUND = SOUNDS[new URLSearchParams(location.search).get('snd')] || SOUNDS[TRACK] || null;
