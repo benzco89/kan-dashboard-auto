@@ -12,8 +12,9 @@
     python analysis/wrapped_2026/mocks/shoot_story.py --motion             # גם רגע באמצע הנפילה
     python analysis/wrapped_2026/mocks/shoot_story.py --screens 2 --extra g=rows   # גרסה אחרת של הגרף (g=cal|rows|cols, וגם x=weeks|none)
     python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 4 --extra r=1  # החידה אחרי התשובה (r=1 נכון, r=0 טעות, r=a בלי הקשה)
+    python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 5            # הקהל (--extra hero=talk|like|share|follow לסצנה אחרת)
 
-יוצא עם 1 אם הייתה שגיאת קונסול, או אם משהו במסך 2, 3 או 4 גולש או נוגע בטקסט.
+יוצא עם 1 אם הייתה שגיאת קונסול, או אם משהו במסך 2, 3, 4 או 5 גולש או נוגע בטקסט.
 """
 import argparse
 import os
@@ -89,6 +90,31 @@ CHECK4 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRec
   const v=sec.querySelector('.verdict.on');if(v&&v.scrollWidth>v.clientWidth+2)out.push('verdict too wide');
   return out})()'''
 
+# מסך 5: הקהל. הטקסט והצ'יפים בתוך המסך ולא נוגעים זה בזה, המספר נכנס ברוחב, שורת ההסבר עד שלוש שורות,
+# יש מספיק מקום לסצנה, הסצנה לא עולה על הטקסט, ובתגובות הערימה מתחת לטקסט.
+CHECK5 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRect(), sec=document.querySelector('.scr.on'), out=[];
+  if(!sec||!sec.classList.contains('A'))return ['not the audience screen'];
+  const u=st.width/100, R=e=>e.getBoundingClientRect(), inside=(n,b)=>{if(b.left<st.left-1||b.right>st.right+1||b.top<st.top||b.bottom>st.bottom+1)out.push(n+' outside the screen')};
+  const parts=['.lead','.hnum','.hunit','.hline'].map(s=>[s,sec.querySelector(s)]).filter(x=>x[1]).map(([s,e])=>[s,R(e)]);
+  for(const [s,b] of parts)inside(s,b);
+  for(let i=1;i<parts.length;i++){if(parts[i][1].top<parts[i-1][1].bottom-1)out.push(parts[i][0]+' overlaps '+parts[i-1][0])}
+  const n=sec.querySelector('.hnum');if(R(n).width>st.width*.9+1)out.push('number too wide');
+  const hl=sec.querySelector('.hline'), lh=parseFloat(getComputedStyle(hl).lineHeight);if(R(hl).height>lh*3.2)out.push('explanation longer than 3 lines');
+  const textB=Math.max(...parts.map(x=>x[1].bottom));
+  const chips=[...sec.querySelectorAll('.chip')].map((e,i)=>['chip '+(i+1),R(e)]);
+  for(const [c,b] of chips){inside(c,b);if(b.top<textB+2*u)out.push(c+' runs into the text')}
+  for(let i=0;i<chips.length;i++)for(let j=i+1;j<chips.length;j++){const a=chips[i][1],b=chips[j][1];
+    if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)out.push(chips[i][0]+' touches '+chips[j][0])}
+  const lg=sec.querySelector('.legend');if(lg){const b=R(lg);inside('legend',b);if(b.top<textB)out.push('legend runs into the text');
+    for(const [c,cb] of chips)if(b.bottom>cb.top+1&&b.top<cb.bottom)out.push('legend touches '+c)}
+  const a=window.__aud||{};if(a.over)out.push('scene taller than its box');if(a.zone<35)out.push('scene box only '+a.zone+'cqw');
+  if(a.top!=null&&a.top*u+st.top<textB-1)out.push('bubbles reach the text');
+  if(!a.n)out.push('empty scene');
+  return out})()'''
+
+# רגע באמצע התנועה, לכל מסך (ברירת מחדל 4300ms, באמצע הנפילה של מסך 2); במסך 5 הקהל עדיין מתאסף ב-2300
+MOTION_AT = {'5': 2300}
+
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chrome')
     ctx = b.new_context(viewport={'width': 1080, 'height': 1920}, device_scale_factor=1)
@@ -110,11 +136,11 @@ with sync_playwright() as pw:
                 url = f'{BASE}?p={quote(who)}&c={c}{extra}' + ('&mute' if motion else '&static')
                 pg.goto(url)
                 pg.wait_for_selector('body[data-ready]')
-                pg.wait_for_timeout(4300 if motion else 250)
+                pg.wait_for_timeout(MOTION_AT.get(c, 4300) if motion else 250)
                 name = f'{slug[who]}-s{c}{tag}{"-motion" if motion else ""}.png'
                 pg.screenshot(path=os.path.join(OUT, name))
-                if c in ('2', '3', '4') and not motion:
-                    bad = pg.evaluate({'2': CHECK, '3': CHECK3, '4': CHECK4}[c])
+                if c in ('2', '3', '4', '5') and not motion:
+                    bad = pg.evaluate({'2': CHECK, '3': CHECK3, '4': CHECK4, '5': CHECK5}[c])
                     notes = [x for x in bad if x.startswith('(note)')]
                     bad = [x for x in bad if not x.startswith('(note)')]
                     if notes:

@@ -15,11 +15,13 @@
      2 · כמה פוסטים — המספר הופך לתמונה: לוח השנה, יום-יום.
      3 · צפיות — המספר הענק, ופוסט טיפוסי: "מספיק צפיות כדי שכל תושבי <עיר> יראו אותו" (cities.json, הלמ"ס 2025), עיר בלילה שנדלקת.
      4 · חידה — "איזה פוסט שלך נצפה הכי הרבה השנה?" שלושה פוסטים בודדים (הכי נצפה מכל סיפור), עם כריכות; הקשה מריצה את הצפיות ופוסקת.
+     5 · הקהל — "והקהל ענה לך." המדד החזק שלך (תגובות / לייקים / שיתופים / עוקבים) בסצנה חיה משלו, השאר כצ'יפים צפים.
      ?p=<שם>  ?c=N (מסך, מ-1)  &static (המצב הסופי, בלי תנועה)  &notes (הגרסאות זו מול זו)  &mute
      מסך 2: &g=cal|rows|cols (הגרף; cal = לוח שנה)  &cg=3|4 (לוחות בשורה)  &x=auto|weeks|none (שורת התמיכה)  &bg=code|horizon
      מסך 3: &cmp=city|venue (ערים, ברירת מחדל; או מקומות מפורסמים מ-venues.json)  &ven=mix (במקומות: בחירה מגוונת במקום הגדול שמתאים)
      מסך 4: &r=1|0|a (מצב התשובה: נכון / טעות / בלי הקשה, יחד עם &static)  &qm=0 (בלי זיהוי אותו סיפור מאותו יום)
-            מקשים 1/2/3 בוחרים תשובה; בלי הקשה, אחרי 7.5 שניות "הנה התשובה:" */
+            מקשים 1/2/3 בוחרים תשובה; בלי הקשה, אחרי 7.5 שניות "הנה התשובה:"
+     מסך 5: &hero=talk|like|share|follow (לראות כל סצנה על כל אדם) */
   :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300;--beat:0}
   *{box-sizing:border-box;margin:0;padding:0}
   i,em{font-style:normal}
@@ -204,6 +206,31 @@
   .Q .verdict.on{opacity:1;transform:none}
   .Q .verdict.sm{font-size:10cqw}
   .Q .fx{position:absolute;inset:0;z-index:20;pointer-events:none;width:100%;height:100%}
+
+  /* ═════ 5 · הקהל ═════ */
+  .A{background:#0e0610}
+  .A .aud{position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none}
+  .A .aw{position:absolute;inset:17cqw 6cqw auto;z-index:10;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .A .lead{font-size:6.2cqw;font-weight:800;line-height:1.2}
+  .A .hnum{font-size:32cqw;font-weight:900;line-height:.86;letter-spacing:-.045em;white-space:nowrap;direction:ltr;unicode-bidi:isolate;margin-top:4cqw;
+    background:linear-gradient(180deg,#fff 22%,var(--hc,#ffc2a3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 4cqw var(--hg,rgba(255,90,40,.6)))}
+  .A .hunit{font-size:7.2cqw;font-weight:900;line-height:1.1;margin-top:2.2cqw}
+  .A .hline{font-size:4.6cqw;font-weight:600;line-height:1.32;margin-top:3.4cqw;max-width:86cqw;text-wrap:balance;opacity:.95}
+  .A .hline b{font-weight:900;color:var(--hc,#ffc2a3);white-space:nowrap}
+  .A .legend{position:absolute;left:0;right:0;z-index:10;text-align:center;font-size:3cqw;font-weight:600;opacity:.72}
+  .A .chips{position:absolute;left:3cqw;right:3cqw;bottom:6.5cqw;z-index:12;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:2.2cqw 2.4cqw}
+  .A .cw{display:block}
+  .A .chip{display:flex;align-items:center;gap:.42em;padding:.52em .95em .52em .8em;border-radius:99cqw;font-size:var(--fs,4cqw);line-height:1;white-space:nowrap;
+    animation:bob var(--bt,4s) ease-in-out var(--bd,0s) infinite alternate}
+  .A .chip svg{width:1.3em;height:1.3em;flex:none;fill:none;stroke:var(--ic,#ffd2bd);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 .25em var(--ic,#ffd2bd))}
+  .A .chip b{font-weight:900}
+  .A .chip span{font-weight:600;font-size:.8em;opacity:.88}
+  @keyframes bob{from{transform:translateY(-.9cqw) rotate(var(--r0,-1deg))}to{transform:translateY(.9cqw) rotate(var(--r1,1deg))}}
+  /* כל מדד בצבעים שלו, בתוך אותה שפה */
+  .A.h-talk{--hc:#ffc9a6;--hg:rgba(255,110,50,.6);--ic:#ffd0b5}
+  .A.h-like{--hc:#ffc0d2;--hg:rgba(255,45,105,.6);--ic:#ffc0d2}
+  .A.h-share{--hc:#ffe0a0;--hg:rgba(255,150,40,.6);--ic:#ffe0a0}
+  .A.h-follow{--hc:#ffd4a8;--hg:rgba(255,90,150,.6);--ic:#ffd4a8}
 
   /* הערות לבן (?notes): נוסחים חלופיים, מחוץ למסך */
   #notes{position:fixed;left:16px;top:16px;width:min(380px,calc(50vw - 30cqw - 40px));max-height:calc(100vh - 32px);overflow:auto;background:#1c1917;border:1px solid #3b3430;border-radius:12px;padding:16px 18px;font-size:14.5px;line-height:1.5;color:var(--paper);cursor:auto;-webkit-user-select:text;user-select:text}
@@ -911,6 +938,258 @@ function quizScene(sec){
     titles:Z.opts.map(o=>({old:o.oldLabel,now:o.label,from:o.titleFrom}))};
   return {frame,answer,get open(){return pick===null},get end(){return st.end},get dur(){return st.dur}}}
 
+
+// ═════ 5 · הקהל ═════
+// בן (7.12): במרכז מה שחזק אצלך. אחד מארבעה: תגובות, לייקים, שיתופים, עוקבים חדשים לכאן באינסטגרם (רק מ-50).
+// אם התג שלך (accolade) הוא אחד מהם, הוא (כדי שיתאים לתג); אחרת זה עם ה-lift הכי גבוה. lift (make_people.py):
+// לכל צפייה, החציון שלך מול החציון של כאן באותה רשת ובאותו סוג פוסט, מחולק בכתב הטיפוסי ברשימה; ביוטיוב אין שיתופים.
+// השוואה ("פי 2.1") רק מ-×1.4 (BAR, כמו התגים). מתחת לזה: המספר ומה הוא אומר, בלי טענה.
+// כל מדד מקבל סצנה חיה משלו, מצוירת בקוד; הצפיפות לפי לוג של המספר (חוץ מעוקבים: נקודה לכל עוקב), בלי טקסט מומצא ובלי פרצופים.
+const AK=['talk','like','share','follow'];
+const AV={talk:p.comments,like:p.likes,share:p.shares,follow:p.ig_follows};
+const aOK=(q,t)=>t==='follow'?q.ig_follows>=50&&q.lift.follow!=null:q.lift[t]!=null;
+const heroOf=q=>AK.includes(q.accolade)?q.accolade:(AK.filter(t=>aOK(q,t)).sort((a,b)=>q.lift[b]-q.lift[a])[0]||'like');
+const HERO0=heroOf(p), HERO=AK.includes(QS.get('hero'))&&AV[QS.get('hero')]>0?QS.get('hero'):HERO0;   // ?hero=talk|like|share|follow: כל סצנה על כל אדם (מדד שאצלו 0 לא מוצג)
+const HL=p.lift[HERO], HCMP=HL!=null&&HL>=1.4, HV=Math.max(0,AV[HERO]||0), HMIL=HV>=1e6;
+const AX=`פי ${L((HL||0).toFixed(1))}`;
+const AT={
+  talk:{u:'תגובות',chip:'תגובות',c:`על כל צפייה בפוסט שלך מגיבים <b>${AX}</b> יותר מאשר אצל כתב טיפוסי, באותה רשת.`,m:'כל אחת מהן: מישהו שעצר וכתב משהו על פוסט שלך.'},
+  like:{u:'לייקים',chip:'לייקים',c:`על כל צפייה בפוסט שלך עושים לייק <b>${AX}</b> יותר מאשר אצל כתב טיפוסי, באותה רשת.`,m:'כל אחד מהם: מישהו שסימן לייק על פוסט שלך.'},
+  share:{u:'שיתופים',chip:'שיתופים',c:`על כל צפייה בפוסט שלך משתפים <b>${AX}</b> יותר מאשר אצל כתב טיפוסי, באותה רשת.`,m:'כל אחד מהם: מישהו שלקח פוסט שלך ושלח אותו הלאה.'},
+  follow:{u:'עוקבים חדשים',chip:'עוקבים חדשים באינסטגרם',c:`על כל צפייה בפוסט שלך מצטרפים לכאן באינסטגרם <b>${AX}</b> יותר עוקבים מאשר אצל כתב טיפוסי.`,m:'אנשים שהתחילו לעקוב אחרי כאן באינסטגרם, מפוסט שלך.'}};
+// שלושת האחרים, קטנים יותר, בתוך הסצנה (עוקבים רק מ-50, כמו ב-person.html)
+const ASEC=AK.filter(t=>t!==HERO&&(t!=='follow'||p.ig_follows>=50)).sort((a,b)=>AV[b]-AV[a]);
+const aFmt=(v,fin)=>HMIL?(fin?(v/1e6).toFixed(1).replace(/\.0$/,''):(v/1e6).toFixed(1)):fN(v);
+const aCmp=v=>v>=1e6?`${L((v/1e6).toFixed(1).replace(/\.0$/,''))} מיליון`:v>=1e4?`${L(fN(Math.round(v/1e3)))} אלף`:L(fN(v));
+const AICON={talk:'<path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v9a1.5 1.5 0 0 1-1.5 1.5H11l-5 4v-4H4.5A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5z"/>',
+  like:'<path d="M12 20.5s-7.6-4.6-9.4-9.3C1.3 7.9 3.4 4.5 6.9 4.5c2.1 0 3.7 1.1 5.1 3 1.4-1.9 3-3 5.1-3 3.5 0 5.6 3.4 4.3 6.7-1.8 4.7-9.4 9.3-9.4 9.3z"/>',
+  share:'<path d="M21 3 2.5 10.6l7.4 2.6L12.6 21 21 3z"/><path d="M9.9 13.2 15.5 8.5"/>',
+  follow:'<circle cx="9" cy="8" r="3.6"/><path d="M2.6 20.2c.8-3.6 3.3-5.6 6.4-5.6s5.6 2 6.4 5.6"/><path d="M18.5 8.2v6M15.5 11.2h6"/>'};
+Object.assign(MESH,{
+  // מסך 5: כל מדד בצבעים שלו. תגובות: כתום-אדום על שזיף; לייקים: ורוד-אדום; שיתופים: ענבר על אינדיגו; עוקבים: הגרדיאנט של אינסטגרם
+  a_talk:[{c:'#ff4d1f',x:'50%',y:'80%',s:'130cqw',dx:'-8cqw',dy:'-4cqw',t:'14s',k:1.12},{c:'#9c1446',x:'12%',y:'62%',s:'105cqw',dx:'12cqw',dy:'-8cqw',t:'17s'},
+          {c:'#ff9450',x:'80%',y:'72%',s:'55cqw',dx:'-10cqw',dy:'-6cqw',t:'11s',o:.7},{c:'#2b0b33',x:'72%',y:'26%',s:'120cqw',dx:'-10cqw',dy:'8cqw',t:'19s',o:.95},
+          {c:'#160812',x:'22%',y:'30%',s:'100cqw',dx:'8cqw',dy:'6cqw',t:'16s',o:.9}],
+  a_like:[{c:'#ff2a5f',x:'50%',y:'62%',s:'115cqw',dx:'6cqw',dy:'-6cqw',t:'13s',k:1.15},{c:'#c2003f',x:'14%',y:'80%',s:'105cqw',dx:'12cqw',dy:'-8cqw',t:'16s'},
+          {c:'#ff7a8a',x:'62%',y:'58%',s:'45cqw',dx:'-8cqw',dy:'6cqw',t:'10s',o:.65},{c:'#3d0420',x:'82%',y:'22%',s:'115cqw',dx:'-10cqw',dy:'10cqw',t:'18s',o:.95},
+          {c:'#170610',x:'20%',y:'28%',s:'100cqw',dx:'10cqw',dy:'6cqw',t:'15s',o:.9}],
+  a_share:[{c:'#ff3300',x:'50%',y:'60%',s:'100cqw',dx:'6cqw',dy:'-5cqw',t:'13s',k:1.15},{c:'#ffaa2e',x:'52%',y:'60%',s:'38cqw',dx:'-5cqw',dy:'4cqw',t:'9s',o:.6},
+          {c:'#3a1170',x:'12%',y:'80%',s:'115cqw',dx:'12cqw',dy:'-8cqw',t:'17s',o:.9},{c:'#6e0f3a',x:'88%',y:'40%',s:'95cqw',dx:'-12cqw',dy:'8cqw',t:'15s',o:.9},
+          {c:'#0f0a1e',x:'30%',y:'22%',s:'110cqw',dx:'8cqw',dy:'6cqw',t:'19s',o:.95}],
+  a_follow:[{c:'#e1306c',x:'24%',y:'66%',s:'105cqw',dx:'12cqw',dy:'-6cqw',t:'15s'},{c:'#ff8a1f',x:'80%',y:'80%',s:'85cqw',dx:'-10cqw',dy:'-6cqw',t:'12s',o:.85},
+          {c:'#7b2cbf',x:'80%',y:'36%',s:'105cqw',dx:'-10cqw',dy:'8cqw',t:'17s',o:.9},{c:'#ffc46b',x:'52%',y:'60%',s:'34cqw',dx:'-6cqw',dy:'4cqw',t:'10s',o:.5},
+          {c:'#12061c',x:'28%',y:'22%',s:'110cqw',dx:'8cqw',dy:'6cqw',t:'19s',o:.95}]});
+const T5={lead:200,num:550,unit:950,line:1350,scene:700};
+const audHtml=()=>{const fsz=v=>(3.1+1.2*Math.max(0,Math.min(1,(Math.log10(Math.max(v,1))-1.7)/4.7))).toFixed(2);
+  return `${mesh('a_'+HERO)}<div class="grainC"></div><canvas class="aud"></canvas>
+  <div class="aw">
+    <div class="lead e" style="${A_('up',T5.lead/1000,.6)}">והקהל ענה לך.</div>
+    <div class="hnum e" style="${A_('pop',T5.num/1000,.9)}">${aFmt(HV,1)}</div>
+    <div class="hunit e" style="${A_('up',T5.unit/1000,.6)}">${HMIL?'מיליון ':''}${AT[HERO].u}</div>
+    <div class="hline e" style="${A_('up',T5.line/1000,.6)}">${HCMP?AT[HERO].c:AT[HERO].m}</div></div>
+  ${HERO==='follow'?'<div class="legend e" style="--a:fade;--d:99s">כל נקודה: מישהו אחד שהתחיל לעקוב</div>':''}
+  <div class="chips">${ASEC.map((t,i)=>`<div class="cw e" style="--a:pop;--d:99s;margin-top:${[0,3.4,1.2][i]}cqw"><div class="chip glass" style="--fs:${fsz(AV[t])}cqw;--bt:${(3.2+i*.65).toFixed(2)}s;--bd:${(-i*1.4).toFixed(1)}s;--r0:${i%2?1:-1}deg;--r1:${i%2?-1:1}deg"><svg viewBox="0 0 24 24">${AICON[t]}</svg><b>${aCmp(AV[t])}</b><span>${AT[t].chip}</span></div></div>`).join('')}</div>`};
+function fitAud(sec){const n=sec.querySelector('.hnum'), W0=sec.clientWidth;n.style.fontSize='';let fs=parseFloat(getComputedStyle(n).fontSize);
+  while(n.scrollWidth>W0*.88&&fs>W0*.1){fs*=.96;n.style.fontSize=(fs/W0*100)+'cqw'}}
+
+const aC=x=>Math.max(0,Math.min(1,x)), aE3=x=>1-Math.pow(1-x,3), aEIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const aBack=x=>{const c1=1.35,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const aOff=(w,h,dpr,fn)=>{const o=document.createElement('canvas');o.width=Math.max(1,Math.ceil(w*dpr));o.height=Math.max(1,Math.ceil(h*dpr));const x=o.getContext('2d');x.scale(dpr,dpr);fn(x);return o};
+const aDraw=(c,s,x,y,sc,rot,a)=>{if(a<=0)return;const w=s.width/s._d*sc, h=s.height/s._d*sc;c.globalAlpha=Math.min(1,a);
+  if(rot){c.save();c.translate(x,y);c.rotate(rot);c.drawImage(s,-w/2,-h/2,w,h);c.restore()}else c.drawImage(s,x-w/2,y-h/2,w,h)};
+
+// ── תגובות: בועות דיבור עולות מלמטה ונערמות לקהל של קולות. חלקן "מקלידות" (שלוש נקודות), בלי מילה אחת מומצאת ──
+function aTalk(E){const {c,W,H,u,dpr,Z,rnd,B,T0,fadeTop}=E;
+  const n0=Math.round(16+34*aC((Math.log10(Math.max(HV,1))-3.6)/1.7));
+  const WS=[1.3,1.55,1.85,2.2], gap=1.4*u, seed=Math.floor(rnd()*2147483646)+1;
+  // שורות שמתרחקות: הקדמית (למטה) בגודל מלא, האחוריות קטנות ועמומות יותר, כמו קהל
+  const build=h0=>{let sd=seed;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    const rows=[];let acc=0;for(let r=0;r<14;r++){const s=1-.42*Math.min(1,r/6), hh=h0*s;if(acc+hh>Z.h)break;rows.push({s,y:Z.b-acc-hh*.62});acc+=hh*1.08}
+    const R=Math.max(1,rows.length), bs=[];let r=0;
+    while(bs.length<n0&&r<R){const s=rows[r].s, hw=(W*.5+4*u)*Math.pow(Math.max(0,1-Math.pow(r/R,1.6)),.55);if(hw<h0*s)break;const row=[];let w=0;
+      for(;;){const k=Math.floor(rr()*WS.length), bw=h0*s*WS[k];if(row.length&&w+bw>hw*2)break;row.push({k,bw});w+=bw+gap*s}
+      w-=gap*s;let x=W/2-w/2+(rr()-.5)*2*u+(r%2?h0*s*.3:-h0*s*.3);
+      for(const b of row){bs.push({x:x+b.bw/2,y:rows[r].y+(rr()-.5)*.2*h0*s,s,dim:1-.32*r/Math.max(1,R-1),k:b.k,bw:b.bw,side:rr()<.5?1:-1,rot:(rr()-.5)*.12,fill:rr()<.3,dots:rr()<.4,row:r,ph:rr()*6.28});x+=b.bw+gap*s}
+      r++}
+    return bs};
+  // הבועות הכי גדולות שעדיין מכילות את כל הקהל: מעט קולות = בועות גדולות שממלאות את הגבעה, הרבה = צפוף וקטן
+  let h0=Math.max(4.6*u,Math.min(9.6*u,Z.h/4.6)), bs=build(h0);
+  while(bs.length<n0&&h0>4.6*u){h0=Math.max(4.6*u,h0*.95);bs=build(h0)}
+  const top=Math.min(...bs.map(b=>b.y-h0*b.s));
+  bs.sort((a,b)=>a.row-b.row||Math.abs(a.x-W/2)-Math.abs(b.x-W/2));
+  const FILL=B*5.5, FL=B*1.15;
+  bs.forEach((b,i)=>{b.t=T0+FILL*(i/Math.max(1,bs.length-1))+rnd()*B*.25;b.sx=b.x+(rnd()-.5)*12*u;b.sy=H+h0*(.8+rnd()*1.4)});
+  const end=Math.max(...bs.map(b=>b.t))+FL;
+  // ספרייטים: ארבעה רוחבים × זנב לשני הצדדים × מתאר זכוכית / מלאה
+  const SPR={};const pad=h0*.7, th=h0*.34;
+  const path=(x,X0,Y0,bw,side)=>{const r_=h0*.46, x1=X0+bw, y1=Y0+h0, tw=h0*.13, tx=side>0?X0+r_+tw+h0*.04:x1-r_-tw-h0*.04, tip=tx-side*h0*.26;
+    x.beginPath();x.moveTo(X0+r_,Y0);x.lineTo(x1-r_,Y0);x.arcTo(x1,Y0,x1,Y0+r_,r_);x.lineTo(x1,y1-r_);x.arcTo(x1,y1,x1-r_,y1,r_);
+    x.lineTo(tx+tw,y1);x.lineTo(tip,y1+th);x.lineTo(tx-tw,y1);x.lineTo(X0+r_,y1);x.arcTo(X0,y1,X0,y1-r_,r_);x.lineTo(X0,Y0+r_);x.arcTo(X0,Y0,X0+r_,Y0,r_);x.closePath()};
+  for(let k=0;k<WS.length;k++)for(const side of [1,-1])for(const fill of [0,1]){const bw=h0*WS[k];
+    const s=aOff(bw+pad*2,h0+th+pad*2,dpr,x=>{path(x,pad,pad,bw,side);
+      if(fill){const g=x.createLinearGradient(0,pad,0,pad+h0);g.addColorStop(0,'#ff9a64');g.addColorStop(1,'#ff4a6e');x.fillStyle=g;x.shadowColor='rgba(255,90,70,.85)';x.shadowBlur=h0*.5;x.globalAlpha=.94;x.fill();
+        x.shadowBlur=0;x.globalAlpha=.7;x.strokeStyle='#ffd9c8';x.lineWidth=.18*u;x.stroke()}
+      else{const g=x.createLinearGradient(0,pad,0,pad+h0);g.addColorStop(0,'rgba(255,222,200,.2)');g.addColorStop(1,'rgba(255,120,90,.07)');x.fillStyle=g;x.fill();
+        x.shadowColor='rgba(255,150,100,.95)';x.shadowBlur=h0*.38;x.strokeStyle='#ffe8d8';x.lineWidth=.3*u;x.stroke();x.shadowBlur=0;x.stroke()}});
+    s._d=dpr;s._oy=(th/2);SPR[k+'_'+side+'_'+fill]=s}
+  const HALO=sprite(h0*1.1,dpr,[[0,'rgba(255,150,100,.55)'],[.5,'rgba(255,90,60,.16)'],[1,'rgba(255,60,40,0)']]);HALO._d=dpr;
+  const DOT=sprite(h0*.13,dpr,[[0,'rgba(255,255,255,1)'],[.55,'rgba(255,240,230,.95)'],[1,'rgba(255,220,200,0)']]);DOT._d=dpr;
+  const dots=(b,x,y,sc,a,T)=>{for(let j=0;j<3;j++){const off=STATIC?0:Math.max(0,Math.sin((T/B)*Math.PI*2*.9-j*.9+b.ph))*h0*.12;
+    aDraw(c,DOT,x+(j-1)*h0*.27*sc*-1,y-off*sc,sc*(b.fill?1:.9),0,a*(b.fill?1:.85))}};
+  const voice=(m)=>{const tb=bs.filter(b=>b.y<top+h0*2.2);const b=tb[Math.floor((((m*2654435761)>>>0)%9973)/9973*tb.length)]||bs[bs.length-1];return b};
+  function draw(T,beat){
+    const lit=.9+.1*beat;
+    for(const b of bs){const q=(T-b.t)/FL;if(q<=0)continue;const k=aC(q), e=aE3(k);
+      const x=b.sx+(b.x-b.sx)*e, y=b.sy+(b.y-b.sy)*(q>=1?1:aBack(k)), sc=(.62+.38*e)*b.s, a=Math.min(1,k*3)*lit*b.dim;
+      const S_=SPR[b.k+'_'+b.side+'_'+(b.fill?1:0)];
+      if(q>=1&&q<1.5){c.globalCompositeOperation='lighter';aDraw(c,HALO,b.x,b.y,(1+(1.5-q)*1.2)*b.s,0,(1.5-q)*1.6);c.globalCompositeOperation='source-over'}
+      aDraw(c,S_,x,y+S_._oy*sc,sc,b.rot*e,a);
+      if(b.dots)dots(b,x,y,sc,a,T)}
+    // אחרי שהקהל נערם: מדי פעמה קול אחד עולה מהערימה ונעלם למעלה
+    const since=T-end;if(since>0||STATIC){const m0=STATIC?3:Math.floor(since/B);
+      for(let m=Math.max(0,m0-4);m<=m0;m++){const ph=STATIC?[.35,.6,.82][m%3]:(since-m*B)/(B*4);if(ph<0||ph>1)continue;
+        const b=voice(m+1), y=b.y-ph*22*u, a=(1-ph)*.75*fadeTop(y), S_=SPR[b.k+'_'+b.side+'_0'];
+        aDraw(c,S_,b.x+Math.sin(ph*5+b.ph)*2*u,y,.62*b.s,b.rot,a)}}
+    c.globalAlpha=1}
+  const count=T=>{let n=0;for(const b of bs)if(T>=b.t+FL*.45)n++;return n/bs.length};
+  return {n:bs.length,end,count,draw,over:top<Z.t-h0*.5,top}}
+
+// ── לייקים: לבבות עולים כמו בשידור חי ומתאספים ללב אחד גדול; כשהוא שלם, הוא פועם וממשיכים לעלות ממנו לבבות ──
+function aLike(E){const {c,W,H,u,dpr,Z,rnd,B,T0,fadeTop}=E;
+  const n=Math.round(54+90*aC((Math.log10(Math.max(HV,1))-4.6)/1.8));
+  const P_=t=>[16*Math.pow(Math.sin(t),3),13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)];
+  const sc=Math.min(Z.h*.9/29.5,W*.8/32.5), X=x=>Z.cx+x*sc, Y=y=>Z.cy-(y+2.6)*sc;
+  const NS=720, pts=[], cum=[0];for(let i=0;i<NS;i++){const t=i/NS*Math.PI*2;pts.push([t,...P_(t)])}
+  for(let i=1;i<=NS;i++){const a=pts[i-1], b=pts[i%NS];cum.push(cum[i-1]+Math.hypot(b[1]-a[1],b[2]-a[2]))}
+  const Lt=cum[NS], RINGS=n<90?[1,.76,.52,.28]:[1,.8,.6,.4,.2], sum=RINGS.reduce((a,b)=>a+b,0);
+  const hs=[];RINGS.forEach((s,ri)=>{const m=Math.max(3,Math.round(n*s/sum)), off=ri*.37;
+    for(let j=0;j<m;j++){const L_=((j+off)/m%1)*Lt;let lo=0,hi=NS;while(lo<hi){const mid=(lo+hi)>>1;if(cum[mid]<L_)lo=mid+1;else hi=mid}
+      const q=pts[Math.min(NS-1,lo)], sp=Lt*s/m*sc;
+      hs.push({x:X(q[1]*s),y:Y(-2.6+(q[2]+2.6)*s),t0:q[0],ring:ri,sz:Math.max(2.3*u,Math.min(4.6*u,sp*1.02))*(.88+rnd()*.22),rot:(rnd()-.5)*.6,tone:ri===0?(rnd()<.7?0:2):(rnd()<.5?1:rnd()<.5?0:2),ph:rnd()*6.28})}});
+  const FILL=B*5, FL=B*1.25;
+  hs.forEach(h=>{const o=Math.abs(h.t0-Math.PI)/Math.PI;h.t=T0+FILL*(o*.86+h.ring*.035)+rnd()*B*.15;h.sx=h.x+(rnd()-.5)*26*u;h.sy=H+3*u+rnd()*8*u});
+  const end=Math.max(...hs.map(h=>h.t))+FL;
+  const HP=new Path2D('M12 20.5C12 20.5 4.4 15.9 2.6 11.2 1.3 7.9 3.4 4.5 6.9 4.5 9 4.5 10.6 5.6 12 7.5 13.4 5.6 15 4.5 17.1 4.5 20.6 4.5 22.7 7.9 21.4 11.2 19.6 15.9 12 20.5 12 20.5Z');
+  const TONES=[['#ff7a9c','#ff2d55','rgba(255,40,90,.9)'],['#ffd6e2','#ff8fb0','rgba(255,120,160,.85)'],['#ff8a6a','#ff3344','rgba(255,60,60,.9)']];
+  const S0=4.6*u, SPR=TONES.map(([a,b,g])=>{const pad=S0*.55, s=aOff(S0+pad*2,S0+pad*2,dpr,x=>{x.translate(pad+S0/2,pad+S0/2);x.scale(S0/19.4,S0/19.4);x.translate(-12,-12.5);
+    const gr=x.createLinearGradient(0,4.5,0,20.5);gr.addColorStop(0,a);gr.addColorStop(1,b);x.fillStyle=gr;x.shadowColor=g;x.shadowBlur=S0*.45;x.fill(HP);x.shadowBlur=0;x.fill(HP);
+    x.globalAlpha=.55;x.strokeStyle='#fff0f4';x.lineWidth=.9;x.stroke(HP)});s._d=dpr;return s});
+  const GLOW=sprite(Math.max(Z.h*.55,30*u),dpr,[[0,'rgba(255,60,110,.34)'],[.45,'rgba(255,40,90,.12)'],[1,'rgba(255,30,80,0)']]);GLOW._d=dpr;
+  const SPK=sprite(1.1*u,dpr,[[0,'rgba(255,255,255,1)'],[.4,'rgba(255,190,210,.8)'],[1,'rgba(255,120,160,0)']]);SPK._d=dpr;
+  const topY=Math.min(...hs.map(h=>h.y));
+  function draw(T,beat){const done=STATIC||T>=end;
+    const gk=STATIC?1:aC((T-T0-FILL*.4)/(FILL));
+    c.globalCompositeOperation='lighter';aDraw(c,GLOW,Z.cx,Z.cy,1+(done?beat*.05:0),0,gk*(.75+(done?beat*.25:0)));c.globalCompositeOperation='source-over';
+    for(const h of hs){const q=STATIC?2:(T-h.t)/FL;if(q<=0)continue;const k=aC(q), e=aE3(k);
+      const x=h.sx+(h.x-h.sx)*e+Math.sin(k*Math.PI*2.4+h.ph)*3.2*u*(1-e), y=h.sy+(h.y-h.sy)*e;
+      const s=(h.sz/S0)*(.5+.5*e)*(done?1+beat*.07:1), a=Math.min(1,k*2.5);
+      if(!STATIC&&q>=1&&q<1.4){c.globalCompositeOperation='lighter';aDraw(c,SPK,h.x,h.y,2.4*(1.4-q)/.4+.6,0,(1.4-q)/.4);c.globalCompositeOperation='source-over'}
+      aDraw(c,SPR[h.tone],x,y,s,h.rot*e+(1-e)*Math.sin(k*7+h.ph)*.4,a)}
+    // הזרם: מהלב השלם עולים לבבות, מתנדנדים, ומתפוצצים לניצוצות למעלה
+    if(done){const since=STATIC?0:T-end, EV=B/2, LIFE=B*4;
+      const list=STATIC?[0,1,2,3,4].map(i=>({i,ph:[.18,.36,.52,.7,.86][i]})):[];
+      if(!STATIC){const m0=Math.floor(since/EV);for(let m=Math.max(0,m0-8);m<=m0;m++){const ph=(since-m*EV)/LIFE;if(ph>=0&&ph<=1.08)list.push({i:m,ph})}}
+      const rise=Math.max(9*u,topY-Z.t+6*u);
+      for(const {i,ph} of list){const hh=((i*2654435761)>>>0)/4294967296, side=hh<.5?-1:1, x0=Z.cx+side*(4+hh*10)*sc, y0=topY+2*u;
+        const x=x0+Math.sin(ph*6+hh*9)*4*u+side*ph*6*u, y=y0-ph*rise;
+        if(ph<=1){aDraw(c,SPR[Math.floor(hh*7)%3],x,y,.62+ph*.35,Math.sin(ph*5+i)*.3,Math.min(1,ph*6)*(1-Math.pow(ph,3))*fadeTop(y))}
+        else{const bq=(ph-1)/.08;c.globalCompositeOperation='lighter';for(let j=0;j<6;j++){const an=j/6*Math.PI*2+hh;aDraw(c,SPK,x+Math.cos(an)*bq*4*u,y+Math.sin(an)*bq*4*u,.8,0,(1-bq)*fadeTop(y))}c.globalCompositeOperation='source-over'}}}
+    c.globalAlpha=1}
+  const count=T=>{let k=0;for(const h of hs)if(T>=h.t+FL*.4)k++;return k/hs.length};
+  return {n:hs.length,end,count,draw,over:topY<Z.t-2*u}}
+
+// ── שיתופים: מטוסי נייר יוצאים ממרכז, כל אחד מתפצל לשניים על הפעמה, והשובלים נשארים כמניפה של מי ששלח למי ──
+function aShare(E){const {c,W,H,u,dpr,Z,rnd,B,T0,fadeTop}=E;
+  const G=HV<15e3?3:HV<8e4?4:5, R0=6, LEN=[.36,.26,.19,.14,.1].slice(0,G), tot=LEN.reduce((a,b)=>a+b,0), SP=[0,.42,.32,.25,.2];
+  const rx=W*.47, ry=Math.max(18*u,Z.h*.5+1*u);
+  const es=[];
+  const grow=(x,y,ang,g,curl,par)=>{const L_=LEN[g]/tot*.97, x1=x+Math.cos(ang)*L_, y1=y+Math.sin(ang)*L_, mx=(x+x1)/2, my=(y+y1)/2;
+    const cx=mx-Math.sin(ang)*L_*curl, cy=my+Math.cos(ang)*L_*curl;
+    const e={g,P0:[x,y],C:[cx,cy],P1:[x1,y1],par,leaf:g===G-1};es.push(e);
+    if(g+1<G){const sp=SP[g+1]*(.85+rnd()*.3), out=Math.atan2(y1-cy,x1-cx);
+      grow(x1,y1,out-sp+(rnd()-.5)*.08,g+1,curl*.9,e);grow(x1,y1,out+sp+(rnd()-.5)*.08,g+1,-curl*.6,e)}};
+  const a0=rnd()*Math.PI*2;for(let i=0;i<R0;i++)grow(0,0,a0+i*Math.PI*2/R0+(rnd()-.5)*.25,0,(i%2?1:-1)*(.16+rnd()*.08),null);
+  const M=([x,y])=>[Z.cx+x*rx,Z.cy+y*ry];es.forEach(e=>{e.p0=M(e.P0);e.c=M(e.C);e.p1=M(e.P1)});
+  const D=B*.92, end=T0+(G-1)*B+D;
+  const bz=(e,t)=>{const m=1-t;return [m*m*e.p0[0]+2*m*t*e.c[0]+t*t*e.p1[0],m*m*e.p0[1]+2*m*t*e.c[1]+t*t*e.p1[1]]};
+  const tg=(e,t)=>Math.atan2(2*(1-t)*(e.c[1]-e.p0[1])+2*t*(e.p1[1]-e.c[1]),2*(1-t)*(e.c[0]-e.p0[0])+2*t*(e.p1[0]-e.c[0]));
+  const PS=4*u, PL=aOff(PS*2.2,PS*2.2,dpr,x=>{x.translate(PS*1.1,PS*1.1);const s=PS/2;x.shadowColor='rgba(255,170,70,.95)';x.shadowBlur=PS*.5;
+    const g=x.createLinearGradient(-s,0,s,0);g.addColorStop(0,'#ffd8a0');g.addColorStop(1,'#fff6e8');x.fillStyle=g;
+    x.beginPath();x.moveTo(s,0);x.lineTo(-s*.85,-s*.66);x.lineTo(-s*.42,0);x.lineTo(-s*.85,s*.66);x.closePath();x.fill();x.shadowBlur=0;
+    x.strokeStyle='rgba(180,90,30,.55)';x.lineWidth=PS*.04;x.beginPath();x.moveTo(-s*.42,0);x.lineTo(s,0);x.stroke()});PL._d=dpr;
+  const HALO=sprite(3.2*u,dpr,[[0,'rgba(255,200,120,.75)'],[.4,'rgba(255,140,50,.22)'],[1,'rgba(255,100,30,0)']]);HALO._d=dpr;
+  const CORE=sprite(.55*u,dpr,[[0,'rgba(255,250,235,1)'],[.6,'rgba(255,220,170,.9)'],[1,'rgba(255,180,100,0)']]);CORE._d=dpr;
+  const POST=aOff(10*u,10*u,dpr,x=>{const s=5.2*u, o=2.4*u;x.shadowColor='rgba(255,170,60,.95)';x.shadowBlur=1.8*u;x.strokeStyle='#fff3e0';x.lineWidth=.45*u;
+    x.beginPath();x.roundRect(o,o,s,s,1.2*u);x.stroke();x.shadowBlur=0;x.fillStyle='rgba(255,210,150,.22)';x.fill();
+    x.fillStyle='#fff3e0';x.globalAlpha=.85;x.fillRect(o+1.1*u,o+3.4*u,3*u,.42*u);x.fillRect(o+1.1*u,o+2.3*u,s-2.2*u,.42*u);x.globalAlpha=1;x.beginPath();x.arc(o+s-1.6*u,o+1.6*u,.5*u,0,6.29);x.fill()});POST._d=dpr;
+  const leaves=es.filter(e=>e.leaf);
+  function trail(e,k,a,lw){c.lineWidth=lw;if(k>=1){c.globalAlpha=a;c.beginPath();c.moveTo(...e.p0);c.quadraticCurveTo(...e.c,...e.p1);c.stroke();return}
+    const m=14;let prev=e.p0;for(let j=1;j<=m;j++){const t=k*j/m, q=bz(e,t);c.globalAlpha=a*(.25+.75*j/m)*fadeTop(q[1]);c.beginPath();c.moveTo(...prev);c.lineTo(...q);c.stroke();prev=q}}
+  function draw(T,beat){const done=STATIC||T>=end;
+    c.strokeStyle='#ffd9a6';c.lineCap='round';
+    for(const e of es){const s0=T0+e.g*B, k=STATIC?1:aEIO(aC((T-s0)/D));if(k<=0)continue;trail(e,k,done||k>=1?.3:.7,(.34-e.g*.04)*u)}
+    // הפעמה: אחרי שהכול התפזר, נקודת אור רצה מהמרכז אל אחד הקצוות, מדי פעמה
+    if(!STATIC&&T>end){const since=T-end, m0=Math.floor(since/B);c.globalCompositeOperation='lighter';
+      for(let m=Math.max(0,m0-1);m<=m0;m++){const ph=(since-m*B)/(B*2);if(ph<0||ph>1)continue;let e=leaves[((m*2654435761)>>>0)%leaves.length];const path=[];while(e){path.unshift(e);e=e.par}
+        const f=ph*path.length, i=Math.min(path.length-1,Math.floor(f)), q=bz(path[i],f-i);aDraw(c,HALO,q[0],q[1],.8,0,(1-ph)*.9);aDraw(c,CORE,q[0],q[1],1.4,0,(1-ph))}
+      c.globalCompositeOperation='source-over'}
+    c.globalCompositeOperation='lighter';
+    for(const e of es){const s0=T0+e.g*B, q=STATIC?9:(T-s0-D)/350;if(q<0)continue;if(!STATIC&&q<1)aDraw(c,HALO,e.p1[0],e.p1[1],1+q,0,(1-q)*.9);
+      aDraw(c,CORE,e.p1[0],e.p1[1],e.leaf?1:.7,0,(e.leaf?.95:.55)*fadeTop(e.p1[1]))}
+    const pk=STATIC?1:aC((T-T0+300)/400);aDraw(c,HALO,Z.cx,Z.cy,1.6+(done?beat*.4:0),0,pk*.9);c.globalCompositeOperation='source-over';
+    aDraw(c,POST,Z.cx,Z.cy,1+(done?beat*.06:0),0,pk);
+    // המטוסים: באמצע הדרך, ואחרי הנחיתה רק בקצוות (הפנימיים התפצלו לשניים)
+    for(const e of es){const s0=T0+e.g*B, raw=STATIC?1:(T-s0)/D;if(raw<=0)continue;const k=aEIO(aC(raw));
+      if(raw>=1&&!e.leaf){const fo=STATIC?1:(T-s0-D)/160;if(fo>=1)continue;const q=e.p1;aDraw(c,PL,q[0],q[1],.9-e.g*.08,tg(e,1),1-fo);continue}
+      const q=bz(e,k), sz=(1-e.g*.09)*(e.leaf&&raw>=1?[.9,.9,.9,.85,.72,.62][G]:1);aDraw(c,PL,q[0],q[1],sz,tg(e,k),fadeTop(q[1]))}
+    c.globalAlpha=1}
+  const count=T=>{const f=aC((T-T0)/(end-T0));return (Math.pow(2,G*f)-1)/(Math.pow(2,G)-1)};
+  const ys=es.map(e=>e.p1[1]);return {n:leaves.length,end,count,draw,over:Math.min(...ys)<Z.t-6*u}}
+
+// ── עוקבים: נקודה לכל עוקב/ת אמיתי/ת. מגיעות מכל הכיוונים, אחת אחת ואז בשטף, ומתיישבות בחמנייה שגדלה מהמרכז ──
+function aFollow(E){const {c,W,H,u,dpr,Z,rnd,B,T0}=E;
+  const N=Math.round(HV), R=Math.min(Z.h*.47,W*.44,(1.25*Math.sqrt(Math.max(N,1))+1.5)*u), cc=R/Math.sqrt(Math.max(N,1)), dr=Math.max(.34*u,Math.min(1.1*u,cc*.4));
+  const GA=Math.PI*(3-Math.sqrt(5)), far=Math.max(W,H)*.75;
+  const ds=[];for(let i=0;i<N;i++){const dir=rnd()*Math.PI*2;ds.push({r:cc*Math.sqrt(i+.5),a:i*GA,sx:Z.cx+Math.cos(dir)*far,sy:Z.cy+Math.sin(dir)*far,bend:(rnd()-.5)*.5,tone:rnd(),tw:rnd()*6.28})}
+  const FILL=B*6, FL=B*.95;
+  ds.forEach((d,i)=>d.t=T0+FILL*Math.pow(i/Math.max(1,N-1),.55));
+  const end=N?ds[N-1].t+FL:T0;
+  const TONES=[['rgba(255,236,200,1)','rgba(255,190,110,.5)'],['rgba(255,214,228,1)','rgba(255,110,170,.5)'],['rgba(255,246,230,1)','rgba(255,160,90,.5)']];
+  const SPR=TONES.map(([a,b])=>{const s=sprite(dr*2.6,dpr,[[0,a],[.28,a],[.42,b],[1,'rgba(255,120,120,0)']]);s._d=dpr;return s});
+  const HALO=sprite(Math.max(R*1.25,8*u),dpr,[[0,'rgba(255,140,170,.3)'],[.5,'rgba(255,90,140,.1)'],[1,'rgba(255,60,120,0)']]);HALO._d=dpr;
+  function draw(T,beat){const done=STATIC||T>=end, rot=STATIC?0:Math.max(0,T-T0)*.00003;
+    const gk=STATIC?1:aC((T-T0)/FILL);c.globalCompositeOperation='lighter';aDraw(c,HALO,Z.cx,Z.cy,.4+.6*gk,0,gk*(.8+(done?beat*.3:0)));
+    const wave=STATIC?-9:((T-end)/B)%1*1.35;
+    for(const d of ds){const q=STATIC?2:(T-d.t)/FL;if(q<=0)continue;const k=aC(q), e=aE3(k);
+      const tx=Z.cx+Math.cos(d.a+rot)*d.r, ty=Z.cy+Math.sin(d.a+rot)*d.r;
+      const x=d.sx+(tx-d.sx)*e-(ty-d.sy)*d.bend*e*(1-e), y=d.sy+(ty-d.sy)*e+(tx-d.sx)*d.bend*e*(1-e);
+      let a=.25+.75*e;if(k>=1){a*=.82+.18*Math.sin(T*.003+d.tw);if(done&&T>end)a=Math.min(1,a+.6*Math.exp(-Math.pow(d.r/R-wave,2)/.012))}
+      const s=k<1?.8+.6*(1-e):1+(q<1.3?(1.3-q)*2:0);aDraw(c,SPR[d.tone<.6?0:d.tone<.85?1:2],x,y,s,0,a)}
+    c.globalCompositeOperation='source-over';c.globalAlpha=1}
+  const count=T=>{if(!N)return 1;let k=0;for(const d of ds)if(T>=d.t+FL)k++;return k/N};
+  return {n:N,end,count,draw,over:R>Z.h*.5+1,disc:R}}
+
+function audScene(sec){
+  const cv=sec.querySelector('.aud'), num=sec.querySelector('.hnum'), aw=sec.querySelector('.aw'), chips=sec.querySelector('.chips'), leg=sec.querySelector('.legend');
+  const u=stage.clientWidth/100, dpr=Math.min(2,devicePixelRatio||1), W=cv.clientWidth, H=cv.clientHeight;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const sr=sec.getBoundingClientRect(), rel=el=>{const r=el.getBoundingClientRect();return {t:r.top-sr.top,b:r.bottom-sr.top}};
+  let textB=rel(aw).b;const chipT=chips.children.length?rel(chips).t:H-6*u;
+  const Z={t:textB+3.5*u,b:chipT-3*u-(leg?5.5*u:0)};Z.h=Z.b-Z.t;Z.cx=W/2;Z.cy=(Z.t+Z.b)/2;
+  let sd=qHash(p.key+HERO,11)%2147483646+1;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const B=60000/BPM, fadeTop=y=>Math.max(0,Math.min(1,(y-(textB+1*u))/(8*u)));
+  const SC={talk:aTalk,like:aLike,share:aShare,follow:aFollow}[HERO]({c,W,H,u,dpr,Z,rnd,B,T0:T5.scene,fadeTop});
+  // קהל קטן יושב נמוך: הטקסט יורד אליו, כדי שלא יישאר חור באמצע המסך
+  let shift=0;if(SC.top!=null&&SC.top-Z.t>10*u){shift=Math.min(15*u,(SC.top-Z.t-5*u)*.5);aw.style.transform=`translateY(${shift.toFixed(1)}px)`;textB+=shift}
+  if(leg){const lt=HERO==='follow'&&SC.disc?Z.cy+SC.disc+2*u:Z.b+1.5*u;leg.style.cssText=`top:${(lt/u).toFixed(2)}cqw;--a:fade;--d:${((SC.end-B)/1000).toFixed(2)}s`}
+  [...chips.children].forEach((ch,i)=>{ch.style.setProperty('--d',((SC.end-B*1.2+i*B*.5)/1000).toFixed(2)+'s');ch.style.setProperty('--du','.7s')});
+  num.style.minWidth='';num.textContent=aFmt(HV,1);num.style.minWidth=num.getBoundingClientRect().width+'px';
+  let shown='';
+  function frame(T,now,beat){const k=STATIC?1:SC.count(T), s=k>=1?aFmt(HV,1):aFmt(HERO==='follow'?Math.round(HV*k):HV*aE3(k),0);if(s!==shown){shown=s;num.textContent=s}
+    c.clearRect(0,0,W,H);SC.draw(STATIC?1e9:T,beat)}
+  window.__aud={hero:HERO,lift:HL,cmp:HCMP,value:HV,secs:ASEC,n:SC.n,zone:+(Z.h/u).toFixed(1),over:!!SC.over,shift:+(shift/u).toFixed(1),top:SC.top!=null?+(SC.top/u).toFixed(1):null};
+  return {frame,end:SC.end+B*1.2+ASEC.length*B*.5+700}}
+
 // ═════ המנוע: מסכים, שעון שעוצר בהחזקה, הקשה/רווח לבא ═════
 const S=[
   {id:'open',cls:'C',wait:true,html:openHtml,after:sec=>{fitAll(sec);deckRoom(sec)},revealEnd:0},   // "הקישו להתחלה": הקשה תמיד מתחילה
@@ -918,6 +1197,8 @@ const S=[
   {id:'views',cls:'V',html:viewsHtml,after:sec=>{fitVenue(sec);sec.scene=(SHOW==='city'?cityScene:viewsScene)(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3500}}];
 // 4 · החידה מחכה להקשה (או לתשובה האוטומטית); אחרי התשובה, המרוץ ופסק הדין, ואז הלאה
 if(QZ)S.push({id:'quiz',cls:'Q',html:quizHtml,after:sec=>{sec.scene=quizScene(sec)},get revealEnd(){return this.scene?this.scene.end:2400},get dur(){return this.scene?this.scene.dur:Infinity}});
+// 5 · הקהל: אחרי החידה (מסך הפוסט הגדול ירד, TARGET.md)
+S.push({id:'aud',cls:'A h-'+HERO,html:audHtml,after:sec=>{fitAud(sec);sec.scene=audScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+3500}});
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');
 prog.innerHTML=Array.from({length:Math.max(d.nScr,S.length)},()=>'<i><b></b></i>').join('');
@@ -995,7 +1276,15 @@ if(QS.has('notes')){const n=document.createElement('aside');n.id='notes';
   ${[['','לפני ההקשה'],['1','תשובה נכונה'],['0','טעות'],['a','בלי הקשה']].map(([v,t])=>{const u=new URL(location);v?u.searchParams.set('r',v):u.searchParams.delete('r');u.searchParams.set('c',4);u.searchParams.set('static','');
     return `<a href="${u.search}" class="${(QS.get('r')||'')===v?'on':''}"><b>${t}</b></a>`}).join('')}
   <p>התשובה במקום ${QZ.pos+1} מתוך ${QZ.opts.length} (נקבע מהשם, לא מהצפיות). פוסטים בודדים: ${QZ.opts.map(o=>`${fN(o.total)} ב${NETN[o.net]}${o.merged?' (אותו סיפור אוחד)':''}`).join(' · ')}${QZ.changed?'. בסכום בין הרשתות התשובה הייתה אחרת.':''}</p>
-  <p>אותו סיפור מאותו יום (מופיע פעם אחת, בפוסט הכי נצפה): ${QZ.merges.length?QZ.merges.map(m=>m.map(esc).join(' + ')).join('<br>'):'לא היה צורך'} ${(()=>{const u=new URL(location);u.searchParams.set('qm',QS.get('qm')==='0'?'1':'0');u.searchParams.set('c',4);return `<a href="${u.search}"><b>${QS.get('qm')==='0'?'להחזיר את הזיהוי':'בלי זיהוי (?qm=0)'}</b></a>`})()}</p>`:''}`;
+  <p>אותו סיפור מאותו יום (מופיע פעם אחת, בפוסט הכי נצפה): ${QZ.merges.length?QZ.merges.map(m=>m.map(esc).join(' + ')).join('<br>'):'לא היה צורך'} ${(()=>{const u=new URL(location);u.searchParams.set('qm',QS.get('qm')==='0'?'1':'0');u.searchParams.set('c',4);return `<a href="${u.search}"><b>${QS.get('qm')==='0'?'להחזיר את הזיהוי':'בלי זיהוי (?qm=0)'}</b></a>`})()}</p>`:''}
+  <h3 style="margin-top:14px">מסך 5 · הקהל</h3>
+  ${AK.map(t=>{const u=new URL(location);u.searchParams.set('hero',t);u.searchParams.set('c',5);return `<a href="${u.search}" class="${t===HERO?'on':''}"><b>${AT[t].u}${t===HERO0?' (שלך)':''}</b></a>`}).join('')}
+  <p>המדד: <b>${AT[HERO0].u}</b>, ${AK.includes(p.accolade)?'כי זה התג שלך':'ה-lift הכי גבוה מבין הארבעה'}. lift (לכל צפייה, מול כתב טיפוסי באותה רשת ובאותו סוג פוסט):
+    ${AK.map(t=>`${AT[t].u} ${p.lift[t]!=null?'×'+p.lift[t].toFixed(2):'—'}`).join(' · ')}${p.ig_follows<50?` (עוקבים: ${fN(p.ig_follows)}, נכנסים רק מ-50)`:''}.
+    ${(p.lift[HERO0]||0)>=1.4?'מ-×1.4 ומעלה: שורת השוואה ("פי …").':'מתחת ל-×1.4: בלי השוואה, רק המספר ומה הוא אומר.'}</p>
+  <p>בכל 72: ${(()=>{const c={},k={};P.people.forEach(q=>{const t=heroOf(q);c[t]=(c[t]||0)+1;if((q.lift[t]||0)>=1.4)k[t]=(k[t]||0)+1});
+    return AK.map(t=>`${AT[t].u} ${c[t]||0} (עם השוואה ${k[t]||0})`).join(' · ')})()}</p>
+  <p>בסצנה: ${{talk:'בועה לכל קול, הכמות לפי לוג של מספר התגובות',like:'לבבות שמרכיבים לב, הכמות לפי לוג',share:'דורות של מטוסים, כל דור מכפיל (3-5 דורות לפי הכמות)',follow:'נקודה לכל עוקב/ת אמיתי/ת'}[HERO]}. בלי טקסט מומצא ובלי פרצופים.</p>`;
   document.body.append(n)}
 
 await document.fonts.load('900 40px SimplerPro');await document.fonts.load('600 40px SimplerPro');await document.fonts.load('400 40px SimplerPro');await document.fonts.load('700 40px SimplerPro');
