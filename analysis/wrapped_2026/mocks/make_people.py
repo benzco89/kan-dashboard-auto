@@ -125,6 +125,8 @@ for k in counts[counts >= 50].index:
         'shares': int(d['shares'].sum()), 'likes': int(d['likes'].sum()), 'comments': int(d['comments'].sum()),
         'raw': raw_tags(d),
         'top': [F.item(r) for _, r in top.iterrows()],
+        # לפתיחה: הכי נצפים מהרשתות שיש להן כריכה (טיקטוק לא: אין לנו כריכות משם, בן 7.12)
+        'covers': [F.item(r) for _, r in d[d['network'] != 'tiktok'].nlargest(6, 'views').iterrows()],
         'first': F.item(d.sort_values(['date', 'time']).iloc[0]),
         'caption': credit_line(d, k),
     }
