@@ -14,11 +14,11 @@
      1 · פתיחה — המסך המאושר מ-directions.html, כמו שהוא.
      2 · כמה פוסטים — המספר הופך לתמונה: לוח השנה, יום-יום.
      3 · צפיות — המספר הענק, ופוסט טיפוסי: "מספיק צפיות כדי שכל תושבי <עיר> יראו אותו" (cities.json, הלמ"ס 2025), עיר בלילה שנדלקת.
-     4 · חידה — "איזה פוסט שלך נצפה הכי הרבה השנה?" שלושת הסיפורים הגדולים, עם כריכות; הקשה מריצה את הצפיות ופוסקת.
+     4 · חידה — "איזה פוסט שלך נצפה הכי הרבה השנה?" שלושה פוסטים בודדים (הכי נצפה מכל סיפור), עם כריכות; הקשה מריצה את הצפיות ופוסקת.
      ?p=<שם>  ?c=N (מסך, מ-1)  &static (המצב הסופי, בלי תנועה)  &notes (הגרסאות זו מול זו)  &mute
      מסך 2: &g=cal|rows|cols (הגרף; cal = לוח שנה)  &cg=3|4 (לוחות בשורה)  &x=auto|weeks|none (שורת התמיכה)  &bg=code|horizon
      מסך 3: &cmp=city|venue (ערים, ברירת מחדל; או מקומות מפורסמים מ-venues.json)  &ven=mix (במקומות: בחירה מגוונת במקום הגדול שמתאים)
-     מסך 4: &r=1|0|a (מצב התשובה: נכון / טעות / בלי הקשה, יחד עם &static)  &qm=0 (בלי איחוד אותו סיפור מאותו יום)
+     מסך 4: &r=1|0|a (מצב התשובה: נכון / טעות / בלי הקשה, יחד עם &static)  &qm=0 (בלי זיהוי אותו סיפור מאותו יום)
             מקשים 1/2/3 בוחרים תשובה; בלי הקשה, אחרי 7.5 שניות "הנה התשובה:" */
   :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300;--beat:0}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -787,38 +787,68 @@ function cityScene(sec){
 // כדי שהשאלה לא תסגיר את התשובה: מקום התשובה הנכונה נקבע מהשם (כמו ב-person.html), גם הסדר של שתי האחרות,
 // ואף מספר לא מוצג לפני ההקשה.
 const qHash=(s,seed)=>[...s].reduce((h,c)=>(h*131+c.charCodeAt(0))>>>0,seed);
-// אותו סיפור שעלה באותו יום בכמה רשתות עם כיתוב קצת אחר ("Xזעקה" בטיקטוק, "הייתם לוקחים?" בהתחלה) נשאר בקיבוץ
-// בשתי קבוצות, ובחידה זה נראה כמו שתי תשובות זהות. כאן (בחידה בלבד; ?qm=0 מבטל) מאחדים שתי קבוצות כשהן מאותו יום, אין להן
-// אף רשת משותפת (סיפור = פוסט אחד בכל רשת), ויש להן לפחות שתי מילות תוכן משותפות. הצפיות מתחברות כמו בכל סיפור.
+// החידה משווה פוסטים בודדים: כל סיפור מיוצג בפוסט הכי נצפה שלו (רשת אחת, הצפיות של הפוסט עצמו). הסכום בין הרשתות
+// שייך למסך הבא; כאן הוא היה מסגיר את התשובה ("ב־4 רשתות" מול פוסט אחד).
+// כדי שאותו סיפור לא יופיע פעמיים: אותו סיפור שעלה באותו יום בכמה רשתות עם כיתוב קצת אחר ("Xזעקה" בטיקטוק, "הייתם לוקחים?"
+// בהתחלה) נשאר בקיבוץ בשתי קבוצות. כאן (בחידה בלבד; ?qm=0 מבטל) הן נחשבות סיפור אחד כשהן מאותו יום, אין להן אף רשת
+// משותפת (סיפור = פוסט אחד בכל רשת), ויש להן לפחות שתי מילות תוכן משותפות. שום צפיות לא מתחברות.
 const QSTOP=new Set('של את על עם זה מה כך כל גם לא הוא היא הם אחרי לפני היום הבוקר הלילה אחד אחת שלו שלה הזה הזאת כאן חדשות תיעוד מיוחד פרסום ראשון דיווח בלעדי צפו הנה אזהרת צפייה מחר בחדשות שישי איך למה אבל כמו יותר עכשיו שנים בגלל רק עוד אין יש אני אנחנו אתם הייתם'.split(' '));
-const qWords=t=>[...new Set((t||'').replace(BIDI,'').replace(/https?:\S+|@\S+/g,' ').replace(EMO,' ').replace(/\([^)]*\)/g,' ').replace(/["'״׳`*]/g,'').replace(/[^\u05D0-\u05EAA-Za-z0-9]+/g,' ')
+const qWords=t=>[...new Set((t||'').replace(BIDI,'').replace(/https?:\S+|@\S+/g,' ').replace(EMO,' ').replace(/\([^)]*\)/g,' ').replace(/["'״׳`*]/g,'').replace(/[^א-תA-Za-z0-9]+/g,' ')
   .split(' ').filter(x=>x.length>=3&&!QSTOP.has(x)).slice(0,24))];
 const qForms=x=>x.length>=4&&'בהולמשכ'.includes(x[0])?[x,x.slice(1)]:[x];
 const sameStory=(a,b)=>{if(a.date!==b.date||[...a.nets].some(n=>b.nets.has(n)))return false;
   const fb=new Set(b.w.flatMap(qForms));return a.w.filter(x=>qForms(x).some(f=>fb.has(f))).length>=2};
+// הכותרת בכרטיס: הכותרת של הפוסט עצמו, בלי לחתוך ב" - " או ב":" (שם בדרך כלל החלק הספציפי). בכיתובים אין שורות
+// (האוסף משטיח אותן); הגבול בין כותרת לגוף הוא אמוג'י ("👇", "💔"), ו-"📸"/"📷" פותחים קרדיט. לכן: עד האמוג'י הראשון,
+// ובתוכו המשפטים הראשונים עד ~55 תווים. יורדים: קישורים, @, #, קרדיטים (סוגריים קצרים או בסוף, "<שם>, כאן חדשות", "|" והלאה),
+// אזהרה בכוכביות בהתחלה, ופתיח של עד שלוש מילים לפני נקודתיים ("תיעוד באישור הצנזורה:"). כותרת שהיא רק ציטוט מקבלת
+// גם את המשפט שאחריה (מי אמר). לא ממציאים מילה; החיתוך לשלוש שורות נעשה ב-CSS.
+const qCens=/[\u05D0-\u05EA][X*!@_$&0-9][\u05D0-\u05EA]|(^|[\s"״])X[\u05D0-\u05EA]|[\u05D0-\u05EA]\*(?=[\s.,!?]|$)/;
+const qTitle=t=>{const wc=x=>x.split(' ').length;
+  t=(t||'').replace(BIDI,'').replace(/[\r\n]+/g,' ').replace(/[\u{1F4F8}\u{1F4F7}\u{1F3A5}][\s\S]*$/u,'').split(/\s\|\s/)[0]
+    .replace(/https?:\S+/g,' ').replace(/(^|\s)[@#]\S+/g,' ')
+    .replace(/\s[\u05D0-\u05EA'׳"״-]+\s[\u05D0-\u05EA'׳"״-]+,\sכאן חדשות[\s\S]*$/,'').replace(/\s\(?(צילום|צילומים|קרדיט|באדיבות)\s*:[\s\S]*$/,'')
+    .replace(/\(([^()]*)\)/g,(a,x)=>/[\u05D0-\u05EAA-Za-z]/.test(x)&&x.trim().split(/\s+/).length<=4?' ':a).replace(/^\s*\*[^*]{1,30}\*\s*/,'');
+  const sg=t.split(/[\p{Extended_Pictographic}\uFE0F\u200D]+/u).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);if(!sg.length)return '';
+  // אזהרת צפייה כמשפט פתיחה ("אזהרה: חומרים קשים לצפייה") היא לא כותרת: עוברים למשפט שאחריה
+  if(sg.length>1&&/אזהר|קשי?ם? לצפייה|קשה לצפייה/.test(sg[0])&&sg[0].split(' ').length<=6)sg.shift();
+  let h=sg[0];
+  if(sg[1]&&(wc(h)<4||/^["״“].*["״”]$/.test(h))){const nx=sg[1].split(/(?<=[.!?:])\s/)[0];h=h+(/[.!?:"״”]$/.test(h)?' ':': ')+nx}
+  const m=h.match(/^([^:"״“”]{1,40}?):\s+(.*)$/);if(m&&wc(m[1].trim())<=3&&wc(m[2])>=4)h=m[2];
+  let r='';for(const x of h.split(/(?<=[.!?…])\s+/)){r=r?r+' '+x:x;if(r.length>=55)break}
+  r=r.replace(/\s*\([^()]*\)\s*$/,'').replace(/\s+[A-Z][a-z]+(\s+[A-Z][a-z]+){0,2}\s*$/,'');
+  // קרדיט בסוף בלי סוגריים: שם של כתב/ת מהרשימה (אחד או כמה, עם פסיקים) בסוף הכותרת
+  for(let k=1;k;){k=0;for(const n of QNAMES)if(r.endsWith(n)&&r.length>n.length+12&&/[\s,(–-]$/.test(r.slice(0,-n.length))){r=r.slice(0,-n.length).replace(/[\s,(–-]+$/,'');k=1;break}}
+  return r.replace(/\s+([,.:;!?])/g,'$1').replace(/[\s\-–,:]+$/,'').trim()};
+const QNAMES=[...new Set(P.people.map(x=>x.name).filter(Boolean))].sort((a,b)=>b.length-a.length);
+// מאיזה פוסט הכותרת: מהפוסט עצמו. אם יש בו מילים מצונזרות בכוונה ("Xזעקה", "הצ*תו") או שהוא קצר מדי ("אז מה דעתכם?"),
+// ויש לאותו סיפור גרסה ברשת אחרת עם כיתוב נקי וארוך יותר, ממנה. אחרת כמו שהוא.
+const qPickTitle=m=>{const cens=i=>qCens.test((i.text||'').replace(/\*[^*]{1,30}\*/g,' ')), alt=m.items.filter(i=>i!==m.rep&&!cens(i));
+  let src=m.rep, t=qTitle(m.rep.text);
+  if(cens(m.rep)&&alt.length){src=alt.find(i=>i.network!=='tiktok')||alt[0];t=qTitle(src.text)}
+  if(t.split(' ').length<5){const b=alt.map(i=>[i,qTitle(i.text)]).sort((x,y)=>y[1].length-x[1].length)[0];if(b&&b[1].split(' ').length>t.split(' ').length){src=b[0];t=b[1]}}
+  return {t:t||head(m.rep.text),from:src===m.rep?'':src.network}};
 const QZ=await (async()=>{
-  const gs=d.groups.map(g=>({gs:[g],items:[...g.items],vers:[...g.vers],total:g.total,date:g.date,nets:new Set(g.vers.map(v=>v.network)),
+  const gs=d.groups.map(g=>({gs:[g],items:[...g.items],total:g.total,date:g.date,nets:new Set(g.vers.map(v=>v.network)),
     w:qWords([g.label,...g.items.map(i=>i.text)].join(' '))}));
   if(QS.get('qm')!=='0')for(let i=0;i<gs.length;i++)for(let j=i+1;j<gs.length;j++)if(sameStory(gs[i],gs[j])){const a=gs[i],b=gs.splice(j,1)[0];j=i;
-    a.gs.push(...b.gs);a.items.push(...b.items);a.vers.push(...b.vers);a.total+=b.total;b.nets.forEach(n=>a.nets.add(n));a.w=[...new Set([...a.w,...b.w])]}
-  gs.forEach(m=>{m.vers.sort((x,y)=>y.views-x.views);
-    // הכיתוב: של קבוצה שלא מטיקטוק (שם הכיתובים מצונזרים בכוונה: "Xזעקה", "הצ*תו"), ועדיף עם סיפור מהעובדות; אחרת של הגדולה
-    const tk=g=>g.items.every(i=>i.network==='tiktok');
-    const lg=m.gs.find(g=>g.story&&!tk(g))||m.gs.find(g=>!tk(g))||m.gs.find(g=>g.story)||m.gs[0];m.label=lg.label;m.merged=m.gs.length>1});
-  gs.sort((a,b)=>b.total-a.total);
+    a.gs.push(...b.gs);a.items.push(...b.items);a.total+=b.total;b.nets.forEach(n=>a.nets.add(n));a.w=[...new Set([...a.w,...b.w])]}
+  gs.forEach(m=>{m.items.sort((x,y)=>y.views-x.views);m.rep=m.items[0];m.merged=m.gs.length>1;
+    const T=qPickTitle(m);m.title=T.t;m.titleFrom=T.from;
+    const tk=g=>g.items.every(i=>i.network==='tiktok');m.oldLabel=(m.gs.find(g=>g.story&&!tk(g))||m.gs.find(g=>!tk(g))||m.gs.find(g=>g.story)||m.gs[0]).label});
+  const sumWin=[...gs].sort((a,b)=>b.total-a.total)[0];
+  gs.sort((a,b)=>b.rep.views-a.rep.views);
   const g3=gs.slice(0,3);if(g3.length<2)return null;
-  // כריכה מכל רשת (גם טיקטוק), מהגרסה עם הכי הרבה צפיות שיש לה כריכה
-  const cover=m=>{const c=m.items.map(i=>({k:i.network+'_'+i.id,v:i.views}));
-    m.gs.forEach(g=>{if(g.story)(g.story.img||[]).forEach(k=>{const v=g.story.versions.find(x=>x.network===k.split('_')[0]);c.push({k,v:v?v.views:0})})});
-    c.sort((a,b)=>b.v-a.v);const h=c.find(x=>OK[x.k]);return h?h.k:null};
-  const opts=await Promise.all(g3.map(async(g,i)=>{const k=cover(g), im=k?await loadImg(`img/${k}.jpg`):null;
-    return {i,k,ar:im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:9/16,label:g.label,date:g.date,vers:g.vers,total:g.total,merged:g.merged}}));
+  // הכריכה של הפוסט עצמו; אם אין, של גרסה אחרת של אותו סיפור (הכי נצפית קודם), ואז מהעובדות
+  const cover=m=>{const c=m.items.map(i=>i.network+'_'+i.id);m.gs.forEach(g=>{if(g.story)c.push(...(g.story.img||[]))});return c.find(k=>OK[k])||null};
+  const opts=await Promise.all(g3.map(async(m,i)=>{const k=cover(m), im=k?await loadImg(`img/${k}.jpg`):null;
+    return {i,k,ar:im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:9/16,label:m.title,date:m.rep.date,net:m.rep.network,id:m.rep.id,total:m.rep.views,
+      own:k===m.rep.network+'_'+m.rep.id,multi:m.nets.size>1,merged:m.merged,titleFrom:m.titleFrom,oldLabel:m.oldLabel}}));
   const pos=qHash(p.key,3)%opts.length, order=opts.slice(1).map(o=>o.i);if(order.length===2&&qHash(p.key,7)%2)order.reverse();
   order.splice(pos,0,0);
-  return {opts,order,pos,max:opts[0].total,merges:gs.filter(m=>m.merged).map(m=>m.gs.map(g=>g.label))}})();
+  return {opts,order,pos,max:opts[0].total,changed:sumWin!==gs[0],merges:gs.filter(m=>m.merged).map(m=>m.gs.map(g=>g.label))}})();
 const heV=v=>v>=1e6?{n:(v/1e6).toFixed(v>=1e8?0:1).replace(/\.0$/,''),u:'מיליון צפיות'}:{n:fN(Math.max(0,Math.round(v/1e3))),u:'אלף צפיות'};
-const chips=vs=>vs.length===1?`<span class="ch"><i style="--nc:${NETC[vs[0].network]}"></i>${NETN[vs[0].network]}</span>`
-  :`<span class="ch"><span class="dots">${vs.map(v=>`<i style="--nc:${NETC[v.network]}"></i>`).join('')}</span>ב־${vs.length} רשתות</span>`;
+const chip=n=>`<span class="ch"><i style="--nc:${NETC[n]}"></i>${NETN[n]}</span>`;
 const quizHtml=()=>{const Z=QZ, H0=27.2;return `${mesh('quiz')}<div class="grainC"></div>
   <div class="qw">
     <div class="kick e" style="${A_('up',.2,.6)}"><i></i>חידה קטנה</div>
@@ -831,11 +861,11 @@ const quizHtml=()=>{const Z=QZ, H0=27.2;return `${mesh('quiz')}<div class="grain
       return `<div class="ow e" style="${A_('rise',1+j*.16,.8)}"><div class="opt glass" data-i="${i}">
         <div class="fl"><b></b><s></s><i></i></div>
         <div class="cvw" style="width:${w.toFixed(2)}cqw">${cv}</div>
-        <div class="tx"><div class="cap">${esc(o.label)}</div><div class="meta"><span class="dt">${long(o.date)}</span>${chips(o.vers)}</div>
+        <div class="tx"><div class="cap">${esc(o.label)}</div><div class="meta"><span class="dt">${long(o.date)}</span>${chip(o.net)}</div>
           <div class="vrow"><span class="vn ltr">?</span><span class="vu">צפיות</span></div></div>
         <span class="tag m">הבחירה שלך</span><span class="tag w">הכי נצפה</span></div></div>`}).join('')}</div>
     <div class="foot"><div class="hint glass e" style="${A_('up',1.75,.6)}"><i></i>הקישו על התשובה<u></u></div>
-      <div class="fnote">${Z.opts.some(o=>o.vers.length>1)?'כשאותו סיפור עלה בכמה רשתות, הצפיות שלו מכולן בסכום אחד.':'הצפיות של כל פוסט ברשת שבה עלה.'}</div></div>
+      <div class="fnote">${Z.opts.some(o=>o.multi)?'סיפור שעלה בכמה רשתות מופיע כאן בפוסט הכי נצפה שלו.':'הצפיות של כל פוסט ברשת שבה עלה.'}</div></div>
   </div><canvas class="fx"></canvas>`};
 
 // אחרי ההקשה: המרוץ. כל הכרטיסים מתמלאים באותו קצב (בצפיות), כל אחד נעצר בצפיות שלו, והגדול ממשיך עד הסוף.
@@ -876,7 +906,8 @@ function quizScene(sec){
       for(const P_ of fxs.ps){const a=1-q/P_.life;if(a<=0)continue;alive++;const x=P_.x+P_.vx*q, y=P_.y+P_.vy*q+.5*(95*u/1e6)*q*q, s=P_.s.width/dpr*P_.k*(.6+.4*a);
         c.globalAlpha=Math.min(1,a*1.4);c.drawImage(P_.s,x-s/2,y-s/2,s,s)}
       c.globalAlpha=1;c.globalCompositeOperation='source-over';if(!alive)fxs=null}}
-  window.__quiz={order:Z.order,pos:Z.pos,covers:Z.opts.map(o=>o.k),merged:Z.opts.map(o=>!!o.merged),merges:Z.merges};
+  window.__quiz={order:Z.order,pos:Z.pos,covers:Z.opts.map(o=>o.k),own:Z.opts.map(o=>o.own),posts:Z.opts.map(o=>o.net+'_'+o.id),merged:Z.opts.map(o=>!!o.merged),merges:Z.merges,changed:Z.changed,
+    titles:Z.opts.map(o=>({old:o.oldLabel,now:o.label,from:o.titleFrom}))};
   return {frame,answer,get open(){return pick===null},get end(){return st.end},get dur(){return st.dur}}}
 
 // ═════ המנוע: מסכים, שעון שעוצר בהחזקה, הקשה/רווח לבא ═════
@@ -962,8 +993,8 @@ if(QS.has('notes')){const n=document.createElement('aside');n.id='notes';
   ${QZ?`<h3 style="margin-top:14px">מסך 4 · חידה</h3>
   ${[['','לפני ההקשה'],['1','תשובה נכונה'],['0','טעות'],['a','בלי הקשה']].map(([v,t])=>{const u=new URL(location);v?u.searchParams.set('r',v):u.searchParams.delete('r');u.searchParams.set('c',4);u.searchParams.set('static','');
     return `<a href="${u.search}" class="${(QS.get('r')||'')===v?'on':''}"><b>${t}</b></a>`}).join('')}
-  <p>התשובה במקום ${QZ.pos+1} מתוך ${QZ.opts.length} (נקבע מהשם, לא מהצפיות). ${QZ.opts.map(o=>`${fN(o.total)}${o.merged?' (אוחד)':''}`).join(' · ')}</p>
-  <p>איחוד אותו סיפור מאותו יום: ${QZ.merges.length?QZ.merges.map(m=>m.map(esc).join(' + ')).join('<br>'):'לא היה צורך'} ${(()=>{const u=new URL(location);u.searchParams.set('qm',QS.get('qm')==='0'?'1':'0');u.searchParams.set('c',4);return `<a href="${u.search}"><b>${QS.get('qm')==='0'?'להחזיר את האיחוד':'בלי איחוד (?qm=0)'}</b></a>`})()}</p>`:''}`;
+  <p>התשובה במקום ${QZ.pos+1} מתוך ${QZ.opts.length} (נקבע מהשם, לא מהצפיות). פוסטים בודדים: ${QZ.opts.map(o=>`${fN(o.total)} ב${NETN[o.net]}${o.merged?' (אותו סיפור אוחד)':''}`).join(' · ')}${QZ.changed?'. בסכום בין הרשתות התשובה הייתה אחרת.':''}</p>
+  <p>אותו סיפור מאותו יום (מופיע פעם אחת, בפוסט הכי נצפה): ${QZ.merges.length?QZ.merges.map(m=>m.map(esc).join(' + ')).join('<br>'):'לא היה צורך'} ${(()=>{const u=new URL(location);u.searchParams.set('qm',QS.get('qm')==='0'?'1':'0');u.searchParams.set('c',4);return `<a href="${u.search}"><b>${QS.get('qm')==='0'?'להחזיר את הזיהוי':'בלי זיהוי (?qm=0)'}</b></a>`})()}</p>`:''}`;
   document.body.append(n)}
 
 await document.fonts.load('900 40px SimplerPro');await document.fonts.load('600 40px SimplerPro');await document.fonts.load('400 40px SimplerPro');await document.fonts.load('700 40px SimplerPro');
