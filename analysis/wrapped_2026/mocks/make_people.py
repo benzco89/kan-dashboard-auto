@@ -108,6 +108,22 @@ def credit_line(d, k):
     return None
 
 
+FIRST_PICK = {k: v for k, v in json.load(open(os.path.join(HERE, 'first_pick.json'), encoding='utf-8')).items()
+              if not k.startswith('_')}
+
+
+def first_post(d):
+    """הפוסט הראשון של השנה; אם הוא קשה (first_pick.json), הפוסט שנבחר במקומו. 'swapped' מסמן את ההחלפה."""
+    s = d.sort_values(['date', 'time'])
+    r = s.iloc[0]
+    alt = FIRST_PICK.get(str(r['id']))
+    if alt:
+        m = s[s['id'].astype(str) == alt]
+        assert len(m), f'first_pick: {alt} not among this person\'s posts'
+        return {**F.item(m.iloc[0]), 'swapped': True}
+    return F.item(r)
+
+
 people = {}
 counts = pd.Series([k for s in a['who'] for k in s]).value_counts()
 for k in counts[counts >= 50].index:
@@ -133,7 +149,9 @@ for k in counts[counts >= 50].index:
         'top': [F.item(r) for _, r in top.iterrows()],
         # לפתיחה: הכי נצפים מהרשתות שיש להן כריכה (טיקטוק לא: אין לנו כריכות משם, בן 7.12)
         'covers': [F.item(r) for _, r in d[d['network'] != 'tiktok'].nlargest(6, 'views').iterrows()],
-        'first': F.item(d.sort_values(['date', 'time']).iloc[0]),
+        # מסך "ונחזור להתחלה": פוסט ראשון קשה מוחלף בפוסט שנבחר ביד ב-first_pick.json (בן 7.12)
+        'first': first_post(d),
+        'early': [F.item(r) for _, r in d.sort_values(['date', 'time']).head(12).iterrows()],
         'caption': credit_line(d, k),
     }
 
