@@ -14,7 +14,7 @@
      1 · פתיחה — המסך המאושר מ-directions.html, כמו שהוא.
      2 · כמה פוסטים — המספר הופך לתמונה: כל פוסט נקודה, 12 עמודות לפי חודש.
      ?p=<שם>  ?c=N (מסך, מ-1)  &static (המצב הסופי, בלי תנועה)  &notes (הגרסאות זו מול זו)  &mute
-     מסך 2: &g=rows|cols (הגרף)  &x=auto|weeks|span|none (שורת התמיכה)  &bg=code|horizon */
+     מסך 2: &g=cal|rows|cols (הגרף; cal = לוח שנה)  &cg=3|4 (לוחות בשורה)  &x=auto|weeks|none (שורת התמיכה)  &bg=code|horizon */
   :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300;--beat:0}
   *{box-sizing:border-box;margin:0;padding:0}
   i,em{font-style:normal}
@@ -114,7 +114,13 @@
   .K .rows .mon small{position:absolute;right:0;top:100%}   /* "עד 6.12" מתחת, בלי להזיז את "דצמבר" מקו הנקודות */
   .K .cols .mon{transform:translateX(-50%);text-align:center;font-size:3cqw}
   .K .cols .cnt{transform:translate(-50%,-100%);font-size:2.9cqw}
-  .K .key{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:1.4cqw;font-size:2.8cqw;font-weight:600;line-height:1;opacity:.72}
+  .K .key{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:3cqw;font-size:2.7cqw;font-weight:600;line-height:1;opacity:.76}
+  .K .key span{display:flex;align-items:center;gap:1.3cqw}
+  .K .key .tiers{gap:.9cqw}.K .key .tiers i{margin-inline-start:1cqw}
+  .K .key .t1{width:1.1cqw;height:1.1cqw;opacity:.8}.K .key .t2{width:1.6cqw;height:1.6cqw}.K .key .t3{width:2.2cqw;height:2.2cqw;background:radial-gradient(circle,#fff 0 45%,#ffc8a8 75%)}
+  .K .cal .mon{transform:translateX(-100%);font-size:2.9cqw}
+  .K .cal .cnt{font-size:2.9cqw;opacity:.9}
+  .K .cal .note{transform:translate(-50%,-50%);font-size:2.3cqw;font-weight:600;color:#ffc2a3;opacity:.9}
 
   /* הערות לבן (?notes): נוסחים חלופיים, מחוץ למסך */
   #notes{position:fixed;left:16px;top:16px;width:min(380px,calc(50vw - 30cqw - 40px));max-height:calc(100vh - 32px);overflow:auto;background:#1c1917;border:1px solid #3b3430;border-radius:12px;padding:16px 18px;font-size:14.5px;line-height:1.5;color:var(--paper);cursor:auto;-webkit-user-select:text;user-select:text}
@@ -243,21 +249,20 @@ function deckRoom(sec){
 const SND0=window.SOUND, BPM=SND0&&SND0.loopEnd?37*4*60/(SND0.loopEnd-SND0.loopStart):116;
 const T2={l1:200,big:500,l3:800,lab:1000,fill:1400,step:60000/BPM/2,fall:520};
 const BG2=({horizon:1,orbs:1,code:1})[QS.get('bg')]?QS.get('bg'):'code';   // רקע למסך 2: code = אור בקוד; horizon = אופק מ-Codex (gen/, לא בגיט)
-// הגרף: rows = 12 שורות כמו לוח שנה (ברירת המחדל); cols = 12 עמודות, קו רקיע
-const GV=({rows:1,cols:1})[QS.get('g')]?QS.get('g'):'rows';
-// שורת התמיכה. auto: "הופעת ב־X מתוך Y השבועות" למי שהופיע ברוב השבועות (60%+), ולשאר "מ־... ועד ...":
-// "18 מתוך 49" אצל כתב עם 53 פוסטים נשמע כמו היעדרות, לא כמו הישג.
-const WK=P.base.period_weeks, XQ=QS.get('x'), XV=['auto','weeks','span','none'].includes(XQ)?XQ:'auto';
-const XK=XV==='auto'?(p.active_weeks/WK>=.6?'weeks':'span'):XV;
-const xtraHtml=()=>'<i></i><span>'+(XK==='weeks'?`הופעת ב־<b>${p.active_weeks}</b> מתוך ${WK} השבועות`
-  :XK==='span'?`מ־${long(p.first.date)} ועד ${long(p.last.date)}`:'')+'</span>';
+// הגרף: cal = לוח שנה, יום-יום (ברירת המחדל); rows = 12 שורות של נקודות; cols = 12 עמודות, קו רקיע
+const GV=({cal:1,rows:1,cols:1})[QS.get('g')]?QS.get('g'):'cal';
+// שורת התמיכה (בן, 7.12): "הופעת ב־X מתוך Y השבועות" רק למי שזה מחמיא לו (הופיע ב־60% מהשבועות ומעלה);
+// לשאר אין שורה בכלל. &x=weeks|none לבדיקה.
+const WK=P.base.period_weeks, XQ=QS.get('x'), XV=['auto','weeks','none'].includes(XQ)?XQ:'auto';
+const XK=XV==='auto'?(p.active_weeks/WK>=.6?'weeks':'none'):XV;
+const xtraHtml=()=>`<i></i><span>הופעת ב־<b>${p.active_weeks}</b> מתוך ${WK} השבועות</span>`;
 const countHtml=()=>`${mesh('count')}${BG2!=='code'?`<div class="bgimg" style="background-image:url(gen/${BG2}.png)"></div>`:''}<div class="grainC"></div>
   <div class="cw">
     <div class="l1 e" style="${A_('up',T2.l1/1000,.6)}">השם שלך הופיע</div>
     <div class="big e" style="${A_('up',T2.big/1000,.6)}"><span class="pre">ב־</span><b class="num">${fN(p.items)}</b></div>
     <div class="l3 e" style="${A_('up',T2.l3/1000,.6)}"><b>פוסטים</b> בסושיאל של&nbsp;כאן&nbsp;חדשות השנה.</div>
     ${XK!=='none'?`<div class="xtra glass e" style="--a:up;--d:99s">${xtraHtml()}</div>`:''}
-    <div class="sky ${GV}"><canvas></canvas><div class="lab"></div><div class="key e" style="--a:fade;--d:99s"><i></i>כל נקודה היא פוסט אחד</div></div>
+    <div class="sky ${GV}"><canvas></canvas><div class="lab"></div><div class="key e" style="--a:fade;--d:99s">${GV==='cal'?`<span><i></i>כל נקודה מאירה היא יום שהופעת בו</span><span class="tiers"><i class="t1"></i>${L('1')}<i class="t2"></i>${L('2–3')}<i class="t3"></i>${L('4+')} פוסטים ביום</span>`:'<span><i></i>כל נקודה היא פוסט אחד</span>'}</div></div>
   </div>`;
 
 // ── הגרף. כל פריסה מחזירה נקודות (x,y בפיקסלים, ביחס ל-.sky), תוויות, וגודל נקודה (pitch) ──
@@ -295,6 +300,9 @@ function colsLayout(sky,u){
     labels.push({cls:'cnt'+(n?'':' z'),m,n,x:cx(m),y:y0-Math.ceil(n/k)*pitch-1*u,html:fN(n)})});
   return {kind:'cols',pitch,dots,labels,cw,H,mx,k,colW,base:{y:y0+.7*u,x0:cx(11)-colW/2-1.5*u,x1:cx(0)+colW/2+1.5*u}}}
 
+// ספרייט: עיגול רך עם מעברי צבע, מצויר פעם אחת ומודבק לכל נקודה
+const sprite=(r,dpr,stops)=>{const s=Math.ceil(r*2*dpr)+2, o=document.createElement('canvas');o.width=o.height=s;const g=o.getContext('2d'),gr=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
+  stops.forEach(([t,col])=>gr.addColorStop(t,col));g.fillStyle=gr;g.fillRect(0,0,s,s);return o};
 function skyScene(sec){
   const sky=sec.querySelector('.sky'), cv=sky.querySelector('canvas'), num=sec.querySelector('.num'), lab=sky.querySelector('.lab');
   const u=stage.clientWidth/100, dpr=Math.min(2,devicePixelRatio||1);
@@ -311,10 +319,9 @@ function skyScene(sec){
   cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);
   const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
   // ספרייט: גרעין לבן-אפרסק, והילה כתומה רכה
-  const R=Lo.pitch*.36, sprite=(r,stops)=>{const s=Math.ceil(r*2*dpr)+2, o=document.createElement('canvas');o.width=o.height=s;const g=o.getContext('2d'),gr=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
-    stops.forEach(([t,col])=>gr.addColorStop(t,col));g.fillStyle=gr;g.fillRect(0,0,s,s);return o};
-  const CORE=sprite(Math.max(R*1.12,.9),[[0,'#fffbf7'],[.5,'#ffe3d1'],[.78,'rgba(255,176,130,.95)'],[1,'rgba(255,120,70,0)']]);
-  const HALO=sprite(R*3.2,[[0,'rgba(255,120,60,.55)'],[.35,'rgba(255,70,20,.22)'],[1,'rgba(255,51,0,0)']]);
+  const R=Lo.pitch*.36;
+  const CORE=sprite(Math.max(R*1.12,.9),dpr,[[0,'#fffbf7'],[.5,'#ffe3d1'],[.78,'rgba(255,176,130,.95)'],[1,'rgba(255,120,70,0)']]);
+  const HALO=sprite(R*3.2,dpr,[[0,'rgba(255,120,60,.55)'],[.35,'rgba(255,70,20,.22)'],[1,'rgba(255,51,0,0)']]);
   const H0=Lo.base?Lo.base.y:Lo.H;
   let shown=-1;
   const easeOut=x=>1-Math.pow(1-x,3);
@@ -346,10 +353,92 @@ function skyScene(sec){
   num.style.minWidth='';num.textContent=fN(p.items);num.style.minWidth=num.getBoundingClientRect().width+'px';
   return {frame,end:tEnd+900,layout:Lo}}
 
+// ── לוח השנה (&g=cal, ברירת המחדל): 12 לוחות חודש קטנים, ינואר למעלה מימין, שבוע מיום ראשון כמו בלוח ישראלי.
+// כל יום שהשם הופיע בו נדלק; כמה שיותר פוסטים באותו יום, הוא גדול ובהיר יותר (1 / 2–3 / 4+).
+// יום בלי פוסט = עיגול דק. בדצמבר, הימים אחרי סוף הנתונים (6.12) מקווקווים, לא "ריקים": אין עליהם נתונים.
+const DOW='אבגדהוש', dIn=m=>new Date(+YEAR,m+1,0).getDate(), off=m=>new Date(+YEAR,m,1).getDay();
+const ENDM=+F.period_to.slice(5,7)-1, ENDD=+F.period_to.slice(8,10);
+const tierOf=n=>n>=4?3:n>=2?2:n?1:0;
+function calLayout(sky,u){
+  const W=sky.clientWidth, H=sky.clientHeight-KEYH(u), HH=4.3*u, WD=2.8*u;
+  const rowsOf=m=>Math.ceil((off(m)+dIn(m))/7);
+  // שלוש עמודות על ארבע, או ארבע על שלוש: מה שנותן ימים גדולים יותר (תלוי כמה מקום השאירו הטקסטים מעל)
+  const fit=nc=>{const nb=12/nc, GX=(nc===3?5:3.4)*u, br=[...Array(nb)].map((_,b)=>Math.max(...[...Array(nc)].map((_,c)=>rowsOf(b*nc+c))));
+    const pitch=Math.min((W-(nc-1)*GX)/(nc*7),(H-nb*HH-WD-(nb-1)*2.4*u)/br.reduce((a,x)=>a+x,0),4.2*u);return {nc,nb,br,pitch}};
+  const CG=+QS.get('cg');
+  const L0=CG===3||CG===4?fit(CG):[fit(3),fit(4)].sort((a,b)=>b.pitch-a.pitch||a.nc-b.nc)[0];
+  const {nc,nb,br,pitch}=L0, cwid=7*pitch, gx=nc>1?(W-nc*cwid)/(nc-1):0;
+  const body=nb*HH+WD+br.reduce((a,x)=>a+x,0)*pitch, GB=Math.min(6*u,Math.max(2.4*u,(H-body)/(nb-1))), tot=body+(nb-1)*GB;
+  const y0=Math.max(0,(H-tot)/2), days=[], labels=[], wd=[], hatch=[];
+  let yb=y0;
+  for(let b=0;b<nb;b++){
+    for(let c=0;c<nc;c++){const m=b*nc+c, xr=W-c*(cwid+gx), cy=yb+HH+WD*(b===0?1:0);
+      if(b===0)for(let k=0;k<7;k++)wd.push({x:xr-(k+.5)*pitch,y:yb+HH+WD*.42,t:DOW[k]});
+      let mx0=1e9,my0=1e9,mx1=-1e9,my1=-1e9;
+      for(let dd=1;dd<=dIn(m);dd++){const i=off(m)+dd-1, x=xr-(i%7+.5)*pitch, y=cy+(Math.floor(i/7)+.5)*pitch;
+        const out=m>ENDM||(m===ENDM&&dd>ENDD), n=out?0:(p.by_day[String(m+1).padStart(2,'0')+String(dd).padStart(2,'0')]||0);
+        days.push({m,dd,x,y,n,t:tierOf(n),out});
+        if(out){mx0=Math.min(mx0,x);mx1=Math.max(mx1,x);my0=Math.min(my0,y);my1=Math.max(my1,y)}}
+      labels.push({cls:'mon',m,x:xr,y:yb,html:MONTHS[m]});
+      labels.push({cls:'cnt'+(p.by_month[m]?'':' z'),m,x:xr-cwid,y:yb,html:fN(p.by_month[m])});
+      if(mx1>mx0)labels.push({cls:'note',m,x:(mx0+mx1)/2,y:(my0+my1)/2+pitch*.5,html:`עד ${L(TO)}`})}
+    yb+=HH+WD*(b===0?1:0)+br[b]*pitch+GB}
+  return {kind:'cal',pitch,days,labels,wd,W,H,nc,over:tot>H+1,mx:Math.max(...p.by_month)}}
+
+function calScene(sec){
+  const sky=sec.querySelector('.sky'), cv=sky.querySelector('canvas'), num=sec.querySelector('.num'), lab=sky.querySelector('.lab');
+  const u=stage.clientWidth/100, dpr=Math.min(2,devicePixelRatio||1), Lo=calLayout(sky,u), OX=6*u, P_=Lo.pitch;
+  // כל חודש נדלק על שמינית פעמה; בתוך החודש הימים נדלקים לפי הסדר, בגל של פעמה וחצי
+  const LIT=420, SW=T2.step*1.5;
+  const st=Lo.days.map(o=>T2.fill+o.m*T2.step+(o.dd-1)*SW/31);
+  const lit=Lo.days.map((o,i)=>i).filter(i=>Lo.days[i].n>0);
+  const mEnd=m=>T2.fill+m*T2.step+SW+LIT*.4, tEnd=T2.fill+11*T2.step+SW+LIT;
+  window.__sky={dotsTop:0,kind:'cal',pitch:P_,over:Lo.over,nc:Lo.nc};
+  lab.innerHTML=Lo.labels.map(l=>`<span class="${l.cls} e" style="left:${l.x.toFixed(1)}px;top:${l.y.toFixed(1)}px;${A_('fade',((l.cls==='mon'?T2.lab+l.m*40:l.cls==='note'?T2.lab+600:mEnd(l.m)-150)/1000).toFixed(2),.45)}">${l.html}</span>`).join('');
+  const xt=sec.querySelector('.xtra');if(xt)xt.style.cssText=A_('up',((tEnd+150)/1000).toFixed(2),.7);
+  sky.querySelector('.key').style.cssText=A_('fade',((tEnd+400)/1000).toFixed(2),.6);
+  cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  // שלוש דרגות: גרעין וגודל הילה עולים עם מספר הפוסטים באותו יום
+  const TR=[0,.23,.31,.39].map(k=>k*P_), HK=[0,2.2,2.7,3.3];
+  const CORES=[null,sprite(TR[1]*1.15,dpr,[[0,'#ffe8da'],[.55,'#ffc4a3'],[.8,'rgba(255,140,90,.9)'],[1,'rgba(255,110,60,0)']]),
+    sprite(TR[2]*1.15,dpr,[[0,'#fff6f0'],[.5,'#ffd9c4'],[.78,'rgba(255,170,120,.95)'],[1,'rgba(255,120,70,0)']]),
+    sprite(TR[3]*1.15,dpr,[[0,'#ffffff'],[.45,'#fff1e8'],[.75,'rgba(255,200,160,.95)'],[1,'rgba(255,130,80,0)']])];
+  const HALOS=[null,...[1,2,3].map(t=>sprite(TR[t]*HK[t],dpr,[[0,`rgba(255,110,50,${[0,.32,.45,.6][t]})`],[.38,`rgba(255,70,20,${[0,.12,.2,.28][t]})`],[1,'rgba(255,51,0,0)']]))];
+  const easeBack=x=>1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2);
+  let shown=-1;
+  function frame(T,now,beat){
+    c.clearRect(0,0,cv.clientWidth,cv.clientHeight);
+    const fillK=STATIC?1:Math.max(0,Math.min(1,(T-T2.fill)/(tEnd-T2.fill)));
+    const gx=OX+Lo.W/2, gy=Lo.H+4*u, gr=c.createRadialGradient(gx,gy,0,gx,gy,Lo.W*.8);
+    gr.addColorStop(0,`rgba(255,80,30,${(.08+.26*fillK)*(1+beat*.35)})`);gr.addColorStop(1,'rgba(255,51,0,0)');
+    c.save();c.translate(gx,gy);c.scale(1,.62);c.translate(-gx,-gy);c.fillStyle=gr;c.fillRect(0,gy-Lo.W,cv.clientWidth,Lo.W*1.2);c.restore();
+    // השלד: ימי השבוע, עיגולים דקים לכל יום, וקווקוו אחרי סוף הנתונים. נכנס חודש אחרי חודש, מהר.
+    c.font=`600 ${1.9*u}px SimplerPro`;c.textAlign='center';c.textBaseline='middle';
+    const sa=m=>STATIC?1:Math.max(0,Math.min(1,(T-T2.lab-m*40)/450));
+    c.fillStyle='rgba(243,237,228,.42)';for(const w of Lo.wd){c.globalAlpha=sa(0);c.fillText(w.t,OX+w.x,w.y)}
+    c.lineWidth=Math.max(1,.13*u);
+    for(const o of Lo.days){const a=sa(o.m);if(!a)continue;c.globalAlpha=a;const x=OX+o.x;
+      if(o.out){c.strokeStyle='rgba(255,215,190,.2)';c.beginPath();c.moveTo(x-.2*P_,o.y+.2*P_);c.lineTo(x+.2*P_,o.y-.2*P_);c.stroke()}
+      else{c.strokeStyle='rgba(255,215,190,.17)';c.beginPath();c.arc(x,o.y,.24*P_,0,7);c.stroke()}}
+    c.globalAlpha=1;
+    let cnt=0;const pts=[];
+    for(const i of lit){const o=Lo.days[i], t=STATIC?1:(T-st[i])/LIT;if(t<=0)continue;
+      const k=Math.min(1,t);if(t>=.3)cnt+=o.n;
+      const sc=REDUCED||STATIC?1:Math.max(.2,easeBack(k)), flash=STATIC||REDUCED?0:Math.max(0,1-(T-st[i]-LIT)/520)*(k>=1?1:Math.min(1,k*2));
+      pts.push([OX+o.x,o.y,o.t,sc,Math.min(1,k*3),flash,STATIC?0:.06*Math.sin(now/900+i*2.399)])}
+    for(const [x,y,t,sc,a,f] of pts){const H_=HALOS[t], s=H_.width/dpr*sc*(1+f*.6+beat*(t===3?.2:.1));c.globalAlpha=a*(.8+f*.2);c.drawImage(H_,x-s/2,y-s/2,s,s)}
+    for(const [x,y,t,sc,a,f,tw] of pts){const C_=CORES[t], s=C_.width/dpr*sc*(1+f*.25);c.globalAlpha=Math.min(1,a*(.92+tw+f*.1));c.drawImage(C_,x-s/2,y-s/2,s,s)}
+    c.globalAlpha=1;
+    const n=STATIC||T>=tEnd?p.items:cnt;if(n!==shown){shown=n;num.textContent=fN(n)}
+  }
+  num.style.minWidth='';num.textContent=fN(p.items);num.style.minWidth=num.getBoundingClientRect().width+'px';
+  return {frame,end:tEnd+900,layout:Lo}}
+
 // ═════ המנוע: מסכים, שעון שעוצר בהחזקה, הקשה/רווח לבא ═════
 const S=[
   {id:'open',cls:'C',wait:true,html:openHtml,after:sec=>{fitAll(sec);deckRoom(sec)},revealEnd:0},   // "הקישו להתחלה": הקשה תמיד מתחילה
-  {id:'count',cls:'K',html:countHtml,after:sec=>{sec.scene=skyScene(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3200}}];
+  {id:'count',cls:'K',html:countHtml,after:sec=>{sec.scene=(GV==='cal'?calScene:skyScene)(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3200}}];
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');
 prog.innerHTML=Array.from({length:Math.max(d.nScr,S.length)},()=>'<i><b></b></i>').join('');
@@ -404,14 +493,14 @@ addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowLeft'){e.preventDef
 if(QS.has('notes')){const n=document.createElement('aside');n.id='notes';
   const link=(k,v)=>{const u=new URL(location);u.searchParams.set(k,v);u.searchParams.set('c',2);return u.search};
   const opt=(k,v,cur,t)=>`<a href="${link(k,v)}" class="${v===cur?'on':''}"><b>${t}</b></a>`;
-  n.innerHTML=`<h3>מסך 2 · הגרף</h3>${opt('g','rows',GV,'שורות, כמו לוח שנה (ברירת מחדל)')}${opt('g','cols',GV,'עמודות, קו רקיע')}
-  <h3 style="margin-top:14px">שורת התמיכה</h3>${opt('x','auto',XV,'אוטומטי: שבועות, או טווח למי שהופיע בפחות מ־60% מהשבועות')}${opt('x','weeks',XV,'שבועות')}${opt('x','span',XV,'מהפוסט הראשון עד האחרון')}${opt('x','none',XV,'בלי')}
+  n.innerHTML=`<h3>מסך 2 · הגרף</h3>${opt('g','cal',GV,'לוח שנה, יום-יום (ברירת מחדל)')}${opt('g','rows',GV,'שורות של נקודות')}${opt('g','cols',GV,'עמודות, קו רקיע')}
+  <h3 style="margin-top:14px">שורת התמיכה</h3>${opt('x','auto',XV,'אוטומטי: שבועות רק למי שהופיע ב־60% מהשבועות ומעלה')}${opt('x','weeks',XV,'שבועות לכולם')}${opt('x','none',XV,'בלי')}
   <p>לא נכנס, בכוונה: "החודש הכי עמוס שלך" (הכמות בחודש תלויה במשימות ובחדשות, לא בכתב).</p><p id="nlay"></p>`;
   document.body.append(n)}
 
 await document.fonts.load('900 40px SimplerPro');await document.fonts.load('600 40px SimplerPro');await document.fonts.load('400 40px SimplerPro');await document.fonts.load('700 40px SimplerPro');
 await go(Math.max(0,Math.min(S.length,+(QS.get('c')||1))-1),1);
-if(QS.has('notes')&&S[cur].scene){const l=S[cur].scene.layout;document.getElementById('nlay').textContent=`החודש הגבוה: ${l.mx} פוסטים; נקודה ${(l.pitch/stage.clientWidth*100).toFixed(1)}cqw`+(l.k?`, ${l.k} ברוחב כל עמודה`:'')+(l.two?', שתי נקודות בגובה':'')+`. ${p.active_weeks} מתוך ${WK} שבועות.`}
+if(QS.has('notes')&&S[cur].scene){const l=S[cur].scene.layout;document.getElementById('nlay').textContent=`החודש הגבוה: ${l.mx} פוסטים; נקודה ${(l.pitch/stage.clientWidth*100).toFixed(1)}cqw`+(l.nc?`, ${l.nc} לוחות בשורה`:'')+(l.k?`, ${l.k} ברוחב כל עמודה`:'')+(l.two?', שתי נקודות בגובה':'')+`. ${p.active_weeks} מתוך ${WK} שבועות.`}
 requestAnimationFrame(loop);
 await Promise.all([...document.querySelectorAll('.scr.on img')].map(i=>i.complete?0:new Promise(r=>i.onload=i.onerror=r)));
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.dataset.ready=1));

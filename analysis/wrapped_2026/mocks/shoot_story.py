@@ -10,7 +10,7 @@
     python analysis/wrapped_2026/mocks/shoot_story.py --people "<שם>,<שם>" --screens 2
     python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 2      # כל 72, לבדיקת גלישה
     python analysis/wrapped_2026/mocks/shoot_story.py --motion             # גם רגע באמצע הנפילה
-    python analysis/wrapped_2026/mocks/shoot_story.py --screens 2 --extra g=cols   # הגרסה השנייה של הגרף (וגם x=weeks|span|none)
+    python analysis/wrapped_2026/mocks/shoot_story.py --screens 2 --extra g=rows   # גרסה אחרת של הגרף (g=cal|rows|cols, וגם x=weeks|none)
 
 יוצא עם 1 אם הייתה שגיאת קונסול, או אם משהו במסך 2 גולש או נוגע בטקסט.
 """
@@ -50,6 +50,7 @@ CHECK = '''(()=>{const st=document.getElementById('stage').getBoundingClientRect
   for(let i=1;i<parts.length;i++){if(parts[i][1].top<parts[i-1][1].bottom-1)out.push(parts[i][0]+' overlaps '+parts[i-1][0])}
   const sc=r('.sky'), l=window.__sky, above=parts.filter(x=>x[0]!=='.sky').pop();
   if(l&&above&&sc.top+l.dotsTop<above[1].bottom-1)out.push('dots reach the text');
+  if(l&&l.over)out.push('calendar taller than its box');
   const labs=[...sec.querySelectorAll('.lab>span'),sec.querySelector('.sky .key')].filter(Boolean).map(e=>[e.className.split(' ')[0]+(e.textContent||'').slice(0,6),e.getBoundingClientRect()]);
   for(const [n,b] of labs)if(b.left<st.left-1||b.right>st.right+1||b.bottom>st.bottom+1)out.push(n+' outside the screen');
   for(let i=0;i<labs.length;i++)for(let j=i+1;j<labs.length;j++){const a=labs[i][1],b=labs[j][1];

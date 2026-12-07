@@ -123,6 +123,8 @@ for k in counts[counts >= 50].index:
         'views_by_net': {n: int(d.loc[d['network'] == n, 'views'].sum()) for n in NETS},
         'busiest_month': d['date'].str[5:7].value_counts().idxmax(),
         'by_month': [int((d['date'].str[5:7] == f'{m:02d}').sum()) for m in range(1, 13)],
+        # מסך 2, לוח השנה: כמה פוסטים בכל יום ("MMDD": n), רק ימים שהיה בהם פוסט
+        'by_day': {k.replace('-', ''): int(n) for k, n in sorted(d['date'].str[5:10].value_counts().items())},
         'active_weeks': int(weeks), 'ig_follows': int(ig['follows'].sum()),
         'shares': int(d['shares'].sum()), 'likes': int(d['likes'].sum()), 'comments': int(d['comments'].sum()),
         'raw': raw_tags(d),
@@ -130,7 +132,6 @@ for k in counts[counts >= 50].index:
         # לפתיחה: הכי נצפים מהרשתות שיש להן כריכה (טיקטוק לא: אין לנו כריכות משם, בן 7.12)
         'covers': [F.item(r) for _, r in d[d['network'] != 'tiktok'].nlargest(6, 'views').iterrows()],
         'first': F.item(d.sort_values(['date', 'time']).iloc[0]),
-        'last': F.item(d.sort_values(['date', 'time']).iloc[-1]),   # "מ־... ועד ..." במסך 2
         'caption': credit_line(d, k),
     }
 
