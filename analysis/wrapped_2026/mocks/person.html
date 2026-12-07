@@ -53,7 +53,7 @@
   .note{font-size:2.75cqw;line-height:1.5;font-weight:400;opacity:.78}
   .acc{color:var(--acc)}
 
-  /* חשיפה: שורה עולה מתוך מסכה, או פריט שנכנס */
+  /* חשיפה: שורה עולה מתוך מסכה, או פוסט שנכנס */
   .ln{display:block;overflow:hidden;padding-bottom:.08em}
   .ln>span{display:block;transform:translateY(110%);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
   .ln.in>span{transform:none}
@@ -111,7 +111,7 @@
   .verdict{font-size:9cqw;font-weight:900;margin-top:5cqw;opacity:0;transform:scale(.6);transition:opacity .3s,transform .5s cubic-bezier(.2,.9,.3,1.4)}
   .done .verdict{opacity:1;transform:none}
 
-  /* הפריט הכי נצפה */
+  /* הפוסט הכי נצפה */
   .hero{display:flex;gap:5cqw;margin-top:5cqw;align-items:stretch}
   .hcol{flex:1;min-width:0;display:flex;flex-direction:column}
   .hero.solo{flex:1}                       /* בלי תמונה: הכותרת למעלה, המספר יורד לתחתית */
@@ -243,6 +243,7 @@ const groups=[];p.top.forEach(it=>{const g=groups.find(g=>g.items[0].date===it.d
 groups.forEach(g=>{const s=story(g.items[0])||g.items.map(story).find(Boolean);g.story=s;g.vers=s?s.versions:g.items.map(i=>({network:i.network,views:i.views}));
   g.total=g.vers.reduce((a,v)=>a+v.views,0);g.label=s?s.label:head(g.items[0].text);g.img=g.items.map(imgKey).find(Boolean)||null;g.date=g.items[0].date;g.net=g.vers[0].network});
 groups.sort((a,b)=>b.total-a.total);
+const FAN=[...groups.filter(g=>g.img),...groups.filter(g=>!g.img)].slice(0,3);   // הפתיחה: קודם פוסטים עם כריכה
 const best=groups[0], isStoryOfYear=!!best.story&&best.story===F.stories[0];
 const shareOfKan=p.views/F.views, oneIn=Math.round(1/shareOfKan);
 // הרשת שלך: רשת שנותנת לך לפחות חמישית מהצפיות ובולטת אצלך ב-4 נקודות או יותר מעל כאן כולה.
@@ -255,12 +256,12 @@ const netLike=Math.abs(dv(myNet))<4;
 // התג: רק למי שחורג ×1.4 מהכתב הטיפוסי (make_people.py). שמות בלי מין דקדוקי, כי הם על העבודה.
 const X=t=>p.lift[t]==null?'':'פי '+L(p.lift[t].toFixed(1));
 const ACC=p.accolade?{
-  million:{t:'מועדון המיליון',s:`${N(p.over_1m)} פריטים שלך עברו מיליון צפיות`,p:`הסיכוי שפריט שלך יעבור מיליון צפיות גבוה ${X('million')} מאצל כתב טיפוסי.`},
-  reach:{t:'טווח ארוך',s:'הפריטים שלך מגיעים רחוק',p:`פריט טיפוסי שלך נצפה ${X('reach')} יותר מפריט של כתב טיפוסי, באותה רשת.`},
-  talk:{t:'על זה מדברים',s:`${N(p.comments)} תגובות השנה`,p:`על כל צפייה בפריט שלך מגיבים ${X('talk')} יותר מאשר אצל כתב טיפוסי, באותה רשת.`},
-  like:{t:'אהבה ממבט ראשון',s:`${N(p.likes)} לייקים השנה`,p:`על כל צפייה בפריט שלך עושים לייק ${X('like')} יותר מאשר אצל כתב טיפוסי, באותה רשת.`},
-  share:{t:'עובר מיד ליד',s:`${N(p.shares)} שיתופים השנה`,p:`את הפריטים שלך משתפים ${X('share')} יותר מאת הפריטים של כתב טיפוסי, באותה רשת.`},
-  follow:{t:'דלת הכניסה',s:`${N(p.ig_follows)} עוקבים חדשים לכאן באינסטגרם`,p:`על כל צפייה בפריט שלך מצטרפים לכאן באינסטגרם ${X('follow')} יותר עוקבים מאשר אצל כתב טיפוסי.`},
+  million:{t:'מועדון המיליון',s:`${N(p.over_1m)} פוסטים שלך עברו מיליון צפיות`,p:`הסיכוי שפוסט שלך יעבור מיליון צפיות גבוה ${X('million')} מאצל כתב טיפוסי.`},
+  reach:{t:'טווח ארוך',s:'הפוסטים שלך מגיעים רחוק',p:`פוסט טיפוסי שלך נצפה ${X('reach')} יותר מפוסט של כתב טיפוסי, באותה רשת.`},
+  talk:{t:'על זה מדברים',s:`${N(p.comments)} תגובות השנה`,p:`על כל צפייה בפוסט שלך מגיבים ${X('talk')} יותר מאשר אצל כתב טיפוסי, באותה רשת.`},
+  like:{t:'אהבה ממבט ראשון',s:`${N(p.likes)} לייקים השנה`,p:`על כל צפייה בפוסט שלך עושים לייק ${X('like')} יותר מאשר אצל כתב טיפוסי, באותה רשת.`},
+  share:{t:'עובר מיד ליד',s:`${N(p.shares)} שיתופים השנה`,p:`את הפוסטים שלך משתפים ${X('share')} יותר מאת הפוסטים של כתב טיפוסי, באותה רשת.`},
+  follow:{t:'דלת הכניסה',s:`${N(p.ig_follows)} עוקבים חדשים לכאן באינסטגרם`,p:`על כל צפייה בפוסט שלך מצטרפים לכאן באינסטגרם ${X('follow')} יותר עוקבים מאשר אצל כתב טיפוסי.`},
 }[p.accolade]:null;
 const peak=p.by_month.indexOf(Math.max(...p.by_month));
 const firstItem=p.first, cap=p.caption;
@@ -297,15 +298,15 @@ const capHtml=c=>{let t=c.text.replace(BIDI,'').replace(/\s*https?:\S+/g,'').rep
 // ── המסכים. כל מסך: גוון, תוכן, ו"פעימות" (מתי כל חלק נחשף, במ"ש), ושהייה אחרי הפעימה האחרונה ──
 const S=[];
 S.push({id:'open',tone:'me',wait:true,h:()=>`
-  <div class="fan">${groups.slice(0,3).map(fanCard).join('')}</div>
+  <div class="fan">${FAN.map(fanCard).join('')}</div>
   <div class="wrap"><div class="lead" style="margin-top:auto">${ln('השנה שלך ברשתות של כאן, '+L(YEAR),'x0')}</div><div class="name">${ln(esc(p.name||'@'+p.key),'x1')}</div>
   <div class="go x" data-b="go"><i></i>הקישו להתחלה<span id="sndhint"></span></div></div>`,
   beats:[[100,'.x0'],[350,'[data-b=fan]'],[700,'.x1'],[1300,'[data-b=go]']]});
 S.push({id:'count',tone:'paper',dwell:4200,h:()=>`
-  <div class="wrap"><div class="lead">${ln('כל פריט שהשם שלך הופיע בכיתוב שלו, ספרנו.','b0')}</div>
+  <div class="wrap"><div class="lead">${ln('כל פוסט שהשם שלך הופיע בכיתוב שלו, ספרנו.','b0')}</div>
   ${cap?`<div class="post x" data-b="post"><header>${kanSvg}כאן חדשות<small>${netChip(cap.network,cap.date)}</small></header><p>${capHtml(cap)}</p></div>`:''}
   <div class="num x" data-b="n" data-to="${p.items}" data-f="N" style="margin-top:7cqw">0</div>
-  <div class="unit">${ln('פריטים עם השם שלך','b1')}</div>
+  <div class="unit">${ln('פוסטים עם השם שלך','b1')}</div>
   <div class="months x" data-b="m">${p.by_month.map((v,i)=>`<div class="${i===peak?'pk':''}${i===11?' part':''}"><em>${v}</em><b style="height:${(v/Math.max(...p.by_month)*100).toFixed(1)}%;transition-delay:${(i*.05).toFixed(2)}s"></b><span>${MSHORT[i]}</span></div>`).join('')}</div>
   <div class="mean x" data-b="mean" style="margin-top:3.4cqw">החודש הכי עמוס שלך: <b>${MONTHS[peak]}</b>.</div></div>`,
   beats:[[150,'.b0'],[700,'[data-b=post]'],[1500,'[data-b=mark]'],[3000,'[data-b=n]','count'],[3300,'.b1'],[4300,'[data-b=m]'],[5300,'[data-b=mean]']]});
@@ -314,23 +315,23 @@ S.push({id:'views',tone:'ink',dwell:3800,h:()=>`
   <div class="num x" data-b="n" data-to="${p.views}" data-f="M" style="margin-top:22cqw">0</div>
   <div class="unit">${ln('צפיות','b1')}</div>
   ${oneIn<=40?`<div class="marks x" data-b="mk">${Array.from({length:oneIn},(_,i)=>`<i class="${i===0?'me':''}" style="transition-delay:${(i*.035).toFixed(3)}s"></i>`).join('')}</div>`:''}
-  <div class="mean x" data-b="mean" style="margin-top:${oneIn<=40?'6cqw':'auto'}">אחת מכל <b class="acc">${L(oneIn)}</b> צפיות בכאן השנה הייתה בפריט שלך.</div>
+  <div class="mean x" data-b="mean" style="margin-top:${oneIn<=40?'6cqw':'auto'}">אחת מכל <b class="acc">${L(oneIn)}</b> צפיות בכאן השנה הייתה בפוסט שלך.</div>
   <div class="note x" data-b="mean" style="margin-top:3cqw">מתוך ${L((F.views/1e9).toFixed(1))} מיליארד צפיות בפייסבוק, אינסטגרם, טיקטוק ויוטיוב.</div></div>`,
   beats:[[150,'.b0'],[1300,'[data-b=n]','count'],[1700,'.b1'],[3000,'[data-b=mk]'],[3900,'[data-b=mean]']]});
 const quiz=groups.length>=2?groups.slice(0,3):null;
 if(quiz){
-  // מקום התשובה הנכונה נקבע מהשם (קבוע לכל אדם, מפוזר בין האנשים), לא מהסדר שבו מוינו הפריטים
+  // מקום התשובה הנכונה נקבע מהשם (קבוע לכל אדם, מפוזר בין האנשים), לא מהסדר שבו מוינו הפוסטים
   const pos=[...p.key].reduce((h,c)=>(h*131+c.charCodeAt(0))>>>0,3)%quiz.length;
   const order=quiz.map((g,i)=>i).slice(1);order.splice(pos,0,0);
   S.push({id:'quiz',tone:'me',wait:true,h:()=>`
-  <div class="wrap"><div class="lead">${ln('חידה קטנה.','b0')}</div><div class="hd" style="margin-top:2cqw">${ln('איזה פריט שלך נצפה הכי הרבה השנה?','b1')}</div>
+  <div class="wrap"><div class="lead">${ln('חידה קטנה.','b0')}</div><div class="hd" style="margin-top:2cqw">${ln('איזה פוסט שלך נצפה הכי הרבה השנה?','b1')}</div>
   <div class="opts">${order.map(i=>{const g=quiz[i];return `<div class="opt x" data-b="o" data-i="${i}" style="transition-delay:${(order.indexOf(i)*.12).toFixed(2)}s"><div class="th" style="${g.img?`background-image:url(img/${g.img}.jpg)`:''}">${g.img?'':`<b>${L(+g.date.slice(8))}</b><span>${MSHORT[+g.date.slice(5,7)-1]}</span>`}</div><div><div class="t">${esc(g.label)}</div><small>${netChip(g.net,g.date)}</small></div><div class="v">${Mt(g.total)}</div></div>`}).join('')}</div>
   <div class="verdict" id="verdict"></div>
   <div class="note x" data-b="o" style="margin-top:auto">הקישו על תשובה. סכום הצפיות של אותו סיפור בכל הרשתות.</div></div>`,
   beats:[[150,'.b0'],[500,'.b1'],[1200,'[data-b=o]']]});
 }
 S.push({id:'hero',tone:'ink',dwell:4200,h:()=>`
-  <div class="wrap"><div class="lead">${ln('<span id="herolead"></span>הפריט הכי נצפה שלך','b0')}</div>
+  <div class="wrap"><div class="lead">${ln('<span id="herolead"></span>הפוסט הכי נצפה שלך','b0')}</div>
   <div class="hero${best.img?'':' solo'}">${best.img?`<div class="pol x" data-b="pol"><div style="background-image:url(img/${best.img}.jpg)"></div></div>`:''}
    <div class="hcol"><div class="qt${best.img?' small':''} x" data-b="q">${esc(best.label)}</div>
    <div class="num x" data-b="n" data-to="${best.total}" data-f="M" style="margin-top:auto;padding-top:5cqw">0</div>
@@ -339,7 +340,7 @@ S.push({id:'hero',tone:'ink',dwell:4200,h:()=>`
   ${isStoryOfYear?'<div class="stamp" data-b="st">זה גם הסיפור הכי נצפה של כאן השנה</div>':''}</div>`,
   beats:[[150,'.b0'],[500,'[data-b=pol]'],[900,'[data-b=q]'],[1700,'[data-b=n]','count'],[2000,'.b1'],[2800,'[data-b=v]'],[3600,'[data-b=st]']]});
 const rows=[[p.likes,'לייקים'],[p.comments,'תגובות'],[p.shares,'שיתופים']];
-if(p.ig_follows>=50)rows.push([p.ig_follows,'אנשים התחילו לעקוב אחרי כאן באינסטגרם, מפריט שלך']);
+if(p.ig_follows>=50)rows.push([p.ig_follows,'אנשים התחילו לעקוב אחרי כאן באינסטגרם, מפוסט שלך']);
 S.push({id:'crowd',tone:'paper',dwell:3800,h:()=>`
   <div class="wrap"><div class="hd">${ln('והקהל ענה לך.','b0')}</div>
   <div class="rows">${rows.map((r,i)=>`<div class="x" data-b="r${i}"><b data-to="${r[0]}" data-f="N" class="acc">0</b><span>${r[1]}</span></div>`).join('')}</div>
@@ -349,9 +350,9 @@ if(ACC){const lift=p.lift[p.accolade];
 S.push({id:'accolade',tone:'me',dwell:4500,h:()=>`
   <div class="wrap"><div class="lead">${ln('ומשהו שבולט אצלך במיוחד:','b0')}</div>
   <div class="l3 x" data-b="l3"><div class="k">ההצטיינות שלך</div><div class="t">${ACC.t}</div><div class="s">${ACC.s}</div><div class="o"></div></div>
-  <div class="cmp x" data-b="c"><div><span>כתב טיפוסי</span><i style="width:${(100/lift).toFixed(1)}%"><span>×1</span></i></div><div class="me"><span>הפריטים שלך</span><i style="width:100%"><span>×${lift.toFixed(1)}</span></i></div></div>
+  <div class="cmp x" data-b="c"><div><span>כתב טיפוסי</span><i style="width:${(100/lift).toFixed(1)}%"><span>×1</span></i></div><div class="me"><span>הפוסטים שלך</span><i style="width:100%"><span>×${lift.toFixed(1)}</span></i></div></div>
   <div class="mean x" data-b="p" style="margin-top:6cqw">${ACC.p}</div>
-  <div class="note x" data-b="p" style="margin-top:auto">תג מקבל רק מי שחורג לפחות פי ${L('1.4')} מהכתב הטיפוסי, באותה רשת ובאותו סוג פריט (רילס מול רילס). עד 12 אנשים לכל תג.</div></div>`,
+  <div class="note x" data-b="p" style="margin-top:auto">תג מקבל רק מי שחורג לפחות פי ${L('1.4')} מהכתב הטיפוסי, באותה רשת ובאותו סוג פוסט (רילס מול רילס). עד 12 אנשים לכל תג.</div></div>`,
   beats:[[150,'.b0'],[900,'[data-b=l3]'],[2200,'[data-b=c]'],[3300,'[data-b=p]']]});}
 const nets=NETS.filter(n=>p.views_by_net[n]>0).sort((a,b)=>mine[b]-mine[a]);
 S.push({id:'net',tone:ACC?'ink':'me',dwell:4200,h:()=>`
@@ -362,9 +363,9 @@ S.push({id:'net',tone:ACC?'ink':'me',dwell:4200,h:()=>`
   beats:[[150,'.b0'],[500,'.b1'],[1300,'[data-b=m]'],[2200,'[data-b=b]']]});
 S.push({id:'first',tone:'paper',dwell:3800,h:()=>`
   <div class="wrap"><div class="hd">${ln('ונחזור להתחלה.','b0')}</div>
-  <div class="mean x" data-b="l" style="margin-top:3cqw">הפריט הראשון שלך השנה עלה ב-${long(firstItem.date)}:</div>
+  <div class="mean x" data-b="l" style="margin-top:3cqw">הפוסט הראשון שלך השנה עלה ב-${long(firstItem.date)}:</div>
   <div class="old x" data-b="c"><small>${netChip(firstItem.network)}</small><q>${esc(head(firstItem.text))}</q><b>${N(firstItem.views)}</b> צפיות</div>
-  <div class="hd x" data-b="e" style="margin-top:auto">ומאז: <span class="acc">${N(p.items)}</span> פריטים.</div></div>`,
+  <div class="hd x" data-b="e" style="margin-top:auto">ומאז: <span class="acc">${N(p.items)}</span> פוסטים.</div></div>`,
   beats:[[150,'.b0'],[700,'[data-b=l]'],[1200,'[data-b=c]'],[2600,'[data-b=e]']]});
 S.push({id:'share',tone:'ink',wait:true,h:()=>`
   <div class="fin"><div class="hd">${ln(esc(first)+', תודה על השנה.','b0')}</div>
@@ -431,19 +432,19 @@ async function drawCard(cv){await document.fonts.load('900 40px SimplerPro');awa
   const nm=p.name||'@'+p.key;let ns=17*u;c.font=font(900,ns);while(c.measureText(nm).width>86*u&&ns>12.5*u){ns-=.5*u;c.font=font(900,ns)}
   const nl=c.measureText(nm).width>86*u?wrap(nm,86*u,ns,2):[nm];nl.forEach((l,i)=>tx(l,R,25*u+ns*(1+i*.92),900,ns,col.fg));
   let y=25*u+ns*(1+(nl.length-1)*.92)+7*u;
-  // הפריט הכי נצפה: הכריכה האמיתית אם יש, אחרת הכותרת עצמה
+  // הפוסט הכי נצפה: הכריכה האמיתית אם יש, אחרת הכותרת עצמה
   if(coverImg&&coverImg.naturalWidth){const pw=40*u,ph=50*u;c.save();c.translate(Lx+pw/2+2*u,y+ph/2+2*u);c.rotate(-3*Math.PI/180);c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=4*u;c.shadowOffsetY=1.4*u;
     c.fillStyle='#fff';c.fillRect(-pw/2-1.6*u,-ph/2-1.6*u,pw+3.2*u,ph+7.6*u);c.shadowColor='transparent';
     const iw=coverImg.naturalWidth,ih=coverImg.naturalHeight,s=Math.max(pw/iw,ph/ih),sw=pw/s,sh=ph/s;c.drawImage(coverImg,(iw-sw)/2,(ih-sh)*.3,sw,sh,-pw/2,-ph/2,pw,ph);c.restore();
-    tx('הפריט הכי נצפה שלי',R,y+5*u,600,3.6*u,col.fg,'right','rtl',.8);
+    tx('הפוסט הכי נצפה שלי',R,y+5*u,600,3.6*u,col.fg,'right','rtl',.8);
     wrap(best.label,42*u,6.2*u,4).forEach((l,i)=>tx(l,R,y+13.5*u+i*7*u,900,6.2*u,col.fg));
     tx(fM(best.total),R,y+ph-1*u,900,11*u,col.fg,'right','ltr');tx('צפיות · '+long(best.date),R,y+ph+5.4*u,700,3.8*u,col.fg);
     y+=ph+11*u}
-  else{tx('הפריט הכי נצפה שלי',R,y+4*u,600,3.6*u,col.fg,'right','rtl',.8);
+  else{tx('הפוסט הכי נצפה שלי',R,y+4*u,600,3.6*u,col.fg,'right','rtl',.8);
     const ls=wrap(best.label,86*u,8.2*u,3);ls.forEach((l,i)=>tx(l,R,y+13.5*u+i*9.2*u,900,8.2*u,col.fg));y+=13.5*u+(ls.length-1)*9.2*u;
     const vw=tx(fM(best.total),R,y+14*u,900,11*u,col.fg,'right','ltr');tx('צפיות · '+long(best.date),R-vw-2.4*u,y+13.4*u,700,4*u,col.fg);y+=22*u}
   // ארבעה מספרים
-  const st=[['פריטים',fN(p.items),1],['צפיות',fM(p.views),1],ACC?['ההצטיינות שלי',ACC.t,0]:['הרשת שלי',NETN[myNet],0],
+  const st=[['פוסטים',fN(p.items),1],['צפיות',fM(p.views),1],ACC?['ההצטיינות שלי',ACC.t,0]:['הרשת שלי',NETN[myNet],0],
             p.over_1m&&p.accolade!=='million'?['עברו מיליון צפיות',fN(p.over_1m),1]:['לייקים',fM(p.likes),1]];
   const gy=Math.min(Math.max(y,104*u),119*u);
   st.forEach(([k,v,isNum],i)=>{const x=i%2?R-45*u:R,yy=gy+(i>1?17*u:0);c.globalAlpha=.3;c.fillStyle=col.fg;c.fillRect(x-41*u,yy-.2*u,41*u,.3*u);c.globalAlpha=1;
@@ -452,7 +453,7 @@ async function drawCard(cv){await document.fonts.load('900 40px SimplerPro');awa
   // הפס התחתון של כאן: כהה מעל כתום
   const fy=H-25*u;c.fillStyle='#141110';c.fillRect(0,fy,Wd,9.6*u);c.fillStyle='#ff3300';c.fillRect(0,fy+9.6*u,Wd,1.8*u);
   tx('כאן חדשות · '+YEAR+' ברשתות',R,fy+6.4*u,900,4.6*u,'#fff');
-  const nt=['פריטים שבכיתוב שלהם מופיע השם שלי (ביוטיוב: בתיאור) · פריט משותף נספר לכל כתב',`פייסבוק, אינסטגרם, טיקטוק ויוטיוב, 1.1–${TO}.${YEAR} · צפיות שנצברו עד יום המשיכה`];
+  const nt=['פוסטים שבכיתוב שלהם מופיע השם שלי (ביוטיוב: בתיאור) · פוסט משותף נספר לכל כתב',`פייסבוק, אינסטגרם, טיקטוק ויוטיוב, 1.1–${TO}.${YEAR} · צפיות שנצברו עד יום המשיכה`];
   nt.forEach((l,i)=>tx(l,R,fy+17.4*u+i*3.6*u,400,2.5*u,col.fg,'right','rtl',.8))}
 function cardCtl(e){const sw=e.target.closest('.sw');if(sw){K=+sw.dataset.k;document.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b===sw));drawCard(document.getElementById('card'));return true}
   if(e.target.closest('#save')){const cv=document.getElementById('card');cv.toBlob(b=>{const f=new File([b],`kan-${YEAR}-${(p.name||p.key).replace(/\s+/g,'-')}.png`,{type:'image/png'});

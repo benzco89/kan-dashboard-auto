@@ -124,7 +124,7 @@ document.getElementById('card').innerHTML=`
   <div class="body">
     <div class="lead">השנה שלכם ברשתות של כאן</div>
     <div class="big">${L(fN(F.items))}</div>
-    <div class="unit">פריטים שהעליתם השנה<small>${L(fN(F.per_day))} ביום, כל יום, גם בשבת ובחג.</small></div>
+    <div class="unit">פוסטים שהעליתם השנה<small>${L(fN(F.per_day))} ביום, כל יום, גם בשבת ובחג.</small></div>
     <div class="gap"></div>
     <div class="row"><div class="big">${L(bil[0])}</div><div class="unit">${bil[1].replace(' ','<br>')}</div></div>
     <div class="after">${L(Math.round(top[1])+'%')} מהן ${NETB[top[0]]}.</div>
@@ -138,7 +138,7 @@ document.getElementById('card').innerHTML=`
         </div>
     </div>
     <div class="stats">
-      <div><b>${L(fN(F.over_1m))}</b><span>פריטים עברו מיליון צפיות</span></div>
+      <div><b>${L(fN(F.over_1m))}</b><span>פוסטים עברו מיליון צפיות</span></div>
       <div><b>${L('+'+fM(F.followers_sum))}</b><span>עוקבים חדשים</span></div>
     </div>
   </div>
@@ -146,7 +146,7 @@ document.getElementById('card').innerHTML=`
   <div class="l3"><div class="k">כאן חדשות · ${L(YEAR)} ברשתות</div><div class="o"></div></div>
   <div class="fn">פייסבוק, אינסטגרם, טיקטוק ויוטיוב, ${L('1.1–'+TO+'.'+YEAR)} · צפיות שנצברו עד יום המשיכה${SQ?'':'<br>הסיפור של השנה: סכום הצפיות של אותו סיפור בכל הרשתות · עוקבים: בלי טיקטוק'}</div>`;
 
-// מקטינים מספר שלא נכנס ברוחב (למשל אם השנה תסתיים ביותר פריטים)
+// מקטינים מספר שלא נכנס ברוחב (למשל אם השנה תסתיים ביותר פוסטים)
 document.fonts.ready.then(()=>{
   document.querySelectorAll('.big').forEach(el=>{const W0=el.closest('.body').clientWidth-(SQ?370:0);let s=parseFloat(getComputedStyle(el).fontSize);const w=()=>el.firstElementChild.getBoundingClientRect().width;while(w()>W0&&s>80){s-=4;el.style.fontSize=s+'px'}});
   const imgs=[...document.querySelectorAll('.pol div')].map(d=>new Promise(r=>{const m=new Image();m.onload=m.onerror=r;m.src=d.style.backgroundImage.slice(5,-2)}));
