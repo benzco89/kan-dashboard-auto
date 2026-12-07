@@ -13,7 +13,7 @@
     python analysis/wrapped_2026/mocks/shoot_story.py --screens 2 --extra g=rows   # גרסה אחרת של הגרף (g=cal|rows|cols, וגם x=weeks|none)
     python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 4 --extra r=1  # החידה אחרי התשובה (r=1 נכון, r=0 טעות, r=a בלי הקשה)
     python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 5            # הקהל (--extra hero=talk|like|share|follow לסצנה אחרת)
-    python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 6            # הרשת שלך (--extra net=facebook|instagram|tiktok|youtube)
+    python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 6            # איפה בלטת (--extra net=facebook|instagram|tiktok|youtube, או nf=0 לסדר קבוע)
 
 יוצא עם 1 אם הייתה שגיאת קונסול, או אם משהו במסך 2, 3, 4, 5 או 6 גולש או נוגע בטקסט.
 """
@@ -113,29 +113,61 @@ CHECK5 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRec
   if(!a.n)out.push('empty scene');
   return out})()'''
 
-# מסך 6: הרשת שלך. הטקסט בתוך המסך ולא נוגע בעצמו, שם הרשת נכנס ברוחב, השורה עד שלוש שורות, הכדורים מתחת לטקסט,
-# הכיתובים שמתחת לכדורים לא נוגעים זה בזה ולא בצ'יפים, והצ'יפים לא נוגעים זה בזה.
+# מסך 6: איפה בלטת (מסך בית של טלפון). הכותרת, המשפט והטלפון בתוך המסך ולא נוגעים זה בזה; המשפט עד שלוש שורות; הטלפון
+# מספיק גדול. בתוך הטלפון: שום תווית או מספר לא יוצאים מהמסך שלו ולא נוגעים זה בזה. האייקון שקפץ והתג שלו בתוך המסך של
+# הסיפור (מותר להם לצאת מהטלפון), לא מכסים אייקון, שם או מספר של רשת אחרת ולא נוגעים בווידג'טים; "בכאן כולה" בתוך מסך
+# הטלפון, מתחת לאייקון, ולא נוגע בשום טקסט. המספרים שעל המסך הם המספרים שבנתונים. בלי רשת בולטת: שום אייקון לא קופץ.
+# הרשת הבולטת ראשונה מימין והשאר בסדר הקבוע (?nf=0: כולן בסדר הקבוע); הבדיקה משווה לסדר שהמסך הכריז עליו.
 CHECK6 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRect(), sec=document.querySelector('.scr.on'), out=[];
   if(!sec||!sec.classList.contains('N'))return ['not the network screen'];
-  const u=st.width/100, R=e=>e.getBoundingClientRect(), touch=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1,
-    inside=(n,b)=>{if(b.left<st.left-1||b.right>st.right+1||b.top<st.top||b.bottom>st.bottom+1)out.push(n+' outside the screen')};
-  const parts=['.lead','.nname','.nline'].map(s=>[s,sec.querySelector(s)]).filter(x=>x[1]).map(([s,e])=>[s,R(e)]);
-  for(const [s,b] of parts)inside(s,b);
-  for(let i=1;i<parts.length;i++){if(parts[i][1].top<parts[i-1][1].bottom-1)out.push(parts[i][0]+' overlaps '+parts[i-1][0])}
-  if(R(sec.querySelector('.nname')).width>st.width*.92+1)out.push('network name too wide');
-  const nl=sec.querySelector('.nline');if(R(nl).height>parseFloat(getComputedStyle(nl).lineHeight)*3.2)out.push('line longer than 3 lines');
-  const textB=Math.max(...parts.map(x=>x[1].bottom)), a=window.__net||{};
-  if(a.orbTop*u+st.top<textB+1*u)out.push('orbs reach the text');if(a.R<11)out.push('orbs only '+a.R+'cqw');
-  const caps=[...sec.querySelectorAll('.ocap')].map((e,i)=>['caption '+(i+1),R(e)]);
-  for(const [c,b] of caps){inside(c,b);if(b.top<a.orbBottom*u+st.top)out.push(c+' runs into its orb')}
-  if(caps.length===2&&touch(caps[0][1],caps[1][1]))out.push('captions touch');
-  const chips=[...sec.querySelectorAll('.chip')].map((e,i)=>['chip '+(i+1),R(e)]);
-  for(const [c,b] of chips){inside(c,b);for(const [d,cb] of caps)if(touch(b,cb)||b.top<cb.bottom+1*u&&b.bottom>cb.top)out.push(c+' touches '+d)}
-  for(let i=0;i<chips.length;i++)for(let j=i+1;j<chips.length;j++)if(touch(chips[i][1],chips[j][1]))out.push(chips[i][0]+' touches '+chips[j][0]);
+  const u=st.width/100, R=e=>e.getBoundingClientRect(), $=s=>sec.querySelector(s), $$=s=>[...sec.querySelectorAll(s)], a=window.__net||{},
+    touch=(x,y,m=1)=>x.left<y.right-m&&y.left<x.right-m&&x.top<y.bottom-m&&y.top<x.bottom-m,
+    inside=(n,b,box=st,w='the screen')=>{if(b.left<box.left-1||b.right>box.right+1||b.top<box.top-1||b.bottom>box.bottom+1)out.push(n+' outside '+w)},
+    shown=e=>+getComputedStyle(e).opacity>.05, name=e=>e.className.split(' ')[0]+' "'+(e.textContent||'').trim().slice(0,10)+'"';
+  // המספרים מחושבים כאן שוב מהנתונים עצמם, לא ממה שהמסך חישב
+  const pp=P.people.find(x=>x.key===new URLSearchParams(location.search).get('p'))||P.people[0], K=W.facts.share_views,
+    sh=n=>pp.views?100*(pp.views_by_net[n]||0)/pp.views:0, pct=v=>v>0&&v<.5?'<1%':Math.round(v)+'%';
+  const head=R($('.nhead')), line=$('.nline'), lb=R(line), ph=R($('.ph')), scr=R($('.ph-scr')), bug=R(document.getElementById('bug'));
+  inside('heading',head);inside('sentence',lb);inside('phone',ph);
+  if(head.top<bug.bottom)out.push('heading under the logo');if(head.width>st.width*.92+1)out.push('heading too wide');
+  if(lb.height>parseFloat(getComputedStyle(line).lineHeight)*3.2)out.push('sentence longer than 3 lines');
+  if(ph.top<head.bottom+2*u)out.push('phone runs into the heading');if(ph.bottom>lb.top-2*u)out.push('phone runs into the sentence');
+  if(ph.width<50*u)out.push('phone only '+(ph.width/u).toFixed(1)+'cqw');
+  // בתוך הטלפון
+  const q=scr.width/94.2, texts=$$('.ph .lb,.ph .shr,.ph .sb .tm,.ph .sb .st,.ph .srch,.ph .cal>*').filter(shown).map(e=>[name(e),R(e)]);
+  for(const [n,b] of texts)inside(n,b,scr,'the phone screen');
+  for(let i=0;i<texts.length;i++)for(let j=i+1;j<texts.length;j++)if(touch(texts[i][1],texts[j][1]))out.push(texts[i][0]+' touches '+texts[j][0]);
+  for(const e of $$('.ph .lb'))if(R(e).width>21.5*q)out.push(name(e)+' wider than its column');
+  const nets=$$('.ph .net'), hot=$('.ph .net.hot'), pill=$('.ph .pill'), others=nets.filter(e=>e!==hot);
+  if(nets.length!==4)out.push(nets.length+' network icons');
+  const parts=others.flatMap(e=>[['icon '+e.dataset.n,R(e.querySelector('.ic'))],['name '+e.dataset.n,R(e.querySelector('.lb'))]])
+    .concat($$('.ph .shr').map(e=>['share '+e.dataset.n,R(e)]));
+  const wds=$$('.ph .wd').map((e,i)=>['widget '+(i+1),R(e)]), row=$$('.ph .g0 .cell:not(.net)').map(e=>['app',R(e)]);
+  for(const e of $$('.ph .shr')){const v=e.textContent.trim(), n=e.dataset.n;if(v!==pct(sh(n)))out.push('share of '+n+' says '+v+', the data says '+pct(sh(n)))}
+  for(const e of others)if(((pp.by_net[e.dataset.n]||0)>0)!==!!$('.ph .shr[data-n="'+e.dataset.n+'"]'))out.push('share of '+e.dataset.n+' shown/hidden against the data');
+  if(a.fall){if(hot||$('.ph .bdg'))out.push('fallback with a popped icon');if($$('.ph .shr').length<2)out.push('fallback without shares')}
+  else{if(!hot)return out.concat('no popped icon');
+    const hi=R(hot.querySelector('.ic')), bd=R(hot.querySelector('.bdg')), bt=hot.querySelector('.bdg').textContent.trim();
+    inside('popped icon',hi);inside('badge',bd);
+    if(hot.dataset.n!==a.net)out.push('popped '+hot.dataset.n+' but the network is '+a.net);
+    if(bt!==pct(sh(a.net)))out.push('badge says '+bt+', the data says '+pct(sh(a.net)));
+    if(hi.width<1.6*14.4*q)out.push('popped icon is not bigger');if(!touch(bd,hi,0))out.push('badge is not on the popped icon');
+    for(const [n,b] of parts.concat(wds,row)){if(touch(hi,b,0))out.push('popped icon covers '+n);if(touch(bd,b,0))out.push('badge covers '+n)}
+    if(hi.top<head.bottom+1*u||bd.top<head.bottom+1*u)out.push('popped icon reaches the heading');
+    if(!pill)out.push('no "all of Kan" pill');
+    else{const pt=pill.textContent.replace(/\\s+/g,' ').trim();if(!pt.endsWith(' '+pct(K[a.net])))out.push('pill says "'+pt+'", Kan is '+pct(K[a.net]));
+      if(R(pill).top<hi.bottom)out.push('pill touches the popped icon')}}
+  // הסדר בשורה, מימין לשמאל, הוא הסדר שהמסך הכריז עליו (הרשת הבולטת ראשונה)
+  const mid=e=>{const b=R(e.querySelector('.ic'));return b.left+b.right}, seen=[...nets].sort((x,y)=>mid(y)-mid(x)).map(e=>e.dataset.n).join(' ');
+  if(a.order&&seen!==a.order.join(' '))out.push('icons in the order '+seen+', expected '+a.order.join(' '));
+  if(pill){const pb=R(pill);inside('pill',pb,scr,'the phone screen');for(const [n,b] of parts.concat(wds,row))if(touch(pb,b,0))out.push('pill covers '+n)}
+  const sent=line.textContent;if(!sent.includes(pct(sh(a.net))))out.push('the sentence does not carry '+pct(sh(a.net)));
+  if(!a.fall&&!sent.includes(pct(K[a.net])))out.push('the sentence does not carry Kan '+pct(K[a.net]));
   return out})()'''
 
-# רגע באמצע התנועה, לכל מסך (ברירת מחדל 4300ms, באמצע הנפילה של מסך 2); במסך 5 הקהל עדיין מתאסף ב-2300, ובמסך 6 הנוזל עוד עולה ב-2900
-MOTION_AT = {'5': 2300, '6': 2900}
+# רגע באמצע התנועה, לכל מסך (ברירת מחדל 4300ms, באמצע הנפילה של מסך 2); במסך 5 הקהל עדיין מתאסף ב-2300,
+# ובמסך 6 האייקון כבר קפץ והתג עוד סופר ב-3000
+MOTION_AT = {'5': 2300, '6': 3000}
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chrome')
