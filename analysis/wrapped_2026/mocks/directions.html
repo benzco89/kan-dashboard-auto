@@ -222,7 +222,7 @@
 <script src="sound.js"></script>
 <script>
 (async()=>{
-const QS=new URLSearchParams(location.search), BG=({ribbons:1,orbs:1,shapes:1,'light-leak':1})[QS.get('bg')]?QS.get('bg'):'', STATIC=QS.has('static'), SOLO=QS.get('solo'), SCR=QS.get('s')||'open';
+const QS=new URLSearchParams(location.search), BG=QS.get('bg')==='code'?'':({ribbons:1,orbs:1,shapes:1,'light-leak':1})[QS.get('bg')]?QS.get('bg'):'shapes',   // מסך 1 נעול על 'צורות' (בן, 7.12) STATIC=QS.has('static'), SOLO=QS.get('solo'), SCR=QS.get('s')||'open';
 if(STATIC)document.body.classList.add('static');
 if(SOLO)document.body.classList.add('solo');
 if(!window.P){document.getElementById('dirs').innerHTML='<p style="font-size:22px;padding:30px">חסר people/people.js. הריצו את make_people.py (הקובץ לא בגיט בכוונה).</p>';return}
@@ -457,7 +457,7 @@ page.innerHTML=`<h1>שלושה כיוונים לשפה החזותית</h1>
   כל כריכה מוצגת ביחס האמיתי שלה (9:16, 4:5 או 16:9). הדוגמאות כוללות גם פתיחות עם כריכה רחבה; התווית על כל כפתור אומרת מה יש בפתיחה. כל 72 האנשים בתפריט.</p>
   <div class="who">${(await Promise.all(EXK.map(prep))).map(d=>`<button data-p="${esc(d.p.key)}">${esc(d.name)}<span class="tag">${shape(d)}</span></button>`).join('')}
   <select id="all"><option value="">כל 72 האנשים…</option>${P.people.map(x=>`<option>${esc(x.key)}</option>`).join('')}</select><span class="sp"></span>
-  <select id="bgsel" title="רקע לצבע חי">${[['','רקע: בקוד'],['ribbons','רקע: סרטים (Codex)'],['orbs','רקע: אורות (Codex)'],['shapes','רקע: צורות (Codex)'],['light-leak','רקע: הבזק (Codex)']].map(([v,t])=>`<option value="${v}"${v===BG?' selected':''}>${t}</option>`).join('')}</select>
+  <select id="bgsel" title="רקע לצבע חי">${[['code','רקע: בקוד'],['ribbons','רקע: סרטים (Codex)'],['orbs','רקע: אורות (Codex)'],['shapes','רקע: צורות (Codex)'],['light-leak','רקע: הבזק (Codex)']].map(([v,t])=>`<option value="${v}"${v===BG?' selected':''}>${t}</option>`).join('')}</select>
   <button id="snd">פסקול: כבוי</button></div>`;
 const main=document.getElementById('dirs');
 main.innerHTML=Object.entries(D).map(([K,x],i)=>`<section class="dir"><h2>${'אבג'[i]} · ${x.name}<small>${x.en}</small></h2><div class="idea">${x.idea}</div>
