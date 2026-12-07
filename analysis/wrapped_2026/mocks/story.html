@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>השנה שלך ברשתות · כאן חדשות</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Regular.otf) format("opentype");font-weight:400;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Semibold.otf) format("opentype");font-weight:600;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Bold.otf) format("opentype");font-weight:700;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Black.otf) format("opentype");font-weight:900;font-display:block}
+  /* הסיפור האישי בשפת "צבע חי" (כיוון ג', בן 7.12). נבנה מסך אחרי מסך:
+     1 · פתיחה — המסך המאושר מ-directions.html, כמו שהוא.
+     2 · כמה פוסטים — המספר הופך לתמונה: כל פוסט נקודה, 12 עמודות לפי חודש.
+     ?p=<שם>  ?c=N (מסך, מ-1)  &static (המצב הסופי, בלי תנועה)  &notes (נוסחים חלופיים)  &copy=0|1|2  &mute */
+  :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300;--beat:0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  i,em{font-style:normal}
+  html,body{height:100%;background:#000;overflow:hidden}
+  body{display:grid;place-items:center;font-family:"SimplerPro","Heebo",system-ui,sans-serif;color:var(--paper);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  .stage{position:relative;height:min(100dvh,177.78vw);aspect-ratio:9/16;overflow:hidden;container-type:size;background:var(--ink);touch-action:manipulation;cursor:pointer;isolation:isolate}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+  /* כניסה: כל רכיב .e מקבל --a (שם האנימציה), --d (השהיה), --du (משך) */
+  .e{animation:var(--a,none) var(--du,.8s) cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+  .static .stage *,.static .stage *::before,.static .stage *::after{animation:none!important;transition:none!important}
+  .done .e,.done .credit{animation:none!important}
+  .paused .scr *{animation-play-state:paused!important}
+  @keyframes up{from{transform:translateY(8cqw);opacity:0}}
+  @keyframes fade{from{opacity:0}}
+  @keyframes pop{from{transform:scale(.4);opacity:0}}
+  @keyframes rise{from{transform:translateY(14cqw) scale(.92);opacity:0}}
+
+  /* מסכים, ומעבר ברך מימין לשמאל: קצה רך של אור במקום חיתוך */
+  .scr{position:absolute;inset:0;visibility:hidden;overflow:hidden;isolation:isolate}
+  .scr.on{visibility:visible;z-index:2}.scr.out{visibility:visible;z-index:1}
+  .scr.on.fwd{animation:inF .75s cubic-bezier(.65,0,.35,1)}
+  .scr.on.back{animation:inB .75s cubic-bezier(.65,0,.35,1)}
+  @keyframes inF{from{-webkit-mask:linear-gradient(to right,transparent 40%,#000 60%) 0 0/250% 100% no-repeat;mask:linear-gradient(to right,transparent 40%,#000 60%) 0 0/250% 100% no-repeat}
+                 to{-webkit-mask:linear-gradient(to right,transparent 40%,#000 60%) 100% 0/250% 100% no-repeat;mask:linear-gradient(to right,transparent 40%,#000 60%) 100% 0/250% 100% no-repeat}}
+  @keyframes inB{from{-webkit-mask:linear-gradient(to left,transparent 40%,#000 60%) 100% 0/250% 100% no-repeat;mask:linear-gradient(to left,transparent 40%,#000 60%) 100% 0/250% 100% no-repeat}
+                 to{-webkit-mask:linear-gradient(to left,transparent 40%,#000 60%) 0 0/250% 100% no-repeat;mask:linear-gradient(to left,transparent 40%,#000 60%) 0 0/250% 100% no-repeat}}
+
+  /* כרום: פסי התקדמות, הסימן של כאן, כפתור סאונד */
+  .chrome{position:absolute;inset:0 0 auto;z-index:60;padding:2.6cqw 3.4cqw 0;pointer-events:none;color:var(--paper)}
+  .prog{display:flex;gap:.9cqw}
+  .prog i{flex:1;height:.65cqw;background:color-mix(in srgb,currentColor 30%,transparent);border-radius:1cqw;overflow:hidden}
+  .prog b{display:block;height:100%;background:currentColor;transform-origin:right;transform:scaleX(0)}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-top:2.4cqw}
+  .bug{display:flex;align-items:center;gap:1.4cqw;font-size:3.1cqw;font-weight:600}
+  .bug svg{width:5.2cqw;height:5.2cqw;fill:currentColor}
+  .snd{pointer-events:auto;width:8.4cqw;height:8.4cqw;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:inherit;border:.3cqw solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(3cqw);backdrop-filter:blur(3cqw)}
+  .snd svg{width:4.4cqw;height:4.4cqw;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .snd[hidden]{display:none}
+  .snd .on{display:none}.snd.playing .on{display:block}.snd.playing .off{display:none}
+  .dot{width:1.9cqw;height:1.9cqw;border-radius:50%;flex:none;display:inline-block;background:var(--nc)}
+
+  /* ── משותף לכל המסכים: אור זז, גרעין, זכוכית ── */
+  .mesh{position:absolute;inset:-25%;z-index:0;transform:scale(calc(1 + var(--beat)*.035))}
+  .mesh i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(closest-side,var(--c),color-mix(in srgb,var(--c) 0%,transparent));transform:translate(-50%,-50%);opacity:var(--o,1);animation:drift var(--t,14s) ease-in-out var(--dl,0s) infinite alternate}
+  @keyframes drift{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(var(--k,1.2))}}
+  @keyframes leak{to{transform:scale(1.12) rotate(4deg)}}
+  .grainC{position:absolute;inset:-6%;z-index:3;pointer-events:none;background-image:var(--grain);background-size:26cqw;mix-blend-mode:overlay;opacity:.55}
+  .bgimg{position:absolute;inset:-4%;z-index:1;background:center/cover;animation:leak 22s ease-in-out infinite alternate}
+  .glass{background:linear-gradient(150deg,rgba(255,255,255,.26),rgba(255,255,255,.08));border:.3cqw solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(3cqw) saturate(1.3);backdrop-filter:blur(3cqw) saturate(1.3)}
+
+  /* ═════ 1 · פתיחה (מ-directions.html, כיוון ג', כמו שאושר) ═════ */
+  .C{background:var(--kan);color:var(--paper)}
+  .C .deck{position:absolute;inset:15cqw 0 auto;height:104cqw;z-index:5}
+  .C .deck.o2{inset:31cqw 0 auto;height:92cqw}
+  .C .ttl{position:absolute;inset:13cqw 6cqw auto;z-index:10;display:flex;align-items:baseline;gap:2.4cqw;direction:ltr;justify-content:flex-end;font-weight:900;line-height:1}
+  .C .ttl b{font-size:11cqw;letter-spacing:-.03em}
+  .C .ttl span{font-size:11cqw;font-weight:300;letter-spacing:-.01em;opacity:.92}
+  .C .nb.o2 .lead{margin-top:2.6cqw}
+  .C .gc{position:absolute;perspective:110cqw}
+  .C .gi{position:absolute;inset:0;transform:translateZ(var(--tz)) rotateY(var(--ry));animation:float 5s ease-in-out var(--fd,0s) infinite alternate}
+  @keyframes float{to{transform:translateZ(var(--tz)) rotateY(var(--ry)) translateY(-1.8cqw)}}
+  .C .glow{position:absolute;inset:-14%;background:center/cover;filter:blur(7cqw) grayscale(1) sepia(1) saturate(4) hue-rotate(-22deg) brightness(1.15);opacity:1}
+  .C .gl{position:absolute;inset:0;padding:1cqw;border-radius:4.2cqw;background:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 40%,rgba(255,255,255,.3));box-shadow:0 4cqw 10cqw rgba(60,0,0,.35)}
+  .C .gl>div{width:100%;height:100%;border-radius:3.3cqw;background:#000 center 30%/cover}
+  .C .gl.tx>div{background:rgba(20,17,16,.6);padding:4cqw;display:flex;align-items:flex-end;font-size:5cqw;font-weight:900;line-height:1.1}
+  .C .nb{position:absolute;inset:auto 6cqw 11cqw;z-index:10}
+  .C .lead{font-size:5cqw;font-weight:600;line-height:1.28;opacity:.92}
+  .C .nm{font-size:17cqw;font-weight:900;line-height:.92;letter-spacing:-.02em;margin-top:2cqw;text-wrap:balance;text-shadow:0 0 5cqw rgba(255,120,60,.55)}
+  .C .go{display:inline-flex;align-items:center;gap:2.4cqw;margin-top:5.4cqw;font-size:4.2cqw;font-weight:700;padding:2.2cqw 4.6cqw;border-radius:99cqw}
+  .C .go i{width:2.8cqw;height:2.8cqw;border-radius:50%;background:var(--paper);box-shadow:0 0 3cqw #fff;animation:breathe 1.6s ease-in-out infinite}
+  @keyframes breathe{50%{transform:scale(.55);opacity:.55}}
+
+  /* ═════ 2 · כמה פוסטים: המספר הופך לתמונה ═════
+     דיו למעלה, אופק כתום-אדום למטה; כל פוסט נקודת אור, וקו הרקיע של השנה עומד על האופק. */
+  .K{background:#110c0b}
+  .K .cw{position:absolute;inset:17cqw 6cqw 6cqw;display:flex;flex-direction:column;z-index:10}
+  .K .lead{font-size:5.2cqw;font-weight:600;line-height:1.28;opacity:.94;text-wrap:balance}
+  .K .proof{margin-top:4.4cqw;border-radius:4cqw;padding:3cqw 4cqw 3.4cqw;box-shadow:0 3cqw 8cqw rgba(0,0,0,.35)}
+  .K .proof header{display:flex;align-items:center;gap:1.6cqw;font-size:2.9cqw;font-weight:700;line-height:1}
+  .K .proof header svg{width:4.8cqw;height:4.8cqw;fill:var(--kan);flex:none}
+  .K .proof header small{margin-inline-start:auto;display:flex;align-items:center;gap:1.2cqw;font-size:2.8cqw;font-weight:600;opacity:.78}
+  .K .proof p{font-size:3.6cqw;line-height:1.5;margin-top:2.2cqw;color:rgba(243,237,228,.9);text-wrap:pretty}
+  .K .credit{font-weight:900;color:#fff;padding:0 .9cqw;border-radius:.8cqw;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+    background:linear-gradient(90deg,#ff5a1f,#ff3300) no-repeat right/100% 100%;box-shadow:0 0 3.4cqw rgba(255,60,10,.6);animation:hl .8s cubic-bezier(.6,0,.2,1) var(--d,1.5s) both}
+  .K .credit.ltr{background-position:left}
+  @keyframes hl{from{background-size:0% 100%;box-shadow:0 0 0 rgba(255,60,10,0)}}
+  .K .found{font-size:5.4cqw;font-weight:600;line-height:1.2;margin-top:6.4cqw;opacity:.94}
+  .K .big{display:flex;align-items:baseline;gap:3cqw;margin-top:1.6cqw}
+  .K .num{font-size:30cqw;font-weight:900;line-height:.8;letter-spacing:-.045em;white-space:nowrap;direction:ltr;unicode-bidi:isolate;text-align:right;
+    background:linear-gradient(180deg,#fff 22%,#ffc2a3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 4cqw rgba(255,90,40,.6))}
+  .K .unit{font-size:8cqw;font-weight:900;line-height:1}
+  .K .sky{position:relative;flex:1;margin-top:5.6cqw;min-height:36cqw}
+  .K .sky canvas{position:absolute;left:-6cqw;right:-6cqw;top:0;bottom:8.6cqw;width:calc(100% + 12cqw);height:calc(100% - 8.6cqw)}
+  .K .mons{position:absolute;left:0;right:0;bottom:4.6cqw;height:3cqw}
+  .K .mons>span{position:absolute;top:0;transform:translateX(50%);font-size:2.5cqw;font-weight:600;line-height:1;opacity:.7;white-space:nowrap;text-align:center}
+  .K .mons small{display:block;font-size:2.3cqw;font-weight:600;opacity:.9;margin-top:.8cqw;color:#ffc2a3}
+  .K .key{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:1.4cqw;font-size:2.7cqw;font-weight:600;line-height:1;opacity:.72}
+  .K .key i{width:1.7cqw;height:1.7cqw;border-radius:50%;background:radial-gradient(circle,#fffaf5 0 35%,#ffb08a 70%);box-shadow:0 0 1.6cqw .3cqw rgba(255,80,30,.7)}
+
+  /* הערות לבן (?notes): נוסחים חלופיים, מחוץ למסך */
+  #notes{position:fixed;left:16px;top:16px;width:min(380px,calc(50vw - 30cqw - 40px));max-height:calc(100vh - 32px);overflow:auto;background:#1c1917;border:1px solid #3b3430;border-radius:12px;padding:16px 18px;font-size:14.5px;line-height:1.5;color:var(--paper);cursor:auto;-webkit-user-select:text;user-select:text}
+  #notes h3{font-size:16px;font-weight:900;margin-bottom:6px}
+  #notes a{display:block;color:inherit;text-decoration:none;border:1px solid #3b3430;border-radius:8px;padding:8px 10px;margin-top:8px}
+  #notes a.on{border-color:var(--kan);background:#2a1d18}
+  #notes a b{font-weight:900}
+  #notes p{opacity:.75;margin-top:10px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div id="screens"></div>
+  <div class="chrome"><div class="prog" id="prog"></div>
+    <div class="bar"><div class="bug" id="bug"></div>
+      <button class="snd" id="snd" hidden aria-label="סאונד">
+        <svg class="on" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg class="off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg>
+      </button></div></div>
+</div>
+<script src="data.js"></script>
+<script src="people/people.js" onerror="window.P=null"></script>
+<script src="img/available.js" onerror="window.IMG_OK={}"></script>
+<script src="sound.js"></script>
+<script>
+(async()=>{
+const QS=new URLSearchParams(location.search), stage=document.getElementById('stage'), box=document.getElementById('screens');
+const STATIC=QS.has('static'), REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(STATIC)document.body.classList.add('static');
+if(!window.P){box.innerHTML='<section class="scr on" style="padding:20cqw 6cqw;font-size:5cqw;font-weight:700">חסר people/people.js. הריצו את make_people.py (הקובץ לא בגיט בכוונה).</section>';return}
+
+// גרעין: רעש SVG, בקוד
+const GRAIN=`<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.9 0 0 0 -.72'/></filter><rect width='240' height='240' filter='url(#n)'/></svg>`;
+document.documentElement.style.setProperty('--grain',`url("data:image/svg+xml,${encodeURIComponent(GRAIN)}")`);
+
+// ── נתונים (אותה לוגיקה כמו directions.html / person.html) ─────────────────────
+const F=W.facts, OK=window.IMG_OK||{}, YEAR=F.period_to.slice(0,4);
+const NETS=['facebook','instagram','tiktok','youtube'];
+const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'};
+const NETC={facebook:'#1877F2',instagram:'#E4405F',tiktok:'#00c2c7',youtube:'#FF0000'};
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const MSHORT=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
+const L=s=>'<span class="ltr">'+s+'</span>';
+const fN=v=>Math.round(v).toLocaleString('en-US');
+const long=d=>{const[,m,dd]=d.split('-');return +dd+' ב'+MONTHS[m-1]};
+const TO=F.period_to.split('-').slice(1).reverse().map(Number).join('.');   // 6.12: הנתונים נגמרים כאן
+const BIDI=/[‎‏‪-‮⁦-⁩]/g, esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const EMO=/[\p{Extended_Pictographic}️‍]/gu;
+const head=t=>{t=(t||'').replace(BIDI,'').replace(/https?:\S+|@\S+/g,'').replace(EMO,' ').replace(/\s+/g,' ').trim();
+  const q=t.match(/^["“”״]([^"“”״]{6,80})["“”״]/);if(q)return '"'+q[1].trim()+'"';
+  t=t.replace(/\([^)]*\)\s*$/,'').replace(/[A-Z][a-z]+( [A-Z][a-z]+){1,2}(\s*[,|]?\s*[A-Z][a-z]+( [A-Z][a-z]+){1,2})*\s*$/,'').trim();
+  let parts=t.split(/:\s/);let s=parts[0];if(parts.length>1&&s.split(/\s+/).length<=3)s=parts.slice(1).join(': ');
+  s=s.split(/\s[-–|]\s|\n/)[0].trim().replace(/[.,]$/,'');return s.length>64?s.slice(0,s.lastIndexOf(' ',62))+'…':s};
+const KAN='M.89,77.51v418.03c0,42.22,34.22,76.44,76.44,76.44h418.03c42.22,0,76.44-34.22,76.44-76.44V77.51c0-42.22-34.22-76.44-76.44-76.44H77.33C35.11,1.07.89,35.3.89,77.51ZM282.6,373.8l-34.17,34.17-87.28-87.27-34.17-34.17,34.17-34.17,87.28-87.27,34.17,34.17-87.28,87.27,87.28,87.27ZM377.36,450.54h-47.38V122.51h47.38v328.03Z';
+const kan=()=>`<svg viewBox="0 0 571.48 572.69"><path d="${KAN}"/></svg>`;
+const loadImg=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+const src=g=>`img/${g.img}.jpg`;
+const A_=(a,d,du)=>`--a:${a};--d:${d}s${du?';--du:'+du+'s':''}`;
+const box_=r=>`left:${r.x.toFixed(2)}cqw;top:${r.y.toFixed(2)}cqw;width:${r.w.toFixed(2)}cqw;height:${r.h.toFixed(2)}cqw`;
+
+const p=P.people.find(x=>x.key===(QS.get('p')||''))||P.people[0];
+const d=await (async()=>{
+  const story=it=>F.stories.find(s=>s.date===it.date&&s.versions.some(v=>v.network===it.network&&v.views===it.views));
+  const imgKey=it=>{if(!it)return null;const k=it.network+'_'+it.id;if(OK[k])return k;const s=story(it);return s?(s.img||[]).find(x=>OK[x])||null:null};
+  const groups=[];p.top.forEach(it=>{const g=groups.find(g=>g.items[0].date===it.date&&head(g.items[0].text).slice(0,18)===head(it.text).slice(0,18));g?g.items.push(it):groups.push({items:[it]})});
+  groups.forEach(g=>{const s=story(g.items[0])||g.items.map(story).find(Boolean);g.story=s;g.vers=s?s.versions:g.items.map(i=>({network:i.network,views:i.views}));
+    g.total=g.vers.reduce((a,v)=>a+v.views,0);g.label=s?s.label:head(g.items[0].text);g.img=g.items.map(imgKey).find(Boolean)||null;g.date=g.items[0].date;g.net=g.vers[0].network});
+  groups.sort((a,b)=>b.total-a.total);
+  const sameAs=(it,g)=>g.items.some(x=>x.date===it.date&&head(x.text).slice(0,18)===head(it.text).slice(0,18));
+  const coverG=(p.covers||[]).filter(it=>imgKey(it)&&!groups.some(g=>g.img&&sameAs(it,g)))
+    .filter((it,i,a)=>a.findIndex(x=>x.date===it.date&&head(x.text).slice(0,18)===head(it.text).slice(0,18))===i)
+    .map(it=>({items:[it],img:imgKey(it),label:head(it.text),net:it.network,date:it.date}));
+  const FAN=[...groups.filter(g=>g.img),...coverG,...groups.filter(g=>!g.img)].slice(0,3).map(g=>({...g}));
+  await Promise.all(FAN.map(async g=>{const im=g.img?await loadImg(src(g)):null;g.im=im;g.ar=im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:9/16;g.wide=g.ar>1.2}));
+  // כמה מסכים יהיו בסיפור המלא (כמו ב-person.html): פסי ההתקדמות מראים את כולם, גם לפני שנבנו
+  return {p,name:p.name||'@'+p.key,FAN,groups,nScr:8+(groups.length>=2?1:0)+(p.accolade?1:0)};
+})();
+
+// ═════ 1 · פתיחה ═════
+const MESH={
+  open:[{c:'#ff7a3c',x:'72%',y:'22%',s:'120cqw',dx:'-14cqw',dy:'10cqw',t:'13s'},{c:'#d10a24',x:'18%',y:'46%',s:'115cqw',dx:'16cqw',dy:'-12cqw',t:'16s'},
+        {c:'#141110',x:'50%',y:'92%',s:'150cqw',dx:'-10cqw',dy:'6cqw',t:'18s',o:.95},{c:'#7a0b1a',x:'92%',y:'64%',s:'85cqw',dx:'-12cqw',dy:'-14cqw',t:'12s'},
+        {c:'#ffb08a',x:'38%',y:'16%',s:'52cqw',dx:'18cqw',dy:'8cqw',t:'11s',o:.75}],
+  // מסך 2: ה-mesh מתפרס על 150% מהמסך (inset -25%), לכן y=83% הוא תחתית המסך.
+  // אופק: כתום וארגמן מתחת לקצה התחתון; יין כהה למעלה, מאחורי כרטיס הכיתוב, כדי שלזכוכית יהיה מה לשבור.
+  count:[{c:'#ff3300',x:'58%',y:'90%',s:'135cqw',dx:'-9cqw',dy:'-3cqw',t:'14s',k:1.12},{c:'#c8001e',x:'20%',y:'82%',s:'115cqw',dx:'12cqw',dy:'-5cqw',t:'17s'},
+         {c:'#ff7a3c',x:'76%',y:'88%',s:'62cqw',dx:'-12cqw',dy:'-4cqw',t:'11s',o:.85},{c:'#5a0a14',x:'82%',y:'24%',s:'105cqw',dx:'-14cqw',dy:'9cqw',t:'19s',o:.9},
+         {c:'#2c0a0e',x:'16%',y:'48%',s:'90cqw',dx:'10cqw',dy:'8cqw',t:'16s',o:.9}]};
+const mesh=k=>`<div class="mesh">${MESH[k].map(b=>`<i style="--c:${b.c};--x:${b.x};--y:${b.y};--s:${b.s};--dx:${b.dx};--dy:${b.dy};--t:${b.t};--o:${b.o||1};--k:${b.k||1.2}"></i>`).join('')}</div>`;
+function deckC(F3){
+  const wi=F3.findIndex(g=>g.wide);let cs;
+  if(wi>=0){const pg=F3[wi], r=F3.filter((_,i)=>i!==wi);
+    const side=(g,right,y)=>{if(!g)return{};const w=g.wide?40:Math.min(36,64*g.ar);return{g,x:right?94-w:6,y,w,ry:right?-24:24,tz:-10}};
+    cs=[side(r[0],1,0),side(r[1],0,4),{g:pg,x:6,y:45,w:88,ry:0,tz:0}]}
+  else{const side=(g,right)=>{if(!g)return{};const w=Math.min(37,66*g.ar);return{g,x:right?96-w:4,y:12,w,ry:right?-26:26,tz:-12}}, w0=Math.min(50,90*F3[0].ar);
+    cs=[side(F3[1],1),side(F3[2],0),{g:F3[0],x:(100-w0)/2,y:1,w:w0,ry:0,tz:0}]}
+  return cs.filter(c=>c.g).map((c,i)=>{const h=c.w/c.g.ar;
+    const inner=c.g.img?`<div class="glow" style="background-image:url(${src(c.g)})"></div><div class="gl"><div style="background-image:url(${src(c.g)})"></div></div>`
+      :`<div class="gl tx"><div>${esc(c.g.label)}</div></div>`;
+    return `<div class="gc e" style="${box_({x:c.x,y:c.y,w:c.w,h})};${A_('rise',.2+i*.18,1)}"><div class="gi" style="--ry:${c.ry}deg;--tz:${c.tz}cqw;--fd:${-i*1.7}s">${inner}</div></div>`}).join('')}
+const openHtml=()=>`${mesh('open')}<div class="bgimg" style="background-image:url(gen/shapes.png)"></div><div class="grainC"></div>
+  <div class="ttl e" style="${A_('up',.2,.6)}"><b>${YEAR}</b><span>wrapped</span></div>
+  <div class="deck o2">${deckC(d.FAN)}</div>
+  <div class="nb o2"><div class="nm e fitw" style="${A_('up',.7,.8)}">${esc(d.name)}</div><div class="lead e" style="${A_('up',.9,.6)}">השנה שלך ברשתות של כאן</div>
+  <div class="go glass e" style="${A_('up',1.3,.6)}"><i></i>הקישו להתחלה</div></div>`;
+// שם עד שתי שורות ובלי מילה שחורגת (מ-directions.html)
+function fitAll(st){
+  const W0=st.clientWidth, cq=v=>v/W0*100;
+  const textW=el=>{const r=document.createRange();r.selectNodeContents(el);return Math.max(0,...[...r.getClientRects()].map(x=>x.width))};
+  st.querySelectorAll('.fitw').forEach(el=>{el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);const lh=()=>parseFloat(getComputedStyle(el).lineHeight)||fs;
+    for(let n=0;n<30&&(textW(el)>el.clientWidth+1||el.getBoundingClientRect().height>lh()*2.3);n++){fs*=.95;el.style.fontSize=cq(fs)+'cqw'}})}
+
+// שם בשתי שורות פוגש לפעמים את תחתית הכריכות (גם ב-directions.html). רק אז: מרימים ומקטינים מעט את החפיסה,
+// עד שיש בינה לבין השם 3cqw. שם בשורה אחת לא משתנה בכלום.
+function deckRoom(sec){
+  const deck=sec.querySelector('.deck'), nb=sec.querySelector('.nb'), ttl=sec.querySelector('.ttl'), u=sec.clientWidth/100;deck.style.transform='';
+  const top=deck.offsetTop, bot=top+Math.max(...[...deck.querySelectorAll('.gc')].map(g=>g.offsetTop+g.offsetHeight)), room=nb.offsetTop-3*u;
+  if(bot<=room)return;
+  const up=Math.min(top-(ttl.offsetTop+ttl.offsetHeight+3*u),bot-room), s=Math.max(.7,(room-(top-up))/(bot-top));
+  deck.style.transformOrigin='50% 0';deck.style.transform=`translateY(${(-up/u).toFixed(2)}cqw) scale(${s.toFixed(3)})`}
+
+// ═════ 2 · כמה פוסטים ═════
+// הנוסח. בן: "כל פוסט שהשם שלך הופיע בכיתוב שלו, ספרנו." לא נשמע עברית טבעית. 0 = ההמלצה; 1-2 להשוואה (?notes).
+const COPY=[
+  {lead:'חיפשנו את השם שלך<br>בכל הפוסטים של כאן השנה',found:'ומצאנו אותו ב־',why:'המלצה: מספר מה עשינו, ואז את התוצאה. "ומצאנו אותו ב־" מחבר בין הכיתוב לבין המספר.'},
+  {lead:'עברנו על כל הפוסטים של כאן השנה',found:'השם שלך הופיע ב־',why:'יותר יבש ועובדתי; השם הוא הנושא של המשפט השני.'},
+  {lead:'ככה נראה השם שלך<br>בפוסטים של כאן:',found:'והשנה הוא הופיע ב־',why:'מתחיל מהכיתוב עצמו, ורק אחר כך המספר. הכי קצר.'}];
+const CV=Math.max(0,Math.min(COPY.length-1,+(QS.get('copy')||0)));
+// הכיתוב האמיתי, והשם שלך מסומן בו. עד 130 תווים — כולו; ארוך יותר — הפתיחה, "…", והמשפט שבו השם (כדי שיישאר "הוכחה" קטנה).
+const capHtml=c=>{let t=c.text.replace(BIDI,'').replace(/\s*https?:\S+/g,'').replace(/\s+/g,' ').trim();const at=t.toLowerCase().lastIndexOf(c.credit.toLowerCase());
+  if(at<0)return esc(t.length>120?t.slice(0,t.lastIndexOf(' ',116))+'…':t);
+  let a=t.slice(0,at), b=t.slice(at,at+c.credit.length), z=t.slice(at+c.credit.length);
+  if(t.length>130&&a.length>88){const h=a.slice(0,a.lastIndexOf(' ',50)).replace(/[\s,.:;–-]+$/,''), tl=a.slice(a.indexOf(' ',a.length-34)+1);a=h+' … '+tl}
+  if(t.length>130&&z.trim().length>22){const k=z.indexOf(' ',16);z=(k>0?z.slice(0,k):z.slice(0,22)).replace(/[\s,.:;–-]+$/,'')+'…'}
+  return esc(a)+`<span class="credit${/[A-Za-z]/.test(b)?' ltr':''}" style="--d:${(T2.mark/1000).toFixed(2)}s">${esc(b)}</span>`+esc(z)};
+// לוח הזמנים (מ"ש). חודש כל שמינית פעמה של הפסקול (indie, ~116 BPM), אז ההתמלאות נשמעת "על הקצב".
+const SND0=window.SOUND, BPM=SND0&&SND0.loopEnd?37*4*60/(SND0.loopEnd-SND0.loopStart):116;
+const T2={lead:200,card:800,mark:1500,found:2500,fill:2900,step:60000/BPM/2,fall:520};
+const BG2=({horizon:1,orbs:1,code:1})[QS.get('bg')]?QS.get('bg'):'code';   // רקע למסך 2: code = אור בקוד; horizon = אופק מ-Codex (gen/, לא בגיט)
+const countHtml=()=>{const c=p.caption, cp=COPY[CV];
+  return `${mesh('count')}${BG2!=='code'?`<div class="bgimg" style="background-image:url(gen/${BG2}.png)"></div>`:''}<div class="grainC"></div>
+  <div class="cw">
+    <div class="lead e" style="${A_('up',T2.lead/1000,.6)}">${cp.lead}</div>
+    ${c?`<div class="proof glass e" style="${A_('rise',T2.card/1000,.8)}"><header>${kan()}<span>כאן חדשות</span><small><i class="dot" style="--nc:${NETC[c.network]}"></i>${NETN[c.network]} · ${long(c.date)}</small></header><p>${capHtml(c)}</p></div>`:''}
+    <div class="found e" style="${A_('up',T2.found/1000,.6)}">${cp.found}</div>
+    <div class="big e" style="${A_('up',(T2.fill-250)/1000,.6)}"><b class="num">${fN(p.items)}</b><span class="unit">פוסטים</span></div>
+    <div class="sky"><canvas></canvas>
+      <div class="mons">${MSHORT.map((m,i)=>`<span class="e" style="${A_('fade',(T2.fill+i*T2.step)/1000,.5)}">${m}${i===11?`<small>עד ${L(TO)}</small>`:''}</span>`).join('')}</div>
+      <div class="key e" style="${A_('fade',(T2.fill+12*T2.step+300)/1000,.6)}"><i></i>כל נקודה היא פוסט אחד</div></div>
+  </div>`};
+
+// קו הרקיע: 12 עמודות, ינואר מימין. לכל עמודה k נקודות ברוחב; בוחרים את k שנותן את הנקודה הכי גדולה
+// שעוד נכנסת בגובה וברוחב, כך שגם 53 פוסטים וגם 694 ממלאים את המסגרת (בלי נקודות ענק: עד 5.4cqw).
+// כשהגדלים קרובים (418: שתיים או שלוש ברוחב) מנצח מה שממלא את הגובה, כדי שזה ייראה כמו קו רקיע ולא כמו חומה.
+function skyLayout(sky,u){
+  const cw=sky.clientWidth, ch=sky.querySelector('canvas').clientHeight, bm=p.by_month, mx=Math.max(1,...bm), G=1.5*u, MAXP=5.4*u;
+  let best=null;
+  // ציון: גודל הנקודה, כפול כמה מהגובה מתמלא, כפול איזון בין רוחב המגדל לרווח שאחריו (לא חוטים דלילים)
+  for(let k=1;k<=8;k++){const rows=Math.ceil(mx/k), pitch=Math.min(ch/rows,(cw-11*G)/(12*k),MAXP), fill=Math.min(1,rows*pitch/ch);
+    const gap=(cw-12*k*pitch)/11, bal=Math.max(.75,1-.25*Math.max(0,gap/(k*pitch)-1.2)), score=pitch*(.7+.3*fill)*bal;
+    if(!best||score>best.score*1.0001)best={k,rows,pitch,score}}
+  const {k,pitch}=best, colW=k*pitch, gap=(cw-12*colW)/11, dots=[];
+  const cx=m=>cw-m*(colW+gap)-colW/2;   // מרכז העמודה, מימין
+  bm.forEach((n,m)=>{for(let j=0;j<n;j++){const row=Math.floor(j/k), c=j%k;
+    dots.push({m,j,n,x:cx(m)+colW/2-(c+.5)*pitch,y:ch-(row+.5)*pitch})}});
+  return {k,pitch,colW,gap,cx,dots,cw,ch,mx}}
+
+function skyScene(sec){
+  const sky=sec.querySelector('.sky'), cv=sky.querySelector('canvas'), num=sec.querySelector('.num');
+  const u=stage.clientWidth/100, dpr=Math.min(2,devicePixelRatio||1);
+  const Lo=skyLayout(sky,u), OX=6*u;   // הקנבס חורג 6cqw לכל צד, בשביל ההילה
+  window.__sky={ch:Lo.ch,rows:Math.ceil(Lo.mx/Lo.k),pitch:Lo.pitch,k:Lo.k};   // לבדיקה ב-shoot_story.py
+  cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  sky.querySelectorAll('.mons span').forEach((s,m)=>s.style.right=(Lo.cw-Lo.cx(m)).toFixed(1)+'px');
+  // ספרייט: גרעין לבן-אפרסק, והילה כתומה רכה
+  const R=Lo.pitch*.36, sprite=(r,stops)=>{const s=Math.ceil(r*2*dpr)+2, o=document.createElement('canvas');o.width=o.height=s;const g=o.getContext('2d'),gr=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
+    stops.forEach(([t,col])=>gr.addColorStop(t,col));g.fillStyle=gr;g.fillRect(0,0,s,s);return o};
+  const CORE=sprite(R*1.12,[[0,'#fffbf7'],[.5,'#ffe3d1'],[.78,'rgba(255,176,130,.95)'],[1,'rgba(255,120,70,0)']]);
+  const HALO=sprite(R*3.2,[[0,'rgba(255,120,60,.55)'],[.35,'rgba(255,70,20,.22)'],[1,'rgba(255,51,0,0)']]);
+  // הנפילה: כל נקודה צונחת 15cqw אל מקומה; חודש אחרי חודש, ובתוך חודש מלמטה למעלה
+  const D=15*u, tStart=Lo.dots.map(o=>T2.fill+o.m*T2.step+o.j*Math.min(16,300/o.n));
+  const tEnd=Math.max(T2.fill,...tStart)+T2.fall, total=Lo.dots.length;
+  const H0=Lo.ch, dec=Lo.cx(11)+OX, decTop=H0-Math.ceil(p.by_month[11]/Lo.k)*Lo.pitch;
+  let shown=-1;
+  const easeOut=x=>1-Math.pow(1-x,3);
+  function frame(T,now,beat){
+    c.clearRect(0,0,cv.clientWidth,cv.clientHeight);
+    const fillK=STATIC?1:Math.max(0,Math.min(1,(T-T2.fill)/(tEnd-T2.fill)));
+    // האופק נדלק ככל שהנקודות מתמלאות
+    const gx=OX+Lo.cw/2, gy=H0+2*u, gr=c.createRadialGradient(gx,gy,0,gx,gy,Lo.cw*.75);
+    gr.addColorStop(0,`rgba(255,80,30,${(.1+.32*fillK)*(1+beat*.35)})`);gr.addColorStop(1,'rgba(255,51,0,0)');
+    c.save();c.translate(gx,gy);c.scale(1,.62);c.translate(-gx,-gy);c.fillStyle=gr;c.fillRect(0,gy-Lo.cw,cv.clientWidth,Lo.cw*1.2);c.restore();
+    // קו הקרקע
+    const lg=c.createLinearGradient(OX,0,OX+Lo.cw,0);lg.addColorStop(0,'rgba(255,200,170,0)');lg.addColorStop(.12,'rgba(255,200,170,.38)');lg.addColorStop(.88,'rgba(255,200,170,.38)');lg.addColorStop(1,'rgba(255,200,170,0)');
+    c.fillStyle=lg;c.fillRect(OX-2*u,H0+.9*u,Lo.cw+4*u,.22*u);
+    // דצמבר עוד לא נגמר: מעל העמודה, מקומות פתוחים שדועכים למעלה
+    const decA=STATIC?1:Math.max(0,Math.min(1,(T-(T2.fill+11*T2.step+250))/500));
+    if(decA>0){c.strokeStyle='rgba(255,210,185,.9)';c.lineWidth=Math.max(1,.16*u);
+      for(let r=0;r<3;r++){const cy=decTop-(r+.5)*Lo.pitch;c.globalAlpha=decA*[.5,.3,.14][r];
+        for(let q=0;q<Lo.k;q++){c.beginPath();c.arc(dec+Lo.colW/2-(q+.5)*Lo.pitch,cy,R*.78,0,7);c.stroke()}}
+      c.globalAlpha=1}
+    let landed=0;const pts=[];
+    for(let i=0;i<total;i++){const o=Lo.dots[i], t=STATIC?1:(T-tStart[i])/T2.fall;if(t<=0)continue;
+      const k=Math.min(1,t);if(k>=1)landed++;
+      const flash=STATIC||REDUCED?0:Math.max(0,1-(T-tStart[i]-T2.fall)/450)*(k>=1?1:0);
+      const y=REDUCED?o.y:o.y-D*(1-easeOut(k)), a=Math.min(1,k*2.6);
+      const tw=STATIC?0:.07*Math.sin(now/850+i*2.399);
+      pts.push([OX+o.x,y,a,flash,tw])}
+    const hs=HALO.width/dpr, cs=CORE.width/dpr;
+    for(const [x,y,a,f] of pts){const s=1+f*.5+beat*.18;c.globalAlpha=a*(.75+f*.25);c.drawImage(HALO,x-hs*s/2,y-hs*s/2,hs*s,hs*s)}
+    for(const [x,y,a,f,tw] of pts){const s=1+f*.35;c.globalAlpha=Math.min(1,a*(.93+tw+f*.1));c.drawImage(CORE,x-cs*s/2,y-cs*s/2,cs*s,cs*s)}
+    c.globalAlpha=1;
+    const n=STATIC||T>=tEnd?p.items:landed;if(n!==shown){shown=n;num.textContent=fN(n)}
+  }
+  // המספר תופס מראש את הרוחב הסופי, כדי ש"פוסטים" לא יזוז כשהוא עולה
+  num.style.minWidth='';num.textContent=fN(p.items);num.style.minWidth=num.getBoundingClientRect().width+'px';
+  return {frame,end:tEnd,layout:Lo}}
+
+// ═════ המנוע: מסכים, שעון שעוצר בהחזקה, הקשה/רווח לבא ═════
+const S=[
+  {id:'open',cls:'C',wait:true,html:openHtml,after:sec=>{fitAll(sec);deckRoom(sec)},revealEnd:0},   // "הקישו להתחלה": הקשה תמיד מתחילה
+  {id:'count',cls:'K',html:countHtml,after:sec=>{sec.scene=skyScene(sec)},get revealEnd(){return this.scene?this.scene.end+600:7000},get dur(){return this.revealEnd+3200}}];
+document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
+const prog=document.getElementById('prog');
+prog.innerHTML=Array.from({length:Math.max(d.nScr,S.length)},()=>'<i><b></b></i>').join('');
+box.innerHTML=S.map(s=>`<section class="scr" data-id="${s.id}"></section>`).join('');
+const secs=[...box.children];
+let cur=-1, T=0, last=performance.now(), paused=false, BEAT=0;
+async function go(i,dir=1){i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;const prev=cur;cur=i;T=0;
+  const s=S[i], sec=secs[i];sec.className=`scr ${s.cls}`;sec.innerHTML=s.html();sec.scene=null;s.scene=null;
+  secs.forEach((e,j)=>{e.classList.toggle('on',j===i);e.classList.toggle('out',j===prev)});
+  if(!STATIC&&prev>=0){void sec.offsetWidth;sec.classList.add(dir>0?'fwd':'back')}
+  if(STATIC)sec.classList.add('done');
+  await document.fonts.ready;s.after&&s.after(sec);if(sec.scene)s.scene=sec.scene;
+  [...prog.children].forEach((e,j)=>e.firstChild.style.transform=j<i||(STATIC&&j===i&&!s.wait)?'none':'scaleX(0)');
+  sndLevel()}
+function finish(){const s=S[cur];secs[cur].classList.add('done');T=Math.max(T,s.revealEnd)}
+const revealing=()=>!STATIC&&T<S[cur].revealEnd;
+function loop(now){const dt=now-last;last=now;
+  if(cur>=0){const s=S[cur];if(!paused&&!STATIC)T+=Math.min(dt,100);
+    BEAT=beatNow();document.documentElement.style.setProperty('--beat',BEAT.toFixed(3));
+    if(s.scene)s.scene.frame(T,now,BEAT);
+    if(!STATIC&&!s.wait){const bar=prog.children[cur].firstChild;bar.style.transform=`scaleX(${Math.min(1,T/s.dur)})`;if(T>=s.dur&&cur<S.length-1)go(cur+1)}}
+  if(!STATIC||!document.body.dataset.drawn){if(STATIC&&S[cur]&&S[cur].scene)document.body.dataset.drawn=1;requestAnimationFrame(loop)}}
+
+// ── סאונד (כמו person.html): מתחיל בהקשה הראשונה, לולאה בלי תפר, כפתור השתקה; --beat פועם איתו ──
+const SND={on:localStorage.getItem('wrapped-sound')!==null?localStorage.getItem('wrapped-sound')==='1':!REDUCED&&!QS.has('mute'),ctx:null,buf:null,src:null,g:null,t0:0};
+const sndBtn=document.getElementById('snd');
+if(!STATIC&&SND0)fetch(SND0.src).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>{const AC=window.AudioContext||window.webkitAudioContext;
+  try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+  SND.ctx=new AC();SND.g=SND.ctx.createGain();SND.g.gain.value=0;SND.g.connect(SND.ctx.destination);return SND.ctx.decodeAudioData(a)})
+ .then(b=>{SND.buf=b;sndBtn.hidden=false;sndBtn.classList.toggle('playing',SND.on)}).catch(()=>{});
+function sndStart(){if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;
+  if(SND0.loopEnd){SND.src.loopStart=SND0.loopStart||0;SND.src.loopEnd=SND0.loopEnd}SND.src.connect(SND.g);SND.src.start();SND.t0=SND.ctx.currentTime}sndLevel()}
+function sndLevel(){if(!SND.g)return;const v=SND.on?.8:0;SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setTargetAtTime(v,SND.ctx.currentTime,.35)}
+function beatNow(){if(!SND.src||!SND.on||SND.ctx.state!=='running'||!SND0.loopEnd)return 0;
+  const a=SND0.loopStart, b=SND0.loopEnd;let t=SND.ctx.currentTime-SND.t0;if(t>b)t=a+(t-a)%(b-a);
+  const ph=((t-a)*BPM/60%1+1)%1;return Math.exp(-ph*7)}
+sndBtn.addEventListener('pointerup',e=>{e.stopPropagation();SND.on=!SND.on;localStorage.setItem('wrapped-sound',SND.on?'1':'0');sndBtn.classList.toggle('playing',SND.on);if(SND.on)sndStart();else sndLevel()});
+sndBtn.addEventListener('pointerdown',e=>e.stopPropagation());
+document.addEventListener('visibilitychange',()=>{if(!SND.ctx)return;document.hidden?SND.ctx.suspend():SND.src&&SND.on&&SND.ctx.resume()});
+
+// ── קלט: הקשה = הבא (רבע ימני = חזרה), החזקה = עצירה, רווח/חצים ──
+let hold=null,held=false;
+stage.addEventListener('pointerdown',()=>{held=false;hold=setTimeout(()=>{held=true;paused=true;stage.classList.add('paused')},230)});
+stage.addEventListener('pointerup',e=>{clearTimeout(hold);if(held){paused=false;stage.classList.remove('paused');return}
+  sndStart();const r=stage.getBoundingClientRect();
+  if((e.clientX-r.left)/r.width>.74&&cur>0)return go(cur-1,-1);
+  if(revealing())return finish();
+  if(cur<S.length-1)go(cur+1)});
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowLeft'){e.preventDefault();sndStart();if(revealing())finish();else go(cur+1)}if(e.key==='ArrowRight')go(cur-1,-1)});
+
+// ── הערות לבן (?notes): הנוסחים זה מול זה, ומה המסך מחשב ──
+if(QS.has('notes')){const n=document.createElement('aside');n.id='notes';
+  const link=i=>{const u=new URL(location);u.searchParams.set('copy',i);u.searchParams.set('c',2);return u.search};
+  n.innerHTML=`<h3>מסך 2 · הנוסח</h3>${COPY.map((x,i)=>`<a href="${link(i)}" class="${i===CV?'on':''}"><b>${i?'חלופה '+i:'מומלץ'}:</b> ${x.lead.replace('<br>',' ')} / [הכיתוב] / ${x.found}${L(fN(p.items))} פוסטים<br><small>${x.why}</small></a>`).join('')}
+  <p>לא נכנס, בכוונה: "החודש הכי עמוס שלך" (הכמות בחודש תלויה במשימות ובחדשות, לא בכתב).</p><p id="nlay"></p>`;
+  document.body.append(n)}
+
+await document.fonts.load('900 40px SimplerPro');await document.fonts.load('600 40px SimplerPro');await document.fonts.load('400 40px SimplerPro');await document.fonts.load('700 40px SimplerPro');
+await go(Math.max(0,Math.min(S.length,+(QS.get('c')||1))-1),1);
+if(QS.has('notes')&&S[cur].scene){const l=S[cur].scene.layout;document.getElementById('nlay').textContent=`קו הרקיע: ${l.k} נקודות ברוחב כל עמודה, החודש הגבוה ${l.mx} פוסטים.`}
+requestAnimationFrame(loop);
+await Promise.all([...document.querySelectorAll('.scr.on img')].map(i=>i.complete?0:new Promise(r=>i.onload=i.onerror=r)));
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.dataset.ready=1));
+})();
+</script>
+</body>
+</html>

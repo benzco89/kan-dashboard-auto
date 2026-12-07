@@ -102,7 +102,9 @@ def credit_line(d, k):
         for s in spell:
             m = re.search(r'@?' + re.escape(s), t, re.I)
             if m:
-                return {**F.item(r), 'credit': m.group(0)}
+                # הכיתוב המלא, לא 220 התווים של F.item: אצל כחמישית מהאנשים הקרדיט בא אחרי החיתוך
+                full = ' '.join(''.join(ch for ch in t if ch not in F.BIDI).split())
+                return {**F.item(r), 'text': full, 'credit': m.group(0)}
     return None
 
 
