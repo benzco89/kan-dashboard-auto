@@ -31,6 +31,7 @@ BASE = 'http://127.0.0.1:8437/story.html'
 ap = argparse.ArgumentParser()
 ap.add_argument('--people', default='')
 ap.add_argument('--all', action='store_true')
+ap.add_argument('--idx', default='', help='people by index, e.g. 0,60,49,1 (no names on the command line)')
 ap.add_argument('--screens', default='1,2,3')
 ap.add_argument('--extra', default='', help='more query, e.g. "copy=1" or "bg=horizon"')
 ap.add_argument('--motion', action='store_true')
@@ -76,7 +77,7 @@ with sync_playwright() as pw:
     pg.goto(BASE + '?static')
     pg.wait_for_selector('body[data-ready]')
     keys = pg.evaluate('P.people.map(p=>p.key)')
-    people = keys if args.all else ([w.strip() for w in args.people.split(',') if w.strip()] or pg.evaluate(PICK))
+    people = keys if args.all else [keys[int(i)] for i in args.idx.split(',')] if args.idx else ([w.strip() for w in args.people.split(',') if w.strip()] or pg.evaluate(PICK))
     slug = {k: f'p{keys.index(k):02d}' for k in people}
     with open(os.path.join(OUT, 'index.txt'), 'a', encoding='utf-8') as f:
         f.writelines(f'{slug[k]}\t{k}\n' for k in people)

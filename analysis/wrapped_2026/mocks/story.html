@@ -13,9 +13,10 @@
   /* הסיפור האישי בשפת "צבע חי" (כיוון ג', בן 7.12). נבנה מסך אחרי מסך:
      1 · פתיחה — המסך המאושר מ-directions.html, כמו שהוא.
      2 · כמה פוסטים — המספר הופך לתמונה: לוח השנה, יום-יום.
-     3 · צפיות — המספר הענק, ופוסט טיפוסי שממלא מקום מפורסם (venues.json), ×N.
+     3 · צפיות — המספר הענק, ופוסט טיפוסי: "מספיק צפיות כדי שכל תושבי <עיר> יראו אותו" (cities.json, הלמ"ס 2025), עיר בלילה שנדלקת.
      ?p=<שם>  ?c=N (מסך, מ-1)  &static (המצב הסופי, בלי תנועה)  &notes (הגרסאות זו מול זו)  &mute
-     מסך 2: &g=cal|rows|cols (הגרף; cal = לוח שנה)  &cg=3|4 (לוחות בשורה)  &x=auto|weeks|none (שורת התמיכה)  &bg=code|horizon */
+     מסך 2: &g=cal|rows|cols (הגרף; cal = לוח שנה)  &cg=3|4 (לוחות בשורה)  &x=auto|weeks|none (שורת התמיכה)  &bg=code|horizon
+     מסך 3: &cmp=city|venue (ערים, ברירת מחדל; או מקומות מפורסמים מ-venues.json)  &ven=mix (במקומות: בחירה מגוונת במקום הגדול שמתאים) */
   :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300;--beat:0}
   *{box-sizing:border-box;margin:0;padding:0}
   i,em{font-style:normal}
@@ -141,6 +142,7 @@
   .V .fill{font-size:5cqw;font-weight:600;line-height:1.2;margin-top:2.4cqw;opacity:.94}
   .V .ven{font-size:12cqw;font-weight:900;line-height:1;margin-top:1.2cqw;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 0 5cqw rgba(255,120,60,.55)}
   .V .times{font-size:6.6cqw;font-weight:900;line-height:1.1;margin-top:1.6cqw;color:#ffc2a3;filter:drop-shadow(0 0 2.4cqw rgba(255,90,40,.55))}
+  .V .bowls.city canvas{top:-14cqw;height:calc(100% + 24cqw)}   /* העיר: הזוהר חורג מהקופסה ודועך בלי קו חתוך */
   .V .vdesc{font-size:2.9cqw;font-weight:600;line-height:1.3;margin-top:2.2cqw;opacity:.68}
 
   /* הערות לבן (?notes): נוסחים חלופיים, מחוץ למסך */
@@ -487,6 +489,17 @@ const fmtV=v=>VMIL?(VIEWS>=1e7?fN(v/1e6):(v/1e6).toFixed(1).replace(/\.0$/,'')):
 const vUnit=VMIL?'מיליון צפיות':'אלף צפיות';
 const thousands=v=>v>=1e6?(v/1e6).toFixed(1).replace(/\.0$/,'')+' מיליון':fN(v/1e3)+' אלף';
 const VN=venueOf(p), VR=VN?p.median_post/VN.capacity:0;
+// ── ערים (ברירת המחדל מ-7.12, בן: "לך על ערים"; המקומות המפורסמים נשארו ב-?cmp=venue) ──
+// מי שלא עוקב אחרי ספורט מבין מיד: "מספיק צפיות כדי שכל תושבי <עיר> יראו אותו".
+// העיר: הגדולה ברשימה (cities.json, הלמ"ס 2025) שמספר התושבים בה קטן מהצפיות בפוסט טיפוסי, או שווה להן.
+// כך הטענה נכונה (צפיות ≥ תושבים) והיחס קרוב ל-1. צפיות הן לא אנשים, לכן "מספיק צפיות כדי ש", לא "כל תושבי X צפו".
+const CMP=QS.get('cmp')==='venue'?'venue':'city';
+const CT=await fetch('cities.json').then(r=>r.ok?r.json():null).catch(()=>null);
+const CITIES=((CT&&CT.cities)||[]).slice().sort((a,b)=>a.pop-b.pop);
+const cityOf=q=>{let b=null;for(const c of CITIES)if(c.pop<=q.median_post)b=c;return b};
+const CN=cityOf(p), CR=CN?p.median_post/CN.pop:0;
+const SHOW=CMP==='city'?(CN?'city':null):(VN?'venue':null);
+const seeTimes=r=>r<1.8?'':' '+timesHe(r);   // "יראו אותו" / "יראו אותו פעמיים"
 const T3={q:200,num:600,unit:1100,typ:1700,bowl:2300,fill:2700,beat:60000/BPM};
 const viewsHtml=()=>`${mesh('views')}<div class="leak"></div><div class="amb">${d.FAN.filter(g=>g.img).map((g,i)=>`<i style="background-image:url(${src(g)});left:${[44,0,22][i]}cqw;top:${[4,30,96][i]}cqw"></i>`).join('')}</div><div class="grainC"></div>
   <div class="vw">
@@ -494,7 +507,12 @@ const viewsHtml=()=>`${mesh('views')}<div class="leak"></div><div class="amb">${
     <div class="vnum e" style="${A_('pop',T3.num/1000,.9)}">${fmtV(VIEWS)}</div>
     <div class="unit e" style="${A_('up',T3.unit/1000,.6)}">${vUnit}</div>
     <div class="typ e" style="${A_('up',T3.typ/1000,.6)}">פוסט טיפוסי שלך נצפה בערך <b>${thousands(p.median_post)}</b> פעמים.</div>
-    ${VN?`<div class="bowls"><canvas></canvas></div>
+    ${SHOW==='city'?`<div class="bowls city"><canvas></canvas></div>
+    <div class="fill e" style="${A_('up',T3.bowl/1000,.6)}">מספיק צפיות כדי שכל תושבי</div>
+    <div class="ven e" style="${A_('up',(T3.bowl+150)/1000,.6)}">${esc(CN.name)}</div>
+    <div class="times e" style="--a:pop;--d:99s;--du:.7s">יראו אותו${seeTimes(CR)}</div>
+    <div class="vdesc e" style="--a:fade;--d:99s">${fN(CN.pop)} תושבים · ${esc(CT.source.label)}</div>`:
+    SHOW==='venue'?`<div class="bowls"><canvas></canvas></div>
     <div class="fill e" style="${A_('up',T3.bowl/1000,.6)}">מספיק צפיות כדי למלא את</div>
     <div class="ven e" style="${A_('up',(T3.bowl+150)/1000,.6)}">${esc(VN.name)}</div>
     <div class="times e" style="--a:pop;--d:99s;--du:.7s">${timesHe(VR)}</div>
@@ -527,7 +545,7 @@ function bowlSeats(shape,bw,gap){   // נקודות ביחידות של פיקס
 function viewsScene(sec){
   const num=sec.querySelector('.vnum');
   const tm=sec.querySelector('.times'), vd=sec.querySelector('.vdesc');
-  if(!VN){return {frame:(T)=>{const k=STATIC?1:Math.max(0,Math.min(1,(T-T3.num-150)/1300));num.textContent=fmtV(VIEWS*(1-Math.pow(1-k,3)))},end:T3.typ+900,layout:null}}
+  if(SHOW!=='venue'){return {frame:(T)=>{const k=STATIC?1:Math.max(0,Math.min(1,(T-T3.num-150)/1300));num.textContent=fmtV(VIEWS*(1-Math.pow(1-k,3)))},end:T3.typ+900,layout:null}}
   const box=sec.querySelector('.bowls'), cv=box.querySelector('canvas'), u=stage.clientWidth/100, dpr=Math.min(2,devicePixelRatio||1);
   const W=box.clientWidth, H=box.clientHeight, OX=6*u;
   // כמה קערות: עיגול למעלה, והאחרונה מתמלאת רק בחלק שלה (2.7 = שתיים מלאות ושבעים אחוז מהשלישית)
@@ -591,11 +609,111 @@ function viewsScene(sec){
   num.style.minWidth='';num.textContent=fmtV(VIEWS);num.style.minWidth=num.getBoundingClientRect().width+'px';
   return {frame,end:tEnd+700,layout:{N,venue:VN}}}
 
+// ── העיר כאור: קו רקיע בלילה, והחלונות נדלקים בגל שיוצא מנקודה אחת (הפוסט) עד שכל העיר דולקת ──
+// לא מפה ולא קו גבול: עיר מסוגננת, קבועה לכל עיר (זרע = סמל היישוב). עיר גדולה = בניינים גבוהים יותר; דודי שמש על הגגות הנמוכים.
+function cityScene(sec){
+  const num=sec.querySelector('.vnum'), tm=sec.querySelector('.times'), vd=sec.querySelector('.vdesc');
+  const box=sec.querySelector('.bowls'), cv=box.querySelector('canvas'), u=stage.clientWidth/100, dpr=Math.min(2,devicePixelRatio||1);
+  // הקנבס חורג מהקופסה למעלה ולמטה (CSS), כדי שזוהר העיר ידעך לאפס ולא ייחתך בקו ישר
+  const W=cv.clientWidth, HC=cv.clientHeight, OY=box.getBoundingClientRect().top-cv.getBoundingClientRect().top, H=box.clientHeight;
+  let sd=(CN.code*7919)%2147483647||7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const tz=Math.max(0,Math.min(1,(Math.log10(CN.pop)-3.7)/2.4));   // 5 אלף → 0, מיליון → 1
+  const maxF=Math.round(4+tz*18), base=OY+H*.84;
+  const fh=Math.min(H*.84*.92/(maxF+3),2.7*u);
+  // סוגי חלונות, כדי שזה ייראה כמו עיר ולא כמו קיר נורות: רשת, רצועות (משרדים), צרים וגבוהים
+  const ST={grid:{w:.42,h:.52,gap:2.25},strip:{w:1.5,h:.36,gap:1.8},tall:{w:.3,h:.7,gap:2}};
+  const blds=[];
+  for(const layer of [1,0]){let x=-rnd()*5*u;
+    while(x<W){const bw=(layer?5:6.2)*u+rnd()*(layer?6:7)*u, cx=(x+bw/2)/W, env=.36+.64*Math.exp(-Math.pow((cx-.5)/.3,2));
+      let fl=Math.round(maxF*env*(layer?.72+.4*rnd():.28+.64*rnd()));fl=Math.max(layer?3:2,Math.min(maxF+(layer?3:0),fl+(layer?2:0)));
+      const r=rnd(), st=layer?'grid':fl>=8&&r<.28?'strip':r>.8?'tall':'grid', S_=ST[st], ww=fh*S_.w, wh=fh*S_.h;
+      const cols=Math.max(1,Math.floor((bw-fh*.7+ww*(S_.gap-1))/(ww*S_.gap)));
+      blds.push({x,w:bw,fl,h:fl*fh+fh*.55,layer,st,ww,wh,cols,roof:!layer&&fl<=3&&tz<.5&&rnd()<.55?'gable':!layer&&fl<=7&&rnd()<.6?'sun':fl>=maxF*.8&&rnd()<.6?'mast':''});
+      x+=bw+(layer?-.2*u:.35*u+rnd()*1.1*u)}}
+  // חלונות, וסדר ההדלקה: מרחק מהנקודה שבה הגל מתחיל (מרכז, למטה), אליפסה שטוחה, ומעט אקראיות קבועה. כולם נדלקים: "כל תושבי".
+  const SX=W/2, SY=base, K=1.7, wins=[];let dmax=0;
+  for(const b of blds){const span=b.cols*b.ww+(b.cols-1)*b.ww*(ST[b.st].gap-1), pad=(b.w-span)/2;
+    for(let f=0;f<b.fl;f++)for(let k=0;k<b.cols;k++){const x=b.x+pad+k*b.ww*ST[b.st].gap, y=base-fh*.55-(f+1)*fh+(fh-b.wh)/2;
+      const d=Math.hypot(x+b.ww/2-SX,(y+b.wh/2-SY)*K);dmax=Math.max(dmax,d);wins.push({x,y,b,d,j:rnd(),hue:rnd(),lv:.78+.22*rnd()})}}
+  const FD=T3.beat*4, T0=T3.fill+T3.beat*.5, WAVES=CR>=1.8?Math.max(2,Math.round(CR)):1;
+  wins.forEach(w=>{w.r=Math.min(1,w.d/dmax*.9+w.j*.1+(w.b.layer?.05:0))});
+  const tEnd=T0+FD*(1+(WAVES-1)*.8)+300;
+  window.__views={over:(maxF+3)*fh>H*.84+1||fh<1.2*u,city:CN.code,ratio:CR,wins:wins.length};
+  cv.width=Math.round(W*dpr);cv.height=Math.round(HC*dpr);
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  // ספרייטים של חלון דולק (שלושה גוונים לכל סוג), מוכנים מראש כדי שמאות חלונות ירוצו חלק
+  const winSprite=(ww,wh,core,glow,gr)=>{const g_=Math.ceil(gr),o=document.createElement('canvas');o.width=Math.ceil((ww+g_*2)*dpr);o.height=Math.ceil((wh+g_*2)*dpr);
+    const x=o.getContext('2d');x.scale(dpr,dpr);x.shadowColor=glow;x.shadowBlur=gr;x.fillStyle=core;
+    const r=Math.min(ww,wh)*.2;x.beginPath();x.roundRect?x.roundRect(g_,g_,ww,wh,r):x.rect(g_,g_,ww,wh);x.fill();x.shadowBlur=gr*.4;x.fill();return o};
+  const TONES=[['#fff3ea','rgba(255,150,90,.95)'],['#ffdcc2','rgba(255,110,60,.95)'],['#ffeaf2','rgba(255,90,140,.9)']];
+  const SPR={};for(const k in ST)SPR[k]=TONES.map(([a,b])=>winSprite(fh*ST[k].w,fh*ST[k].h,a,b,fh*.65));
+  const HALO=sprite(fh*1.3,dpr,[[0,'rgba(255,120,60,.4)'],[.45,'rgba(255,80,30,.13)'],[1,'rgba(255,51,0,0)']]);
+  const lineC='rgba(255,218,196,.5)';
+  // צלליות בלי קווי מתאר מלאים: מילוי כהה (מלפנים כהה יותר, מאחור אובך), ואור שוליים דק על קו הגג
+  const fillF=c.createLinearGradient(0,base-maxF*fh,0,base);fillF.addColorStop(0,'rgba(46,2,0,.46)');fillF.addColorStop(1,'rgba(22,0,0,.66)');
+  const fillB=c.createLinearGradient(0,base-(maxF+3)*fh,0,base);fillB.addColorStop(0,'rgba(120,24,8,.16)');fillB.addColorStop(1,'rgba(60,6,0,.3)');
+  function drawBld(b,a){
+    c.globalAlpha=a;c.fillStyle=b.layer?fillB:fillF;c.strokeStyle=lineC;c.lineWidth=Math.max(1,.15*u);
+    const top=base-b.h;c.beginPath();c.moveTo(b.x,base);c.lineTo(b.x,top);
+    if(b.roof==='gable'){c.lineTo(b.x+b.w/2,top-fh*1.1);c.lineTo(b.x+b.w,top)}else c.lineTo(b.x+b.w,top);
+    c.lineTo(b.x+b.w,base);c.fill();
+    c.globalAlpha=a*(b.layer?.14:.22);c.stroke();   // צדדים: בקושי
+    c.globalAlpha=a*(b.layer?.32:.75);c.beginPath();c.moveTo(b.x,top);   // קו הגג: אור שוליים
+    if(b.roof==='gable'){c.lineTo(b.x+b.w/2,top-fh*1.1);c.lineTo(b.x+b.w,top)}else c.lineTo(b.x+b.w,top);c.stroke();c.globalAlpha=a*(b.layer?.32:.75);
+    if(b.roof==='sun'){   // דוד שמש וקולט על הגג: הכי ישראלי שיש
+      const s=fh*1.15, sx=b.x+b.w*.28, sy=top;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+s*.9,sy-s*.62);c.lineTo(sx+s*1.3,sy-s*.62);c.lineTo(sx+s*.4,sy);c.stroke();
+      c.beginPath();c.roundRect?c.roundRect(sx+s*1.5,sy-s*.78,s*1.25,s*.42,s*.2):c.rect(sx+s*1.5,sy-s*.78,s*1.25,s*.42);c.stroke();
+      c.beginPath();c.moveTo(sx+s*1.7,sy-s*.36);c.lineTo(sx+s*1.7,sy);c.moveTo(sx+s*2.5,sy-s*.36);c.lineTo(sx+s*2.5,sy);c.stroke()}
+    if(b.roof==='mast'){c.beginPath();c.moveTo(b.x+b.w*.5,top);c.lineTo(b.x+b.w*.5,top-fh*1.6);c.stroke()}
+    c.globalAlpha=1}
+  const litAt=(w,T)=>STATIC||T>=T0+w.r*FD;
+  let shown=-1;
+  function frame(T,now,beat){
+    const kk=STATIC?1:Math.max(0,Math.min(1,(T-T3.num-150)/1300)), nv=fmtV(VIEWS*(1-Math.pow(1-kk,3)));if(nv!==shown){shown=nv;num.textContent=nv}
+    c.clearRect(0,0,W,HC);
+    const sa=STATIC?1:Math.max(0,Math.min(1,(T-T3.bowl)/600));if(!sa)return;
+    const pr=STATIC?1:Math.max(0,Math.min(1,(T-T0)/FD));
+    // זוהר העיר בשמיים: גדל עם החלונות הדולקים ופועם עם הקצב; אליפסה שדועכת לאפס בתוך הקנבס
+    const ga=sa*(.04+.26*pr+(pr>=1?.06*beat:0)), gy=base-H*.3, gry=Math.min(gy,HC-gy)*.97;
+    c.save();c.translate(SX,gy);c.scale(W*.56/gry,1);const gg=c.createRadialGradient(0,0,0,0,0,gry);
+    gg.addColorStop(0,`rgba(255,120,55,${ga.toFixed(3)})`);gg.addColorStop(.5,`rgba(255,75,30,${(ga*.4).toFixed(3)})`);gg.addColorStop(1,'rgba(255,51,0,0)');
+    c.fillStyle=gg;c.fillRect(-gry,-gry,gry*2,gry*2);c.restore();
+    // השתקפות רכה מתחת לקו הקרקע (רחוב רטוב אחרי גשם), דועכת למטה
+    c.save();c.beginPath();c.rect(0,base+1,W,HC-base);c.clip();
+    for(const w of wins){if(w.b.layer||!litAt(w,T))continue;const ry=base+(base-(w.y+w.b.wh))*.42;c.globalAlpha=sa*.16*w.lv;c.fillStyle='#ffd2b8';c.fillRect(w.x,ry-w.b.wh*.42,w.b.ww,w.b.wh*.42)}
+    c.globalCompositeOperation='destination-out';const fg=c.createLinearGradient(0,base,0,base+H*.2);fg.addColorStop(0,'rgba(0,0,0,.25)');fg.addColorStop(1,'rgba(0,0,0,1)');
+    c.globalAlpha=1;c.fillStyle=fg;c.fillRect(0,base,W,HC-base);c.restore();
+    for(const b of blds)if(b.layer)drawBld(b,sa);
+    for(const b of blds)if(!b.layer)drawBld(b,sa);
+    const lg=c.createLinearGradient(0,0,W,0);lg.addColorStop(0,'rgba(255,218,196,0)');lg.addColorStop(.18,lineC);lg.addColorStop(.82,lineC);lg.addColorStop(1,'rgba(255,218,196,0)');
+    c.globalAlpha=sa;c.strokeStyle=lg;c.lineWidth=Math.max(1,.2*u);c.beginPath();c.moveTo(0,base+.5);c.lineTo(W,base+.5);c.stroke();
+    // הגל: נקודה שמהבהבת על הקרקע, ואז טבעת שמתרחבת ומדליקה כל חלון שהיא עוברת
+    if(!STATIC)for(let k=0;k<WAVES;k++){const t0=T0+k*FD*.8, q=(T-t0)/FD;if(q<-.3||q>1.05)continue;
+      if(q<.15){const a=q<0?(q+.3)/.3:1-q/.15, s=HALO.width/dpr*(1.4+2.4*Math.max(0,q));c.globalAlpha=a;c.drawImage(HALO,SX-s/2,SY-s/2,s,s);c.drawImage(HALO,SX-s/4,SY-s/4,s/2,s/2)}
+      if(q>0){const R=q*dmax*1.02;c.globalAlpha=.6*(1-q)*(k?.8:1);c.strokeStyle='#ffd7c2';c.lineWidth=Math.max(1,.24*u);c.beginPath();c.ellipse(SX,SY,R,R/K,0,Math.PI,2*Math.PI);c.stroke()}}
+    const hs=HALO.width/dpr;
+    // חלונות: קודם הזוהר (חיבורי, 'lighter') ואז האור עצמו. גם השכבה האחורית דולקת: כולם רואים.
+    const L=[];
+    for(const w of wins){const b=w.b;
+      if(!litAt(w,T)){c.globalAlpha=sa*(b.layer?.07:.13);c.fillStyle='#ffe6d6';c.fillRect(w.x,w.y,b.ww,b.wh);continue}
+      let f=0;for(let k=0;k<WAVES&&!STATIC;k++){const tl=T0+k*FD*.8+w.r*FD;if(T>=tl)f=Math.max(f,Math.max(0,1-(T-tl)/(k?520:420))*(k?1.15:1))}
+      L.push([w,f])}
+    c.globalCompositeOperation='lighter';
+    for(const [w,f] of L){const b=w.b, s=hs*(b.layer?.75:1)*(.85+f*.9+beat*.1);c.globalAlpha=Math.min(1,(b.layer?.2:.34)+f*.5);c.drawImage(HALO,w.x+b.ww/2-s/2,w.y+b.wh/2-s/2,s,s)}
+    c.globalCompositeOperation='source-over';
+    for(const [w,f] of L){const b=w.b, S_=SPR[b.st][w.hue<.62?0:w.hue<.92?1:2], sc=(b.layer?.9:1)*(1+f*.35);c.globalAlpha=Math.min(1,(b.layer?.72:1)*w.lv*(.92+f*.08+beat*.05));
+      const sw=S_.width/dpr*sc, sh=S_.height/dpr*sc;c.drawImage(S_,w.x+b.ww/2-sw/2,w.y+b.wh/2-sh/2,sw,sh)}
+    c.globalAlpha=1}
+  // "יראו אותו" נכנס כשהחלון האחרון נדלק
+  const tT=(tEnd-250)/1000;tm.style.cssText=`--a:pop;--d:${tT.toFixed(2)}s;--du:.7s`;vd.style.cssText=`--a:fade;--d:${(tT+.4).toFixed(2)}s`;
+  num.style.minWidth='';num.textContent=fmtV(VIEWS);num.style.minWidth=num.getBoundingClientRect().width+'px';
+  return {frame,end:tEnd+700,layout:{city:CN,wins:wins.length}}}
+
 // ═════ המנוע: מסכים, שעון שעוצר בהחזקה, הקשה/רווח לבא ═════
 const S=[
   {id:'open',cls:'C',wait:true,html:openHtml,after:sec=>{fitAll(sec);deckRoom(sec)},revealEnd:0},   // "הקישו להתחלה": הקשה תמיד מתחילה
   {id:'count',cls:'K',html:countHtml,after:sec=>{sec.scene=(GV==='cal'?calScene:skyScene)(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3200}},
-  {id:'views',cls:'V',html:viewsHtml,after:sec=>{fitVenue(sec);sec.scene=viewsScene(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3500}}];
+  {id:'views',cls:'V',html:viewsHtml,after:sec=>{fitVenue(sec);sec.scene=(SHOW==='city'?cityScene:viewsScene)(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3500}}];
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');
 prog.innerHTML=Array.from({length:Math.max(d.nScr,S.length)},()=>'<i><b></b></i>').join('');
@@ -654,10 +772,15 @@ if(QS.has('notes')){const n=document.createElement('aside');n.id='notes';
   <h3 style="margin-top:14px">שורת התמיכה</h3>${opt('x','auto',XV,'אוטומטי: שבועות רק למי שהופיע ב־60% מהשבועות ומעלה')}${opt('x','weeks',XV,'שבועות לכולם')}${opt('x','none',XV,'בלי')}
   <p>לא נכנס, בכוונה: "החודש הכי עמוס שלך" (הכמות בחודש תלויה במשימות ובחדשות, לא בכתב).</p><p id="nlay"></p>
   <h3 style="margin-top:14px">מסך 3 · קהל לכל פוסט</h3>
+  ${[['city','ערים (ברירת מחדל)'],['venue','מקומות מפורסמים']].map(([v,t])=>{const u=new URL(location);u.searchParams.set('cmp',v);u.searchParams.set('c',3);return `<a href="${u.search}" class="${v===CMP?'on':''}"><b>${t}</b></a>`}).join('')}
   <p>פוסט טיפוסי (חציון): <b>${fN(p.median_post)}</b> צפיות · ממוצע: ${fN(p.mean_post)} (הממוצע נמשך למעלה בגלל פוסטים ויראליים, לכן החציון).</p>
-  <p>${VN?`נבחר: <b>${VN.name}</b>, ${fN(VN.capacity)} מקומות (${VN.config}) → ×${VR.toFixed(2)} → "${timesHe(VR)}"`:'אין מקום שמתאים (בין ×1.5 ל-×5)'}</p>
+  ${CMP==='city'?`<p>${CN?`נבחרה: <b>${CN.name}</b>, ${fN(CN.pop)} תושבים → ×${CR.toFixed(2)} → "כל תושבי ${CN.name} יראו אותו${seeTimes(CR)}"`:'אין עיר ברשימה שקטנה מהחציון'}</p>
+  <p>הכלל: העיר הגדולה ברשימה שמספר התושבים בה ≤ הצפיות בפוסט טיפוסי. הבאה בתור: ${(()=>{const nx=CITIES.find(c=>c.pop>p.median_post);return nx?`${nx.name}, ${fN(nx.pop)} (יותר מהחציון)`:'—'})()}</p>
+  <p>מקור: <a href="${CT.source.source_url}" target="_blank">${CT.source.publisher}, קובץ היישובים, "${CT.source.column}"</a> · ${CITIES.length} יישובים ב-cities.json</p>
+  <p>בכל 72: ${(()=>{const m=P.people.reduce((a,q)=>{const v=cityOf(q);if(v)a[v.name]=(a[v.name]||0)+1;return a},{}), e=Object.entries(m).sort((a,b)=>b[1]-a[1]);return `${e.length} ערים שונות · `+e.map(([n,k])=>`${n} ${k}`).join(' · ')})()}</p>`
+  :`<p>${VN?`נבחר: <b>${VN.name}</b>, ${fN(VN.capacity)} מקומות (${VN.config}) → ×${VR.toFixed(2)} → "${timesHe(VR)}"`:'אין מקום שמתאים (בין ×1.5 ל-×5)'}</p>
   <p>מתאימים גם: ${fitsOf(p).filter(v=>v!==VN).map(v=>`${v.name} ×${(p.median_post/v.capacity).toFixed(1)}`).join(' · ')||'—'}</p>
-  <p>בכל 72: ${Object.entries(P.people.reduce((a,q)=>{const v=venueOf(q);if(v)a[v.name]=(a[v.name]||0)+1;return a},{})).sort((a,b)=>b[1]-a[1]).map(([n,k])=>`${n} ${k}`).join(' · ')}</p>`;
+  <p>בכל 72: ${Object.entries(P.people.reduce((a,q)=>{const v=venueOf(q);if(v)a[v.name]=(a[v.name]||0)+1;return a},{})).sort((a,b)=>b[1]-a[1]).map(([n,k])=>`${n} ${k}`).join(' · ')}</p>`}`;
   document.body.append(n)}
 
 await document.fonts.load('900 40px SimplerPro');await document.fonts.load('600 40px SimplerPro');await document.fonts.load('400 40px SimplerPro');await document.fonts.load('700 40px SimplerPro');
