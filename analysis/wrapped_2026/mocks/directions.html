@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שלושה כיוונים עיצוביים · השנה שלך ברשתות של כאן</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Regular.otf) format("opentype");font-weight:400;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Semibold.otf) format("opentype");font-weight:600;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Bold.otf) format("opentype");font-weight:700;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Black.otf) format("opentype");font-weight:900;font-display:block}
+  /* שלושה כיוונים לשפה החזותית של ה-Wrapped האישי (בן, 7.12): כתום כאן, דיו ונייר, אבל לא צבע אחד שטוח.
+     כל כיוון מוצג על מסך הפתיחה ועל מסך הצפיות, בנתונים האמיתיים של person.html (אותו FAN, אותו oneIn).
+     ?p=<שם>  ?solo=A|B|C&s=open|views  (מסך אחד במסך מלא, לצילום 1080×1920)  &static (בלי תנועה). */
+  :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300;--beat:0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  i,em{font-style:normal}
+  body{background:#0e0c0b;color:var(--paper);font-family:"SimplerPro","Heebo",system-ui,sans-serif}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+  /* ── העמוד ── */
+  .page{padding:26px 32px 6px;max-width:1900px;margin:auto}
+  .page h1{font-size:34px;font-weight:900;line-height:1.1}
+  .page p{font-size:16px;line-height:1.5;opacity:.78;max-width:1000px;margin-top:8px}
+  .who{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+  .who button,.who select{font:inherit;font-size:15px;font-weight:700;border:1px solid #3b3430;background:#1c1917;color:var(--paper);padding:7px 15px;border-radius:99px;cursor:pointer}
+  .who button.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+  .who .tag{font-size:12px;font-weight:600;opacity:.6;margin-inline-start:4px}
+  .who .sp{flex:1}
+  main{display:grid;grid-template-columns:repeat(auto-fit,minmax(540px,1fr));gap:24px;padding:16px 32px 60px;max-width:1900px;margin:auto}
+  .dir{background:#181513;border-radius:14px;padding:18px 18px 22px}
+  .dir h2{font-size:30px;font-weight:900;display:flex;gap:12px;align-items:baseline}
+  .dir h2 small{font-size:15px;font-weight:600;opacity:.55}
+  .dir .idea{font-size:16.5px;line-height:1.45;margin-top:6px;min-height:4.4em}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .pair figcaption{font-size:13px;opacity:.55;margin-top:6px;text-align:center}
+  .dec{margin-top:14px;padding-inline-start:20px;display:grid;gap:8px;font-size:14.5px;line-height:1.5}
+  .dec b{font-weight:900}
+
+  /* ── הבמה: 9:16, הכול ביחידות cqw (100cqw = רוחב המסך) ── */
+  .st{position:relative;width:100%;aspect-ratio:9/16;overflow:hidden;container-type:size;cursor:pointer;isolation:isolate;border-radius:10px;-webkit-user-select:none;user-select:none}
+  body.solo{background:#000;overflow:hidden}
+  .solo .st{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
+  .e{animation:var(--a,none) var(--du,.8s) cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+  .static .st *,.static .st *::before,.static .st *::after{animation:none!important;transition:none!important}
+  @keyframes wipeR{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+  @keyframes wipeL{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  @keyframes up{from{transform:translateY(8cqw);opacity:0}}
+  @keyframes fade{from{opacity:0}}
+  @keyframes pop{from{transform:scale(.4);opacity:0}}
+  @keyframes blink{50%{opacity:.15}}
+
+  /* כרום: פסי התקדמות והסימן של כאן */
+  .chrome{position:absolute;inset:0 0 auto;z-index:60;padding:2.6cqw 3.4cqw 0;pointer-events:none;color:var(--chrome,#fff)}
+  .prog{display:flex;gap:.9cqw}
+  .prog i{flex:1;height:.65cqw;background:color-mix(in srgb,currentColor 30%,transparent);border-radius:var(--pr,1cqw);overflow:hidden}
+  .prog b{display:block;height:100%;background:currentColor}
+  .bug{display:flex;align-items:center;gap:1.4cqw;font-size:3.1cqw;font-weight:600;margin-top:2.4cqw}
+  .bug svg{width:5.2cqw;height:5.2cqw;fill:var(--bugc,currentColor)}
+  .dot{width:1.9cqw;height:1.9cqw;border-radius:50%;flex:none;display:inline-block;background:var(--nc)}
+
+  /* ═════ א · בשידור ═════ */
+  .A{background:var(--ink);color:var(--paper);--chrome:var(--paper);--pr:0;--bugc:var(--kan)}
+  .A .scan{position:absolute;inset:0;z-index:30;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 .2cqw,transparent .2cqw .55cqw)}
+  .A .wp{position:absolute;inset:0;z-index:1}   /* המגב על עטיפה, כדי שה-clip-path שלו לא ידרוס את הצורה */
+  .A .band{position:absolute;inset:0;background:var(--kan);clip-path:polygon(0 47%,100% 33%,100% 41%,0 55%)}
+  .A .mon{position:absolute;background:#000 center 30%/cover;box-shadow:0 0 0 .45cqw #3d3531,0 0 0 1.3cqw var(--ink);z-index:2}
+  .A .mon.pgm{box-shadow:0 0 0 .8cqw var(--kan),0 0 0 1.6cqw var(--ink)}
+  .A .mon .lab{position:absolute;inset:auto 0 0;background:rgba(20,17,16,.86);color:var(--paper);font-size:2.3cqw;font-weight:600;padding:.9cqw 1.4cqw;display:flex;align-items:center;gap:1.1cqw;white-space:nowrap;overflow:hidden}
+  .A .mon .tal{position:absolute;top:0;left:0;background:var(--kan);color:#fff;font-size:2.4cqw;font-weight:900;padding:.6cqw 1.6cqw;display:flex;align-items:center;gap:1cqw}
+  .A .mon .tal i{width:1.5cqw;height:1.5cqw;border-radius:50%;background:#fff;animation:blink 1.1s steps(1) infinite}
+  .A .mon.clock{background:#1d1917;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw}
+  .A .mon.clock svg{width:12cqw;height:12cqw;fill:var(--kan)}
+  .A .mon.clock b{font-size:8.6cqw;font-weight:900;line-height:1;letter-spacing:.02em}
+  .A .mon.clock span{font-size:3.2cqw;font-weight:700;opacity:.8}
+  .A .mon.tx{background:#24201d;padding:3cqw;display:flex;align-items:center}
+  .A .mon.tx q{quotes:none;font-size:4.4cqw;font-weight:900;line-height:1.1}
+  @keyframes crt{0%{clip-path:inset(50% 0 50% 0);filter:brightness(4)}45%{clip-path:inset(49.6% 0 49.6% 0);filter:brightness(4)}100%{clip-path:inset(-3cqw);filter:none}}
+  .A .l3{position:absolute;right:0;left:0;bottom:15cqw;z-index:35}
+  .A .l3 .k{display:inline-block;background:var(--paper);color:var(--ink);font-size:4.2cqw;font-weight:900;padding:1.3cqw 6cqw 1.3cqw 3cqw}
+  .A .l3 .t{font-size:15cqw;font-weight:900;line-height:1.13;color:#fff;max-width:96cqw;text-wrap:balance}
+  .A .l3 .t span{background:var(--kan);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 6cqw 0 3.2cqw}
+  .A .l3 .u{height:1.3cqw;width:46cqw;background:var(--paper);margin-top:.0cqw}
+  .A .tk{position:absolute;inset:auto 0 0;height:10.5cqw;display:flex;align-items:stretch;background:var(--paper);color:var(--ink);overflow:hidden;z-index:36}
+  .A .tk .lb{flex:none;display:flex;align-items:center;gap:1.8cqw;background:var(--kan);color:#fff;padding:0 6cqw 0 3.4cqw;font-size:4.2cqw;font-weight:900;position:relative;z-index:2}
+  .A .tk .lb i{width:2.4cqw;height:2.4cqw;border-radius:50%;background:#fff;animation:blink 1.1s steps(1) infinite;transform:scale(calc(1 + var(--beat)*.5))}
+  .A .tk .lb::after{content:"";position:absolute;top:0;bottom:0;left:-3cqw;width:3cqw;background:var(--kan);clip-path:polygon(100% 0,100% 100%,0 100%)}
+  .A .tk .run{flex:1;position:relative;overflow:hidden}
+  .A .tk .run>div{position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;white-space:nowrap;font-size:4cqw;font-weight:700;animation:tick var(--tt,40s) linear infinite}
+  .A .tk .run span{display:flex;align-items:center;gap:3cqw;padding-inline-start:3cqw}
+  .A .tk .run svg{width:3.4cqw;height:3.4cqw;fill:var(--kan);flex:none}
+  @keyframes tick{to{transform:translateX(50%)}}
+  .A.v{background:var(--kan);--chrome:var(--ink);--bugc:var(--ink)}
+  .A.v .scan{background:repeating-linear-gradient(0deg,rgba(80,0,0,.10) 0 .2cqw,transparent .2cqw .55cqw)}
+  .A .inkb{position:absolute;inset:0;background:var(--ink);clip-path:polygon(0 56%,100% 47%,100% 100%,0 100%);z-index:1}
+  .A .stripe{position:absolute;inset:0;background:var(--paper);clip-path:polygon(0 54.6%,100% 45.6%,100% 46.4%,0 55.4%);z-index:1}
+  .A .vk{position:absolute;right:0;top:23cqw;background:var(--ink);color:var(--paper);font-size:4.8cqw;font-weight:900;padding:1.5cqw 6cqw 1.5cqw 3.4cqw;z-index:35}
+  .A .vnum{position:absolute;right:6cqw;top:35cqw;font-size:40cqw;font-weight:900;line-height:.8;letter-spacing:-.04em;color:var(--paper);text-shadow:1.3cqw 1.3cqw 0 var(--ink);white-space:nowrap;direction:ltr;unicode-bidi:isolate;z-index:35}
+  .A .vunit{position:absolute;right:0;top:74cqw;background:var(--paper);color:var(--ink);font-size:7.4cqw;font-weight:900;padding:.6cqw 6cqw 1cqw 3.4cqw;z-index:35}
+  .A .low{position:absolute;inset:102cqw 6cqw 15cqw;display:flex;flex-direction:column;z-index:35}
+  .A .meter{display:flex;gap:.7cqw;height:13cqw;direction:rtl}
+  .A .meter i{flex:1;background:color-mix(in srgb,var(--paper) 22%,transparent);animation:meter .5s var(--d) both}
+  .A .ratio{height:7cqw;background:color-mix(in srgb,var(--paper) 20%,transparent);position:relative}
+  .A .ratio i{position:absolute;right:0;top:-1.6cqw;bottom:-1.6cqw;background:var(--kan);box-shadow:0 0 0 .35cqw var(--paper);animation:pop .5s 1.4s both}
+  .A .meter i.me{background:var(--kan);box-shadow:0 0 0 .4cqw var(--paper)}
+  @keyframes meter{0%{background:var(--paper);transform:scaleY(.1)}60%{background:var(--paper);transform:none}}
+  .A .mean{font-size:5.6cqw;font-weight:700;line-height:1.32;margin-top:5cqw;text-wrap:pretty}
+  .A .mean b{font-weight:900;color:var(--kan);font-size:1.2em}
+  .A .note{font-size:2.8cqw;line-height:1.5;opacity:.7;margin-top:auto}
+
+  /* ═════ ב · דפוס ═════ */
+  .B{background:var(--paper) url(gen/paper.png) center/cover;color:var(--ink);--chrome:var(--ink);--pr:0}
+  .B .grain{position:absolute;inset:-6%;z-index:50;pointer-events:none;background-image:var(--grain);background-size:22cqw;mix-blend-mode:multiply;opacity:.3;animation:grain .5s steps(1) infinite}
+  @keyframes grain{0%{transform:translate(0,0)}17%{transform:translate(-2%,1.5%)}33%{transform:translate(1.5%,-2%)}50%{transform:translate(-1%,-1%)}67%{transform:translate(2%,2%)}83%{transform:translate(-1.5%,2%)}}
+  .B .pr{position:absolute;overflow:hidden;mix-blend-mode:multiply;z-index:3}
+  .B .pr img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%;filter:url(#tri)}
+  .B .pr.tx{background:var(--kan);padding:3cqw;display:flex;align-items:flex-end}
+  .B .pr.tx q{quotes:none;font-size:5cqw;font-weight:900;line-height:1.08}
+  @keyframes press{0%{transform:var(--rt) scale(1.08);opacity:0}60%{opacity:1}100%{transform:var(--rt)}}
+  .B .nmw{position:relative;isolation:isolate;margin-top:2cqw}
+  .B .yr{position:absolute;left:-3cqw;top:0;font-size:22cqw;font-weight:900;line-height:.8;letter-spacing:-.05em;direction:ltr;unicode-bidi:isolate;z-index:1;color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:radial-gradient(circle,var(--kan) 0 46%,transparent 50%);background-size:1.5cqw 1.5cqw;background-position:center}
+  .B .crop{position:absolute;inset:3cqw;z-index:51;pointer-events:none;
+    background:linear-gradient(var(--ink),var(--ink)) 0 0/3.4cqw .25cqw,linear-gradient(var(--ink),var(--ink)) 0 0/.25cqw 3.4cqw,
+      linear-gradient(var(--ink),var(--ink)) 100% 0/3.4cqw .25cqw,linear-gradient(var(--ink),var(--ink)) 100% 0/.25cqw 3.4cqw,
+      linear-gradient(var(--ink),var(--ink)) 0 100%/3.4cqw .25cqw,linear-gradient(var(--ink),var(--ink)) 0 100%/.25cqw 3.4cqw,
+      linear-gradient(var(--ink),var(--ink)) 100% 100%/3.4cqw .25cqw,linear-gradient(var(--ink),var(--ink)) 100% 100%/.25cqw 3.4cqw;background-repeat:no-repeat;opacity:.7}
+  .B .bar{position:absolute;bottom:4.6cqw;left:7cqw;right:7cqw;display:flex;align-items:center;gap:.8cqw;z-index:51;font-size:2.3cqw;font-weight:600}
+  .B .bar i{width:3.2cqw;height:3.2cqw;background:var(--c)}
+  .B .bar span{margin-inline-start:auto;opacity:.75}
+  .B .nb{position:absolute;inset:auto 6cqw 13cqw;z-index:20}
+  .B .lead{font-size:4.8cqw;font-weight:600;line-height:1.25}
+  .B .nm,.B .bnum{position:relative;isolation:isolate}
+  .B .nm::before,.B .bnum::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .B .nm{font-size:18cqw;font-weight:900;line-height:.92;letter-spacing:-.02em;text-wrap:balance;z-index:1}
+  .B .nm::before{color:var(--kan);transform:translate(calc(-.8cqw - var(--beat)*.8cqw),.6cqw)}
+  .B .go{display:inline-flex;align-items:center;gap:2.4cqw;margin-top:5cqw;font-size:4.4cqw;font-weight:900;border-bottom:1cqw solid var(--kan);padding-bottom:.6cqw}
+  .B .go i{font-size:5.4cqw;line-height:1;animation:nudge 1.2s ease-in-out infinite}
+  @keyframes nudge{50%{transform:translateX(-1.4cqw)}}
+  .B.v{background:var(--kan);--chrome:var(--ink)}
+  .B.v .grain{opacity:.32}
+  .B .ht{position:absolute;left:0;top:0;width:100cqw;height:108cqw;z-index:2;mix-blend-mode:multiply}
+  .B .vk{position:absolute;right:0;top:21cqw;background:var(--paper);color:var(--ink);font-size:4.8cqw;font-weight:900;padding:1.4cqw 6cqw 1.6cqw 3.4cqw;z-index:20}
+  .B .bnum{position:absolute;right:6cqw;top:72cqw;font-size:42cqw;font-weight:900;line-height:.8;letter-spacing:-.045em;white-space:nowrap;direction:ltr;unicode-bidi:isolate;color:var(--paper);z-index:20}
+  .B .bnum::before{color:var(--ink);transform:translate(1.1cqw,.9cqw)}
+  .B .low{position:absolute;inset:108cqw 6cqw 11cqw;display:flex;flex-direction:column;z-index:20}
+  .B .unit{font-size:8cqw;font-weight:900;line-height:1}
+  .B .dots{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:1.3cqw;margin-top:5cqw;direction:rtl}
+  .B .dots i{aspect-ratio:1;border-radius:50%;background:var(--ink);animation:pop .4s var(--d) both}
+  .B .ratio{height:6cqw;background:var(--ink);position:relative;margin-top:5cqw}
+  .B .ratio i{position:absolute;right:0;top:-1.6cqw;bottom:-1.6cqw;background:var(--paper);box-shadow:0 0 0 .3cqw var(--ink)}
+  .B .dots i.me{background:var(--paper);box-shadow:inset 0 0 0 .5cqw var(--ink)}
+  .B .mean{font-size:5.4cqw;font-weight:700;line-height:1.36;margin-top:4.4cqw;text-wrap:pretty}
+  .B .mean b{font-weight:900;background:var(--ink);color:var(--paper);padding:0 1.2cqw}
+  .B .note{font-size:2.8cqw;line-height:1.5;margin-top:auto;opacity:.8}
+
+  /* ═════ ג · צבע חי ═════ */
+  .C{background:var(--kan);color:var(--paper);--chrome:var(--paper)}
+  .C .mesh{position:absolute;inset:-25%;z-index:0;transform:scale(calc(1 + var(--beat)*.035))}
+  .C .mesh i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(closest-side,var(--c),color-mix(in srgb,var(--c) 0%,transparent));transform:translate(-50%,-50%);opacity:var(--o,1);animation:drift var(--t,14s) ease-in-out var(--dl,0s) infinite alternate}
+  @keyframes drift{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(var(--k,1.2))}}
+  .C .leak{position:absolute;inset:-8%;background:url(gen/light-leak.png) center/cover;mix-blend-mode:screen;opacity:.9;z-index:1;animation:leak 18s ease-in-out infinite alternate}
+  @keyframes leak{to{transform:scale(1.12) rotate(4deg)}}
+  .C .grainC{position:absolute;inset:-6%;z-index:3;pointer-events:none;background-image:var(--grain);background-size:26cqw;mix-blend-mode:overlay;opacity:.55}
+  .C .deck{position:absolute;inset:15cqw 0 auto;height:104cqw;z-index:5}
+  .C .gc{position:absolute;perspective:110cqw}
+  .C .gi{position:absolute;inset:0;transform:translateZ(var(--tz)) rotateY(var(--ry));animation:float 5s ease-in-out var(--fd,0s) infinite alternate}
+  @keyframes float{to{transform:translateZ(var(--tz)) rotateY(var(--ry)) translateY(-1.8cqw)}}
+  .C .glow{position:absolute;inset:-14%;background:center/cover;filter:blur(7cqw) grayscale(1) sepia(1) saturate(4) hue-rotate(-22deg) brightness(1.15);opacity:1}
+  .C .gl{position:absolute;inset:0;padding:1cqw;border-radius:4.2cqw;background:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 40%,rgba(255,255,255,.3));box-shadow:0 4cqw 10cqw rgba(60,0,0,.35)}
+  .C .gl>div{width:100%;height:100%;border-radius:3.3cqw;background:#000 center 30%/cover}
+  .C .gl.tx>div{background:rgba(20,17,16,.6);padding:4cqw;display:flex;align-items:flex-end;font-size:5cqw;font-weight:900;line-height:1.1}
+  @keyframes rise{from{transform:translateY(14cqw) scale(.92);opacity:0}}
+  .C .nb{position:absolute;inset:auto 6cqw 11cqw;z-index:10}
+  .C .lead{font-size:5cqw;font-weight:600;line-height:1.28;opacity:.92}
+  .C .nm{font-size:17cqw;font-weight:900;line-height:.92;letter-spacing:-.02em;margin-top:2cqw;text-wrap:balance;text-shadow:0 0 5cqw rgba(255,120,60,.55)}
+  .glass{background:linear-gradient(150deg,rgba(255,255,255,.26),rgba(255,255,255,.08));border:.3cqw solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(3cqw) saturate(1.3);backdrop-filter:blur(3cqw) saturate(1.3)}
+  .C .go{display:inline-flex;align-items:center;gap:2.4cqw;margin-top:5.4cqw;font-size:4.2cqw;font-weight:700;padding:2.2cqw 4.6cqw;border-radius:99cqw}
+  .C .go i{width:2.8cqw;height:2.8cqw;border-radius:50%;background:var(--paper);box-shadow:0 0 3cqw #fff;animation:breathe 1.6s ease-in-out infinite}
+  @keyframes breathe{50%{transform:scale(.55);opacity:.55}}
+  .C.v{background:var(--ink)}
+  .C .amb{position:absolute;inset:0;z-index:2;mix-blend-mode:soft-light;opacity:.8;pointer-events:none}
+  .C .amb i{position:absolute;width:56cqw;height:72cqw;background:center/cover;filter:blur(7cqw) grayscale(1) contrast(1.3)}
+  .C .vw{position:absolute;inset:22cqw 6cqw 10cqw;display:flex;flex-direction:column;align-items:center;text-align:center;z-index:10}
+  .C .vnum{font-size:38cqw;font-weight:900;line-height:.86;letter-spacing:-.045em;white-space:nowrap;direction:ltr;unicode-bidi:isolate;margin-top:14cqw;
+    background:linear-gradient(180deg,#fff 20%,#ffc2a3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 4cqw rgba(255,90,40,.65))}
+  .C .unit{font-size:7.4cqw;font-weight:900;margin-top:2cqw}
+  .C .beads{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:1.6cqw;margin-top:9cqw;width:84cqw;direction:rtl}
+  .C .beads i{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 .3cqw rgba(255,255,255,.35);animation:pop .5s cubic-bezier(.3,1.5,.5,1) var(--d) both}
+  .C .beads i.me{background:radial-gradient(circle at 35% 35%,#ffb08a,var(--kan) 60%);box-shadow:0 0 4cqw 1cqw rgba(255,51,0,.8)}
+  .C .ratio{width:84cqw;height:5cqw;border-radius:99cqw;margin-top:12cqw;position:relative;overflow:visible}
+  .C .ratio i{position:absolute;right:1cqw;top:-1.4cqw;bottom:-1.4cqw;border-radius:99cqw;min-width:.5cqw;background:#ffb08a;box-shadow:0 0 3cqw 1cqw rgba(255,51,0,.9)}
+  .C .card{margin-top:auto;border-radius:4.4cqw;padding:4.4cqw 5cqw;width:100%}
+  .C .mean{font-size:5.4cqw;font-weight:700;line-height:1.36;text-wrap:balance}
+  .C .mean b{font-weight:900;color:#ffb08a;font-size:1.15em}
+  .C .note{font-size:2.8cqw;line-height:1.5;opacity:.75;margin-top:2.4cqw}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- דואוטון של דפוס: צל = דיו, אמצע = כתום כאן, אור = לבן (ב-multiply על הנייר הוא נעלם לנייר) -->
+  <filter id="tri" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer><feFuncR type="linear" slope="1.25" intercept="-.1"/><feFuncG type="linear" slope="1.25" intercept="-.1"/><feFuncB type="linear" slope="1.25" intercept="-.1"/></feComponentTransfer>
+    <feComponentTransfer><feFuncR type="table" tableValues=".078 1 1"/><feFuncG type="table" tableValues=".067 .2 1"/><feFuncB type="table" tableValues=".063 0 1"/></feComponentTransfer>
+  </filter>
+</svg>
+<header class="page" id="page"></header>
+<main id="dirs"></main>
+<script src="data.js"></script>
+<script src="people/people.js" onerror="window.P=null"></script>
+<script src="img/available.js" onerror="window.IMG_OK={}"></script>
+<script src="people/examples.js" onerror="window.EX=null"></script>
+<script src="sound.js"></script>
+<script>
+(async()=>{
+const QS=new URLSearchParams(location.search), STATIC=QS.has('static'), SOLO=QS.get('solo'), SCR=QS.get('s')||'open';
+if(STATIC)document.body.classList.add('static');
+if(SOLO)document.body.classList.add('solo');
+if(!window.P){document.getElementById('dirs').innerHTML='<p style="font-size:22px;padding:30px">חסר people/people.js. הריצו את make_people.py (הקובץ לא בגיט בכוונה).</p>';return}
+
+// גרעין: רעש SVG, נצבע בקוד (לא תמונה)
+const GRAIN=`<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.9 0 0 0 -.72'/></filter><rect width='240' height='240' filter='url(#n)'/></svg>`;
+document.documentElement.style.setProperty('--grain',`url("data:image/svg+xml,${encodeURIComponent(GRAIN)}")`);
+
+// ── נתונים: אותה לוגיקה כמו person.html (FAN, הקבוצות, אחת מכל N) ──────────────
+const F=W.facts, OK=window.IMG_OK||{}, YEAR=F.period_to.slice(0,4);
+const NETS=['facebook','instagram','tiktok','youtube'];
+const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'};
+const NETC={facebook:'#1877F2',instagram:'#E4405F',tiktok:'#00c2c7',youtube:'#FF0000'};
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const L=s=>'<span class="ltr">'+s+'</span>';
+const fN=v=>Math.round(v).toLocaleString('en-US');
+const fM=v=>v>=1e6?(v/1e6).toFixed(v>=1e8?0:1)+'M':v>=1e4?Math.round(v/1e3)+'K':fN(v);
+const long=d=>{const[,m,dd]=d.split('-');return +dd+' ב'+MONTHS[m-1]};
+const BIDI=/[‎‏‪-‮⁦-⁩]/g, esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const EMO=/[\p{Extended_Pictographic}️‍]/gu;
+const head=t=>{t=(t||'').replace(BIDI,'').replace(/https?:\S+|@\S+/g,'').replace(EMO,' ').replace(/\s+/g,' ').trim();
+  const q=t.match(/^["“”״]([^"“”״]{6,80})["“”״]/);if(q)return '"'+q[1].trim()+'"';
+  t=t.replace(/\([^)]*\)\s*$/,'').replace(/[A-Z][a-z]+( [A-Z][a-z]+){1,2}(\s*[,|]?\s*[A-Z][a-z]+( [A-Z][a-z]+){1,2})*\s*$/,'').trim();
+  let parts=t.split(/:\s/);let s=parts[0];if(parts.length>1&&s.split(/\s+/).length<=3)s=parts.slice(1).join(': ');
+  s=s.split(/\s[-–|]\s|\n/)[0].trim().replace(/[.,]$/,'');return s.length>64?s.slice(0,s.lastIndexOf(' ',62))+'…':s};
+const KAN='M.89,77.51v418.03c0,42.22,34.22,76.44,76.44,76.44h418.03c42.22,0,76.44-34.22,76.44-76.44V77.51c0-42.22-34.22-76.44-76.44-76.44H77.33C35.11,1.07.89,35.3.89,77.51ZM282.6,373.8l-34.17,34.17-87.28-87.27-34.17-34.17,34.17-34.17,87.28-87.27,34.17,34.17-87.28,87.27,87.28,87.27ZM377.36,450.54h-47.38V122.51h47.38v328.03Z';
+const kan=()=>`<svg viewBox="0 0 571.48 572.69"><path d="${KAN}"/></svg>`;
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+const src=g=>`img/${g.img}.jpg`;
+
+const cache={};
+async function prep(key){
+  if(cache[key])return cache[key];
+  const p=P.people.find(x=>x.key===key)||P.people[0];
+  const story=it=>F.stories.find(s=>s.date===it.date&&s.versions.some(v=>v.network===it.network&&v.views===it.views));
+  const imgKey=it=>{if(!it)return null;const k=it.network+'_'+it.id;if(OK[k])return k;const s=story(it);return s?(s.img||[]).find(x=>OK[x])||null:null};
+  const groups=[];p.top.forEach(it=>{const g=groups.find(g=>g.items[0].date===it.date&&head(g.items[0].text).slice(0,18)===head(it.text).slice(0,18));g?g.items.push(it):groups.push({items:[it]})});
+  groups.forEach(g=>{const s=story(g.items[0])||g.items.map(story).find(Boolean);g.story=s;g.vers=s?s.versions:g.items.map(i=>({network:i.network,views:i.views}));
+    g.total=g.vers.reduce((a,v)=>a+v.views,0);g.label=s?s.label:head(g.items[0].text);g.img=g.items.map(imgKey).find(Boolean)||null;g.date=g.items[0].date;g.net=g.vers[0].network});
+  groups.sort((a,b)=>b.total-a.total);
+  const sameAs=(it,g)=>g.items.some(x=>x.date===it.date&&head(x.text).slice(0,18)===head(it.text).slice(0,18));
+  const coverG=(p.covers||[]).filter(it=>imgKey(it)&&!groups.some(g=>g.img&&sameAs(it,g)))
+    .filter((it,i,a)=>a.findIndex(x=>x.date===it.date&&head(x.text).slice(0,18)===head(it.text).slice(0,18))===i)
+    .map(it=>({items:[it],img:imgKey(it),label:head(it.text),net:it.network,date:it.date}));
+  const FAN=[...groups.filter(g=>g.img),...coverG,...groups.filter(g=>!g.img)].slice(0,3).map(g=>({...g}));
+  await Promise.all(FAN.map(async g=>{const im=g.img?await loadImg(src(g)):null;g.im=im;g.ar=im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:9/16;g.wide=g.ar>1.2}));
+  const byNet=NETS.filter(n=>p.views_by_net[n]>0).sort((a,b)=>p.views_by_net[b]-p.views_by_net[a]);
+  return cache[key]={p,name:p.name||'@'+p.key,FAN,groups,oneIn:Math.round(F.views/p.views),byNet,
+    nScr:8+(groups.length>=2?1:0)+(p.accolade?1:0)};
+}
+
+const chrome=(d,idx,fill)=>`<div class="chrome"><div class="prog">${Array.from({length:d.nScr},(_,j)=>`<i><b style="width:${j<idx?100:j===idx?fill:0}%"></b></i>`).join('')}</div><div class="bug">${kan()}<span>חדשות</span></div></div>`;
+const A_=(a,d,du)=>`--a:${a};--d:${d}s${du?';--du:'+du+'s':''}`;
+const box=(r)=>`left:${r.x.toFixed(2)}cqw;top:${r.y.toFixed(2)}cqw;width:${r.w.toFixed(2)}cqw;height:${r.h.toFixed(2)}cqw`;
+const kanSentence=d=>`אחת מכל <b>${L(d.oneIn)}</b> צפיות בכאן השנה הייתה בפוסט שלך.`;
+const kanNote=()=>`מתוך ${L((F.views/1e9).toFixed(1))} מיליארד צפיות בפייסבוק, אינסטגרם, טיקטוק ויוטיוב.`;
+// רשת N: עד 20 בשורה אחת, אחרת שתי שורות (רק עד 40, כמו ב-person.html)
+const cols=n=>n<=20?n:Math.ceil(n/2);
+
+// ═════ א · בשידור: קיר מוניטורים. רחבה = המסך הראשי ברוחב מלא; אחרת אנכית גדולה ושתיים קטנות ─────
+function wallA(F3){
+  const top=17, W0=88, X0=6, wi=F3.findIndex(g=>g.wide);
+  if(wi>=0){
+    const pg=F3[wi], rest=F3.filter((_,i)=>i!==wi), H1=W0/pg.ar, out=[{g:pg,x:X0,y:top,w:W0,h:H1,pgm:1}];
+    const tiles=rest.map(g=>({g,ar:g.ar}));
+    if(tiles.every(t=>!t.g.wide))tiles.push({clock:1,ar:9/16});
+    const gap=2.4, sum=tiles.reduce((a,t)=>a+t.ar,0), H2=Math.min((W0-gap*(tiles.length-1))/sum,50), rowW=H2*sum+gap*(tiles.length-1);
+    let x=X0+W0-(W0-rowW)/2;
+    tiles.forEach(t=>{const w=H2*t.ar;x-=w;out.push({...t,x,y:top+H1+gap,w,h:H2});x-=gap});
+    return out}
+  // בלי רחבה: הראשונה גדולה מימין, השתיים האחרות זו מעל זו משמאל; כל אחת ביחס האמיתי שלה (9:16 או 4:5)
+  const [a,b,c]=F3, gap=2.4;let H=99, h2=(H-gap)/2, w1=H*a.ar, w2=Math.max(b?h2*b.ar:0,c?h2*c.ar:0);
+  const k=Math.min(1,(W0-gap)/(w1+w2));H*=k;h2=(H-gap)/2;w1*=k;w2*=k;const X=(100-w1-gap-w2)/2, R=X+w2;
+  return [{g:a,x:R+gap,y:top,w:w1,h:H,pgm:1},b&&{g:b,x:R-h2*b.ar,y:top,w:h2*b.ar,h:h2},c&&{g:c,x:R-h2*c.ar,y:top+h2+gap,w:h2*c.ar,h:h2}].filter(Boolean)}
+const monA=(t,i)=>{const st=`${box(t)};${A_('crt',.15+i*.16,.7)}`;
+  if(t.clock)return `<div class="mon clock e" style="${st}">${kan()}<b class="ltr">${YEAR}</b><span>חדשות</span></div>`;
+  const lab=`<span class="lab"><i class="dot" style="--nc:${NETC[t.g.net]}"></i>${NETN[t.g.net]} · ${long(t.g.date)}</span>`;
+  if(!t.g.img)return `<div class="mon tx e" style="${st}"><q>${esc(t.g.label)}</q>${lab}</div>`;
+  return `<div class="mon${t.pgm?' pgm':''} e" style="${st};background-image:url(${src(t.g)})">${t.pgm?'<span class="tal"><i></i>בשידור</span>':''}${lab}</div>`};
+const tickA=(items,label)=>{const run=items.map(s=>`<span>${kan()}${s}</span>`).join('');
+  return `<div class="tk e" style="${A_('wipeR',1.15,.6)}"><div class="lb">${label}</div><div class="run"><div style="--tt:${Math.max(24,items.length*7)}s">${run}${run}</div></div></div>`};
+
+// ═════ ב · דפוס: הדפסים. רחבה = פס ברוחב מלא בראש הכרזה; אחרת אנכית גדולה שיוצאת מהקצה ושתיים מודבקות ─────
+function printsB(F3){
+  const wi=F3.findIndex(g=>g.wide);
+  if(wi>=0){const pg=F3[wi], rest=F3.filter((_,i)=>i!==wi), hb=15+100/pg.ar, out=[{g:pg,x:0,y:15,w:100,h:100/pg.ar,r:0}];
+    // השתיים האחרות מודבקות על השפה התחתונה של הפס, בגובה קבוע וביחס האמיתי שלהן
+    let right=93;rest.forEach((g,i)=>{const h=g.wide?50/g.ar:48, w=h*g.ar, y=g.wide?hb-(i?2:10):hb-(i?6:10);out.push({g,x:right-w,y,w,h,r:i?1.8:-2});right-=w+5});
+    return out}
+  const [a,b,c]=F3, h1=Math.min(96,58/a.ar), w1=h1*a.ar, out=[{g:a,x:100-w1,y:14,w:w1,h:h1,r:0}];
+  if(b){const h=Math.min(60,36/b.ar);out.push({g:b,x:6,y:18,w:h*b.ar,h,r:-2})}
+  if(c){const h=Math.min(43,30/c.ar), w=h*c.ar, y=b?Math.min(110-h,18+out[1].h-8):60;out.push({g:c,x:Math.min(16,100-w1-w+3),y,w,h,r:2.2})}
+  return out}
+const prB=(t,i)=>{const st=`${box(t)};--rt:rotate(${t.r}deg);transform:var(--rt);${A_('press',.15+i*.22,.7)}`;
+  return t.g.img?`<div class="pr e" style="${st}"><img src="${src(t.g)}" alt=""></div>`:`<div class="pr tx e" style="${st}"><q>${esc(t.g.label)}</q></div>`};
+const cropB=()=>`<div class="crop"></div><div class="bar"><i style="--c:var(--ink)"></i><i style="--c:color-mix(in srgb,var(--ink) 50%,var(--paper))"></i><i style="--c:var(--kan)"></i><i style="--c:color-mix(in srgb,var(--kan) 50%,var(--paper))"></i><span>כאן חדשות · ${L(YEAR)}</span></div>`;
+// רסטר: הכריכות כנקודות דיו על הכתום (canvas, מחושב מהפיקסלים האמיתיים)
+function halftone(stage,d){
+  const cv=stage.querySelector('.ht');if(!cv)return;
+  const W0=cv.clientWidth, H0=cv.clientHeight, dpr=Math.min(2,devicePixelRatio||1);cv.width=W0*dpr;cv.height=H0*dpr;
+  const off=document.createElement('canvas');off.width=W0;off.height=H0;const o=off.getContext('2d');
+  const ims=d.FAN.filter(g=>g.im), wides=ims.filter(g=>g.wide), talls=ims.filter(g=>!g.wide), rows=[talls,wides].filter(r=>r.length);   // האנכיות למעלה; הרחבות (עם כותרות גדולות צרובות) למטה, איפה שהרסטר דועך
+  o.fillStyle='#fff';o.fillRect(0,0,W0,H0);o.filter=`blur(${(W0/84*.4).toFixed(1)}px)`;   // טשטוש קל: כותרות צרובות בכריכה הופכות לכתם, לא לאותיות שבורות
+  const rh=rows.map(r=>W0/r.reduce((a,g)=>a+g.ar,0)), sc=H0*.96/rh.reduce((a,b)=>a+b,0);
+  let y=0;rows.forEach((r,ri)=>{const h=rh[ri]*sc;let x=W0;
+    r.forEach(g=>{const w=W0*g.ar/r.reduce((a,q)=>a+q.ar,0);x-=w;const iw=g.im.naturalWidth,ih=g.im.naturalHeight,s=Math.max(w/iw,h/ih),sw=w/s,sh=h/s;
+      o.drawImage(g.im,(iw-sw)/2,(ih-sh)*.3,sw,sh,x,y,w,h)});y+=h});
+  const px=o.getImageData(0,0,W0,H0).data, cell=W0/84, dots=[];
+  for(let j=0,yy=cell/2;yy<H0;j++,yy+=cell*.87)for(let xx=(j%2?cell:cell/2);xx<W0;xx+=cell){
+    const i=(Math.floor(yy)*W0+Math.floor(xx))*4, lum=(px[i]*.3+px[i+1]*.59+px[i+2]*.11)/255;
+    const fade=yy<H0*.5?1:Math.max(0,1-(yy-H0*.5)/(H0*.5)), dk=Math.min(1,Math.max(0,(1-lum-.08)/.72))*fade;
+    if(dk>.02)dots.push([xx,yy,cell*.6*Math.sqrt(dk)])}
+  const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const draw=k=>{c.clearRect(0,0,W0,H0);c.fillStyle='#141110';c.beginPath();dots.forEach(([x,y,r])=>{c.moveTo(x+r*k,y);c.arc(x,y,r*k,0,7)});c.fill()};
+  if(STATIC){draw(1);return}
+  const t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0-250)/1100);draw(Math.max(0,1-Math.pow(1-Math.max(0,k),3)));if(k<1&&cv.isConnected)requestAnimationFrame(f)})()}
+
+// ═════ ג · צבע חי: רשת צבע זזה, וכרטיסי זכוכית בתלת-ממד ─────
+const MESH={
+  open:[{c:'#ff7a3c',x:'72%',y:'22%',s:'120cqw',dx:'-14cqw',dy:'10cqw',t:'13s'},{c:'#d10a24',x:'18%',y:'46%',s:'115cqw',dx:'16cqw',dy:'-12cqw',t:'16s'},
+        {c:'#141110',x:'50%',y:'92%',s:'150cqw',dx:'-10cqw',dy:'6cqw',t:'18s',o:.95},{c:'#7a0b1a',x:'92%',y:'64%',s:'85cqw',dx:'-12cqw',dy:'-14cqw',t:'12s'},
+        {c:'#ffb08a',x:'38%',y:'16%',s:'52cqw',dx:'18cqw',dy:'8cqw',t:'11s',o:.75}],
+  views:[{c:'#ff3300',x:'52%',y:'40%',s:'125cqw',dx:'6cqw',dy:'8cqw',t:'12s',k:1.12},{c:'#ff7a3c',x:'54%',y:'38%',s:'55cqw',dx:'-6cqw',dy:'5cqw',t:'9s'},
+        {c:'#c8001e',x:'14%',y:'78%',s:'100cqw',dx:'14cqw',dy:'-10cqw',t:'15s'},{c:'#5a0a14',x:'90%',y:'12%',s:'95cqw',dx:'-10cqw',dy:'12cqw',t:'17s'}]};
+const meshC=k=>`<div class="mesh">${MESH[k].map(b=>`<i style="--c:${b.c};--x:${b.x};--y:${b.y};--s:${b.s};--dx:${b.dx};--dy:${b.dy};--t:${b.t};--o:${b.o||1};--k:${b.k||1.2}"></i>`).join('')}</div>`;
+function deckC(F3){
+  const wi=F3.findIndex(g=>g.wide);let cs;
+  if(wi>=0){const pg=F3[wi], r=F3.filter((_,i)=>i!==wi);
+    const side=(g,right,y)=>{if(!g)return{};const w=g.wide?40:Math.min(36,64*g.ar);return{g,x:right?94-w:6,y,w,ry:right?-24:24,tz:-10}};
+    cs=[side(r[0],1,0),side(r[1],0,4),{g:pg,x:6,y:45,w:88,ry:0,tz:0}]}
+  else{const side=(g,right)=>{if(!g)return{};const w=Math.min(37,66*g.ar);return{g,x:right?96-w:4,y:12,w,ry:right?-26:26,tz:-12}}, w0=Math.min(50,90*F3[0].ar);
+    cs=[side(F3[1],1),side(F3[2],0),{g:F3[0],x:(100-w0)/2,y:1,w:w0,ry:0,tz:0}]}
+  return cs.filter(c=>c.g).map((c,i)=>{const h=c.w/c.g.ar;
+    const inner=c.g.img?`<div class="glow" style="background-image:url(${src(c.g)})"></div><div class="gl"><div style="background-image:url(${src(c.g)})"></div></div>`
+      :`<div class="gl tx"><div>${esc(c.g.label)}</div></div>`;
+    return `<div class="gc e" style="${box({x:c.x,y:c.y,w:c.w,h})};${A_('rise',.2+i*.18,1)}"><div class="gi" style="--ry:${c.ry}deg;--tz:${c.tz}cqw;--fd:${-i*1.7}s">${inner}</div></div>`}).join('')}
+
+// ═════ שלושת הכיוונים ═════
+const D={
+A:{name:'בשידור',en:'Broadcast',
+  idea:'השנה שלך בשפה של מסך החדשות: קיר מוניטורים, השם על כותרת תחתונה, מגבים וטיקר. הכתום של כאן הוא הגושים עצמם.',
+  dec:['<b>צבע:</b> דיו כרקע של אולפן, והכתום כגושים חדים. בכל מסך הגוש תופס מקום אחר: בפתיחה פס אלכסוני והשם על פס כתום; בצפיות המסך כולו כתום, וגוש דיו עולה מלמטה באותה זווית. הנייר רק לטקסט ולטיקר.',
+       '<b>טיפוגרפיה:</b> Black לשם ולמספר, על פסים שיוצאים מקצה המסך כמו כותרת תחתונה של כאן; Semibold קטן בתוויות המוניטורים (רשת ותאריך).',
+       '<b>כריכות:</b> בצבע מלא, כמוניטורים בקיר בקרה. כריכה רחבה (יוטיוב) היא המסך הראשי, ברוחב מלא ובלי חיתוך, ולידה "מסך שעון" של כאן; האנכיות הן מסכי משנה.',
+       '<b>תנועה:</b> מגבים מימין לשמאל, מוניטורים שנדלקים כמו מסך, נורית "בשידור", וטיקר שרץ כל הזמן עם הכותרות האמיתיות שלך (ובמסך הצפיות: הצפיות לפי רשת).'],
+  open:d=>`<div class="wp e" style="${A_('wipeL',.05,.7)}"><div class="band"></div></div>${wallA(d.FAN).map(monA).join('')}<div class="scan"></div>
+    <div class="l3"><div class="k e" style="${A_('wipeR',.75,.55)}">השנה שלך ברשתות של כאן, ${L(YEAR)}</div><div class="t e fitw" style="${A_('wipeR',.9,.6)}"><span>${esc(d.name)}</span></div><div class="u e" style="${A_('wipeR',1.05,.5)}"></div></div>
+    ${tickA(d.groups.slice(0,8).map(g=>esc(g.label)),'<i></i>הקישו להתחלה')}`,
+  views:d=>`<div class="wp e" style="${A_('wipeL',.1,.7)}"><div class="inkb"></div></div><div class="wp e" style="${A_('wipeL',.3,.6)}"><div class="stripe"></div></div><div class="scan"></div>
+    <div class="vk e" style="${A_('wipeR',.2,.5)}">וכמה פעמים צפו בהם?</div>
+    <div class="vnum e fit" data-to="${d.p.views}" style="${A_('up',.55,.6)}">${fM(d.p.views)}</div>
+    <div class="vunit e" style="${A_('wipeR',.9,.5)}">צפיות</div>
+    <div class="low">${d.oneIn<=40?`<div class="meter e" style="${A_('fade',1.1,.2)}">${Array.from({length:d.oneIn},(_,i)=>`<i class="${i?'':'me'}" style="--d:${(1.2+i*.04).toFixed(2)}s"></i>`).join('')}</div>`:''}
+      ${d.oneIn>40?`<div class="ratio e" style="${A_('fade',1.1,.3)}"><i style="width:${(100/d.oneIn).toFixed(3)}%"></i></div>`:''}
+      <div class="mean e" style="${A_('up',1.6,.6)}">${kanSentence(d)}</div><div class="note e" style="${A_('fade',2,.6)}">${kanNote()}</div></div>
+    ${tickA(d.byNet.map(n=>`${NETN[n]} ${L(fM(d.p.views_by_net[n]))}`),'צפיות לפי רשת')}`},
+B:{name:'דפוס',en:'Print',
+  idea:'כל מסך הוא כרזה בהדפסת משי בשני צבעים: הכריכות האמיתיות בדיו ובכתום, מספר ענק שמודפס מעליהן, גרעין ורסטר.',
+  dec:['<b>צבע:</b> שני צבעי דפוס בלבד, דיו וכתום, והנייר הוא הצבע השלישי. הפתיחה על נייר; במסך הצפיות כל הדף כתום, והמספר "נחתך" ממנו בצבע הנייר.',
+       '<b>טיפוגרפיה:</b> Black בגדלים קיצוניים, והשם והמספר עם היסט רישום קטן (העותק הכתום או הדיו זז מעט), כמו הדפסה אמיתית שלא ישבה בדיוק.',
+       '<b>כריכות:</b> דואוטון (צל דיו, אמצע כתום, אור נייר), מודפסות זו על זו במצב multiply. כריכה רחבה היא פס ברוחב מלא בראש הכרזה, והאנכיות מודבקות עליו. במסך הצפיות שלוש הכריכות הופכות לרסטר של נקודות, בלי להבליט אף אחת (כדי לא לגלות את תשובת החידה).',
+       '<b>תנועה:</b> מעט ובכוונה: ההדפסים "נוחתים", נקודות הרסטר גדלות, והגרעין מרצד כמו סרט. טקסטורת הנייר נוצרה ב-Codex; הרסטר, הגרעין והדואוטון בקוד.'],
+  open:d=>{const pr=printsB(d.FAN);
+    return `${pr.map(prB).join('')}
+    <div class="nb"><div class="lead e" style="${A_('up',.7,.6)}">השנה שלך ברשתות של כאן, ${L(YEAR)}</div>
+    <div class="nmw"><div class="yr e" style="${A_('fade',.4,1)}">${YEAR}</div><div class="nm e fitw" data-t="${esc(d.name)}" style="${A_('up',.85,.7)}">${esc(d.name)}</div></div>
+    <div class="go e" style="${A_('up',1.3,.6)}">הקישו להתחלה<i>←</i></div></div>${cropB()}<div class="grain"></div>`},
+  views:d=>`<canvas class="ht"></canvas>
+    <div class="vk e" style="${A_('wipeR',.2,.5)}">וכמה פעמים צפו בהם?</div>
+    <div class="bnum e fit" data-to="${d.p.views}" data-t="${fM(d.p.views)}" style="${A_('press',.9,.6)};--rt:rotate(0deg)">${fM(d.p.views)}</div>
+    <div class="low"><div class="unit e" style="${A_('up',1.2,.6)}">צפיות</div>
+      ${d.oneIn<=40?`<div class="dots" style="--cols:${cols(d.oneIn)}">${Array.from({length:d.oneIn},(_,i)=>`<i class="${i?'':'me'}" style="--d:${(1.5+i*.035).toFixed(3)}s"></i>`).join('')}</div>`:''}
+      ${d.oneIn>40?`<div class="ratio e" style="${A_('fade',1.5,.6)}"><i style="width:${(100/d.oneIn).toFixed(3)}%"></i></div>`:''}
+      <div class="mean e" style="${A_('up',2,.6)}">${kanSentence(d)}</div><div class="note e" style="${A_('fade',2.3,.6)}">${kanNote()}</div></div>
+    ${cropB()}<div class="grain"></div>`,
+  // השנה ברסטר כתום: בדיוק בגובה השם (שורה או שתיים), מאחוריו
+  after:(st,d,s)=>{if(s==='views')return halftone(st,d);const nm=st.querySelector('.nm'),yr=st.querySelector('.yr');
+    yr.style.fontSize=(nm.getBoundingClientRect().height/.8/st.clientWidth*100)+'cqw'}},
+C:{name:'צבע חי',en:'Living colour',
+  idea:'האור עצמו הוא העיצוב: רשת צבע של כתום, אדום ודיו שזזה כל הזמן ומחליפה מזג בכל מסך, והכריכות צפות כזכוכית ומאירות את מה שמאחוריהן.',
+  dec:['<b>צבע:</b> גרדיאנט חי מכתום כאן, אדום עמוק ודיו. הפתיחה בוהקת (הכתום שולט), מסך הצפיות לילי (הדיו שולט, וליבה כתומה מאחורי המספר). הנייר הוא צבע הטקסט היחיד.',
+       '<b>טיפוגרפיה:</b> Black ענק עם זוהר רך; במסך המספר הכול במרכז, סביב האור. תוויות ומשפטים בכרטיס זכוכית.',
+       '<b>כריכות:</b> בצבע מלא בפינות מעוגלות, ומאחורי כל אחת עותק מטושטש שלה, צבוע כתום, שמאיר את הרקע בצורה שלה (כך כחול או צהוב מהכריכה לא נשפכים לרקע). כריכה רחבה היא "מסך" רחב במרכז, והאנכיות מסתובבות לצדדים בתלת-ממד.',
+       '<b>תנועה:</b> כתמי הצבע נעים לאט כל הזמן (ופועמים עם הפסקול כשהוא מופעל), הכרטיסים מרחפים, המספר עולה ונדלק. שכבת האור במסך הצפיות נוצרה ב-Codex; כל השאר בקוד.'],
+  open:d=>`${meshC('open')}<div class="grainC"></div><div class="deck">${deckC(d.FAN)}</div>
+    <div class="nb"><div class="lead e" style="${A_('up',.7,.6)}">השנה שלך ברשתות של כאן, ${L(YEAR)}</div><div class="nm e fitw" style="${A_('up',.85,.8)}">${esc(d.name)}</div>
+    <div class="go glass e" style="${A_('up',1.3,.6)}"><i></i>הקישו להתחלה</div></div>`,
+  views:d=>`${meshC('views')}<div class="leak"></div><div class="amb">${d.FAN.filter(g=>g.img).map((g,i)=>`<i style="background-image:url(${src(g)});left:${[44,0,22][i]}cqw;top:${[4,30,96][i]}cqw"></i>`).join('')}</div><div class="grainC"></div>
+    <div class="vw"><div class="lead e" style="${A_('up',.2,.6)}">וכמה פעמים צפו בהם?</div>
+      <div class="vnum e fit" data-to="${d.p.views}" style="${A_('pop',.6,.9)}">${fM(d.p.views)}</div>
+      <div class="unit e" style="${A_('up',1,.6)}">צפיות</div>
+      ${d.oneIn<=40?`<div class="beads" style="--cols:${cols(d.oneIn)}">${Array.from({length:d.oneIn},(_,i)=>`<i class="${i?'':'me'}" style="--d:${(1.3+i*.035).toFixed(3)}s"></i>`).join('')}</div>`:''}
+ ${d.oneIn>40?`<div class="ratio glass e" style="${A_('fade',1.3,.6)}"><i style="width:calc(${(100/d.oneIn).toFixed(3)}% - 1cqw)"></i></div>`:''}
+      <div class="card glass e" style="${A_('up',1.9,.7)}"><div class="mean">${kanSentence(d)}</div><div class="note">${kanNote()}</div></div></div>`}};
+
+// ── התאמה לרוחב: מספר ענק בשורה אחת; שם עד שתי שורות ובלי מילה שחורגת ─────────
+function fitAll(st){
+  const W0=st.clientWidth, cq=v=>v/W0*100;
+  st.querySelectorAll('.fit').forEach(el=>{el.style.fontSize='';const max=W0*.88;const k=max/el.scrollWidth;if(k<1)el.style.fontSize=cq(parseFloat(getComputedStyle(el).fontSize)*k*.98)+'cqw'});
+  const textW=el=>{const r=document.createRange();r.selectNodeContents(el);return Math.max(0,...[...r.getClientRects()].map(x=>x.width))};
+  st.querySelectorAll('.fitw').forEach(el=>{el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);const lh=()=>parseFloat(getComputedStyle(el).lineHeight)||fs;
+    for(let n=0;n<30&&(textW(el)>el.clientWidth+1||el.getBoundingClientRect().height>lh()*2.3);n++){fs*=.95;el.style.fontSize=cq(fs)+'cqw'}})}
+function countUp(st){if(STATIC)return;st.querySelectorAll('[data-to]').forEach(el=>{const to=+el.dataset.to, d0=parseFloat(getComputedStyle(el).animationDelay)*1000||0, t0=performance.now()+d0;
+  const f=()=>{const k=Math.min(1,Math.max(0,(performance.now()-t0)/1300)), v=fM(to*(1-Math.pow(1-k,3)));el.textContent=v;if(el.dataset.t!=null)el.dataset.t=v;if(k<1&&el.isConnected)requestAnimationFrame(f)};f()})}
+
+async function render(st){
+  const d=await prep(st.dataset.p), K=st.dataset.d, s=st.dataset.s;
+  st.className=`st ${K}${s==='views'?' v':''}`;
+  st.innerHTML=D[K][s](d)+chrome(d,s==='views'?2:0,s==='views'?55:0);
+  await document.fonts.ready;fitAll(st);
+  if(D[K].after)D[K].after(st,d,s);
+  countUp(st)}
+
+// ── העמוד ─────────────────────────────────────────────────────────────────────
+// הדוגמאות: מ-people/examples.js (לא בגיט, כי אלה שמות), ובלעדיו ארבעת הראשונים ברשימה. התווית נגזרת מהכריכות עצמן.
+const EXK=(Array.isArray(window.EX)&&window.EX.length?window.EX:P.people.slice(0,4).map(x=>x.key)).filter(k=>P.people.some(x=>x.key===k));
+const shape=d=>{const w=d.FAN.filter(g=>g.wide).length, f=d.FAN.filter(g=>!g.wide&&Math.abs(g.ar-.8)<.05).length;
+  return [w?(w>1?'שתי כריכות רחבות':'כריכה רחבה'):'בלי רחבה', f?(f>1?f+' ב-4:5':'אחת ב-4:5'):''].filter(Boolean).join(', ')};
+window.EXK=EXK;
+let who=QS.get('p')||EXK[0];
+await document.fonts.load('900 40px SimplerPro');await document.fonts.load('600 40px SimplerPro');await document.fonts.load('700 40px SimplerPro');
+
+if(SOLO){const st=document.createElement('div');st.className='st';st.dataset.p=who;st.dataset.d=SOLO;st.dataset.s=SCR;document.getElementById('dirs').replaceWith(st);document.getElementById('page').remove();
+  await render(st);await Promise.all([...st.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>i.onload=i.onerror=r)));
+  document.body.dataset.ready=1;return}
+
+const page=document.getElementById('page');
+page.innerHTML=`<h1>שלושה כיוונים לשפה החזותית</h1>
+  <p>כל כיוון על שני מסכים: הפתיחה ומסך הצפיות, בנתונים האמיתיים (אותן שלוש כריכות ואותו "אחת מכל N" כמו ב-person.html). הקישו על מסך כדי לראות שוב את הכניסה.
+  כל כריכה מוצגת ביחס האמיתי שלה (9:16, 4:5 או 16:9). הדוגמאות כוללות גם פתיחות עם כריכה רחבה; התווית על כל כפתור אומרת מה יש בפתיחה. כל 72 האנשים בתפריט.</p>
+  <div class="who">${(await Promise.all(EXK.map(prep))).map(d=>`<button data-p="${esc(d.p.key)}">${esc(d.name)}<span class="tag">${shape(d)}</span></button>`).join('')}
+  <select id="all"><option value="">כל 72 האנשים…</option>${P.people.map(x=>`<option>${esc(x.key)}</option>`).join('')}</select><span class="sp"></span>
+  <button id="snd">פסקול: כבוי</button></div>`;
+const main=document.getElementById('dirs');
+main.innerHTML=Object.entries(D).map(([K,x],i)=>`<section class="dir"><h2>${'אבג'[i]} · ${x.name}<small>${x.en}</small></h2><div class="idea">${x.idea}</div>
+  <div class="pair">${['open','views'].map(s=>`<figure><div class="st" data-d="${K}" data-s="${s}"></div><figcaption>${s==='open'?'מסך 1 · פתיחה':'מסך 3 · צפיות'}</figcaption></figure>`).join('')}</div>
+  <ul class="dec">${x.dec.map(b=>`<li>${b}</li>`).join('')}</ul></section>`).join('');
+const stages=[...main.querySelectorAll('.st')];
+async function show(k){who=k;const u=new URL(location);u.searchParams.set('p',k);history.replaceState(null,'',u);
+  page.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===k));document.getElementById('all').value=EXK.includes(k)?'':k;
+  await prep(k);stages.forEach(st=>{st.dataset.p=k;render(st)})}
+page.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)show(b.dataset.p)});
+document.getElementById('all').addEventListener('change',e=>e.target.value&&show(e.target.value));
+main.addEventListener('click',e=>{const st=e.target.closest('.st');if(st)render(st)});
+let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>stages.forEach(fitAll),150)});
+
+// פסקול: כשהוא פועל, --beat קופץ על כל פעמה (116 BPM, הלופ מתחיל על גבול תיבה) וכמה דברים פועמים איתו
+const sndBtn=document.getElementById('snd');let au=null;
+sndBtn.addEventListener('click',()=>{if(!window.SOUND)return;
+  if(!au){au=new Audio(SOUND.src);au.loop=true;const bpm=37*4*60/(SOUND.loopEnd-SOUND.loopStart);
+    au.addEventListener('timeupdate',()=>{if(au.currentTime>=SOUND.loopEnd)au.currentTime=SOUND.loopStart});
+    (function beat(){if(!au.paused){const ph=((au.currentTime-SOUND.loopStart)*bpm/60%1+1)%1;document.documentElement.style.setProperty('--beat',Math.exp(-ph*7).toFixed(3))}requestAnimationFrame(beat)})()}
+  if(au.paused){au.play();sndBtn.textContent='פסקול: פועל'}else{au.pause();document.documentElement.style.setProperty('--beat',0);sndBtn.textContent='פסקול: כבוי'}});
+await show(who);
+document.body.dataset.ready=1;
+})();
+</script>
+</body>
+</html>
