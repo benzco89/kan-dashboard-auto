@@ -496,7 +496,15 @@ const VN=venueOf(p), VR=VN?p.median_post/VN.capacity:0;
 const CMP=QS.get('cmp')==='venue'?'venue':'city';
 const CT=await fetch('cities.json').then(r=>r.ok?r.json():null).catch(()=>null);
 const CITIES=((CT&&CT.cities)||[]).slice().sort((a,b)=>a.pop-b.pop);
-const cityOf=q=>{let b=null;for(const c of CITIES)if(c.pop<=q.median_post)b=c;return b};
+// בן (7.12): "אולי שילוב, נגיד בת ים+אשקלון". כשהעיר הבודדת משאירה יותר מ-10% רווח (למשל אין עיר בין 129 ל-155 אלף),
+// מחפשים זוג ערים שסכום התושבים בו עדיין ≤ החציון וקרוב אליו יותר. ?pair=0 מבטל.
+const PAIRS=QS.get('pair')!=='0';
+const cityOf=q=>{const m=q.median_post;let b=null;for(const c of CITIES)if(c.pop<=m)b=c;
+  if(!b||!PAIRS||m/b.pop<=1.10)return b;
+  let best=null;for(let i=0;i<CITIES.length;i++)for(let j=i+1;j<CITIES.length;j++){const s=CITIES[i].pop+CITIES[j].pop;
+    if(s<=m&&(!best||s>best.pop))best={pop:s,parts:[CITIES[j],CITIES[i]]}}
+  if(!best||best.pop<b.pop*1.05)return b;
+  const [x,y]=best.parts;return {...best,code:x.code*31+y.code,name:`${x.name} ו${y.name}`}};
 const CN=cityOf(p), CR=CN?p.median_post/CN.pop:0;
 const SHOW=CMP==='city'?(CN?'city':null):(VN?'venue':null);
 const seeTimes=r=>r<1.8?'':' '+timesHe(r);   // "יראו אותו" / "יראו אותו פעמיים"
@@ -511,7 +519,7 @@ const viewsHtml=()=>`${mesh('views')}<div class="leak"></div><div class="amb">${
     <div class="fill e" style="${A_('up',T3.bowl/1000,.6)}">מספיק צפיות כדי שכל תושבי</div>
     <div class="ven e" style="${A_('up',(T3.bowl+150)/1000,.6)}">${esc(CN.name)}</div>
     <div class="times e" style="--a:pop;--d:99s;--du:.7s">יראו אותו${seeTimes(CR)}</div>
-    <div class="vdesc e" style="--a:fade;--d:99s">${fN(CN.pop)} תושבים · ${esc(CT.source.label)}</div>`:
+    <div class="vdesc e" style="--a:fade;--d:99s">${CN.parts?CN.parts.map(c=>fN(c.pop)).join(' + '):fN(CN.pop)} תושבים · ${esc(CT.source.label)}</div>`:
     SHOW==='venue'?`<div class="bowls"><canvas></canvas></div>
     <div class="fill e" style="${A_('up',T3.bowl/1000,.6)}">מספיק צפיות כדי למלא את</div>
     <div class="ven e" style="${A_('up',(T3.bowl+150)/1000,.6)}">${esc(VN.name)}</div>
@@ -775,7 +783,7 @@ if(QS.has('notes')){const n=document.createElement('aside');n.id='notes';
   ${[['city','ערים (ברירת מחדל)'],['venue','מקומות מפורסמים']].map(([v,t])=>{const u=new URL(location);u.searchParams.set('cmp',v);u.searchParams.set('c',3);return `<a href="${u.search}" class="${v===CMP?'on':''}"><b>${t}</b></a>`}).join('')}
   <p>פוסט טיפוסי (חציון): <b>${fN(p.median_post)}</b> צפיות · ממוצע: ${fN(p.mean_post)} (הממוצע נמשך למעלה בגלל פוסטים ויראליים, לכן החציון).</p>
   ${CMP==='city'?`<p>${CN?`נבחרה: <b>${CN.name}</b>, ${fN(CN.pop)} תושבים → ×${CR.toFixed(2)} → "כל תושבי ${CN.name} יראו אותו${seeTimes(CR)}"`:'אין עיר ברשימה שקטנה מהחציון'}</p>
-  <p>הכלל: העיר הגדולה ברשימה שמספר התושבים בה ≤ הצפיות בפוסט טיפוסי. הבאה בתור: ${(()=>{const nx=CITIES.find(c=>c.pop>p.median_post);return nx?`${nx.name}, ${fN(nx.pop)} (יותר מהחציון)`:'—'})()}</p>
+  <p>הכלל: העיר הגדולה ברשימה שמספר התושבים בה ≤ הצפיות בפוסט טיפוסי; אם היא משאירה יותר מ-10% רווח, זוג ערים שסכומו קרוב יותר (?pair=0 מבטל). הבאה בתור: ${(()=>{const nx=CITIES.find(c=>c.pop>p.median_post);return nx?`${nx.name}, ${fN(nx.pop)} (יותר מהחציון)`:'—'})()}</p>
   <p>מקור: <a href="${CT.source.source_url}" target="_blank">${CT.source.publisher}, קובץ היישובים, "${CT.source.column}"</a> · ${CITIES.length} יישובים ב-cities.json</p>
   <p>בכל 72: ${(()=>{const m=P.people.reduce((a,q)=>{const v=cityOf(q);if(v)a[v.name]=(a[v.name]||0)+1;return a},{}), e=Object.entries(m).sort((a,b)=>b[1]-a[1]);return `${e.length} ערים שונות · `+e.map(([n,k])=>`${n} ${k}`).join(' · ')})()}</p>`
   :`<p>${VN?`נבחר: <b>${VN.name}</b>, ${fN(VN.capacity)} מקומות (${VN.config}) → ×${VR.toFixed(2)} → "${timesHe(VR)}"`:'אין מקום שמתאים (בין ×1.5 ל-×5)'}</p>
