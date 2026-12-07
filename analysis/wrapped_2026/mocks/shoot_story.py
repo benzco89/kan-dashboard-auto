@@ -13,8 +13,9 @@
     python analysis/wrapped_2026/mocks/shoot_story.py --screens 2 --extra g=rows   # גרסה אחרת של הגרף (g=cal|rows|cols, וגם x=weeks|none)
     python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 4 --extra r=1  # החידה אחרי התשובה (r=1 נכון, r=0 טעות, r=a בלי הקשה)
     python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 5            # הקהל (--extra hero=talk|like|share|follow לסצנה אחרת)
+    python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 6            # הרשת שלך (--extra net=facebook|instagram|tiktok|youtube)
 
-יוצא עם 1 אם הייתה שגיאת קונסול, או אם משהו במסך 2, 3, 4 או 5 גולש או נוגע בטקסט.
+יוצא עם 1 אם הייתה שגיאת קונסול, או אם משהו במסך 2, 3, 4, 5 או 6 גולש או נוגע בטקסט.
 """
 import argparse
 import os
@@ -112,8 +113,29 @@ CHECK5 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRec
   if(!a.n)out.push('empty scene');
   return out})()'''
 
-# רגע באמצע התנועה, לכל מסך (ברירת מחדל 4300ms, באמצע הנפילה של מסך 2); במסך 5 הקהל עדיין מתאסף ב-2300
-MOTION_AT = {'5': 2300}
+# מסך 6: הרשת שלך. הטקסט בתוך המסך ולא נוגע בעצמו, שם הרשת נכנס ברוחב, השורה עד שלוש שורות, הכדורים מתחת לטקסט,
+# הכיתובים שמתחת לכדורים לא נוגעים זה בזה ולא בצ'יפים, והצ'יפים לא נוגעים זה בזה.
+CHECK6 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRect(), sec=document.querySelector('.scr.on'), out=[];
+  if(!sec||!sec.classList.contains('N'))return ['not the network screen'];
+  const u=st.width/100, R=e=>e.getBoundingClientRect(), touch=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1,
+    inside=(n,b)=>{if(b.left<st.left-1||b.right>st.right+1||b.top<st.top||b.bottom>st.bottom+1)out.push(n+' outside the screen')};
+  const parts=['.lead','.nname','.nline'].map(s=>[s,sec.querySelector(s)]).filter(x=>x[1]).map(([s,e])=>[s,R(e)]);
+  for(const [s,b] of parts)inside(s,b);
+  for(let i=1;i<parts.length;i++){if(parts[i][1].top<parts[i-1][1].bottom-1)out.push(parts[i][0]+' overlaps '+parts[i-1][0])}
+  if(R(sec.querySelector('.nname')).width>st.width*.92+1)out.push('network name too wide');
+  const nl=sec.querySelector('.nline');if(R(nl).height>parseFloat(getComputedStyle(nl).lineHeight)*3.2)out.push('line longer than 3 lines');
+  const textB=Math.max(...parts.map(x=>x[1].bottom)), a=window.__net||{};
+  if(a.orbTop*u+st.top<textB+1*u)out.push('orbs reach the text');if(a.R<11)out.push('orbs only '+a.R+'cqw');
+  const caps=[...sec.querySelectorAll('.ocap')].map((e,i)=>['caption '+(i+1),R(e)]);
+  for(const [c,b] of caps){inside(c,b);if(b.top<a.orbBottom*u+st.top)out.push(c+' runs into its orb')}
+  if(caps.length===2&&touch(caps[0][1],caps[1][1]))out.push('captions touch');
+  const chips=[...sec.querySelectorAll('.chip')].map((e,i)=>['chip '+(i+1),R(e)]);
+  for(const [c,b] of chips){inside(c,b);for(const [d,cb] of caps)if(touch(b,cb)||b.top<cb.bottom+1*u&&b.bottom>cb.top)out.push(c+' touches '+d)}
+  for(let i=0;i<chips.length;i++)for(let j=i+1;j<chips.length;j++)if(touch(chips[i][1],chips[j][1]))out.push(chips[i][0]+' touches '+chips[j][0]);
+  return out})()'''
+
+# רגע באמצע התנועה, לכל מסך (ברירת מחדל 4300ms, באמצע הנפילה של מסך 2); במסך 5 הקהל עדיין מתאסף ב-2300, ובמסך 6 הנוזל עוד עולה ב-2900
+MOTION_AT = {'5': 2300, '6': 2900}
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chrome')
@@ -139,8 +161,8 @@ with sync_playwright() as pw:
                 pg.wait_for_timeout(MOTION_AT.get(c, 4300) if motion else 250)
                 name = f'{slug[who]}-s{c}{tag}{"-motion" if motion else ""}.png'
                 pg.screenshot(path=os.path.join(OUT, name))
-                if c in ('2', '3', '4', '5') and not motion:
-                    bad = pg.evaluate({'2': CHECK, '3': CHECK3, '4': CHECK4, '5': CHECK5}[c])
+                if c in ('2', '3', '4', '5', '6') and not motion:
+                    bad = pg.evaluate({'2': CHECK, '3': CHECK3, '4': CHECK4, '5': CHECK5, '6': CHECK6}[c])
                     notes = [x for x in bad if x.startswith('(note)')]
                     bad = [x for x in bad if not x.startswith('(note)')]
                     if notes:
