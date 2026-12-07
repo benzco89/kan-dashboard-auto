@@ -1,0 +1,19 @@
+{
+  "_about": "Venues for wrapped screen 3 ('a crowd per post'). capacity = the figure in the venue's English Wikipedia infobox for its main configuration: football/cricket for stadiums, basketball for arenas, seats for halls and amphitheatres (MCG and the Royal Albert Hall figures include standing room, as Wikipedia states). Checked 2026-12-07. Dropped as disputed: Ramat Gan Stadium (13,370 permitted vs 41,583 seats), Maracana (73,139 vs 78,639). Dropped as unused: Charles Bronfman Auditorium (2,412) and Narendra Modi Stadium (132,000) are outside every reporter's 1.5-5x range.",
+  "venues": [
+    {"id": "rah", "name": "רויאל אלברט הול", "desc": "אולם קונצרטים, לונדון", "shape": "hall", "capacity": 5272, "config": "maximum permitted capacity incl. gallery standing", "source_url": "https://en.wikipedia.org/wiki/Royal_Albert_Hall"},
+    {"id": "redrocks", "name": "רד רוקס", "desc": "אמפיתאטרון בסלעים, קולורדו", "shape": "amphi", "capacity": 9525, "config": "seating", "source_url": "https://en.wikipedia.org/wiki/Red_Rocks_Amphitheatre"},
+    {"id": "menora", "name": "היכל מנורה מבטחים", "desc": "היכל ספורט, תל אביב", "shape": "arena", "capacity": 10383, "config": "infobox capacity (basketball 10,728)", "source_url": "https://en.wikipedia.org/wiki/Menora_Mivtachim_Arena"},
+    {"id": "pais", "name": "ארנה ירושלים", "desc": "היכל ספורט, ירושלים", "shape": "arena", "capacity": 11000, "config": "basketball", "source_url": "https://en.wikipedia.org/wiki/Pais_Arena_Jerusalem"},
+    {"id": "hbowl", "name": "הוליווד בול", "desc": "אמפיתאטרון, לוס אנג'לס", "shape": "amphi", "capacity": 17500, "config": "seating", "source_url": "https://en.wikipedia.org/wiki/Hollywood_Bowl"},
+    {"id": "msg", "name": "מדיסון סקוור גארדן", "desc": "היכל ספורט, ניו יורק", "shape": "arena", "capacity": 20012, "config": "basketball", "source_url": "https://en.wikipedia.org/wiki/Madison_Square_Garden"},
+    {"id": "bloomfield", "name": "בלומפילד", "desc": "אצטדיון כדורגל, תל אביב-יפו", "shape": "stadium", "capacity": 29400, "config": "football", "source_url": "https://en.wikipedia.org/wiki/Bloomfield_Stadium"},
+    {"id": "sammy", "name": "סמי עופר", "desc": "אצטדיון כדורגל, חיפה", "shape": "stadium", "capacity": 30955, "config": "football", "source_url": "https://en.wikipedia.org/wiki/Sammy_Ofer_Stadium"},
+    {"id": "teddy", "name": "טדי", "desc": "אצטדיון כדורגל, ירושלים", "shape": "stadium", "capacity": 31733, "config": "football", "source_url": "https://en.wikipedia.org/wiki/Teddy_Stadium"},
+    {"id": "anfield", "name": "אנפילד", "desc": "אצטדיון כדורגל, ליברפול", "shape": "stadium", "capacity": 61276, "config": "football", "source_url": "https://en.wikipedia.org/wiki/Anfield"},
+    {"id": "allianz", "name": "אליאנץ ארנה", "desc": "אצטדיון כדורגל, מינכן", "shape": "stadium", "capacity": 75024, "config": "football, domestic matches", "source_url": "https://en.wikipedia.org/wiki/Allianz_Arena"},
+    {"id": "sdf", "name": "סטאד דה פראנס", "desc": "אצטדיון לאומי, פריז", "shape": "stadium", "capacity": 81338, "config": "football and rugby", "source_url": "https://en.wikipedia.org/wiki/Stade_de_France"},
+    {"id": "wembley", "name": "ומבלי", "desc": "אצטדיון לאומי, לונדון", "shape": "stadium", "capacity": 90000, "config": "football", "source_url": "https://en.wikipedia.org/wiki/Wembley_Stadium"},
+    {"id": "mcg", "name": "מגרש הקריקט של מלבורן", "desc": "אצטדיון, מלבורן", "shape": "oval", "capacity": 100024, "config": "cricket, 95,000 seats + 5,000 standing", "source_url": "https://en.wikipedia.org/wiki/Melbourne_Cricket_Ground"}
+  ]
+}

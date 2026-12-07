@@ -118,6 +118,8 @@ for k in counts[counts >= 50].index:
     people[k] = {
         'key': k, 'name': k if not k.startswith('@') and re.search('[א-ת]', k) else '',
         'items': len(d), 'views': int(d['views'].sum()),
+        # מסך 3: פוסט טיפוסי. חציון (פוסט ויראלי אחד לא מזיז אותו); הממוצע רק לפאנל ההערות
+        'median_post': int(d['views'].median()), 'mean_post': int(d['views'].mean()),
         'over_1m': int(d['m1'].sum()),
         'by_net': {n: int((d['network'] == n).sum()) for n in NETS},
         'views_by_net': {n: int(d.loc[d['network'] == n, 'views'].sum()) for n in NETS},

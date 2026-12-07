@@ -12,7 +12,8 @@
   @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Black.otf) format("opentype");font-weight:900;font-display:block}
   /* הסיפור האישי בשפת "צבע חי" (כיוון ג', בן 7.12). נבנה מסך אחרי מסך:
      1 · פתיחה — המסך המאושר מ-directions.html, כמו שהוא.
-     2 · כמה פוסטים — המספר הופך לתמונה: כל פוסט נקודה, 12 עמודות לפי חודש.
+     2 · כמה פוסטים — המספר הופך לתמונה: לוח השנה, יום-יום.
+     3 · צפיות — המספר הענק, ופוסט טיפוסי שממלא מקום מפורסם (venues.json), ×N.
      ?p=<שם>  ?c=N (מסך, מ-1)  &static (המצב הסופי, בלי תנועה)  &notes (הגרסאות זו מול זו)  &mute
      מסך 2: &g=cal|rows|cols (הגרף; cal = לוח שנה)  &cg=3|4 (לוחות בשורה)  &x=auto|weeks|none (שורת התמיכה)  &bg=code|horizon */
   :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300;--beat:0}
@@ -122,6 +123,26 @@
   .K .cal .cnt{font-size:2.9cqw;opacity:.9}
   .K .cal .note{transform:translate(-50%,-50%);font-size:2.3cqw;font-weight:600;color:#ffc2a3;opacity:.9}
 
+  /* ═════ 3 · צפיות: המספר הענק, ואז "קהל לכל פוסט" ═════
+     הראש כמו בכיוון ג' שבן אישר (השאלה והמספר); למטה פוסט טיפוסי שממלא אצטדיון, ×N, באור. */
+  .V{background:var(--ink)}
+  .V .leak{position:absolute;inset:-8%;background:url(gen/light-leak.png) center/cover;mix-blend-mode:screen;opacity:.9;z-index:1;animation:leak 18s ease-in-out infinite alternate}
+  .V .amb{position:absolute;inset:0;z-index:2;mix-blend-mode:soft-light;opacity:.8;pointer-events:none}
+  .V .amb i{position:absolute;width:56cqw;height:72cqw;background:center/cover;filter:blur(7cqw) grayscale(1) contrast(1.3)}
+  .V .vw{position:absolute;inset:19cqw 6cqw 8cqw;display:flex;flex-direction:column;align-items:center;text-align:center;z-index:10}
+  .V .q{font-size:5.4cqw;font-weight:600;line-height:1.28;opacity:.92}
+  .V .vnum{font-size:38cqw;font-weight:900;line-height:.86;letter-spacing:-.045em;white-space:nowrap;direction:ltr;unicode-bidi:isolate;margin-top:5cqw;
+    background:linear-gradient(180deg,#fff 20%,#ffc2a3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 4cqw rgba(255,90,40,.65))}
+  .V .unit{font-size:7.4cqw;font-weight:900;line-height:1.1;margin-top:2cqw}
+  .V .typ{font-size:5cqw;font-weight:600;line-height:1.3;margin-top:6.4cqw;text-wrap:balance}
+  .V .typ b{font-weight:900;color:#ffc2a3;white-space:nowrap}
+  .V .bowls{position:relative;flex:1;align-self:stretch;margin-top:3cqw;min-height:30cqw}
+  .V .bowls canvas{position:absolute;left:-6cqw;top:0;width:calc(100% + 12cqw);height:100%}
+  .V .fill{font-size:5cqw;font-weight:600;line-height:1.2;margin-top:2.4cqw;opacity:.94}
+  .V .ven{font-size:12cqw;font-weight:900;line-height:1;margin-top:1.2cqw;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 0 5cqw rgba(255,120,60,.55)}
+  .V .times{font-size:6.6cqw;font-weight:900;line-height:1.1;margin-top:1.6cqw;color:#ffc2a3;filter:drop-shadow(0 0 2.4cqw rgba(255,90,40,.55))}
+  .V .vdesc{font-size:2.9cqw;font-weight:600;line-height:1.3;margin-top:2.2cqw;opacity:.68}
+
   /* הערות לבן (?notes): נוסחים חלופיים, מחוץ למסך */
   #notes{position:fixed;left:16px;top:16px;width:min(380px,calc(50vw - 30cqw - 40px));max-height:calc(100vh - 32px);overflow:auto;background:#1c1917;border:1px solid #3b3430;border-radius:12px;padding:16px 18px;font-size:14.5px;line-height:1.5;color:var(--paper);cursor:auto;-webkit-user-select:text;user-select:text}
   #notes h3{font-size:16px;font-weight:900;margin-bottom:6px}
@@ -208,7 +229,10 @@ const MESH={
   // אופק: כתום וארגמן מתחת לקצה התחתון; יין כהה למעלה, מאחורי כרטיס הכיתוב, כדי שלזכוכית יהיה מה לשבור.
   count:[{c:'#ff3300',x:'58%',y:'90%',s:'135cqw',dx:'-9cqw',dy:'-3cqw',t:'14s',k:1.12},{c:'#c8001e',x:'20%',y:'82%',s:'115cqw',dx:'12cqw',dy:'-5cqw',t:'17s'},
          {c:'#ff7a3c',x:'76%',y:'88%',s:'62cqw',dx:'-12cqw',dy:'-4cqw',t:'11s',o:.85},{c:'#5a0a14',x:'82%',y:'24%',s:'105cqw',dx:'-14cqw',dy:'9cqw',t:'19s',o:.9},
-         {c:'#2c0a0e',x:'16%',y:'48%',s:'90cqw',dx:'10cqw',dy:'8cqw',t:'16s',o:.9}]};
+         {c:'#2c0a0e',x:'16%',y:'48%',s:'90cqw',dx:'10cqw',dy:'8cqw',t:'16s',o:.9}],
+  // מסך 3: כמו מסך הצפיות של כיוון ג' (directions.html)
+  views:[{c:'#ff3300',x:'52%',y:'40%',s:'125cqw',dx:'6cqw',dy:'8cqw',t:'12s',k:1.12},{c:'#ff7a3c',x:'54%',y:'38%',s:'55cqw',dx:'-6cqw',dy:'5cqw',t:'9s'},
+         {c:'#c8001e',x:'14%',y:'78%',s:'100cqw',dx:'14cqw',dy:'-10cqw',t:'15s'},{c:'#5a0a14',x:'90%',y:'12%',s:'95cqw',dx:'-10cqw',dy:'12cqw',t:'17s'}]};
 const mesh=k=>`<div class="mesh">${MESH[k].map(b=>`<i style="--c:${b.c};--x:${b.x};--y:${b.y};--s:${b.s};--dx:${b.dx};--dy:${b.dy};--t:${b.t};--o:${b.o||1};--k:${b.k||1.2}"></i>`).join('')}</div>`;
 function deckC(F3){
   const wi=F3.findIndex(g=>g.wide);let cs;
@@ -435,10 +459,140 @@ function calScene(sec){
   num.style.minWidth='';num.textContent=fN(p.items);num.style.minWidth=num.getBoundingClientRect().width+'px';
   return {frame,end:tEnd+900,layout:Lo}}
 
+// ═════ 3 · צפיות ═════
+// בן (7.12): השאלה והמספר הענק נשארים כמו בכיוון ג', היחידה בעברית ("מיליון צפיות"); "אחת מכל N צפיות בכאן" ירד.
+// החלק החדש: קהל לכל פוסט. פוסט טיפוסי (החציון: פוסט ויראלי אחד לא מזיז אותו) כמספר צפיות שממלא מקום מפורסם, ×N.
+// צפיות הן לא אנשים, אז הנוסח הוא "מספיק צפיות כדי למלא", לא "קהל של".
+const VEN=await fetch('venues.json').then(r=>r.ok?r.json():null).then(j=>j&&j.venues).catch(()=>null)||[];
+// כל מקום שיוצא בו בין 1.5 ל-5 מילויים מתאים. מבין המתאימים בוחרים לפי גיבוב של השם, במשקל הפוך לכמה אנשים עוד הוא מתאים:
+// כך שלושת האצטדיונים הישראליים בני ~30 אלף לא לוקחים את רוב האנשים, ושכנים מקבלים מקומות שונים.
+const RLO=1.5, RHI=5, hash=s=>{let x=2166136261;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)>>>0}return x};
+const fitsOf=q=>VEN.filter(v=>{const r=q.median_post/v.capacity;return r>=RLO&&r<=RHI});
+const FITN={};P.people.forEach(q=>fitsOf(q).forEach(v=>FITN[v.id]=(FITN[v.id]||0)+1));
+const venueOf=q=>{const f=fitsOf(q);if(!f.length)return null;const w=f.map(v=>1/FITN[v.id]), tot=w.reduce((a,b)=>a+b,0);
+  let x=(hash(q.key)%10000)/10000*tot, i=0;while(i<f.length-1&&x>w[i]){x-=w[i];i++}return f[i]};
+// בחצאים ובלי להגזים: "פעמיים" (±0.1), "כמעט שלוש פעמים" (עד רבע מתחת), "פעמיים וחצי" (2.5–2.75), "יותר משלוש פעמים" (3.1–3.5)
+const NUMW=['','פעם אחת','פעמיים','שלוש פעמים','ארבע פעמים','חמש פעמים'], NUMF=['','פעם','פעמיים','שלוש','ארבע','חמש'];
+const timesHe=r=>{const n=Math.round(r);
+  if(Math.abs(r-n)<.1)return NUMW[n];
+  if(r<n&&r>=n-.25)return 'כמעט '+NUMW[n];
+  const k=Math.floor(r);
+  if(r-k>=.5)return k===1?'פעם וחצי':k===2?'פעמיים וחצי':NUMF[k]+' וחצי פעמים';
+  return 'יותר מ'+(k===2?'פעמיים':NUMF[k]+' פעמים')};
+const VIEWS=p.views, VMIL=VIEWS>=1e6;
+const fmtV=v=>VMIL?(VIEWS>=1e7?fN(v/1e6):(v/1e6).toFixed(1).replace(/\.0$/,'')):fN(v/1e3);   // 122 / 9.5 (מיליון); מתחת למיליון: אלפים
+const vUnit=VMIL?'מיליון צפיות':'אלף צפיות';
+const thousands=v=>v>=1e6?(v/1e6).toFixed(1).replace(/\.0$/,'')+' מיליון':fN(v/1e3)+' אלף';
+const VN=venueOf(p), VR=VN?p.median_post/VN.capacity:0;
+const T3={q:200,num:600,unit:1100,typ:1700,bowl:2300,fill:2700,beat:60000/BPM};
+const viewsHtml=()=>`${mesh('views')}<div class="leak"></div><div class="amb">${d.FAN.filter(g=>g.img).map((g,i)=>`<i style="background-image:url(${src(g)});left:${[44,0,22][i]}cqw;top:${[4,30,96][i]}cqw"></i>`).join('')}</div><div class="grainC"></div>
+  <div class="vw">
+    <div class="q e" style="${A_('up',T3.q/1000,.6)}">וכמה פעמים צפו בהם?</div>
+    <div class="vnum e" style="${A_('pop',T3.num/1000,.9)}">${fmtV(VIEWS)}</div>
+    <div class="unit e" style="${A_('up',T3.unit/1000,.6)}">${vUnit}</div>
+    <div class="typ e" style="${A_('up',T3.typ/1000,.6)}">פוסט טיפוסי שלך נצפה בערך <b>${thousands(p.median_post)}</b> פעמים.</div>
+    ${VN?`<div class="bowls"><canvas></canvas></div>
+    <div class="fill e" style="${A_('up',T3.bowl/1000,.6)}">מספיק צפיות כדי למלא את</div>
+    <div class="ven e" style="${A_('up',(T3.bowl+150)/1000,.6)}">${esc(VN.name)}</div>
+    <div class="times e" style="--a:pop;--d:99s;--du:.7s">${timesHe(VR)}</div>
+    <div class="vdesc e" style="--a:fade;--d:99s">${esc(VN.desc)} · ${fN(VN.capacity)} מקומות</div>`:''}
+  </div>`;
+// שם המקום בשורה אחת אם אפשר (עד 8cqw), אחרת שתי שורות מאוזנות
+function fitVenue(sec){const el=sec.querySelector('.ven');if(!el)return;const W0=sec.clientWidth;el.style.fontSize='';el.style.whiteSpace='nowrap';
+  let fs=parseFloat(getComputedStyle(el).fontSize);const max=W0*.88;
+  while(el.scrollWidth>max&&fs>W0*.08){fs*=.96;el.style.fontSize=(fs/W0*100)+'cqw'}
+  if(el.scrollWidth>max)el.style.whiteSpace=''}
+
+// ── המקום כאור: מבט מלמעלה, מושבים בטבעות סביב המגרש/הבמה, מצויר בקוד (בלי לוגו ובלי תמונה של המקום) ──
+// stadium: מלבן מעוגל ומגרש כדורגל; arena: יותר עגול, מגרש קטן; oval: אליפסה (קריקט); hall: אליפסה ובמה; amphi: מניפה מול במה.
+const SHAPES={stadium:{ex:4.2,fi:[.40,.25],in:[.50,.34],out:[.98,.68],rows:7},arena:{ex:3,fi:[.30,.17],in:[.40,.27],out:[.98,.68],rows:8},
+  oval:{ex:2,fi:[.50,.33],in:[.58,.40],out:[.98,.68],rows:6},hall:{ex:2,fi:[.30,.18],in:[.42,.29],out:[.98,.68],rows:7},amphi:{amphi:1,rows:8}};
+const sePt=(a,rx,ry,ex)=>{const c=Math.cos(a),s=Math.sin(a);return [rx*Math.sign(c)*Math.pow(Math.abs(c),2/ex),ry*Math.sign(s)*Math.pow(Math.abs(s),2/ex)]};
+function bowlSeats(shape,bw,gap){   // נקודות ביחידות של פיקסלים, סביב (0,0); bw = רוחב הקערה
+  const S_=SHAPES[shape], seats=[], R=S_.rows, h=bw/2;
+  if(S_.amphi){const cy=h*.5, r0=h*.34, r1=h*.98;   // מניפה: חצי עליון של טבעות סביב במה למטה
+    for(let i=0;i<R;i++){const r=r0+(r1-r0)*i/(R-1), a0=Math.PI*1.08, a1=Math.PI*1.92, n=Math.max(3,Math.round(r*(a1-a0)/gap));
+      for(let j=0;j<=n;j++){const a=a0+(a1-a0)*j/n;seats.push({x:r*Math.cos(a),y:cy+r*Math.sin(a),row:i})}}
+    return {seats,R,amphi:1,cy,stage:r0*.62,h:h*1.02}}
+  for(let i=0;i<R;i++){const t=i/(R-1), rx=h*(S_.in[0]+(S_.out[0]-S_.in[0])*t), ry=h*(S_.in[1]+(S_.out[1]-S_.in[1])*t);
+    // היקף משוער, ואז מושבים במרווח קבוע לאורכו
+    const pts=[];let L=0,prev=sePt(0,rx,ry,S_.ex);for(let k=1;k<=360;k++){const q=sePt(k/360*2*Math.PI,rx,ry,S_.ex);L+=Math.hypot(q[0]-prev[0],q[1]-prev[1]);pts.push([q,L]);prev=q}
+    const n=Math.max(6,Math.round(L/gap));let k=0;
+    for(let j=0;j<n;j++){const want=j*L/n;while(k<pts.length-1&&pts[k][1]<want)k++;seats.push({x:pts[k][0][0],y:pts[k][0][1],row:i})}}
+  return {seats,R,fi:[S_.fi[0]*h,S_.fi[1]*h],ex:S_.ex,h:h*.7}}
+
+function viewsScene(sec){
+  const num=sec.querySelector('.vnum');
+  const tm=sec.querySelector('.times'), vd=sec.querySelector('.vdesc');
+  if(!VN){return {frame:(T)=>{const k=STATIC?1:Math.max(0,Math.min(1,(T-T3.num-150)/1300));num.textContent=fmtV(VIEWS*(1-Math.pow(1-k,3)))},end:T3.typ+900,layout:null}}
+  const box=sec.querySelector('.bowls'), cv=box.querySelector('canvas'), u=stage.clientWidth/100, dpr=Math.min(2,devicePixelRatio||1);
+  const W=box.clientWidth, H=box.clientHeight, OX=6*u;
+  // כמה קערות: עיגול למעלה, והאחרונה מתמלאת רק בחלק שלה (2.7 = שתיים מלאות ושבעים אחוז מהשלישית)
+  let N=Math.ceil(VR), last=VR-Math.floor(VR);if(last<.1){N=Math.floor(VR);last=1}
+  const cols=N<=3?N:N===4?2:3, rows=Math.ceil(N/cols), AS=VN.shape==='amphi'?.56:.72, G=3*u;
+  const bw=Math.min((W-(cols-1)*G)/cols,(H-(rows-1)*G)/rows/AS,62*u), bh=bw*AS;
+  const top=(H-(rows*bh+(rows-1)*G))/2, gap=Math.max(.95*u,bw*.042), B=bowlSeats(VN.shape,bw,gap);
+  const bowls=[];for(let k=0;k<N;k++){const r=Math.floor(k/cols), inRow=r<rows-1?cols:N-cols*(rows-1), c=k-r*cols;
+    const rowW=inRow*bw+(inRow-1)*G, x=W/2+rowW/2-c*(bw+G)-bw/2, y=top+r*(bh+G)+bh/2;   // מימין לשמאל
+    bowls.push({x:OX+x,y,frac:k===N-1?last:1,t0:T3.fill+k*T3.beat})}
+  // סדר הכניסה: סביב המגרש, עם כיוון השעון מלמעלה, ומעט אקראיות (קבועה). כך קערה חלקית נראית כמו
+  // פלח מואר בתוך קערה בגודל מלא, ולא כמו מקום קטן יותר.
+  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const ang=s=>{const a=Math.atan2(s.x,-(s.y-(B.amphi?B.cy:0)))/(2*Math.PI);return B.amphi?(.5-s.x/bw):(a+1)%1};
+  const order=B.seats.map((s,i)=>({i,k:ang(s)+rnd()*.035})).sort((a,b)=>a.k-b.k);
+  const rank=new Array(B.seats.length);order.forEach((o,j)=>rank[o.i]=j/B.seats.length);
+  const FD=T3.beat*1.6, tEnd=bowls[N-1].t0+FD+400;
+  window.__views={N,bw,bh,H,over:rows*bh+(rows-1)*G>H+1||bw<12*u,venue:VN.id,ratio:VR};
+  cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const R=gap*.34, CORE=sprite(R*1.1,dpr,[[0,'#fffaf5'],[.5,'#ffe0cc'],[.8,'rgba(255,170,120,.9)'],[1,'rgba(255,120,70,0)']]),
+    HALO=sprite(R*3,dpr,[[0,'rgba(255,110,50,.5)'],[.4,'rgba(255,70,20,.18)'],[1,'rgba(255,51,0,0)']]);
+  const fieldPath=(bx,by)=>{c.beginPath();if(B.amphi){c.arc(bx,by+B.cy,B.stage,Math.PI,2*Math.PI);c.closePath();return}
+    for(let k=0;k<=72;k++){const q=sePt(k/72*2*Math.PI,B.fi[0],B.fi[1],B.ex);k?c.lineTo(bx+q[0],by+q[1]):c.moveTo(bx+q[0],by+q[1])}c.closePath()};
+  // שפת הקערה: קו דק סביב השורה העליונה, כדי שגם קערה מלאה בחלקה תיראה בגודל מלא (ולא חתוכה בקצה המסך)
+  const rim=(bx,by,a)=>{c.globalAlpha=a;c.strokeStyle='rgba(255,215,190,.42)';c.lineWidth=Math.max(1,.16*u);c.beginPath();
+    if(B.amphi){const r=bw/2*.98+gap*.7;c.arc(bx,by+B.cy,r,Math.PI*1.06,Math.PI*1.94)}
+    else{const S_=SHAPES[VN.shape], rx=bw/2*S_.out[0]+gap*.7, ry=bw/2*S_.out[1]+gap*.7;for(let k=0;k<=96;k++){const q=sePt(k/96*2*Math.PI,rx,ry,S_.ex);k?c.lineTo(bx+q[0],by+q[1]):c.moveTo(bx+q[0],by+q[1])}c.closePath()}
+    c.stroke();c.globalAlpha=1};
+  // קווי המגרש: מסגרת, קו אמצע ועיגול (גנרי)
+  const marks=(bx,by,a)=>{c.globalAlpha=a;c.strokeStyle='rgba(255,220,200,.5)';c.lineWidth=Math.max(1,.14*u);fieldPath(bx,by);c.stroke();
+    if(!B.amphi&&VN.shape!=='hall'){c.beginPath();c.moveTo(bx,by-B.fi[1]);c.lineTo(bx,by+B.fi[1]);c.stroke();c.beginPath();c.arc(bx,by,B.fi[1]*.36,0,7);c.stroke()}
+    if(B.amphi){for(let k=1;k<=3;k++){c.beginPath();c.arc(bx,by+B.cy,B.stage*k/4,Math.PI,2*Math.PI);c.stroke()}}
+    c.globalAlpha=1};
+  let shown=-1, timesOn=false;
+  function frame(T,now,beat){
+    // המספר הגדול סופר מ-0 (1.3 שניות, מאט בסוף)
+    const kk=STATIC?1:Math.max(0,Math.min(1,(T-T3.num-150)/1300)), nv=fmtV(VIEWS*(1-Math.pow(1-kk,3)));if(nv!==shown){shown=nv;num.textContent=nv}
+    c.clearRect(0,0,cv.clientWidth,cv.clientHeight);
+    const sa=STATIC?1:Math.max(0,Math.min(1,(T-T3.bowl)/500));if(!sa)return;
+    const pts=[];
+    for(const b of bowls){
+      const fk=STATIC?1:Math.max(0,Math.min(1,(T-b.t0)/FD)), done=STATIC||T>=b.t0+FD;
+      // הבזק כשהקערה מתמלאת, וזוהר שנשאר ופועם עם הקצב
+      const glowA=(fk*b.frac)*(.16+.1*beat)+(done&&!STATIC?Math.max(0,1-(T-b.t0-FD)/700)*.35:0);
+      if(glowA>0){const g=c.createRadialGradient(b.x,b.y,0,b.x,b.y,bw*.62);g.addColorStop(0,`rgba(255,90,35,${glowA.toFixed(3)})`);g.addColorStop(1,'rgba(255,51,0,0)');c.fillStyle=g;c.fillRect(b.x-bw,b.y-bw,bw*2,bw*2)}
+      marks(b.x,b.y,sa*.55);rim(b.x,b.y,sa);
+      c.fillStyle='rgba(255,225,205,.32)';c.globalAlpha=sa;
+      for(let i=0;i<B.seats.length;i++){const s=B.seats[i], lit=rank[i]<b.frac&&rank[i]<fk;
+        if(lit){const tl=b.t0+rank[i]*FD, f=STATIC?0:Math.max(0,1-(T-tl)/380);pts.push([b.x+s.x,b.y+s.y,f])}
+        else{c.beginPath();c.arc(b.x+s.x,b.y+s.y,R*.62,0,7);c.fill()}}
+      c.globalAlpha=1}
+    const hs=HALO.width/dpr, cs=CORE.width/dpr;
+    for(const [x,y,f] of pts){const s=hs*(1+f*.7+beat*.15);c.globalAlpha=.85;c.drawImage(HALO,x-s/2,y-s/2,s,s)}
+    for(const [x,y,f] of pts){const s=cs*(1+f*.4);c.globalAlpha=1;c.drawImage(CORE,x-s/2,y-s/2,s,s)}
+    c.globalAlpha=1;
+    if(!timesOn&&(STATIC||T>=tEnd-300)){timesOn=true}
+  }
+  // "כמעט שלוש פעמים" נכנס כשהקערה האחרונה נגמרת
+  const tT=(tEnd-250)/1000;tm.style.cssText=`--a:pop;--d:${tT.toFixed(2)}s;--du:.7s`;vd.style.cssText=`--a:fade;--d:${(tT+.4).toFixed(2)}s`;
+  num.style.minWidth='';num.textContent=fmtV(VIEWS);num.style.minWidth=num.getBoundingClientRect().width+'px';
+  return {frame,end:tEnd+700,layout:{N,venue:VN}}}
+
 // ═════ המנוע: מסכים, שעון שעוצר בהחזקה, הקשה/רווח לבא ═════
 const S=[
   {id:'open',cls:'C',wait:true,html:openHtml,after:sec=>{fitAll(sec);deckRoom(sec)},revealEnd:0},   // "הקישו להתחלה": הקשה תמיד מתחילה
-  {id:'count',cls:'K',html:countHtml,after:sec=>{sec.scene=(GV==='cal'?calScene:skyScene)(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3200}}];
+  {id:'count',cls:'K',html:countHtml,after:sec=>{sec.scene=(GV==='cal'?calScene:skyScene)(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3200}},
+  {id:'views',cls:'V',html:viewsHtml,after:sec=>{fitVenue(sec);sec.scene=viewsScene(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3500}}];
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');
 prog.innerHTML=Array.from({length:Math.max(d.nScr,S.length)},()=>'<i><b></b></i>').join('');
@@ -495,12 +649,17 @@ if(QS.has('notes')){const n=document.createElement('aside');n.id='notes';
   const opt=(k,v,cur,t)=>`<a href="${link(k,v)}" class="${v===cur?'on':''}"><b>${t}</b></a>`;
   n.innerHTML=`<h3>מסך 2 · הגרף</h3>${opt('g','cal',GV,'לוח שנה, יום-יום (ברירת מחדל)')}${opt('g','rows',GV,'שורות של נקודות')}${opt('g','cols',GV,'עמודות, קו רקיע')}
   <h3 style="margin-top:14px">שורת התמיכה</h3>${opt('x','auto',XV,'אוטומטי: שבועות רק למי שהופיע ב־60% מהשבועות ומעלה')}${opt('x','weeks',XV,'שבועות לכולם')}${opt('x','none',XV,'בלי')}
-  <p>לא נכנס, בכוונה: "החודש הכי עמוס שלך" (הכמות בחודש תלויה במשימות ובחדשות, לא בכתב).</p><p id="nlay"></p>`;
+  <p>לא נכנס, בכוונה: "החודש הכי עמוס שלך" (הכמות בחודש תלויה במשימות ובחדשות, לא בכתב).</p><p id="nlay"></p>
+  <h3 style="margin-top:14px">מסך 3 · קהל לכל פוסט</h3>
+  <p>פוסט טיפוסי (חציון): <b>${fN(p.median_post)}</b> צפיות · ממוצע: ${fN(p.mean_post)} (הממוצע נמשך למעלה בגלל פוסטים ויראליים, לכן החציון).</p>
+  <p>${VN?`נבחר: <b>${VN.name}</b>, ${fN(VN.capacity)} מקומות (${VN.config}) → ×${VR.toFixed(2)} → "${timesHe(VR)}"`:'אין מקום שמתאים (בין ×1.5 ל-×5)'}</p>
+  <p>מתאימים גם: ${fitsOf(p).filter(v=>v!==VN).map(v=>`${v.name} ×${(p.median_post/v.capacity).toFixed(1)}`).join(' · ')||'—'}</p>
+  <p>בכל 72: ${Object.entries(P.people.reduce((a,q)=>{const v=venueOf(q);if(v)a[v.name]=(a[v.name]||0)+1;return a},{})).sort((a,b)=>b[1]-a[1]).map(([n,k])=>`${n} ${k}`).join(' · ')}</p>`;
   document.body.append(n)}
 
 await document.fonts.load('900 40px SimplerPro');await document.fonts.load('600 40px SimplerPro');await document.fonts.load('400 40px SimplerPro');await document.fonts.load('700 40px SimplerPro');
 await go(Math.max(0,Math.min(S.length,+(QS.get('c')||1))-1),1);
-if(QS.has('notes')&&S[cur].scene){const l=S[cur].scene.layout;document.getElementById('nlay').textContent=`החודש הגבוה: ${l.mx} פוסטים; נקודה ${(l.pitch/stage.clientWidth*100).toFixed(1)}cqw`+(l.nc?`, ${l.nc} לוחות בשורה`:'')+(l.k?`, ${l.k} ברוחב כל עמודה`:'')+(l.two?', שתי נקודות בגובה':'')+`. ${p.active_weeks} מתוך ${WK} שבועות.`}
+if(QS.has('notes')&&S[cur].scene&&S[cur].id==='count'){const l=S[cur].scene.layout;document.getElementById('nlay').textContent=`החודש הגבוה: ${l.mx} פוסטים; נקודה ${(l.pitch/stage.clientWidth*100).toFixed(1)}cqw`+(l.nc?`, ${l.nc} לוחות בשורה`:'')+(l.k?`, ${l.k} ברוחב כל עמודה`:'')+(l.two?', שתי נקודות בגובה':'')+`. ${p.active_weeks} מתוך ${WK} שבועות.`}
 requestAnimationFrame(loop);
 await Promise.all([...document.querySelectorAll('.scr.on img')].map(i=>i.complete?0:new Promise(r=>i.onload=i.onerror=r)));
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.dataset.ready=1));

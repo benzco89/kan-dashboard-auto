@@ -12,7 +12,7 @@
     python analysis/wrapped_2026/mocks/shoot_story.py --motion             # גם רגע באמצע הנפילה
     python analysis/wrapped_2026/mocks/shoot_story.py --screens 2 --extra g=rows   # גרסה אחרת של הגרף (g=cal|rows|cols, וגם x=weeks|none)
 
-יוצא עם 1 אם הייתה שגיאת קונסול, או אם משהו במסך 2 גולש או נוגע בטקסט.
+יוצא עם 1 אם הייתה שגיאת קונסול, או אם משהו במסך 2 או 3 גולש או נוגע בטקסט.
 """
 import argparse
 import os
@@ -31,7 +31,7 @@ BASE = 'http://127.0.0.1:8437/story.html'
 ap = argparse.ArgumentParser()
 ap.add_argument('--people', default='')
 ap.add_argument('--all', action='store_true')
-ap.add_argument('--screens', default='1,2')
+ap.add_argument('--screens', default='1,2,3')
 ap.add_argument('--extra', default='', help='more query, e.g. "copy=1" or "bg=horizon"')
 ap.add_argument('--motion', action='store_true')
 args = ap.parse_args()
@@ -55,6 +55,16 @@ CHECK = '''(()=>{const st=document.getElementById('stage').getBoundingClientRect
   for(const [n,b] of labs)if(b.left<st.left-1||b.right>st.right+1||b.bottom>st.bottom+1)out.push(n+' outside the screen');
   for(let i=0;i<labs.length;i++)for(let j=i+1;j<labs.length;j++){const a=labs[i][1],b=labs[j][1];
     if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)out.push(labs[i][0]+' touches '+labs[j][0])}
+  return out})()'''
+
+# מסך 3: הבלוקים לא נוגעים זה בזה ולא גולשים, שם המקום נכנס ברוחב, והאצטדיונים נכנסים בקופסה שלהם
+CHECK3 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRect(), sec=document.querySelector('.scr.on'), out=[];
+  const parts=['.q','.vnum','.unit','.typ','.bowls','.fill','.ven','.times','.vdesc'].map(s=>[s,sec.querySelector(s)]).filter(x=>x[1]).map(([s,e])=>[s,e.getBoundingClientRect()]);
+  for(const [s,b] of parts){if(b.left<st.left-1||b.right>st.right+1||b.top<st.top||b.bottom>st.bottom+1)out.push(s+' outside the screen')}
+  for(let i=1;i<parts.length;i++){if(parts[i][1].top<parts[i-1][1].bottom-1)out.push(parts[i][0]+' overlaps '+parts[i-1][0])}
+  const v=sec.querySelector('.ven');if(v&&v.scrollWidth>v.clientWidth+2)out.push('venue name too wide');
+  if(window.__views&&window.__views.over)out.push('stadiums do not fit');
+  if(!sec.querySelector('.bowls'))out.push('no venue fits');
   return out})()'''
 
 with sync_playwright() as pw:
@@ -81,8 +91,8 @@ with sync_playwright() as pw:
                 pg.wait_for_timeout(4300 if motion else 250)
                 name = f'{slug[who]}-s{c}{tag}{"-motion" if motion else ""}.png'
                 pg.screenshot(path=os.path.join(OUT, name))
-                if c == '2' and not motion:
-                    bad = pg.evaluate(CHECK)
+                if c in ('2', '3') and not motion:
+                    bad = pg.evaluate(CHECK if c == '2' else CHECK3)
                     if bad:
                         problems.append(f'{slug[who]} {who}: {", ".join(bad)}')
                 print(name)
