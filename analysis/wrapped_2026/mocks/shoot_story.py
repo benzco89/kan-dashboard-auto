@@ -11,8 +11,9 @@
     python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 2      # כל 72, לבדיקת גלישה
     python analysis/wrapped_2026/mocks/shoot_story.py --motion             # גם רגע באמצע הנפילה
     python analysis/wrapped_2026/mocks/shoot_story.py --screens 2 --extra g=rows   # גרסה אחרת של הגרף (g=cal|rows|cols, וגם x=weeks|none)
+    python analysis/wrapped_2026/mocks/shoot_story.py --all --screens 4 --extra r=1  # החידה אחרי התשובה (r=1 נכון, r=0 טעות, r=a בלי הקשה)
 
-יוצא עם 1 אם הייתה שגיאת קונסול, או אם משהו במסך 2 או 3 גולש או נוגע בטקסט.
+יוצא עם 1 אם הייתה שגיאת קונסול, או אם משהו במסך 2, 3 או 4 גולש או נוגע בטקסט.
 """
 import argparse
 import os
@@ -68,6 +69,26 @@ CHECK3 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRec
   if(!sec.querySelector('.bowls'))out.push('no venue fits');
   return out})()'''
 
+# מסך 4: החידה. הבלוקים בתוך המסך ולא נוגעים זה בזה, כל כרטיס בתוך המסך, הכיתוב מקוצר ולא נוגע בשורת התאריך,
+# שורת התאריך והרשתות נכנסת ברוחב, המספר נכנס, ופסק הדין נכנס בשורה שלו. כרטיס בלי כריכה מדווח (לא נכשל).
+CHECK4 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRect(), sec=document.querySelector('.scr.on'), out=[];
+  if(!sec||!sec.classList.contains('Q'))return ['not the quiz screen'];
+  const parts=['.kick','.qh','.opts','.foot'].map(s=>[s,sec.querySelector(s)]).filter(x=>x[1]).map(([s,e])=>[s,e.getBoundingClientRect()]);
+  for(const [s,b] of parts){if(b.left<st.left-1||b.right>st.right+1||b.top<st.top||b.bottom>st.bottom+1)out.push(s+' outside the screen')}
+  for(let i=1;i<parts.length;i++){if(parts[i][1].top<parts[i-1][1].bottom-1)out.push(parts[i][0]+' overlaps '+parts[i-1][0])}
+  const cards=[...sec.querySelectorAll('.opt')];if(cards.length<2)out.push('only '+cards.length+' options');
+  cards.forEach((c,j)=>{const b=c.getBoundingClientRect(), n='card '+(j+1);
+    if(b.left<st.left-1||b.right>st.right+1||b.bottom>st.bottom+1)out.push(n+' outside the screen');
+    const cap=c.querySelector('.cap'), meta=c.querySelector('.meta'), vr=c.querySelector('.vrow'), cv=c.querySelector('.cvw');
+    if(cap.getBoundingClientRect().bottom>meta.getBoundingClientRect().top+1)out.push(n+' caption runs into the date');
+    if(meta.scrollWidth>meta.clientWidth+2)out.push(n+' date/networks too wide');
+    if(vr.scrollWidth>vr.clientWidth+2||vr.getBoundingClientRect().bottom>b.bottom+1)out.push(n+' views do not fit');
+    if(cv.getBoundingClientRect().bottom>b.bottom+1)out.push(n+' cover taller than the card');
+    for(const t of c.querySelectorAll('.tag')){const r=t.getBoundingClientRect();if(getComputedStyle(t).opacity>0&&(r.top<st.top||r.left<st.left-1))out.push(n+' tag outside')}
+    if(c.querySelector('.cv.tx'))out.push('(note) '+n+' has no cover')});
+  const v=sec.querySelector('.verdict.on');if(v&&v.scrollWidth>v.clientWidth+2)out.push('verdict too wide');
+  return out})()'''
+
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chrome')
     ctx = b.new_context(viewport={'width': 1080, 'height': 1920}, device_scale_factor=1)
@@ -92,8 +113,12 @@ with sync_playwright() as pw:
                 pg.wait_for_timeout(4300 if motion else 250)
                 name = f'{slug[who]}-s{c}{tag}{"-motion" if motion else ""}.png'
                 pg.screenshot(path=os.path.join(OUT, name))
-                if c in ('2', '3') and not motion:
-                    bad = pg.evaluate(CHECK if c == '2' else CHECK3)
+                if c in ('2', '3', '4') and not motion:
+                    bad = pg.evaluate({'2': CHECK, '3': CHECK3, '4': CHECK4}[c])
+                    notes = [x for x in bad if x.startswith('(note)')]
+                    bad = [x for x in bad if not x.startswith('(note)')]
+                    if notes:
+                        print(f'  {slug[who]}: {", ".join(notes)}')
                     if bad:
                         problems.append(f'{slug[who]} {who}: {", ".join(bad)}')
                 print(name)

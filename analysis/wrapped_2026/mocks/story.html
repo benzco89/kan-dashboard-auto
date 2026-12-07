@@ -14,9 +14,12 @@
      1 · פתיחה — המסך המאושר מ-directions.html, כמו שהוא.
      2 · כמה פוסטים — המספר הופך לתמונה: לוח השנה, יום-יום.
      3 · צפיות — המספר הענק, ופוסט טיפוסי: "מספיק צפיות כדי שכל תושבי <עיר> יראו אותו" (cities.json, הלמ"ס 2025), עיר בלילה שנדלקת.
+     4 · חידה — "איזה פוסט שלך נצפה הכי הרבה השנה?" שלושת הסיפורים הגדולים, עם כריכות; הקשה מריצה את הצפיות ופוסקת.
      ?p=<שם>  ?c=N (מסך, מ-1)  &static (המצב הסופי, בלי תנועה)  &notes (הגרסאות זו מול זו)  &mute
      מסך 2: &g=cal|rows|cols (הגרף; cal = לוח שנה)  &cg=3|4 (לוחות בשורה)  &x=auto|weeks|none (שורת התמיכה)  &bg=code|horizon
-     מסך 3: &cmp=city|venue (ערים, ברירת מחדל; או מקומות מפורסמים מ-venues.json)  &ven=mix (במקומות: בחירה מגוונת במקום הגדול שמתאים) */
+     מסך 3: &cmp=city|venue (ערים, ברירת מחדל; או מקומות מפורסמים מ-venues.json)  &ven=mix (במקומות: בחירה מגוונת במקום הגדול שמתאים)
+     מסך 4: &r=1|0|a (מצב התשובה: נכון / טעות / בלי הקשה, יחד עם &static)  &qm=0 (בלי איחוד אותו סיפור מאותו יום)
+            מקשים 1/2/3 בוחרים תשובה; בלי הקשה, אחרי 7.5 שניות "הנה התשובה:" */
   :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300;--beat:0}
   *{box-sizing:border-box;margin:0;padding:0}
   i,em{font-style:normal}
@@ -145,6 +148,63 @@
   .V .bowls.city canvas{top:-14cqw;height:calc(100% + 24cqw)}   /* העיר: הזוהר חורג מהקופסה ודועך בלי קו חתוך */
   .V .vdesc{font-size:2.9cqw;font-weight:600;line-height:1.3;margin-top:2.2cqw;opacity:.68}
 
+  /* ═════ 4 · חידה: "איזה פוסט שלך נצפה הכי הרבה השנה?" ═════
+     שלושה כרטיסים, כריכה בצד (בלי טקסט על הכריכה עצמה), ואחרי ההקשה הצפיות במרוץ: כל כרטיס מתמלא באור עד הצפיות שלו. */
+  .Q{background:#14070b}
+  .Q .qw{position:absolute;inset:17cqw 5cqw 6.5cqw;display:flex;flex-direction:column;z-index:10}
+  .Q .kick{display:flex;align-items:center;gap:1.8cqw;font-size:4.2cqw;font-weight:700;line-height:1;color:#ffc2a3;padding-inline:1cqw}
+  .Q .kick i{width:2cqw;height:2cqw;border-radius:50%;background:radial-gradient(circle,#fffaf5 0 35%,#ffb08a 70%);box-shadow:0 0 1.8cqw .3cqw rgba(255,80,30,.75)}
+  .Q .qh{position:relative;margin-top:2.2cqw}
+  .Q .qq{font-size:8.6cqw;font-weight:900;line-height:1.04;letter-spacing:-.01em;text-wrap:balance;padding-inline:1cqw;text-shadow:0 0 5cqw rgba(255,90,60,.35);transition:opacity .3s,transform .4s}
+  .Q.vq .qq{opacity:0;transform:translateY(-3cqw) scale(.96)}   /* כשפסק הדין נוחת, השאלה מפנה לו את מקומה */
+  .Q .opts{display:flex;flex-direction:column;gap:3cqw;margin-top:5.4cqw}
+  .Q .opt{position:relative;height:32cqw;border-radius:4.6cqw;padding:2.4cqw;display:flex;gap:3cqw;cursor:pointer;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .5s,box-shadow .5s,border-color .5s}
+  .Q .opt.glass{background:linear-gradient(150deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border-color:rgba(255,255,255,.26)}
+  .Q .opt:active{transform:scale(.975)}
+  .Q .cvw{position:relative;flex:none;display:grid;place-items:center;height:100%}
+  .Q .cvg{position:absolute;inset:-18%;background:center/cover;filter:blur(5cqw) saturate(1.6) brightness(1.1);opacity:.55;z-index:-1}
+  .Q .cv{border-radius:2.8cqw;background:#000 center/cover;box-shadow:0 1.6cqw 4cqw rgba(0,0,0,.45),0 0 0 .25cqw rgba(255,255,255,.16)}
+  .Q .cv.tx{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#ff5a2a,#b0103a);font-weight:900;line-height:1}
+  .Q .cv.tx b{font-size:9cqw}.Q .cv.tx span{font-size:3.4cqw;margin-top:1cqw;opacity:.9}
+  .Q .tx{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
+  .Q .cap{font-size:4.15cqw;font-weight:800;line-height:1.17;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-wrap:pretty}
+  .Q .meta{display:flex;align-items:center;gap:1.6cqw;margin-top:auto;font-size:3cqw;font-weight:600;line-height:1;opacity:.82;white-space:nowrap;overflow:hidden}
+  .Q .meta .dt{font-weight:700}
+  .Q .meta .ch{display:inline-flex;align-items:center;gap:.9cqw}
+  .Q .meta .ch i{width:1.7cqw;height:1.7cqw;border-radius:50%;background:var(--nc);box-shadow:0 0 0 .25cqw rgba(255,255,255,.18)}
+  .Q .meta .dots{display:inline-flex;gap:.5cqw}
+  .Q .vrow{display:flex;align-items:baseline;justify-content:flex-start;gap:1.4cqw;height:6.4cqw;margin-top:1.6cqw;line-height:1;white-space:nowrap}
+  .Q .vn{font-size:6.2cqw;font-weight:900;letter-spacing:-.02em}
+  .Q .vu{font-size:3.2cqw;font-weight:700;color:#ffd9c4}
+  .Q .opt:not(.go) .vrow{opacity:.38}   /* לפני ההקשה: "? צפיות", בלי לרמוז על הגודל */
+  /* המרוץ: אור שממלא את הכרטיס מימין לשמאל עד הצפיות שלו, עם חזית בהירה */
+  .Q .fl{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1}
+  .Q .fl b{position:absolute;inset:0;background:linear-gradient(to left,rgba(255,104,48,.62),rgba(255,70,110,.34));clip-path:inset(0 0 0 100%)}
+  .Q .fl i{position:absolute;top:0;bottom:0;width:.7cqw;margin-left:-.35cqw;left:100%;background:#fff6ef;box-shadow:0 0 3cqw 1cqw rgba(255,120,60,.8);opacity:0}
+  /* פס האור בתחתית הכרטיס: אותה נקודת התחלה בשלושת הכרטיסים, כך שהאורכים משתווים גם כשהכריכה מסתירה את המילוי */
+  .Q .fl s{position:absolute;left:0;right:0;bottom:0;height:1.2cqw;background:linear-gradient(to left,#fff3ea,#ffc2a3 45%,#ff6a3d);clip-path:inset(0 0 0 100%)}
+  .Q .opt.mine{border-color:rgba(255,255,255,.85);box-shadow:0 0 0 .45cqw rgba(255,255,255,.55)}
+  .Q .opt .tag{position:absolute;top:-2.3cqw;left:3.4cqw;font-size:2.8cqw;font-weight:800;line-height:1;padding:1.2cqw 2.4cqw;border-radius:99cqw;background:#fff6ef;color:#2a0a0a;opacity:0;transform:scale(.6);transition:opacity .3s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+  .Q .opt.mine .tag.m{opacity:1;transform:none}
+  .Q.verd .opt.win{border-color:#ffd2bd;box-shadow:0 0 0 .5cqw #ffb08a,0 0 7cqw 1cqw rgba(255,80,30,calc(.55 + var(--beat)*.25))}
+  .Q.verd .opt.win .tag.w{opacity:1;transform:none;background:linear-gradient(90deg,#ffe2d2,#ffb08a)}
+  .Q.verd .opt.win.mine .tag.m{opacity:0}
+  .Q.verd .opt:not(.win){opacity:.62;filter:saturate(.7)}
+  .Q.verd .opt.mine:not(.win){animation:nope .5s cubic-bezier(.36,.07,.19,.97) both}
+  @keyframes nope{20%,60%{transform:translateX(-1.4cqw)}40%,80%{transform:translateX(1.4cqw)}}
+  .Q .foot{position:relative;margin-top:auto;height:12cqw;display:grid;place-items:center}
+  .Q .fnote{position:absolute;inset:auto 2cqw 1cqw;text-align:center;font-size:3cqw;font-weight:600;line-height:1.3;opacity:0;transition:opacity .6s .3s}
+  .Q.verd .fnote{opacity:.7}
+  .Q .hint{display:inline-flex;align-items:center;gap:2.4cqw;font-size:4cqw;font-weight:700;padding:2.2cqw 4.6cqw;border-radius:99cqw;position:relative;overflow:hidden;transition:opacity .3s,transform .3s}
+  .Q .hint i{width:2.6cqw;height:2.6cqw;border-radius:50%;background:var(--paper);box-shadow:0 0 3cqw #fff;animation:breathe 1.6s ease-in-out infinite}
+  .Q .hint u{position:absolute;left:0;right:0;bottom:0;height:.5cqw;background:rgba(255,255,255,.75);transform-origin:right;transform:scaleX(var(--left,1))}
+  .Q.ans .hint{opacity:0;transform:translateY(3cqw)}
+  .Q .verdict{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;padding-inline:1cqw;transform-origin:right center;font-size:12cqw;font-weight:900;line-height:1;letter-spacing:-.02em;text-shadow:0 0 6cqw rgba(255,110,60,.75);opacity:0;transform:scale(.6);transition:opacity .3s,transform .55s cubic-bezier(.3,1.6,.5,1)}
+  .Q .verdict.on{opacity:1;transform:none}
+  .Q .verdict.sm{font-size:10cqw}
+  .Q .fx{position:absolute;inset:0;z-index:20;pointer-events:none;width:100%;height:100%}
+
   /* הערות לבן (?notes): נוסחים חלופיים, מחוץ למסך */
   #notes{position:fixed;left:16px;top:16px;width:min(380px,calc(50vw - 30cqw - 40px));max-height:calc(100vh - 32px);overflow:auto;background:#1c1917;border:1px solid #3b3430;border-radius:12px;padding:16px 18px;font-size:14.5px;line-height:1.5;color:var(--paper);cursor:auto;-webkit-user-select:text;user-select:text}
   #notes h3{font-size:16px;font-weight:900;margin-bottom:6px}
@@ -234,7 +294,11 @@ const MESH={
          {c:'#2c0a0e',x:'16%',y:'48%',s:'90cqw',dx:'10cqw',dy:'8cqw',t:'16s',o:.9}],
   // מסך 3: כמו מסך הצפיות של כיוון ג' (directions.html)
   views:[{c:'#ff3300',x:'52%',y:'40%',s:'125cqw',dx:'6cqw',dy:'8cqw',t:'12s',k:1.12},{c:'#ff7a3c',x:'54%',y:'38%',s:'55cqw',dx:'-6cqw',dy:'5cqw',t:'9s'},
-         {c:'#c8001e',x:'14%',y:'78%',s:'100cqw',dx:'14cqw',dy:'-10cqw',t:'15s'},{c:'#5a0a14',x:'90%',y:'12%',s:'95cqw',dx:'-10cqw',dy:'12cqw',t:'17s'}]};
+         {c:'#c8001e',x:'14%',y:'78%',s:'100cqw',dx:'14cqw',dy:'-10cqw',t:'15s'},{c:'#5a0a14',x:'90%',y:'12%',s:'95cqw',dx:'-10cqw',dy:'12cqw',t:'17s'}],
+  // מסך 4: חידה. יין-מג'נטה עמוק עם כתום של כאן למעלה: רגע של משחק, שונה מעט משלושת המסכים שלפניו
+  quiz:[{c:'#ff3300',x:'78%',y:'26%',s:'95cqw',dx:'-12cqw',dy:'8cqw',t:'13s'},{c:'#b1003f',x:'20%',y:'40%',s:'110cqw',dx:'14cqw',dy:'10cqw',t:'16s'},
+        {c:'#ff7a3c',x:'60%',y:'20%',s:'45cqw',dx:'-10cqw',dy:'6cqw',t:'10s',o:.7},{c:'#3a0618',x:'50%',y:'80%',s:'140cqw',dx:'8cqw',dy:'-6cqw',t:'18s',o:.95},
+        {c:'#7a0b2e',x:'86%',y:'62%',s:'80cqw',dx:'-10cqw',dy:'-12cqw',t:'14s',o:.85}]};
 const mesh=k=>`<div class="mesh">${MESH[k].map(b=>`<i style="--c:${b.c};--x:${b.x};--y:${b.y};--s:${b.s};--dx:${b.dx};--dy:${b.dy};--t:${b.t};--o:${b.o||1};--k:${b.k||1.2}"></i>`).join('')}</div>`;
 function deckC(F3){
   const wi=F3.findIndex(g=>g.wide);let cs;
@@ -717,11 +781,111 @@ function cityScene(sec){
   num.style.minWidth='';num.textContent=fmtV(VIEWS);num.style.minWidth=num.getBoundingClientRect().width+'px';
   return {frame,end:tEnd+700,layout:{city:CN,wins:wins.length}}}
 
+// ═════ 4 · חידה ═════
+// בן (7.12): החידה הקלאסית, "איזה פוסט שלך נצפה הכי הרבה השנה?". שלוש האפשרויות: שלושת הסיפורים הגדולים שלך,
+// מקובצים כמו ב-person.html (אותו תאריך ואותה פתיחת כיתוב = סיפור אחד, הצפיות מכל הרשתות בסכום).
+// כדי שהשאלה לא תסגיר את התשובה: מקום התשובה הנכונה נקבע מהשם (כמו ב-person.html), גם הסדר של שתי האחרות,
+// ואף מספר לא מוצג לפני ההקשה.
+const qHash=(s,seed)=>[...s].reduce((h,c)=>(h*131+c.charCodeAt(0))>>>0,seed);
+// אותו סיפור שעלה באותו יום בכמה רשתות עם כיתוב קצת אחר ("Xזעקה" בטיקטוק, "הייתם לוקחים?" בהתחלה) נשאר בקיבוץ
+// בשתי קבוצות, ובחידה זה נראה כמו שתי תשובות זהות. כאן (בחידה בלבד; ?qm=0 מבטל) מאחדים שתי קבוצות כשהן מאותו יום, אין להן
+// אף רשת משותפת (סיפור = פוסט אחד בכל רשת), ויש להן לפחות שתי מילות תוכן משותפות. הצפיות מתחברות כמו בכל סיפור.
+const QSTOP=new Set('של את על עם זה מה כך כל גם לא הוא היא הם אחרי לפני היום הבוקר הלילה אחד אחת שלו שלה הזה הזאת כאן חדשות תיעוד מיוחד פרסום ראשון דיווח בלעדי צפו הנה אזהרת צפייה מחר בחדשות שישי איך למה אבל כמו יותר עכשיו שנים בגלל רק עוד אין יש אני אנחנו אתם הייתם'.split(' '));
+const qWords=t=>[...new Set((t||'').replace(BIDI,'').replace(/https?:\S+|@\S+/g,' ').replace(EMO,' ').replace(/\([^)]*\)/g,' ').replace(/["'״׳`*]/g,'').replace(/[^\u05D0-\u05EAA-Za-z0-9]+/g,' ')
+  .split(' ').filter(x=>x.length>=3&&!QSTOP.has(x)).slice(0,24))];
+const qForms=x=>x.length>=4&&'בהולמשכ'.includes(x[0])?[x,x.slice(1)]:[x];
+const sameStory=(a,b)=>{if(a.date!==b.date||[...a.nets].some(n=>b.nets.has(n)))return false;
+  const fb=new Set(b.w.flatMap(qForms));return a.w.filter(x=>qForms(x).some(f=>fb.has(f))).length>=2};
+const QZ=await (async()=>{
+  const gs=d.groups.map(g=>({gs:[g],items:[...g.items],vers:[...g.vers],total:g.total,date:g.date,nets:new Set(g.vers.map(v=>v.network)),
+    w:qWords([g.label,...g.items.map(i=>i.text)].join(' '))}));
+  if(QS.get('qm')!=='0')for(let i=0;i<gs.length;i++)for(let j=i+1;j<gs.length;j++)if(sameStory(gs[i],gs[j])){const a=gs[i],b=gs.splice(j,1)[0];j=i;
+    a.gs.push(...b.gs);a.items.push(...b.items);a.vers.push(...b.vers);a.total+=b.total;b.nets.forEach(n=>a.nets.add(n));a.w=[...new Set([...a.w,...b.w])]}
+  gs.forEach(m=>{m.vers.sort((x,y)=>y.views-x.views);
+    // הכיתוב: של קבוצה שלא מטיקטוק (שם הכיתובים מצונזרים בכוונה: "Xזעקה", "הצ*תו"), ועדיף עם סיפור מהעובדות; אחרת של הגדולה
+    const tk=g=>g.items.every(i=>i.network==='tiktok');
+    const lg=m.gs.find(g=>g.story&&!tk(g))||m.gs.find(g=>!tk(g))||m.gs.find(g=>g.story)||m.gs[0];m.label=lg.label;m.merged=m.gs.length>1});
+  gs.sort((a,b)=>b.total-a.total);
+  const g3=gs.slice(0,3);if(g3.length<2)return null;
+  // כריכה מכל רשת (גם טיקטוק), מהגרסה עם הכי הרבה צפיות שיש לה כריכה
+  const cover=m=>{const c=m.items.map(i=>({k:i.network+'_'+i.id,v:i.views}));
+    m.gs.forEach(g=>{if(g.story)(g.story.img||[]).forEach(k=>{const v=g.story.versions.find(x=>x.network===k.split('_')[0]);c.push({k,v:v?v.views:0})})});
+    c.sort((a,b)=>b.v-a.v);const h=c.find(x=>OK[x.k]);return h?h.k:null};
+  const opts=await Promise.all(g3.map(async(g,i)=>{const k=cover(g), im=k?await loadImg(`img/${k}.jpg`):null;
+    return {i,k,ar:im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:9/16,label:g.label,date:g.date,vers:g.vers,total:g.total,merged:g.merged}}));
+  const pos=qHash(p.key,3)%opts.length, order=opts.slice(1).map(o=>o.i);if(order.length===2&&qHash(p.key,7)%2)order.reverse();
+  order.splice(pos,0,0);
+  return {opts,order,pos,max:opts[0].total,merges:gs.filter(m=>m.merged).map(m=>m.gs.map(g=>g.label))}})();
+const heV=v=>v>=1e6?{n:(v/1e6).toFixed(v>=1e8?0:1).replace(/\.0$/,''),u:'מיליון צפיות'}:{n:fN(Math.max(0,Math.round(v/1e3))),u:'אלף צפיות'};
+const chips=vs=>vs.length===1?`<span class="ch"><i style="--nc:${NETC[vs[0].network]}"></i>${NETN[vs[0].network]}</span>`
+  :`<span class="ch"><span class="dots">${vs.map(v=>`<i style="--nc:${NETC[v.network]}"></i>`).join('')}</span>ב־${vs.length} רשתות</span>`;
+const quizHtml=()=>{const Z=QZ, H0=27.2;return `${mesh('quiz')}<div class="grainC"></div>
+  <div class="qw">
+    <div class="kick e" style="${A_('up',.2,.6)}"><i></i>חידה קטנה</div>
+    <div class="qh"><div class="qq e" style="${A_('up',.42,.7)}">איזה פוסט שלך נצפה הכי הרבה השנה?</div><div class="verdict"></div></div>
+    <div class="opts">${Z.order.map((i,j)=>{const o=Z.opts[i];
+      // הכריכה כמו שהיא, בלי חיתוך: 9:16 צרה וגבוהה, 4:5 רחבה יותר, 16:9 רחבה ונמוכה (ממורכזת)
+      let w=H0*o.ar, h=H0;if(w>36){w=36;h=36/o.ar}if(w<13)w=13;
+      const cv=o.k?`<div class="cvg" style="background-image:url(img/${o.k}.jpg)"></div><div class="cv" style="width:${w.toFixed(2)}cqw;height:${h.toFixed(2)}cqw;background-image:url(img/${o.k}.jpg)"></div>`
+        :`<div class="cv tx" style="width:${w.toFixed(2)}cqw;height:${h.toFixed(2)}cqw"><b>${L(+o.date.slice(8))}</b><span>${MSHORT[+o.date.slice(5,7)-1]}</span></div>`;
+      return `<div class="ow e" style="${A_('rise',1+j*.16,.8)}"><div class="opt glass" data-i="${i}">
+        <div class="fl"><b></b><s></s><i></i></div>
+        <div class="cvw" style="width:${w.toFixed(2)}cqw">${cv}</div>
+        <div class="tx"><div class="cap">${esc(o.label)}</div><div class="meta"><span class="dt">${long(o.date)}</span>${chips(o.vers)}</div>
+          <div class="vrow"><span class="vn ltr">?</span><span class="vu">צפיות</span></div></div>
+        <span class="tag m">הבחירה שלך</span><span class="tag w">הכי נצפה</span></div></div>`}).join('')}</div>
+    <div class="foot"><div class="hint glass e" style="${A_('up',1.75,.6)}"><i></i>הקישו על התשובה<u></u></div>
+      <div class="fnote">${Z.opts.some(o=>o.vers.length>1)?'כשאותו סיפור עלה בכמה רשתות, הצפיות שלו מכולן בסכום אחד.':'הצפיות של כל פוסט ברשת שבה עלה.'}</div></div>
+  </div><canvas class="fx"></canvas>`};
+
+// אחרי ההקשה: המרוץ. כל הכרטיסים מתמלאים באותו קצב (בצפיות), כל אחד נעצר בצפיות שלו, והגדול ממשיך עד הסוף.
+// אחר כך: "ידעת." / "לא הפעם."; אם אף אחד לא הקיש, אחרי כמה שניות "הנה התשובה:" והמרוץ רץ לבד.
+function quizScene(sec){
+  const Z=QZ, u=stage.clientWidth/100, dpr=Math.min(2,devicePixelRatio||1);
+  const cards=[...sec.querySelectorAll('.opt')], byI={};cards.forEach(c=>byI[+c.dataset.i]=c);
+  const hint=sec.querySelector('.hint'), vd=sec.querySelector('.verdict'), fx=sec.querySelector('.fx');
+  const el=Object.fromEntries(Z.opts.map(o=>{const c=byI[o.i];return [o.i,{b:c.querySelector('.fl b'),s:c.querySelector('.fl s'),e:c.querySelector('.fl i'),n:c.querySelector('.vn'),u:c.querySelector('.vu'),shown:''}]}));
+  const TQ={in:1750,auto:1750+7500,race:380,RD:2100,verd:160};
+  let pick=null, Ta=0, lastT=0, verdOn=false, fxs=null, tB=0;
+  const st={end:TQ.in+600,dur:Infinity};
+  function answer(i){if(pick!==null)return;pick=i;Ta=lastT;sec.classList.add('ans');
+    if(i>=0)byI[i].classList.add('mine');
+    else{vd.textContent='הנה התשובה:';vd.classList.add('sm','on');sec.classList.add('vq')}
+    st.end=Ta+TQ.race+TQ.RD+TQ.verd+700;st.dur=st.end+2600}
+  function burst(){const r=sec.getBoundingClientRect(), cv=byI[0].querySelector('.cv').getBoundingClientRect();
+    const W=fx.clientWidth,H=fx.clientHeight;fx.width=Math.round(W*dpr);fx.height=Math.round(H*dpr);const c=fx.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+    let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    const SP=[sprite(1.3*u,dpr,[[0,'#fffaf5'],[.35,'#ffd2bd'],[1,'rgba(255,120,60,0)']]),sprite(1*u,dpr,[[0,'#fff'],[.45,'#ff9a7a'],[1,'rgba(255,40,90,0)']]),sprite(.8*u,dpr,[[0,'#fff6d8'],[.5,'#ffc46b'],[1,'rgba(255,120,0,0)']])];
+    const x0=cv.left-r.left+cv.width/2, y0=cv.top-r.top+cv.height/2;
+    fxs={c,W,H,ps:Array.from({length:90},()=>{const a=-Math.PI/2+(rnd()-.5)*Math.PI*1.7, sp=(30+rnd()*85)*u/1000;
+      return {x:x0+(rnd()-.5)*cv.width*.6,y:y0+(rnd()-.5)*cv.height*.5,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:900+rnd()*900,s:SP[Math.floor(rnd()*3)],k:.5+rnd()*1}})}}
+  // מצב קבוע לצילומים: ?r=1 נכון, ?r=0 לא נכון, ?r=a בלי הקשה ("הנה התשובה:")
+  if(STATIC&&QS.has('r')){const r=QS.get('r');answer(r==='1'?0:r==='0'?Z.order.find(i=>i!==0):-1)}
+  function frame(T,now,beat){lastT=T;
+    if(pick===null){const left=STATIC?1:1-Math.max(0,Math.min(1,(T-TQ.in)/(TQ.auto-TQ.in)));hint.style.setProperty('--left',left.toFixed(3));
+      if(!STATIC&&T>=TQ.auto)answer(-1);return}
+    const t=STATIC?1e9:T-Ta-TQ.race, k=Math.max(0,Math.min(1,t/TQ.RD)), e=k<1?1-Math.pow(1-k,2.4):1;
+    for(const o of Z.opts){const E=el[o.i], v=Math.min(o.total,Z.max*e), fr=v/Z.max, X=((1-fr)*100).toFixed(2), run=t>0&&v<o.total;
+      E.b.style.clipPath=E.s.style.clipPath=`inset(0 0 0 ${X}%)`;E.e.style.left=X+'%';E.e.style.opacity=t<=0?0:run?1:.4;
+      if(t>0){const f=heV(v), s=f.n+'|'+f.u;if(s!==E.shown){E.shown=s;E.n.textContent=f.n;E.u.textContent=f.u}}}
+    if(t>0)cards.forEach(c=>c.classList.add('go'));
+    if(!verdOn&&t>=TQ.RD+TQ.verd){verdOn=true;sec.classList.add('verd');byI[0].classList.add('win');
+      if(pick>=0){vd.textContent=pick===0?'ידעת.':'לא הפעם.';vd.classList.remove('sm');vd.classList.add('on');sec.classList.add('vq')}
+      if(pick===0&&!STATIC){burst();tB=T}}
+    if(fxs){const q=T-tB, c=fxs.c;c.clearRect(0,0,fxs.W,fxs.H);c.globalCompositeOperation='lighter';let alive=0;
+      for(const P_ of fxs.ps){const a=1-q/P_.life;if(a<=0)continue;alive++;const x=P_.x+P_.vx*q, y=P_.y+P_.vy*q+.5*(95*u/1e6)*q*q, s=P_.s.width/dpr*P_.k*(.6+.4*a);
+        c.globalAlpha=Math.min(1,a*1.4);c.drawImage(P_.s,x-s/2,y-s/2,s,s)}
+      c.globalAlpha=1;c.globalCompositeOperation='source-over';if(!alive)fxs=null}}
+  window.__quiz={order:Z.order,pos:Z.pos,covers:Z.opts.map(o=>o.k),merged:Z.opts.map(o=>!!o.merged),merges:Z.merges};
+  return {frame,answer,get open(){return pick===null},get end(){return st.end},get dur(){return st.dur}}}
+
 // ═════ המנוע: מסכים, שעון שעוצר בהחזקה, הקשה/רווח לבא ═════
 const S=[
   {id:'open',cls:'C',wait:true,html:openHtml,after:sec=>{fitAll(sec);deckRoom(sec)},revealEnd:0},   // "הקישו להתחלה": הקשה תמיד מתחילה
   {id:'count',cls:'K',html:countHtml,after:sec=>{sec.scene=(GV==='cal'?calScene:skyScene)(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3200}},
   {id:'views',cls:'V',html:viewsHtml,after:sec=>{fitVenue(sec);sec.scene=(SHOW==='city'?cityScene:viewsScene)(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3500}}];
+// 4 · החידה מחכה להקשה (או לתשובה האוטומטית); אחרי התשובה, המרוץ ופסק הדין, ואז הלאה
+if(QZ)S.push({id:'quiz',cls:'Q',html:quizHtml,after:sec=>{sec.scene=quizScene(sec)},get revealEnd(){return this.scene?this.scene.end:2400},get dur(){return this.scene?this.scene.dur:Infinity}});
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');
 prog.innerHTML=Array.from({length:Math.max(d.nScr,S.length)},()=>'<i><b></b></i>').join('');
@@ -766,13 +930,19 @@ document.addEventListener('visibilitychange',()=>{if(!SND.ctx)return;document.hi
 let hold=null,held=false;
 stage.addEventListener('pointerdown',()=>{held=false;hold=setTimeout(()=>{held=true;paused=true;stage.classList.add('paused')},230)});
 stage.addEventListener('pointerup',e=>{clearTimeout(hold);if(held){paused=false;stage.classList.remove('paused');return}
-  sndStart();const r=stage.getBoundingClientRect();
+  sndStart();const r=stage.getBoundingClientRect(), sc=S[cur]&&S[cur].scene;
+  // החידה פתוחה: הקשה על כרטיס = תשובה (גם ברבע הימני); הקשה במקום אחר = "הנה התשובה:"
+  if(sc&&sc.open){const o=e.target.closest('.opt');if(o){if(revealing())finish();return sc.answer(+o.dataset.i)}
+    if((e.clientX-r.left)/r.width>.74&&cur>0)return go(cur-1,-1);
+    if(revealing())return finish();return sc.answer(-1)}
   if((e.clientX-r.left)/r.width>.74&&cur>0)return go(cur-1,-1);
   if(revealing())return finish();
   if(cur<S.length-1)go(cur+1)});
-addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowLeft'){e.preventDefault();sndStart();if(revealing())finish();else go(cur+1)}if(e.key==='ArrowRight')go(cur-1,-1)});
+addEventListener('keydown',e=>{const sc=S[cur]&&S[cur].scene;
+  if(sc&&sc.open&&/^[1-3]$/.test(e.key)){const c=secs[cur].querySelectorAll('.opt')[+e.key-1];if(c){if(revealing())finish();sc.answer(+c.dataset.i)}return}   // 1/2/3: תשובה בחידה
+  if(e.key===' '||e.key==='ArrowLeft'){e.preventDefault();sndStart();if(sc&&sc.open){if(revealing())finish();else sc.answer(-1);return}if(revealing())finish();else go(cur+1)}if(e.key==='ArrowRight')go(cur-1,-1)});
 
-// ── הערות לבן (?notes): הגרסאות של מסך 2 זו מול זו ──
+// ── הערות לבן (?notes): הגרסאות של מסכים 2-4 זו מול זו ──
 if(QS.has('notes')){const n=document.createElement('aside');n.id='notes';
   const link=(k,v)=>{const u=new URL(location);u.searchParams.set(k,v);u.searchParams.set('c',2);return u.search};
   const opt=(k,v,cur,t)=>`<a href="${link(k,v)}" class="${v===cur?'on':''}"><b>${t}</b></a>`;
@@ -788,7 +958,12 @@ if(QS.has('notes')){const n=document.createElement('aside');n.id='notes';
   <p>בכל 72: ${(()=>{const m=P.people.reduce((a,q)=>{const v=cityOf(q);if(v)a[v.name]=(a[v.name]||0)+1;return a},{}), e=Object.entries(m).sort((a,b)=>b[1]-a[1]);return `${e.length} ערים שונות · `+e.map(([n,k])=>`${n} ${k}`).join(' · ')})()}</p>`
   :`<p>${VN?`נבחר: <b>${VN.name}</b>, ${fN(VN.capacity)} מקומות (${VN.config}) → ×${VR.toFixed(2)} → "${timesHe(VR)}"`:'אין מקום שמתאים (בין ×1.5 ל-×5)'}</p>
   <p>מתאימים גם: ${fitsOf(p).filter(v=>v!==VN).map(v=>`${v.name} ×${(p.median_post/v.capacity).toFixed(1)}`).join(' · ')||'—'}</p>
-  <p>בכל 72: ${Object.entries(P.people.reduce((a,q)=>{const v=venueOf(q);if(v)a[v.name]=(a[v.name]||0)+1;return a},{})).sort((a,b)=>b[1]-a[1]).map(([n,k])=>`${n} ${k}`).join(' · ')}</p>`}`;
+  <p>בכל 72: ${Object.entries(P.people.reduce((a,q)=>{const v=venueOf(q);if(v)a[v.name]=(a[v.name]||0)+1;return a},{})).sort((a,b)=>b[1]-a[1]).map(([n,k])=>`${n} ${k}`).join(' · ')}</p>`}
+  ${QZ?`<h3 style="margin-top:14px">מסך 4 · חידה</h3>
+  ${[['','לפני ההקשה'],['1','תשובה נכונה'],['0','טעות'],['a','בלי הקשה']].map(([v,t])=>{const u=new URL(location);v?u.searchParams.set('r',v):u.searchParams.delete('r');u.searchParams.set('c',4);u.searchParams.set('static','');
+    return `<a href="${u.search}" class="${(QS.get('r')||'')===v?'on':''}"><b>${t}</b></a>`}).join('')}
+  <p>התשובה במקום ${QZ.pos+1} מתוך ${QZ.opts.length} (נקבע מהשם, לא מהצפיות). ${QZ.opts.map(o=>`${fN(o.total)}${o.merged?' (אוחד)':''}`).join(' · ')}</p>
+  <p>איחוד אותו סיפור מאותו יום: ${QZ.merges.length?QZ.merges.map(m=>m.map(esc).join(' + ')).join('<br>'):'לא היה צורך'} ${(()=>{const u=new URL(location);u.searchParams.set('qm',QS.get('qm')==='0'?'1':'0');u.searchParams.set('c',4);return `<a href="${u.search}"><b>${QS.get('qm')==='0'?'להחזיר את האיחוד':'בלי איחוד (?qm=0)'}</b></a>`})()}</p>`:''}`;
   document.body.append(n)}
 
 await document.fonts.load('900 40px SimplerPro');await document.fonts.load('600 40px SimplerPro');await document.fonts.load('400 40px SimplerPro');await document.fonts.load('700 40px SimplerPro');
