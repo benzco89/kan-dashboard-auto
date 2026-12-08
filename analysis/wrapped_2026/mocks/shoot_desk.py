@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """צילומים ובדיקות של desk.html (הסיכום של דסק הסושיאל), כמו shoot_story.py.
 
-כל מסך (1 עד 8) במצב הסופי (&static) בשני גדלים: 1080×1920, וטלפון 390×844 (is_mobile, has_touch).
+כל מסך (1 עד 9) במצב הסופי (&static) בשני גדלים: 1080×1920, וטלפון 390×844 (is_mobile, has_touch).
 ואז מעבר תנועה (&mute, בערך 5 שניות אחרי הכניסה) לכל מסך. הכול ל-mocks/out/desk/ (לא בגיט).
 
 צריך שרת על התיקייה (פורט 8437) ו-Chrome.
@@ -12,11 +12,11 @@
     python analysis/wrapped_2026/mocks/shoot_desk.py --pal a,b,c --strip --motion-screens 6,7
 
 --pal a|b|c|a,b,c|all: מערכות הצבע החלופיות (?pal=). קבצים עם סיומת -pal_<x>. ריק = המראה הרגיל.
---strip: לכל פלטה, פס של 8 המסכים (1080, מוקטנים ל-360×640, שתי שורות של 4) ב-out/desk/pal_<x>_strip.jpg.
+--strip: לכל פלטה, פס של 9 המסכים (1080, מוקטנים ל-360×640, שתי שורות של 5) ב-out/desk/pal_<x>_strip.jpg.
 בריצה עם --pal נבדקת גם הניגודיות של כל טקסט על הרקע שלו (בערך: צבעי הרקע של כל ההורים, כולל שקיפות).
 
 יוצא עם 1 אם: שגיאת קונסול או שגיאת עמוד, בקשה שחזרה עם 400 ומעלה, טקסט שיוצא מהמסך או נוגע בטקסט אחר,
-טקסט שנחתך, מילה אסורה (יחיד, "פריט", השוואות), מספר על המסך שלא שווה למה שיש ב-DESK, או בעיה בכרטיס (מסך 8).
+טקסט שנחתך, מילה אסורה (יחיד, "פריט", השוואות), מספר על המסך שלא שווה למה שיש ב-DESK, או שמסך 9 (הפסיפס) לא צויר.
 """
 import argparse
 import os
@@ -34,7 +34,7 @@ BASE = 'http://localhost:8437/desk.html'
 BANNED = re.compile(r'שלך|השם שלך|פריט|בכאן כולה|כתב טיפוסי|מקום \d|דירוג')
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--screens', default='1,2,3,4,5,6,7,8')
+ap.add_argument('--screens', default='1,2,3,4,5,6,7,8,9')
 ap.add_argument('--no-motion', action='store_true')
 ap.add_argument('--motion-ms', type=int, default=5000)
 ap.add_argument('--extra', default='')
@@ -125,7 +125,9 @@ with sync_playwright() as pw:
             p = D['city_peak']
             return [fn(p['n']), f"{int(p['date'][8:10])}.{int(p['date'][5:7])}"]
         if c == '8':
-            return [fn(D['items']), fn(D['ach']['streak']['days'])]
+            return [f"{round(100 * x['views'] / D['views'])}%" for x in D['nets']]
+        if c == '9':
+            return [fn(D['items'])]
         return []
 
     for pal in pals:
@@ -146,10 +148,11 @@ with sync_playwright() as pw:
             res = pg.evaluate(LAYOUT)
             bad = list(res['out'])
             text = res['text']
-            if c == '8':
-                card = pg.evaluate('window.__card') or {}
-                bad += [f'card: {x}' for x in card.get('fails', ['not drawn'])]
-                text += ' ' + card.get('text', '')
+            if c == '9':
+                # הפסיפס: בודקים שהתמונות נטענו ושהקנבס צויר (לפחות אחד מכמה פיקסלים בתוך הלוגו לא כהה)
+                px = pg.evaluate("(()=>{const c=document.querySelector('.scr.on canvas.ms');if(!c)return null;const x=c.getContext('2d');return Math.max(...[[.5,.2],[.15,.36],[.85,.36],[.5,.5]].map(([u,v])=>{const d=x.getImageData(c.width*u|0,c.height*v|0,1,1).data;return d[0]+d[1]+d[2]}))})()")
+                if not px or px < 60:
+                    bad.append(f'mosaic not drawn (pixel sum {px})')
             m = BANNED.search(text)
             if m:
                 bad.append(f'banned wording on screen: "{m.group(0)}"')
@@ -174,14 +177,14 @@ with sync_playwright() as pw:
       if args.strip and pal:
         from PIL import Image
         W, H = 360, 640
-        strip = Image.new('RGB', (W * 4 + 3 * 12, H * 2 + 12), (20, 20, 20))
-        for k, c in enumerate('12345678'):
+        strip = Image.new('RGB', (W * 5 + 4 * 12, H * 2 + 12), (20, 20, 20))
+        for k, c in enumerate('123456789'):
             f = os.path.join(OUT, f's{c}-1080{ptag}.png')
             if not os.path.exists(f):
                 continue
             im = Image.open(f).convert('RGB').resize((W, H), Image.LANCZOS)
             # מימין לשמאל, כמו הסיפור עצמו
-            strip.paste(im, ((3 - k % 4) * (W + 12), (k // 4) * (H + 12)))
+            strip.paste(im, ((4 - k % 5) * (W + 12), (k // 5) * (H + 12)))
         sp = os.path.join(OUT, f'pal_{pal}_strip.jpg')
         strip.save(sp, quality=88)
         print(sp)

@@ -19,7 +19,8 @@
      5 · המפה — מכ"ם סביב ירושלים: הכיוון והמרחק אמיתיים (המרחק מכווץ), גודל הנקודה לפי כמה פוסטים.
      6 · נפתחו השנה — הישגים שנפתחים אחד אחרי השני.
      7 · העיר שבניתם — בניין לכל יום (שבועות × ימים), גובה = פוסטים, אור = צפיות. גוררים לסיבוב, נוגעים בבניין.
-     8 · הכרטיס של הדסק — 1080×1920 לשמירה, בשפה של share-d.html.
+     8 · כל פוסט נקודה — 16 אלף נקודות על שעון השנה (יום = זווית, שעה = מרחק מהמרכז), ואז מתגבשות ללוגו.
+     9 · הסיום — זום-אאוט מהפוסט הכי נצפה אל הלוגו של כאן, בנוי מתמונות השער של השנה (desk/mosaic.jpg, make_desk.py).
      ?c=N (מסך, מ-1)  &static (המצב הסופי, בלי תנועה)  &mute
      מסך 7: &sel=YYYY-MM-DD (בניין נבחר, לבדיקה) */
   :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300;--beat:0}
@@ -208,11 +209,30 @@
   .Ct .cinfo .key{display:flex;align-items:center;gap:2cqw;font-size:3cqw;font-weight:600;line-height:1;margin-top:1.6cqw;opacity:.85}
   .Ct .cinfo .key i{width:26cqw;height:1.4cqw;border-radius:1cqw;background:linear-gradient(to left,#340a1e,#820e2c 35%,#d6201c 60%,#ff5c20 80%,#ffb280 93%,#fff0e2)}
 
-  /* ═════ 8 · הכרטיס ═════ */
-  .Cd{background:#0b0a0a}
-  .Cd .cardw{position:absolute;inset:4cqw 0 19cqw;display:flex;justify-content:center;z-index:10}
-  .Cd canvas{height:100%;width:auto;aspect-ratio:9/16;border-radius:2.4cqw;box-shadow:0 2cqw 8cqw rgba(0,0,0,.6)}
-  .Cd .save{position:absolute;left:50%;bottom:6.2cqw;transform:translateX(-50%);z-index:12;font:700 4.4cqw/1 "SimplerPro",system-ui,sans-serif;padding:3.2cqw 7cqw;border-radius:99cqw;border:0;cursor:pointer;background:var(--kan);color:#141110;white-space:nowrap}
+  /* ═════ 8 · כל פוסט נקודה ═════ */
+  .Sw{background:radial-gradient(120% 80% at 50% 45%,#1d1430,#0b0810 70%)}
+  .Sw canvas.sw{position:absolute;inset:0;width:100%;height:100%;z-index:4}
+  .Sw .swc{position:absolute;left:0;right:0;z-index:6;transform:translateY(-50%);text-align:center;line-height:1;pointer-events:none}
+  .Sw .swc b{display:block;font-size:9cqw;font-weight:900}
+  .Sw .swc span{display:block;font-size:3.2cqw;font-weight:600;margin-top:1.2cqw;opacity:.75}
+  .Sw .swt,.Ms .mt1{position:absolute;inset:auto 6cqw 6.4cqw;z-index:10;opacity:0}
+  .mbig{font-size:19cqw;font-weight:900;line-height:.92;letter-spacing:-.02em}
+  .mbig small{font-size:6.6cqw;font-weight:900;margin-inline-start:2cqw;letter-spacing:0}
+  .msub{font-size:4.4cqw;font-weight:600;line-height:1.3;margin-top:2.2cqw;text-wrap:balance}
+  .msub b{font-weight:900}
+  .Sw .nets{display:grid;grid-template-columns:repeat(4,1fr);gap:2.4cqw;margin-top:3.4cqw}
+  .Sw .nt{display:flex;flex-direction:column;gap:1cqw;font-size:3cqw;font-weight:600;line-height:1.1}
+  .Sw .nt i{width:3cqw;height:3cqw;border-radius:50%}
+  .Sw .nt b{font-size:4cqw;font-weight:900}
+  .Sw .nt span{opacity:.82}.Sw .nt .nv{opacity:1;font-weight:900}
+  /* ═════ 9 · הסיום ═════ */
+  .Ms{background:#0d0a12;color:#fff}
+  .Ms canvas.ms{position:absolute;inset:0;width:100%;height:100%;z-index:4}
+  .Ms .mt0{position:absolute;inset:17cqw 6cqw auto;z-index:10;opacity:0}
+  .Ms .mk{font-size:3.6cqw;font-weight:600;opacity:.8}
+  .Ms .mt0 .mbig{font-size:15cqw;margin-top:1.6cqw}
+  .Ms .cl2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .Ms .bye{margin-top:3.6cqw;font-size:5cqw;font-weight:900;color:#ff6a45}
 
   /* ═════ ?pal=a|b|c — שלוש מערכות צבע חלופיות. בלי pal: המראה הרגיל, בלי שינוי.
      הצבעים של כל מסך באים מ-PALS (בסקריפט) כמשתנים על ה-section: --bg --fg --a1 --a2 --hi --bar --g1 --g2 --glow --gl --glb --card --rule --chk.
@@ -357,6 +377,8 @@ const PALS={
      ach:{bg:LILAC,fg:INK,a1:VIOLET,light:1,card:'rgba(255,255,255,.6)',badges:[[KANO,'#fff'],['#1d0e40',PINK],[VIOLET,'#fff'],[MINT,INK],[PINK,INK],[INK,MINT]],conf:[VIOLET,PINK,MINT,'#fff',INK]},
      city:{bg:'#0c1233',fg:'#fff',a1:'#ffd2b8',a2:LILAC,bo:.12,city:{ramp:[[0,[26,30,74]],[.35,[48,46,128]],[.6,[104,78,186]],[.8,[196,132,214]],[.93,[255,200,212]],[1,[255,244,232]]],
        win:[255,228,186],base:[22,26,62],edge:'rgba(200,210,255,.16)',glow:[120,110,255],top:[255,214,190],line:'rgba(255,226,206,.75)'}},
+     swarm:{bg:'#150b2e',fg:'#fff',a1:PINK,a2:MINT,bo:.12},
+     mosaic:{bg:'#0d0a12',fg:'#fff',a1:KANO},
      card:{bg:'#0d2c24',fg:'#fff',a1:MINT,pl:{bg:'#0d2c24',fg:'#ffffff',sub:.8,yr:KANO,num:MINT,tone:'#143a30',rule:'rgba(255,255,255,.2)',
        hero:{bg:MINT,fg:INK},f1:{bg:PINK,fg:INK},f2:{bg:CREAM,fg:INK},hi:CREAM,lo:MINT}}},
   b:{open:{bg:CREAM,fg:INK,a1:VIOLET,a2:INK,light:1,blk1:VIOLET,blk2:PINK,sky:{b0:[26,22,34],b1:[74,43,179],win:[243,237,228],base:null,glow:null}},
@@ -367,6 +389,8 @@ const PALS={
      ach:{bg:'#e3edfb',fg:INK,a1:'#2a3fa8',light:1,card:'rgba(255,255,255,.72)',badges:[[KANO,'#fff'],[INK,MINT],[VIOLET,'#fff'],[MINT,INK],[PINK,INK],['#2a3fa8','#fff']],conf:[VIOLET,PINK,MINT,INK,'#2a3fa8']},
      city:{bg:'#12162e',fg:'#fff',a1:SKY,a2:MINT,bo:.1,city:{ramp:[[0,[24,30,70]],[.35,[36,62,156]],[.6,[62,118,214]],[.8,[143,211,255]],[.93,[214,240,255]],[1,[250,252,255]]],
        win:[255,236,204],base:[20,24,56],edge:'rgba(190,220,255,.16)',glow:[110,170,255],top:[210,236,255],line:'rgba(214,236,255,.75)'}},
+     swarm:{bg:'#12162e',fg:'#fff',a1:PINK,a2:MINT,bo:.12},
+     mosaic:{bg:'#0d0a12',fg:'#fff',a1:KANO},
      card:{bg:'#e9e1d5',fg:INK,a1:VIOLET,light:1,pl:{bg:CREAM,fg:INK,sub:.78,yr:KANO,num:'#2440d6',rule:'rgba(20,17,16,.2)',tone:'#e9e1d5',
        hero:{bg:'#2440d6',fg:'#ffffff'},f1:{bg:PINK,fg:INK},f2:{bg:INK,fg:CREAM},hi:KANO,lo:INK}}},
   c:{open:{bg:'#1a1240',fg:'#fff',a1:MINT,a2:PINK,bo:.22,sky:{b0:[30,22,82],b1:[64,52,146],win:[142,240,196],base:[24,16,64],glow:[201,182,255]}},
@@ -377,6 +401,8 @@ const PALS={
      ach:{bg:'#1a1240',fg:'#fff',a1:MINT,bo:.2,bdglow:'55%',badges:[[MINT,INK],[CORAL,INK],[LILAC,INK],[SKY,INK],[PINK,INK],[KANO,'#fff']],conf:[MINT,CORAL,LILAC,SKY,PINK]},
      city:{bg:'#070c22',fg:'#fff',a1:MINT,a2:LILAC,bo:.14,city:{ramp:[[0,[22,24,64]],[.35,[46,42,128]],[.6,[104,88,206]],[.8,[130,196,232]],[.93,[160,245,212]],[1,[235,255,245]]],
        win:[200,255,230],base:[16,18,50],edge:'rgba(190,255,230,.14)',glow:[142,240,196],top:[190,255,230],line:'rgba(200,255,232,.75)'}},
+     swarm:{bg:'#0b0a1c',fg:'#fff',a1:PINK,a2:MINT,bo:.12},
+     mosaic:{bg:'#0d0a12',fg:'#fff',a1:KANO},
      card:{bg:'#0b0a14',fg:'#fff',a1:MINT,pl:{bg:'#0d1330',fg:'#ffffff',sub:.8,yr:KANO,num:MINT,tone:'#17204a',rule:'rgba(255,255,255,.2)',
        hero:{bg:MINT,fg:INK},f1:{bg:PINK,fg:INK},f2:{bg:VIOLET,fg:'#ffffff'},hi:CORAL,lo:LILAC}}}};
 // בן (8.12) בחר את א' (עולם צבע לכל מסך): היא ברירת המחדל. ?pal=orig מחזיר את המראה הכתום הראשון, ?pal=b|c את החלופות
@@ -775,101 +801,100 @@ function cityScene(sec){
     st.sel=st.sel===i?-1:i;showInfo();return true}
   return {frame,end:T7.end+600,tap}}
 
-// ═════ 8 · הכרטיס של הדסק (בשפה של share-d.html: שדות צבע שטוחים, מספרים גדולים) ═════
-const WOY=[...D.words].sort((a,b)=>b.n-a.n)[0];   // המילה של השנה: החודש שבו המילה הופיעה בהכי הרבה פוסטים
-const cardHtml=()=>`<div class="cardw"><canvas width="1080" height="1920" aria-label="הכרטיס של הדסק"></canvas></div><button class="save">שמירת התמונה</button>`;
-function cardScene(sec){
-  const cv=sec.querySelector('canvas');window.__card=drawCard(cv);
-  const btn=sec.querySelector('.save');btn.addEventListener('pointerdown',e=>e.stopPropagation());
-  btn.addEventListener('pointerup',e=>{e.stopPropagation();cv.toBlob(b=>{const f=new File([b],`kan-${YEAR}-desk.png`,{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}},'image/png')});
-  return {frame(){},end:0}}
-function drawCard(cv){
-  const Wc=1080,Hc=1920,u=Wc/100, c=cv.getContext('2d');cv.width=Wc;cv.height=Hc;
-  const PL=PAL?PALS[PAL].card.pl:{bg:'#1d0e40',fg:'#ffffff',sub:.8,yr:'#ff3300',num:'#ffc3d6',tone:'#29175a',rule:'rgba(255,255,255,.2)',
-    hero:{bg:'#ff3300',fg:'#141110'},f1:{bg:'#ffc3d6',fg:'#141110'},f2:{bg:'#4a2bb3',fg:'#ffffff'},hi:'#ff3300'};
-  const H100=Hc/u, SAFE_T=H100*.12, SAFE_B=H100*.86, LM=6, RM=94, CW=RM-LM;
-  const font=(w,s)=>`${w} ${s*u}px SimplerPro, Heebo, sans-serif`, LS='letterSpacing' in c;
-  let BOX=[], TXT=[];
-  const mRun=r=>{c.font=font(r.w||600,r.s);c.direction=r.dir||'rtl';if(LS)c.letterSpacing=(r.ls||0)*r.s*u+'px';const m=c.measureText(r.t);if(LS)c.letterSpacing='0px';
-    return {w:m.width-(LS&&r.ls?r.ls*r.s*u:0),asc:m.actualBoundingBoxAscent,desc:m.actualBoundingBoxDescent}};
-  const asc=(s,w,t='אבגד')=>mRun({t,s,w}).asc/u, ascN=(s,w=900)=>mRun({t:'0123456789',s,w,dir:'ltr'}).asc/u;
-  function runs(rs,x,y,{align='right',n='',fld=null}={}){
-    const ms=rs.map(mRun), gaps=rs.map((r,i)=>i?(r.gap!=null?r.gap:.26*r.s)*u:0), tot=ms.reduce((a,m)=>a+m.w,0)+gaps.reduce((a,b)=>a+b,0);
-    let xr=align==='right'?x*u:align==='left'?x*u+tot:x*u+tot/2, y0=1e9, y1=-1e9;
-    rs.forEach((r,i)=>{xr-=gaps[i];const m=ms[i], xl=xr-m.w;
-      c.save();c.font=font(r.w||600,r.s);c.direction=r.dir||'rtl';c.textAlign='left';c.textBaseline='alphabetic';if(LS)c.letterSpacing=(r.ls||0)*r.s*u+'px';
-      c.fillStyle=r.col;c.globalAlpha=r.a!=null?r.a:1;c.fillText(r.t,xl,y*u);c.restore();TXT.push(r.t);
-      y0=Math.min(y0,y*u-m.asc);y1=Math.max(y1,y*u+m.desc);xr=xl});
-    const b={n,fld,x0:xr/u,x1:xr/u+tot/u,y0:y0/u,y1:y1/u};BOX.push(b);return b}
-  const NUMRE=/(\d[\d.,:–]*%?)/;
-  const mix=(t,base)=>{const rs=[];let sp=false;for(const x of t.split(NUMRE)){if(!x)continue;
-      if(/^\d[\d.,:–]*%?$/.test(x)){rs.push({...base,t:x,dir:'ltr',gap:sp?null:0});sp=false;continue}
-      const tt=x.trim();if(!tt){sp=true;continue}rs.push({...base,t:tt,gap:(sp||/^\s/.test(x))?null:0});sp=/\s$/.test(x)}
-    rs.forEach(r=>{if(r.gap===null)r.gap=mRun({t:' ',s:r.s,w:r.w}).w/u});if(rs[0])rs[0].gap=0;return rs};
-  const line=(t,base,x,y,opt)=>runs(mix(t,base),x,y,opt);
-  const fit=(t,s,w,maxW,min,dir)=>{while(s>min&&mRun({t,s,w,dir}).w>maxW*u)s-=.1;return s};
-  const FLD=[];const field=(n,x,y,w,h,col)=>{c.fillStyle=col.bg;c.fillRect(x*u,y*u,w*u,h*u);const f={n,x,y,w,h,...col};FLD.push(f);return f};
-  const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath()};
-  const kanMark=(x,y,s,col)=>{c.save();c.translate(x*u,y*u);c.scale(s*u/572,s*u/572);c.fillStyle=col;c.fill(new Path2D(KAN));c.restore()};
-  const SUB={col:PL.fg,a:PL.sub};
-  function render(sl){
-    BOX=[];TXT=[];FLD.length=0;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.fillStyle=PL.bg;c.fillRect(0,0,Wc,Hc);
-    // 2026 ענק מאחור, גוון על גוון, ברצועה העליונה (שם אינסטגרם שם את הממשק שלו)
-    {c.save();let s=40;c.font=font(900,s);c.direction='ltr';s*=106*u/c.measureText(YEAR).width;c.font=font(900,s);c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=PL.tone;c.fillText(YEAR,50*u,(SAFE_T-2.4)*u);c.restore()}
-    // הלוגו: הסימן הכתום עם החץ הלבן, "חדשות", והשנה משמאל
-    let y=SAFE_T+1+sl*.12;{const ms=6.2, x=RM-ms, ts=ms*3.1/5.2;c.fillStyle='#fff';rr((x+ms*.12)*u,(y+ms*.12)*u,ms*.76*u,ms*.76*u,ms*.06*u);c.fill();kanMark(x,y,ms,'#ff3300');
-      BOX.push({n:'kan',x0:x,x1:RM,y0:y,y1:y+ms});
-      runs([{t:'חדשות',s:ts,w:600,col:PL.fg}],x-ms*1.4/5.2,y+ms/2+asc(ts,600,'חדשות')/2,{n:'bug'});
-      runs([{t:YEAR,s:5.4,w:900,col:PL.yr,dir:'ltr',ls:-.01}],LM,y+ms/2+ascN(5.4)/2,{align:'left',n:'year'});y+=ms}
-    y+=4+sl*.12;
-    {const nm='דסק הסושיאל', s=fit(nm,11.4,900,CW,7), b=y+asc(s,900,'דסקהל');runs([{t:nm,s,w:900,col:PL.fg,ls:-.012}],RM,b,{n:'name'});
-      const ts=4.3, tb=b+mRun({t:nm,s,w:900}).desc/u+2.4+asc(ts,600);runs([{t:'השנה שלנו ברשתות של כאן',s:ts,w:600,...SUB}],RM,tb,{n:'lead'});y=tb+1.3}
-    y+=4.6+sl*.2;
-    // שדה 1: הצפיות
-    {const us=6.6, uw=Math.max(mRun({t:VV.u,s:us,w:900}).w,mRun({t:'צפיות',s:us,w:900}).w)/u, NS=fit(VV.n,28,900,CW-uw-3.4,18,'ltr'), a=ascN(NS), pad=4.2+sl*.06, base=y+pad+a;
-      const fh=pad+a+mRun({t:VV.n,s:NS,w:900,dir:'ltr'}).desc/u+pad*.9, f=field('hero',0,y,100,fh,PL.hero);
-      const nr=runs([{t:VV.n,s:NS,w:900,col:f.fg,dir:'ltr',ls:-.045}],RM,base,{n:'views',fld:'hero'});
-      runs([{t:VV.u,s:us,w:900,col:f.fg}],nr.x0-2.8,base-us*1.04,{n:'vu0',fld:'hero'});runs([{t:'צפיות',s:us,w:900,col:f.fg}],nr.x0-2.8,base,{n:'vu1',fld:'hero'});y+=fh}
-    // שדה 2 ו-3: פוסטים | רצף
-    {const top=y, pad=3.6+sl*.05, ks=4.1, NS=11.6, ss=3.4, half=50, kb=top+pad+asc(ks,800), nb=kb+2.2+ascN(NS), sb=nb+mRun({t:'0',s:NS,w:900,dir:'ltr'}).desc/u+2.2+asc(ss,600);
-      const fh=sb+1.2+pad-top, fP=field('posts',half,top,50,fh,PL.f1), fS=field('streak',0,top,50,fh,PL.f2), s=D.ach.streak;
-      runs([{t:'העלינו',s:ks,w:800,col:fP.fg}],RM,kb,{n:'pk',fld:'posts'});
-      runs([{t:fN(D.items),s:fit(fN(D.items),NS,900,half-LM-4-14,NS*.7,'ltr'),w:900,col:fP.fg,dir:'ltr',ls:-.04},{t:'פוסטים',s:4.6,w:900,col:fP.fg,gap:1.8}],RM,nb,{n:'posts',fld:'posts'});
-      line('בארבע רשתות',{s:ss,w:600,col:fP.fg},RM,sb,{n:'psub',fld:'posts'});
-      const rN=half-4;runs([{t:'ימים ברצף',s:ks,w:800,col:fS.fg}],rN,kb,{n:'sk',fld:'streak'});
-      runs([{t:fN(s.days),s:NS,w:900,col:fS.fg,dir:'ltr',ls:-.04}],rN,nb,{n:'streakn',fld:'streak'});
-      line(s.days===s.of?`מתוך ${fN(s.of)}, אף יום בלי פוסט`:`מתוך ${fN(s.of)} ימים`,{s:ss,w:600,col:fS.fg},rN,sb,{n:'ssub',fld:'streak'});y=top+fh}
-    // המילה של השנה
-    y+=4.4+sl*.25;
-    {const rule=yy=>{c.fillStyle=PL.rule;c.fillRect(LM*u,yy*u,CW*u,Math.max(1.5,.16*u))};rule(y);
-      const ks=4,ws=fit(WOY.word,9,900,CW,6), kb=y+2.6+sl*.04+asc(ks,700), wb=kb+2+asc(ws,900,'אבגדהל');
-      runs([{t:'המילה של השנה',s:ks,w:700,...SUB}],RM,kb,{n:'wk'});
-      runs([{t:WOY.word,s:ws,w:900,col:PL.num,ls:-.01}],RM,wb,{n:'woy'});
-      const sb=wb+mRun({t:WOY.word,s:ws,w:900}).desc/u+2+asc(3.6,600);
-      line(`${WOY.month} · ב־${fN(WOY.n)} פוסטים`,{s:3.6,w:600,...SUB},RM,sb,{n:'wsub'});y=sb+2.6+sl*.04;rule(y)}
-    // העיר: עמודה לכל יום, הגובה לפי הפוסטים; הימים הכי נצפים בצבע ההדגשה
-    y+=4+sl*.25;
-    {const h=10, pitch=CW/CITY.items.length, bw=pitch*.72, base=y+h;
-      CITY.items.forEach((b,i)=>{const bh=Math.max(.4,b.n/CITY.NMAX*h), xr=RM-i*pitch;c.fillStyle=b.t>=.9?PL.hi:(PL.lo||PL.num);c.globalAlpha=b.t>=.9?1:.85;c.fillRect((xr-bw)*u,(base-bh)*u,bw*u,bh*u)});
-      c.globalAlpha=1;BOX.push({n:'skyline',x0:LM,x1:RM,y0:y,y1:base});
-      const lb=base+1.6+asc(3.1,600);
-      line(`העיר שבנינו: עמודה לכל יום, ${FROM}–${TO}`,{s:3.1,w:600,...SUB},RM,lb,{n:'skl'});y=lb+.8}
-    runs([{t:'פייסבוק, אינסטגרם, טיקטוק ויוטיוב ·',s:2.8,w:600,...SUB},{t:`${FROM}–${TO}.${YEAR}`,s:2.8,w:600,dir:'ltr',...SUB,gap:1}],50,SAFE_B+4.6,{align:'center',n:'foot'});
-    return y}
-  const LIMIT=SAFE_B-1;let end=render(0);if(end<LIMIT-.4){const e0=end, k=LIMIT-e0, e1=render(k), slope=(e1-e0)/k;end=render(slope>0?k/slope:0)}
-  // גרעין עדין
-  {const N=256, g=document.createElement('canvas');g.width=g.height=N;const x=g.getContext('2d'), im=x.createImageData(N,N);let s=12345;const r=()=>(s=(s*16807)%2147483647)/2147483647;
-    for(let i=0;i<N*N;i++){const v=Math.round(128+(r()-.5)*150);im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}
-    x.putImageData(im,0,0);c.save();c.globalCompositeOperation='soft-light';c.globalAlpha=.3;c.fillStyle=c.createPattern(g,'repeat');c.fillRect(0,0,Wc,Hc);c.restore()}
-  // בדיקות: בתוך השוליים, בתוך האזור הבטוח (חוץ משורת המקור), בתוך השדה, ובלי חפיפה
-  const fails=[];if(end>LIMIT+.01)fails.push('content ends at '+end.toFixed(1));
-  for(const b of BOX){if(b.x0<LM-.6||b.x1>RM+.7)fails.push(b.n+' outside the side margins');
-    if(b.n!=='foot'&&(b.y0<SAFE_T-.01||b.y1>SAFE_B+.01))fails.push(b.n+' outside the safe zone');
-    if(b.fld){const f=FLD.find(f=>f.n===b.fld);if(f&&(b.x0<f.x+1.8||b.x1>f.x+f.w-1.8||b.y0<f.y+1.2||b.y1>f.y+f.h-1.2))fails.push(b.n+' too close to the edge of '+f.n)}}
-  for(let i=0;i<BOX.length;i++)for(let j=i+1;j<BOX.length;j++){const a=BOX[i],b=BOX[j];if(a.x0<b.x1&&b.x0<a.x1&&a.y0<b.y1&&b.y0<a.y1)fails.push(a.n+' touches '+b.n)}
-  return {fails,text:TXT.join(' '),end:+end.toFixed(2)}}
+// ═════ 8 · כל פוסט נקודה: שעון השנה (יום = זווית, שעה = מרחק מהמרכז), ואז הנקודות מתגבשות ללוגו ═════
+const E3io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const seeded=n=>{let s=n;return ()=>(s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0,((s^s>>>14)>>>0)/4294967296)};
+const logoPath=(L,cx,cy)=>{const p=new Path2D();p.addPath(new Path2D(KAN),new DOMMatrix().translateSelf(cx-L/2,cy-L/2).scaleSelf(L/572));return p};
+const NC=['#6f8cff','#ff6fae','#3ee8dc','#ff5a4a'], NN=['פייסבוק','אינסטגרם','טיקטוק','יוטיוב'];
+const T8={sweep0:300,sweep:4200,m0:5000,m:2200,txt:7000};T8.end=T8.txt+800;
+const DAYS8=D.days;
+const swarmHtml=()=>`${PAL?mesh('swarm'):''}<canvas class="sw"></canvas><div class="hw">
+  <div class="kick e" style="${A_('up',.2,.6)}">כל פוסט, נקודה אחת</div>
+  <div class="q e" style="${A_('up',.45,.6)}">שעון השנה: היום הוא הזווית, השעה ביום היא המרחק מהמרכז.</div></div>
+  <div class="swc"><b class="ltr">0</b><span class="ltr"></span></div>
+  <div class="swt"><div class="msub">כל נקודה היא פוסט אחד. הגודל: כמה צפו בו.</div>
+  <div class="nets">${D.nets.map((x,i)=>`<div class="nt"><i style="background:${NC[i]}"></i><b>${NN[i]}</b><span>${L(Math.round(100*x.n/D.items)+'%')} מהפוסטים</span><span class="nv">${L(Math.round(100*x.views/D.views)+'%')} מהצפיות</span></div>`).join('')}</div></div>`;
+function swarmScene(sec){
+  const cv=sec.querySelector('canvas.sw'), K=canv(cv), c=K.c, W=K.W, H=K.H, u=W/100;
+  const CX=W/2, CY=H*.52, R0=9*u, R1=40*u, LG=74*u, LP=logoPath(LG,CX,CY);
+  const cnt=sec.querySelector('.swc'), cb=cnt.querySelector('b'), cd=cnt.querySelector('span'), txt=sec.querySelector('.swt');
+  cnt.style.top=(CY/H*100)+'%';
+  const A=D.swarm, N=A.length/4, rnd=seeded(11), P=new Array(N);
+  for(let i=0;i<N;i++){const di=A[4*i], mi=A[4*i+1], a=-Math.PI/2+2*Math.PI*(di+mi/1440)/DAYS8, r=R0+(mi/1440)*(R1-R0)+(rnd()-.5)*.6*u;
+    P[i]={di,n:A[4*i+2],ax:CX+Math.cos(a)*r,ay:CY+Math.sin(a)*r,ang:a,sz:(.35+Math.max(0,A[4*i+3]/2-2)*.32)*u/5.4}}
+  // נקודות בתוך הלוגו; מצמידים לפי זווית סביב המרכז, כך שהשעון "מסתובב" אל הלוגו בלי שהנקודות יחצו זו את זו
+  const pc=document.createElement('canvas').getContext('2d'), pts=[];
+  while(pts.length<N){const x=CX-LG/2+rnd()*LG, y=CY-LG/2+rnd()*LG;if(pc.isPointInPath(LP,x,y))pts.push([x,y,Math.atan2(y-CY,x-CX)])}
+  const key=a=>(a+Math.PI*2.5)%(Math.PI*2);
+  const byA=[...P.keys()].sort((i,j)=>key(P[i].ang)-key(P[j].ang)); pts.sort((a,b)=>key(a[2])-key(b[2]));
+  byA.forEach((i,k)=>{P[i].bx=pts[k][0];P[i].by=pts[k][1];P[i].dl=rnd()*500});
+  const d0=Date.UTC(+D.period.from.slice(0,4),+D.period.from.slice(5,7)-1,+D.period.from.slice(8,10));
+  const MLAB=[];for(let m=0;m<12;m++){const d=(Date.UTC(+YEAR,m,15)-d0)/864e5;if(d>=0&&d<DAYS8)MLAB.push([MSHORT[m],-Math.PI/2+2*Math.PI*d/DAYS8])}
+  const fg=PAL?TH('swarm').fg:'#fff';
+  function frame(T){if(STATIC)T=T8.end+1000;
+    c.clearRect(0,0,W,H);
+    const sw=C01((T-T8.sweep0)/T8.sweep), dH=sw*DAYS8, m=E3io(C01((T-T8.m0)/T8.m)), big=C01(1-(T-T8.sweep0-T8.sweep)/500);
+    if(m<1){c.save();c.globalAlpha=(1-m)*.6*C01(T/500);c.fillStyle=fg;c.font=`600 ${3*u}px SimplerPro`;c.textAlign='center';c.textBaseline='middle';
+      for(const [t,a] of MLAB)c.fillText(t,CX+Math.cos(a)*(R1+4.4*u),CY+Math.sin(a)*(R1+4.4*u));c.restore()}
+    for(let n=0;n<4;n++){c.fillStyle=NC[n];c.beginPath();
+      for(const p of P){if(p.n!==n||p.di>dH)continue;const k=m<=0?0:E3io(C01((m*(T8.m+500)-p.dl)/T8.m)), x=p.ax+(p.bx-p.ax)*k, y=p.ay+(p.by-p.ay)*k;
+        const r=p.sz*(1+(1-C01((dH-p.di)/6))*1.8*big)*(1-.25*k);c.moveTo(x+r,y);c.arc(x,y,r,0,7)}
+      c.globalAlpha=.86;c.fill();c.globalAlpha=1}
+    if(sw>0&&sw<1){const a=-Math.PI/2+2*Math.PI*sw;c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=.25*u;c.beginPath();
+      c.moveTo(CX+Math.cos(a)*R0*.8,CY+Math.sin(a)*R0*.8);c.lineTo(CX+Math.cos(a)*R1*1.04,CY+Math.sin(a)*R1*1.04);c.stroke()}
+    let k=0;while(k<N&&P[k].di<=dH)k++;   // הפוסטים מסודרים לפי תאריך
+    cb.textContent=fN(k);const dd=new Date(d0+Math.min(DAYS8-1,dH|0)*864e5).toISOString().slice(0,10);cd.textContent=dm(dd)+'.'+YEAR;
+    cnt.style.opacity=STATIC?0:C01(T/300)*C01(1-(T-T8.m0+200)/400);
+    const f=STATIC?1:C01((T-T8.txt)/700);txt.style.opacity=f;txt.style.transform=`translateY(${(1-E3(f))*4}cqw)`}
+  return {frame,end:T8.end}}
+
+// ═════ 9 · הסיום: זום-אאוט מהפוסט הכי נצפה אל הלוגו של כאן, בנוי מתמונות השער של השנה ═════
+const MOSI=new Image(), TOPI=new Image();
+const loadMos=()=>{if(D.mosaic&&!MOSI.src){MOSI.src='desk/mosaic.jpg';TOPI.src='desk/top.jpg'}};
+const T9={hold:1500,zoom:3400,gray:5300,red:5800,txt:6400};T9.end=T9.txt+1000;
+const MT=D.mosaic&&D.mosaic.top, MV=MT&&bigV(MT.views);
+const mosaicHtml=()=>`<canvas class="ms"></canvas>
+  <div class="mt0"><div class="mk">הפוסט הכי נצפה של השנה · ${NETN[MT.network]}</div><div class="mbig">${L(MV.n)}<small>${MV.u} צפיות</small></div><div class="msub cl2">${esc(head(MT.text))}</div></div>
+  <div class="mt1"><div class="mk">כאן חדשות · ${L(YEAR)}</div><div class="mbig"><span class="ltr">${fN(D.items)}</span><small>פוסטים</small></div>
+  <div class="msub"><b>${L(bigV(D.views).n)} ${bigV(D.views).u} צפיות.</b> ${D.days_with_posts===D.days?`${L(D.days)} ימים, ואף אחד מהם לא עבר בלי פוסט.`:`פוסטים ב־${L(D.days_with_posts)} מתוך ${L(D.days)} ימים.`}</div>
+  <div class="bye">נתראה ב־${L(+YEAR+1)}</div></div>`;
+function mosaicScene(sec){
+  loadMos();
+  const cv=sec.querySelector('canvas.ms'), K=canv(cv), c=K.c, W=K.W, H=K.H, u=W/100, M=D.mosaic;
+  const COLS=25, ROWS=24, tw=W/COLS, th=tw*16/9, oy=(H-ROWS*th)/2-3.5*u;
+  const LG=84*u, LC=[W/2,oy+ROWS*th*.43], LP=logoPath(LG,LC[0],LC[1]), pc=document.createElement('canvas').getContext('2d');
+  const cells=[];for(let r=0;r<ROWS;r++)for(let q=0;q<COLS;q++){const x=W-(q+1)*tw, y=oy+r*th;cells.push({x,y,in:pc.isPointInPath(LP,x+tw/2,y+th/2),k:-1})}
+  const inC=cells.filter(e=>e.in), outC=cells.filter(e=>!e.in), rnd=seeded(7);
+  const sh=a=>{for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+  // הנצפה ביותר: בתא בתוך הלוגו, ברבע העליון-ימני. שאר התאים בלוגו: הנצפים הבאים, בסדר אקראי (קבוע)
+  const sx=W*.66, sy=LC[1]-LG*.18, start=inC.slice().sort((a,b)=>Math.hypot(a.x-sx,a.y-sy)-Math.hypot(b.x-sx,b.y-sy))[0];
+  start.k=0;let k=1;for(const e of sh(inC.filter(e=>e!==start)))e.k=k<M.n?k++:-1;for(const e of sh(outC.slice()))e.k=k<M.n?k++:-1;
+  const OUT=new Path2D();OUT.rect(-W,-H,3*W,3*H);OUT.addPath(LP);   // הכול חוץ מהלוגו (evenodd: גם החורים שבתוכו)
+  const sc0=W/tw, tcx=start.x+tw/2, tcy=start.y+th/2;
+  const t0=sec.querySelector('.mt0'), t1=sec.querySelector('.mt1');
+  let tL=null, lastT=0;
+  const ready=()=>MOSI.complete&&MOSI.naturalWidth>0&&TOPI.complete&&TOPI.naturalWidth>0;
+  function frame(T){lastT=T;if(!ready()){c.fillStyle='#0d0a12';c.fillRect(0,0,W,H);t0.style.opacity=0;t1.style.opacity=0;return}
+    if(tL==null)tL=T;let t=STATIC?T9.end+2000:T-tL;
+    const z=E3io(C01((t-T9.hold)/T9.zoom)), sc=Math.pow(sc0,1-z), f=(sc-1)/(sc0-1), cx=W/2+(tcx-W/2)*f, cy=H/2+(tcy-H/2)*f;
+    const g=C01((t-T9.gray)/900), red=C01((t-T9.red)/900), gap=sc>3?0:.12*u;
+    c.fillStyle='#0d0a12';c.fillRect(0,0,W,H);
+    c.save();c.translate(W/2,H/2);c.scale(sc,sc);c.translate(-cx,-cy);
+    for(const e of cells){const X=(e.x-cx)*sc+W/2, Y=(e.y-cy)*sc+H/2;if(X>W||Y>H||X+tw*sc<0||Y+th*sc<0)continue;
+      if(e.k<0){c.fillStyle='#1a1520';c.fillRect(e.x,e.y,tw,th);continue}
+      if(e.k===0&&sc>2)c.drawImage(TOPI,e.x,e.y,tw,th);
+      else c.drawImage(MOSI,(e.k%M.cols)*M.tw,Math.floor(e.k/M.cols)*M.th,M.tw,M.th,e.x+gap/2,e.y+gap/2,tw-gap,th-gap)}
+    if(g>0){c.globalCompositeOperation='saturation';c.globalAlpha=g;c.fillStyle='#808080';c.fill(OUT,'evenodd');
+      c.globalCompositeOperation='source-over';c.fillStyle=`rgba(13,10,18,${.58*g})`;c.fill(OUT,'evenodd');c.globalAlpha=1}
+    if(red>0){c.globalCompositeOperation='multiply';c.fillStyle=`rgba(255,51,0,${.55*red})`;c.fill(LP);c.globalCompositeOperation='source-over';
+      c.lineWidth=.42*u/sc;c.strokeStyle=`rgba(255,255,255,${.9*red})`;c.stroke(LP)}
+    c.restore();
+    const gb=c.createLinearGradient(0,H*.6,0,H);gb.addColorStop(0,'rgba(13,10,18,0)');gb.addColorStop(1,`rgba(13,10,18,${.94*g})`);c.fillStyle=gb;c.fillRect(0,H*.6,W,H*.4);
+    const ga=C01(1-(t-T9.hold)/500);if(ga>0){const gt=c.createLinearGradient(0,0,0,H*.55);gt.addColorStop(0,`rgba(13,10,18,${.9*ga})`);gt.addColorStop(1,'rgba(13,10,18,0)');c.fillStyle=gt;c.fillRect(0,0,W,H*.55)}
+    t0.style.opacity=STATIC?0:Math.min(C01(t/400),C01(1-(t-T9.hold)/350));
+    const f1=STATIC?1:C01((t-T9.txt)/700);t1.style.opacity=f1;t1.style.transform=`translateY(${(1-E3(f1))*4}cqw)`}
+  const kick=()=>{if(ready())frame(lastT)};MOSI.addEventListener('load',kick);TOPI.addEventListener('load',kick);
+  return {frame,get end(){return (tL||0)+T9.end}}}
 
 // ═════ המנוע: מסכים, שעון שעוצר בהחזקה, הקשה/רווח לבא (כמו story.html) ═════
 const DUR=s=>s.revealEnd+3500;
@@ -881,7 +906,8 @@ const S=[
   {id:'map',cls:'Mp',html:mapHtml,after:sec=>{sec.scene=mapScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return DUR(this)}},
   {id:'ach',cls:'Ac',html:achHtml,after:sec=>{sec.scene=achScene(sec)},get revealEnd(){return this.scene?this.scene.end:9000},get dur(){return DUR(this)}},
   {id:'city',cls:'Ct',wait:true,html:cityHtml,after:sec=>{sec.scene=cityScene(sec)},get revealEnd(){return this.scene?this.scene.end:5000}},
-  {id:'card',cls:'Cd',wait:true,html:cardHtml,after:sec=>{sec.scene=cardScene(sec)},revealEnd:0}];
+  {id:'swarm',cls:'Sw',html:swarmHtml,after:sec=>{sec.scene=swarmScene(sec)},get revealEnd(){return this.scene?this.scene.end:T8.end},get dur(){return DUR(this)}},
+  ...(D.mosaic?[{id:'mosaic',cls:'Ms',wait:true,html:mosaicHtml,after:sec=>{sec.scene=mosaicScene(sec)},get revealEnd(){return this.scene?this.scene.end:T9.end}}]:[])];
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');
 prog.innerHTML=S.map(()=>'<i><b></b></i>').join('');
@@ -889,7 +915,7 @@ box.innerHTML=S.map(s=>`<section class="scr" data-id="${s.id}"></section>`).join
 const secs=[...box.children];
 let cur=-1, T=0, last=performance.now(), paused=false, BEAT=0;
 async function go(i,dir=1){i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;const prev=cur;cur=i;T=0;
-  const s=S[i], sec=secs[i];sec.className=`scr ${s.cls}`;stage.classList.toggle('on-card',s.id==='card');
+  const s=S[i], sec=secs[i];sec.className=`scr ${s.cls}`;stage.classList.toggle('on-card',s.id==='mosaic');if(i>=6)loadMos();
   if(PAL){const t=TH(s.id);sec.style.cssText=thVars(t);document.querySelector('.chrome').style.color=t.fg}sec.innerHTML=s.html();sec.scene=null;s.scene=null;
   secs.forEach((e,j)=>{e.classList.toggle('on',j===i);e.classList.toggle('out',j===prev);if(j!==i&&j!==prev&&e.innerHTML)e.innerHTML=''});
   if(!STATIC&&prev>=0){void sec.offsetWidth;sec.classList.add(dir>0?'fwd':'back')}

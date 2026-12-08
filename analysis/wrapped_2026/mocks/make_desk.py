@@ -13,6 +13,7 @@ import re
 import sys
 from collections import Counter
 
+import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -142,6 +143,34 @@ busiest = per_day['n'].idxmax()
 out['city_peak'] = {'date': busiest, 'n': int(per_day.loc[busiest, 'n']),
                     'top': item(a[a['date'] == busiest].nlargest(1, 'views').iloc[0])}
 
+# ── 8 · הענן: כל פוסט נקודה, על שעון השנה (יום = זווית, שעה = מרחק מהמרכז) ──────────
+# שטוח, ארבעה מספרים לפוסט: יום מתחילת התקופה, דקה ביום, רשת (0-3), ו-round(2*log10(צפיות+1)) לגודל הנקודה.
+d0 = pd.Timestamp(a['date'].min())
+di = (pd.to_datetime(a['date']) - d0).dt.days
+mi = a['time'].astype(str).map(lambda t: int(t[:2]) * 60 + int(t[3:5]) if re.match(r'\d\d:\d\d', t) else 720)
+vb = (2 * np.log10(a['views'].clip(lower=0) + 1)).round().astype(int)
+out['nets'] = [{'n': int((a['network'] == n).sum()), 'views': int(a.loc[a['network'] == n, 'views'].sum())} for n in NETS]
+out['swarm'] = [int(x) for row in zip(di, mi, a['network'].map({n: i for i, n in enumerate(NETS)}), vb) for x in row]
+
+# ── 9 · הפסיפס: תמונות השער שיש לנו (img/), מהנצפית ביותר. לוח אחד (desk/mosaic.jpg) ועוד הראשונה בגודל מלא (desk/top.jpg) ──
+from PIL import Image  # noqa: E402
+IMG = os.path.join(HERE, 'img')
+a['k'] = a['network'] + '_' + a['id'].astype(str)
+have = {f[:-4] for f in os.listdir(IMG) if f.endswith('.jpg')} if os.path.isdir(IMG) else set()
+cov = a[a['k'].isin(have)].sort_values('views', ascending=False)
+TW, TH, TC = 80, 142, 25
+if len(cov):
+    os.makedirs(os.path.join(HERE, 'desk'), exist_ok=True)
+    rows_ = -(-len(cov) // TC)
+    atlas = Image.new('RGB', (TW * TC, TH * rows_), (20, 16, 24))
+    for k, key in enumerate(cov['k']):
+        im = Image.open(os.path.join(IMG, key + '.jpg')).convert('RGB').resize((TW, TH), Image.LANCZOS)
+        atlas.paste(im, ((k % TC) * TW, (k // TC) * TH))
+    atlas.save(os.path.join(HERE, 'desk', 'mosaic.jpg'), quality=72, optimize=True, progressive=True)
+    Image.open(os.path.join(IMG, cov['k'].iloc[0] + '.jpg')).convert('RGB').resize((720, 1280), Image.LANCZOS).save(
+        os.path.join(HERE, 'desk', 'top.jpg'), quality=80, optimize=True)
+    out['mosaic'] = {'n': len(cov), 'tw': TW, 'th': TH, 'cols': TC, 'top': item(cov.iloc[0])}
+
 os.makedirs(os.path.join(HERE, 'desk'), exist_ok=True)
 with open(os.path.join(HERE, 'desk', 'desk.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write('window.DESK=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
@@ -155,3 +184,4 @@ ach = out['ach']
 print('night', ach['night']['n'], ach['night']['over_1m'], '| 1m', ach['million']['n'], '| almost', ach['almost']['missing'],
       '| shortest', repr(ach['shortest_million']['text']), ach['shortest_million']['views'], '| #10000', ach['post_10000']['date'], ach['post_10000']['time'])
 print('peak day', out['city_peak']['date'], out['city_peak']['n'])
+print('swarm', len(out['swarm']) // 4, 'mosaic', out.get('mosaic', {}).get('n'), out.get('mosaic', {}).get('top', {}).get('views'))
