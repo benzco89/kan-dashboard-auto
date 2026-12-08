@@ -222,13 +222,20 @@ if DESKS:
     xs = pd.concat([pd.read_csv(os.path.join(W_, 'raw', 'x_search', 'x_search_2026-01-01_2026-06-20.csv'), dtype=str),
                     pd.read_csv(os.path.join(W_, 'x_2026_sheet_period.csv'), dtype=str)], ignore_index=True)
     xs = xs[(xs['is_retweet'].fillna('') != 'True') & ~xs['text'].fillna('').str.startswith('RT @')].drop_duplicates('tweet_id')
-    xt = xs.loc[xs['date'].str.startswith('2026'), 'text'].fillna('')
+    xs = xs[xs['date'].str.startswith('2026')]
+    xt, xv = xs['text'].fillna(''), pd.to_numeric(xs['views'], errors='coerce').fillna(0)
     for p in ranked:
         p['id'] = DID[p['key']]
         p['members'] = len(_cfg[p['id']]['members'])
-        n = int(xt.map(lambda t: bool(DRE[p['key']].search(t))).sum())
+        hit = xt.map(lambda t: bool(DRE[p['key']].search(t)))
+        n = int(hit.sum())
         if n:
-            p['x'] = {'tweets': n}
+            # בן (8.12): בדסקים הצפיות ב-X נכנסות לסך הצפיות, ו-X היא רשת ב"מאיפה הגיעו הצפיות". ינואר עד 20.6 מהחיפוש
+            # (נמשך בדצמבר), מ-21.6 מהגיליון (נמדד כשבוע אחרי הציוץ): לא אותה מדידה, אז הסכום בקירוב. הפוסטים, הטופ 5 והקהל: בלי X.
+            p['x'] = {'tweets': n, 'views': int(xv[hit].sum())}
+            p['views'] += p['x']['views']
+            p['views_by_net']['x'] = p['x']['views']
+            p['by_net']['x'] = n
         # המילה של כל חודש: מהסיכום של make_desk.py --desk <id> (נבחרה ביד ב-desks.json). בלי מילים: בלי המסך
         dj = os.path.join(HERE, 'desk_' + p['id'], 'desk.js')
         if os.path.exists(dj):

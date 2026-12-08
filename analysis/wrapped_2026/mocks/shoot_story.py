@@ -144,7 +144,7 @@ CHECK6 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRec
   for(let i=0;i<texts.length;i++)for(let j=i+1;j<texts.length;j++)if(touch(texts[i][1],texts[j][1]))out.push(texts[i][0]+' touches '+texts[j][0]);
   for(const e of $$('.ph .lb'))if(R(e).width>21.5*q)out.push(name(e)+' wider than its column');
   const nets=$$('.ph .net'), hot=$('.ph .net.hot'), pill=$('.ph .pill'), others=nets.filter(e=>e!==hot);
-  if(nets.length!==4)out.push(nets.length+' network icons');
+  if(nets.length!==((P.people[0].views_by_net.x||0)>0?5:4))out.push(nets.length+' network icons');
   const parts=others.flatMap(e=>[['icon '+e.dataset.n,R(e.querySelector('.ic'))],['name '+e.dataset.n,R(e.querySelector('.lb'))]])
     .concat($$('.ph .shr').map(e=>['share '+e.dataset.n,R(e)]));
   const wds=$$('.ph .wd').map((e,i)=>['widget '+(i+1),R(e)]), row=$$('.ph .g0 .cell:not(.net)').map(e=>['app',R(e)]);

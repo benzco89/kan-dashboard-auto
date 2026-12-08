@@ -473,8 +473,8 @@ const F=W.facts, OK=window.IMG_OK||{}, YEAR=F.period_to.slice(0,4);
 const DK=P.kind==='desk', PG=P.kind==='program'||DK, Y=(a,b)=>PG?b:a, UNIT=DK?'הדסק':'התוכנית';
 if(PG)document.title='השנה שלכם ברשתות · כאן חדשות';
 const NETS=['facebook','instagram','tiktok','youtube'];
-const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'};
-const NETC={facebook:'#1877F2',instagram:'#E4405F',tiktok:'#00c2c7',youtube:'#FF0000'};
+const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב',x:'X'};
+const NETC={facebook:'#1877F2',instagram:'#E4405F',tiktok:'#00c2c7',youtube:'#FF0000',x:'#e7e7e7'};
 const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const MSHORT=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
 const L=s=>'<span class="ltr">'+s+'</span>';
@@ -1207,7 +1207,9 @@ function wordsScene(sec){sec.querySelectorAll('.wd').forEach(el=>fitOne(el,.7));
 const AK=['talk','like','share','follow'];
 const AV={talk:p.comments,like:p.likes,share:p.shares,follow:p.ig_follows};
 const aOK=(q,t)=>t==='follow'?q.ig_follows>=50&&q.lift.follow!=null:q.lift[t]!=null;
-const heroOf=q=>AK.includes(q.accolade)?q.accolade:(AK.filter(t=>aOK(q,t)).sort((a,b)=>q.lift[b]-q.lift[a])[0]||'like');
+// בן (8.12, על הדסקים): "לא צריך להיות שם כזה שבו העוקבים החדשים הוא העיקרי". בסיכום של צוות (תוכנית, דסק) עוקבים לא נבחרים למרכז.
+const AKH=PG?AK.filter(t=>t!=='follow'):AK;
+const heroOf=q=>AKH.includes(q.accolade)?q.accolade:(AKH.filter(t=>aOK(q,t)).sort((a,b)=>q.lift[b]-q.lift[a])[0]||'like');
 const HERO0=heroOf(p), HERO=AK.includes(QS.get('hero'))&&AV[QS.get('hero')]>0?QS.get('hero'):HERO0;   // ?hero=talk|like|share|follow: כל סצנה על כל אדם (מדד שאצלו 0 לא מוצג)
 const HL=p.lift[HERO], HCMP=HL!=null&&HL>=1.4, HV=Math.max(0,AV[HERO]||0), HMIL=HV>=1e6;
 const AX=`פי ${L((HL||0).toFixed(1))}`;
@@ -1456,10 +1458,12 @@ function audScene(sec){
 // הסף, מההתפלגות ב-72: הרשת היא לפחות 10% מהצפיות שלך, והפער לפחות 4 נקודות (מתחת ל-4 זה "בערך כמו כאן", כמו netLike
 // ב-person.html). אין כזו: "בערך כמו כאן כולה", עם הרשת הכי גדולה.
 const NMIN=10, NGAP=4, KSH=F.share_views;
-const NFROM={facebook:'מפייסבוק',instagram:'מאינסטגרם',tiktok:'מטיקטוק',youtube:'מיוטיוב'};
-const mshOf=q=>Object.fromEntries(NETS.map(n=>[n,q.views?100*(q.views_by_net[n]||0)/q.views:0]));
+const NFROM={facebook:'מפייסבוק',instagram:'מאינסטגרם',tiktok:'מטיקטוק',youtube:'מיוטיוב',x:'מ־X'};
+// X (בן, 8.12): בדסקים הצפיות של הציוצים נכנסות לסך הצפיות, ו-X היא רשת חמישית במסך הזה (make_people.py --desks)
+const NETX=(p.views_by_net.x||0)>0?[...NETS,'x']:NETS;
+const mshOf=q=>Object.fromEntries(NETX.map(n=>[n,q.views?100*(q.views_by_net[n]||0)/q.views:0]));
 const netOf=q=>{const m=mshOf(q);return NETS.filter(n=>m[n]>=NMIN&&m[n]-KSH[n]>=NGAP).sort((a,b)=>(m[b]-KSH[b])-(m[a]-KSH[a]))[0]||null};
-const MSH=mshOf(p), NBIG=[...NETS].sort((a,b)=>MSH[b]-MSH[a])[0], NET0=netOf(p);
+const MSH=mshOf(p), NBIG=[...NETX].sort((a,b)=>MSH[b]-MSH[a])[0], NET0=netOf(p);
 // ?net=facebook|instagram|tiktok|youtube: רק רשת שיש בה צפיות
 const NQ=QS.get('net'), NFORCE=NETS.includes(NQ)&&(p.views_by_net[NQ]||0)>0;
 const NBM=QS.get('nm')!=='gap', NET=NFORCE?NQ:NBM?NBIG:NET0||NBIG, NFALL=!NFORCE&&!NBM&&!NET0, NLIKE=NETS.every(n=>Math.abs(MSH[n]-KSH[n])<NGAP);
@@ -1481,6 +1485,7 @@ const NGLYPH={
   facebook:'M9.101 24.5V15.711H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246V24.5z',
   instagram:'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077',
   tiktok:'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z',
+  x:'M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z',
   youtube:'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'};
 // אייקונים כלליים (קו לבן על זכוכית), בלי מותגים
 const NGEN={
@@ -1513,7 +1518,7 @@ const T6={head:200}, NHOT=NFALL?null:NET;
 // הסדר בשורת הרשתות, מימין לשמאל. הרשת הבולטת ראשונה (במקום הראשון של מסך בית בעברית), כך שהיא תמיד יוצאת מגוף הטלפון
 // והשאר נשארות בסדר הקבוע. ?nf=0 (או N_FIRST=false) מחזיר את כולן לסדר הקבוע, והאייקון קופץ במקום שלו.
 const N_FIRST=QS.get('nf')!=='0';
-const NORD=N_FIRST&&NHOT?[NHOT,...NETS.filter(n=>n!==NHOT)]:NETS;
+const NORD=N_FIRST&&NHOT?[NHOT,...NETX.filter(n=>n!==NHOT)]:NETX;
 // השעה במסך: השנה (20:26), והשניות ממשיכות לרוץ
 const NCLK=(+YEAR.slice(0,2))*3600+(+YEAR.slice(2))*60+38;
 const netHtml=()=>{
@@ -1528,17 +1533,20 @@ const netHtml=()=>{
     instagram:`<g transform="scale(.76923) translate(-1 -1)"><rect x="1" y="1" width="130" height="130" fill="url(#nIgA)"/><rect x="1" y="1" width="130" height="130" fill="url(#nIgB)"/></g>${use('instagram','#fff','translate(20.75 20.75) scale(2.4375)')}`,
     tiktok:`<rect width="100" height="100" fill="#010101"/><g transform="translate(20.9 22) scale(2.33333)">${use('tiktok','#25F4EE','translate(-.8 -.62)')}${use('tiktok','#FE2C55','translate(.8 .62)')}${use('tiktok','#fff')}</g>`,
     youtube:`<rect width="100" height="100" fill="#fff"/>${use('youtube','#FF0000','translate(19 19) scale(2.58333)')}`,
+    x:`<rect width="100" height="100" fill="#000"/>${use('x','#fff','translate(25 25) scale(2.08333)')}`,
     kan:`<rect width="100" height="100" fill="#ff3300"/><path transform="scale(.17498)" fill="#fff" d="${KAN.slice(KAN.indexOf('Z')+1)}"/>`};
   const brand=k=>svgT(ART[k],'nEb');
   const gtile=g=>svgT(`<rect width="100" height="100" fill="url(#nGl)"/><g transform="translate(25 25) scale(2.08333)" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${NGEN[g]}</g>`,'nEd');
   const at=(x,y,w=NP.ic,h=NP.ic)=>`data-cx="${n2(x+w/2)}" data-cy="${n2(y+h/2)}" style="left:${n2(x)}cqw;top:${n2(y)}cqw"`;
+  // רשת חמישית (X בדסקים): בשורה של כאן חדשות, במקום ההקלטות; ארבע הראשונות בשורת הרשתות
+  const posN=n=>{const i=NORD.indexOf(n);return i<4?{x:cx(i),y:NP.yn}:{x:cx(3),y:NP.yg}};
   const cell=(i,y,tile,label)=>`<div class="cell fl" ${at(cx(i),y)}><div class="ic">${tile}</div>${label?`<div class="lb">${label}</div>`:''}</div>`;
   const plate=(w,h,r,fill='nGl')=>`<svg class="gbg" viewBox="0 0 ${w} ${h}"><path d="${sqd(w,h,r)}" fill="url(#${fill})" stroke="url(#nEd)" stroke-width=".3"/></svg>`;
   // שורת הרשתות. hot: האייקון שקופץ (בשכבה שמעל הטלפון, כדי שיוכל לצאת מהמסך); השאר בתוך המסך.
-  const netCell=(n,hot)=>`<div class="cell fl net${hot?' hot':''}" data-n="${n}" ${at(cx(NORD.indexOf(n)),NP.yn)}><div class="ic-gl"></div>${hot?'<div class="ic-sh"></div>':''}
+  const netCell=(n,hot)=>`<div class="cell fl net${hot?' hot':''}" data-n="${n}" ${at(posN(n).x,posN(n).y)}><div class="ic-gl"></div>${hot?'<div class="ic-sh"></div>':''}
     <div class="lift"><div class="ic">${brand(n)}</div>${hot?`<div class="bdg">${pcT(NME)}</div>`:''}</div><div class="lb">${NETN[n]}</div></div>`;
   // החלק של כל רשת אחרת, מתחת לשם שלה (רק רשת שיש לך בה פוסטים); בשכבה שמעל העמעום, כדי שהמספר יישאר בהיר
-  const share=n=>(p.by_net[n]||0)>0?`<div class="shr" data-n="${n}" style="left:${n2(cx(NORD.indexOf(n))+NP.ic/2)}cqw;top:${n2(NP.yn+20.3)}cqw">${pcT(MSH[n])}</div>`:'';
+  const share=n=>(p.by_net[n]||0)>0?`<div class="shr" data-n="${n}" style="left:${n2(posN(n).x+NP.ic/2)}cqw;top:${n2(posN(n).y+20.3)}cqw">${pcT(MSH[n])}</div>`:'';
   const others=NORD.filter(n=>n!==NHOT);
   const kanMini=`<i class="pk">${brand('kan')}</i>`, pillAt=`style="top:${n2(NP.yn+28)}cqw"`;
   const pill='';   // היה: "בכאן כולה: X%" מתחת לאייקון שקפץ. ירד (בן, 8.12: בלי השוואות). הקוד של הגלולה נשאר ומדלג כשאין אותה.
@@ -1552,7 +1560,7 @@ const netHtml=()=>{
     <linearGradient id="nEb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".55" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
     <radialGradient id="nIgA" cx="158.429" cy="578.088" r="65" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0 -1.98198 1.8439 0 -1031.402 454.004)"><stop offset="0" stop-color="#fd5"/><stop offset=".1" stop-color="#fd5"/><stop offset=".5" stop-color="#ff543e"/><stop offset="1" stop-color="#c837ab"/></radialGradient>
     <radialGradient id="nIgB" cx="147.694" cy="473.455" r="65" gradientUnits="userSpaceOnUse" gradientTransform="matrix(.17394 .86872 -3.5818 .71718 1648.348 -458.493)"><stop offset="0" stop-color="#3771c8"/><stop offset=".128" stop-color="#3771c8"/><stop offset="1" stop-color="#60f" stop-opacity="0"/></radialGradient>
-    ${NETS.map(n=>`<path id="nG${n}" d="${NGLYPH[n]}"/>`).join('')}</defs></svg>`;
+    ${NETX.map(n=>`<path id="nG${n}" d="${NGLYPH[n]}"/>`).join('')}</defs></svg>`;
   // גוף הטלפון. כל הטבעות (מסגרת המתכת, החריץ, השוליים השחורים) הן אותו קו של המסך בעוביים שונים, כך שהעובי אחיד גם בפינות.
   const frame=`<svg class="ph-fr" viewBox="0 0 100 210"><defs>
     <linearGradient id="nMt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f1ea"/><stop offset=".1" stop-color="#b0aaa1"/><stop offset=".28" stop-color="#5e5a55"/><stop offset=".5" stop-color="#2d2b29"/><stop offset=".7" stop-color="#6d6862"/><stop offset=".9" stop-color="#d4cdc3"/><stop offset="1" stop-color="#8d877f"/></linearGradient>
@@ -1575,7 +1583,7 @@ const netHtml=()=>{
         <div class="wd fl" ${at(5.2,NP.yw,39.2,39.2)}>${plate(39.2,39.2,7.4,'nGd')}<svg class="clk" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".3" stroke-width=".7"/>
           <g stroke="#fff" stroke-linecap="round" stroke-opacity=".9">${ticks}</g><g stroke="#fff" stroke-linecap="round"><line class="hh" x1="50" y1="50" x2="50" y2="27" stroke-width="4.2"/><line class="hm" x1="50" y1="50" x2="50" y2="14.5" stroke-width="3"/></g>
           <line class="hs" x1="50" y1="59" x2="50" y2="12" stroke="#ff3300" stroke-width="1.4" stroke-linecap="round"/><circle cx="50" cy="50" r="2.7" fill="#ff3300"/><circle cx="50" cy="50" r="1" fill="#170a2c"/></svg></div>
-        ${cell(0,NP.yg,brand('kan'),'כאן חדשות')}${cell(1,NP.yg,gtile('camera'),'מצלמה')}${cell(2,NP.yg,gtile('photos'),'תמונות')}${cell(3,NP.yg,gtile('mic'),'הקלטות')}
+        ${cell(0,NP.yg,brand('kan'),'כאן חדשות')}${cell(1,NP.yg,gtile('camera'),'מצלמה')}${cell(2,NP.yg,gtile('photos'),'תמונות')}${NORD.length>4?'':cell(3,NP.yg,gtile('mic'),'הקלטות')}
         <div class="srch fl" data-cx="47.1" data-cy="169.9"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>חיפוש</div>
         <div class="dock fl" data-cx="47.1" data-cy="189.4">${plate(87.8,23.2,9.4)}</div>
         ${['phone','chat','mail','globe'].map((g,i)=>cell(i,NP.dk,gtile(g),'')).join('')}
