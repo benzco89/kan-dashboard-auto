@@ -38,6 +38,7 @@
 <script>
 (async()=>{
 const QS=new URLSearchParams(location.search), cv=document.getElementById('card'), saveBtn=document.getElementById('save');
+const PAL=['ink','cover'].includes(QS.get('pal'))?QS.get('pal'):'', PEACH=PAL?'#d8d2cc':'#ffc2a3';
 if(!window.P){document.body.innerHTML='<p class="err">חסר people/people.js. הריצו את make_people.py (הקובץ לא בגיט בכוונה).</p>';return}
 
 // ── נתונים: אותה לוגיקה כמו story.html (מועתקת משם כמו שהיא, בלי לשנות מספר) ──────────────────────
@@ -159,6 +160,12 @@ const ACCL={million:['מועדון','המיליון'],reach:['טווח','ארו�
 const NOCV=QS.get('nocv')==='1';
 const COVER=TOP&&TOP.k&&!NOCV?await loadImg(`img/${TOP.k}.jpg`):null;
 const CAR=COVER&&COVER.naturalWidth?COVER.naturalWidth/COVER.naturalHeight:0;
+// ── ניסוי צבע (בן 8.12, "הכתום כתום מדי"): ?pal=ink בסיס דיו והצבע בא מהכריכה, ?pal=cover הכריכה עצמה מטושטשת כרקע ──
+const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
+const TONES=(()=>{if(!COVER)return['#3b2a78','#173c4c'];const k=document.createElement('canvas');k.width=k.height=24;const g=k.getContext('2d');g.drawImage(COVER,0,0,24,24);
+  const d=g.getImageData(0,0,24,24).data,px=[];for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);px.push({r,g:gg,b,w:(mx?(mx-mn)/mx:0)*mx})}
+  px.sort((a,b)=>b.w-a.w);const avg=a=>{const t=a.reduce((o,q)=>({r:o.r+q.r,g:o.g+q.g,b:o.b+q.b}),{r:0,g:0,b:0});return hex(t.r/a.length,t.g/a.length,t.b/a.length)};
+  return[avg(px.slice(0,30)),avg(px.slice(30,160))]})();
 
 // ── אמצעים לציור ─────────────────────────────────────────────────────────────────────────
 const svgImg=s=>loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s));
@@ -215,9 +222,13 @@ const BG=document.createElement('canvas');BG.width=WD;BG.height=HT;
 {const g=BG.getContext('2d');g.fillStyle='#120807';g.fillRect(0,0,WD,HT);
   const blob=(col,x,y,r,o=1,sy=1)=>{g.save();g.translate(U(x),U(y));g.scale(1,sy);const gr=g.createRadialGradient(0,0,0,0,0,U(r));
     gr.addColorStop(0,col);gr.addColorStop(.55,col+'88');gr.addColorStop(1,col+'00');g.globalAlpha=o;g.fillStyle=gr;g.fillRect(-U(r),-U(r),U(2*r),U(2*r));g.restore()};
-  blob('#5a0a14',96,8,62,.95);blob('#ff3300',58,62,66,.95,1.15);blob('#ff7a3c',66,52,30,.7);blob('#c8001e',4,96,58,.9);
-  blob('#7a0b1a',98,118,50,.85);blob('#2a0608',30,30,46,.75);blob('#ff3300',36,170,50,.5,.8);blob('#140707',60,158,48,.55,.7);
-  if(LEAK){g.save();g.globalCompositeOperation='screen';g.globalAlpha=.42;const s=Math.max(WD/LEAK.width,HT/LEAK.height);g.drawImage(LEAK,(WD-LEAK.width*s)/2,(HT-LEAK.height*s)/2,LEAK.width*s,LEAK.height*s);g.restore()}
+  if(PAL==='cover'&&COVER){g.fillStyle='#0b0b0d';g.fillRect(0,0,WD,HT);g.save();g.filter='blur(90px) saturate(1.25)';const s=1.35*Math.max(WD/COVER.naturalWidth,HT/COVER.naturalHeight);
+    g.drawImage(COVER,(WD-COVER.naturalWidth*s)/2,(HT-COVER.naturalHeight*s)/2,COVER.naturalWidth*s,COVER.naturalHeight*s);g.restore();g.fillStyle='rgba(8,8,11,.52)';g.fillRect(0,0,WD,HT)}
+  else if(PAL){g.fillStyle='#0c0b0f';g.fillRect(0,0,WD,HT);
+    blob(TONES[0],78,72,70,.55,1.1);blob(TONES[1],12,128,62,.5);blob('#2a1d5e',96,6,56,.55);blob(TONES[0],34,182,52,.28,.8)}
+  else{blob('#5a0a14',96,8,62,.95);blob('#ff3300',58,62,66,.95,1.15);blob('#ff7a3c',66,52,30,.7);blob('#c8001e',4,96,58,.9);
+  blob('#7a0b1a',98,118,50,.85);blob('#2a0608',30,30,46,.75);blob('#ff3300',36,170,50,.5,.8);blob('#140707',60,158,48,.55,.7)}
+  if(LEAK&&!PAL){g.save();g.globalCompositeOperation='screen';g.globalAlpha=.42;const s=Math.max(WD/LEAK.width,HT/LEAK.height);g.drawImage(LEAK,(WD-LEAK.width*s)/2,(HT-LEAK.height*s)/2,LEAK.width*s,LEAK.height*s);g.restore()}
   // שוליים כהים מעט, כדי שהשם למעלה והעובדות למטה יישבו על דיו
   const vg=g.createLinearGradient(0,0,0,HT);vg.addColorStop(0,'rgba(14,6,6,.55)');vg.addColorStop(.17,'rgba(14,6,6,0)');vg.addColorStop(.8,'rgba(14,6,6,0)');vg.addColorStop(1,'rgba(14,6,6,.5)');
   g.fillStyle=vg;g.fillRect(0,0,WD,HT);
@@ -240,7 +251,7 @@ let y=0, stampBot=0;
   while(meas(NAME,font(900,fs)).width>MAXW&&fs>9)fs-=.25;
   if(meas(NAME,font(900,fs)).width>MAXW){fs=10.5;let wr;do{wr=wrap(NAME,MAXW,font(900,fs),2);fs-=.25}while((wr.w>MAXW||wr.trunc)&&fs>6);fs+=.25;lines=wr.lines}
   const asc=meas('א',font(900,fs)).actualBoundingBoxAscent;let b=U(16.6)+asc;
-  lines.forEach((l,i)=>{tx(l,U(R),b,{w:900,s:fs,glow:['rgba(255,120,60,.55)',4],ls:-U(fs)*.02,name:'name'+(i+1),max:MAXW});if(i<lines.length-1)b+=U(fs*.98)});
+  lines.forEach((l,i)=>{tx(l,U(R),b,{w:900,s:fs,glow:PAL?null:['rgba(255,120,60,.55)',4],ls:-U(fs)*.02,name:'name'+(i+1),max:MAXW});if(i<lines.length-1)b+=U(fs*.98)});
   const k=tx('השנה שלי ברשתות של כאן',U(R),b+U(6.4),{w:600,s:4.5,alpha:.92,name:'kicker',max:MAXW});
   y=k.y+k.h;
   if(ACC){const rad=U(SD/2), cy=Math.max(U(15)+rad,(U(16.6)+y)/2);stamp(U(M)+rad+U(.4),cy,rad);stampBot=cy+rad}}
@@ -275,8 +286,8 @@ const NUM=fmtV(VIEWS);
   for(;F_>20;F_-=.5){m=meas(NUM,font(900,F_),lsF(F_),'ltr','left');if(inkW(m)+gap+uw<=U(R-M))break}
   const asc=m.actualBoundingBoxAscent, base=top+asc, nx=U(R)-m.actualBoundingBoxRight, nl=nx-m.actualBoundingBoxLeft;   // הדיו של הספרה האחרונה בדיוק על השוליים
   c.save();c.font=font(900,F_);c.letterSpacing=lsF(F_)+'px';c.direction='ltr';c.textAlign='left';
-  const gr=c.createLinearGradient(0,top,0,base);gr.addColorStop(.18,'#ffffff');gr.addColorStop(1,'#ffc2a3');
-  c.shadowColor='rgba(255,90,40,.7)';c.shadowBlur=U(4.4);c.fillStyle=gr;c.fillText(NUM,nx,base);c.shadowColor='transparent';c.fillText(NUM,nx,base);c.restore();
+  const gr=c.createLinearGradient(0,top,0,base);gr.addColorStop(.18,'#ffffff');gr.addColorStop(1,PEACH);
+  if(PAL==='ink'){c.fillStyle='#ff3300';c.fillText(NUM,nx,base)}else if(PAL){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=U(3);c.fillStyle='#fff';c.fillText(NUM,nx,base)}else{c.shadowColor='rgba(255,90,40,.7)';c.shadowBlur=U(4.4);c.fillStyle=gr;c.fillText(NUM,nx,base);}c.shadowColor='transparent';c.fillText(NUM,nx,base);c.restore();
   reg('number',nl,top,inkW(m),asc+m.actualBoundingBoxDescent);TXT.push({n:'number',w:inkW(m),max:U(R-M)-gap-uw});
   const ux=nl-gap, lh=U(US*1.02);
   tx(VUNIT[0],ux,base-lh,{w:900,s:US,name:'unit1'});tx(VUNIT[1],ux,base,{w:900,s:US,name:'unit2'});
@@ -344,8 +355,8 @@ if(!wide){
   yTop=wide?PR.y+PR.h+U(3.4):PR.y+PR.h/2-H_/2;
   let b=yTop+U(3.3*.78);
   // תווית עם חץ קטן אל ההדפסה (בצרה: שמאלה; ברחבה: למעלה)
-  const L1=tx(lab,xr,b,{w:700,s:3.3,col:'#ffc2a3',name:'cap-label',max:cw});
-  {const ax=L1.x-U(1.6), ay=b-U(1.05);c.save();c.strokeStyle='#ffc2a3';c.lineWidth=U(.32);c.lineCap='round';c.lineJoin='round';c.beginPath();
+  const L1=tx(lab,xr,b,{w:700,s:3.3,col:PEACH,name:'cap-label',max:cw});
+  {const ax=L1.x-U(1.6), ay=b-U(1.05);c.save();c.strokeStyle=PEACH;c.lineWidth=U(.32);c.lineCap='round';c.lineJoin='round';c.beginPath();
     if(!wide){c.moveTo(ax,ay);c.lineTo(ax-U(3.4),ay);c.moveTo(ax-U(2.2),ay-U(1.1));c.lineTo(ax-U(3.4),ay);c.lineTo(ax-U(2.2),ay+U(1.1))}
     else{c.moveTo(ax-U(1.1),ay+U(1.2));c.lineTo(ax-U(1.1),ay-U(1.8));c.moveTo(ax-U(2.2),ay-U(.7));c.lineTo(ax-U(1.1),ay-U(1.8));c.lineTo(ax,ay-U(.7))}
     c.stroke();c.restore();reg('cap-arrow',ax-U(3.6),ay-U(2),U(3.8),U(3.4))}
