@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הכרטיס לשיתוף · כיוון ג' (תקציר בקוביות) · כאן חדשות</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Light.otf) format("opentype");font-weight:300;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Regular.otf) format("opentype");font-weight:400;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Semibold.otf) format("opentype");font-weight:600;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Bold.otf) format("opentype");font-weight:700;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Black.otf) format("opentype");font-weight:900;font-display:block}
+  /* כרטיס השיתוף, כיוון ג': תקציר של הסיפור עצמו בקוביות (bento). כל קובייה היא מיניאטורה של מסך:
+       למעלה  · השם, 2026, הסימן של כאן, והתג (למי שיש)
+       2+7    · פוסטים: המספר, לוח השנה יום-יום (כמו מסך 2), והפוסט הראשון מסומן בטבעת עם התאריך שלו (מסך 7)
+       3      · צפיות: המספר הענק, העיר בלילה והשוואת התושבים
+       4      · הכי נצפה: הכרטיס המנצח של החידה, עם הכריכה
+       5      · הקהל: המדד של מסך 5, בצבעים ובמוטיב שלו
+       6      · איפה בלטתי: האייקון של הרשת עם התג האדום, ו"בכאן כולה"
+     הכרטיס מצויר ישר על canvas של 1080×1920, כך שמה שרואים הוא בדיוק מה שנשמר.
+     ?i=<מספר> (המקום ב-people.js)  &nocv=1 (המצב שבלי כריכה)  &raw (רק הכרטיס, בגודל מלא) */
+  :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;font-family:"SimplerPro","Heebo",system-ui,sans-serif;color:var(--paper)}
+  #card{display:block;height:min(calc(100dvh - 92px),calc((100vw - 24px)*16/9));width:auto;aspect-ratio:9/16;border-radius:12px;box-shadow:0 10px 40px rgba(255,51,0,.18)}
+  .bar{display:flex;align-items:center;gap:10px}
+  .bar button{font:700 16px/1 "SimplerPro",system-ui,sans-serif;padding:12px 22px;border-radius:99px;border:0;cursor:pointer;color:var(--paper);background:#2a2320}
+  .bar button.go{background:var(--kan);color:#fff;padding:12px 28px}
+  .bar button:disabled{opacity:.35;cursor:default}
+  .raw{padding:0;display:block}
+  .raw #card{height:1920px;width:1080px;border-radius:0;box-shadow:none}
+  .raw .bar{display:none}
+  .msg{font-size:18px;font-weight:700;max-width:520px;text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+<canvas id="card" width="1080" height="1920"></canvas>
+<div class="bar">
+  <button id="prev" aria-label="הקודם">‹</button>
+  <button id="save" class="go">שמירת התמונה</button>
+  <button id="next" aria-label="הבא">›</button>
+</div>
+<script src="data.js"></script>
+<script src="people/people.js" onerror="window.P=null"></script>
+<script src="img/available.js" onerror="window.IMG_OK={}"></script>
+<script>
+(async()=>{
+const QS=new URLSearchParams(location.search), cv=document.getElementById('card');
+if(QS.has('raw'))document.body.classList.add('raw');
+if(!window.P){document.body.innerHTML='<p class="msg">חסר people/people.js. הריצו את make_people.py (הקובץ לא בגיט בכוונה).</p>';return}
+const NP_=P.people.length, I=Math.max(0,Math.min(NP_-1,parseInt(QS.get('i')||'0',10)||0)), p=P.people[I];
+const nav=d=>{const q=new URLSearchParams(location.search);q.set('i',I+d);location.search=q.toString()};
+document.getElementById('prev').disabled=I<=0;document.getElementById('next').disabled=I>=NP_-1;
+document.getElementById('prev').onclick=()=>nav(-1);document.getElementById('next').onclick=()=>nav(1);
+
+// ── נתונים: אותה לוגיקה כמו story.html (מועתקת כמו שהיא, כדי שהמספרים והנוסחים יהיו אותם מספרים) ──────────────
+const F=W.facts, OK=window.IMG_OK||{}, YEAR=F.period_to.slice(0,4);
+const NETS=['facebook','instagram','tiktok','youtube'];
+const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'};
+const NETC={facebook:'#1877F2',instagram:'#E4405F',tiktok:'#00c2c7',youtube:'#FF0000'};
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const fN=v=>Math.round(v).toLocaleString('en-US');
+const long=d=>{const[,m,dd]=d.split('-');return +dd+' ב'+MONTHS[m-1]};
+const TO=F.period_to.split('-').slice(1).reverse().map(Number).join('.');
+const BIDI=/[‎‏‪-‮⁦-⁩]/g;
+const EMO=/[\p{Extended_Pictographic}️‍]/gu;
+const head=t=>{t=(t||'').replace(BIDI,'').replace(/https?:\S+|@\S+/g,'').replace(EMO,' ').replace(/\s+/g,' ').trim();
+  const q=t.match(/^["“”״]([^"“”״]{6,80})["“”״]/);if(q)return '"'+q[1].trim()+'"';
+  t=t.replace(/\([^)]*\)\s*$/,'').replace(/[A-Z][a-z]+( [A-Z][a-z]+){1,2}(\s*[,|]?\s*[A-Z][a-z]+( [A-Z][a-z]+){1,2})*\s*$/,'').trim();
+  let parts=t.split(/:\s/);let s=parts[0];if(parts.length>1&&s.split(/\s+/).length<=3)s=parts.slice(1).join(': ');
+  s=s.split(/\s[-–|]\s|\n/)[0].trim().replace(/[.,]$/,'');return s.length>64?s.slice(0,s.lastIndexOf(' ',62))+'…':s};
+const KAN='M.89,77.51v418.03c0,42.22,34.22,76.44,76.44,76.44h418.03c42.22,0,76.44-34.22,76.44-76.44V77.51c0-42.22-34.22-76.44-76.44-76.44H77.33C35.11,1.07.89,35.3.89,77.51ZM282.6,373.8l-34.17,34.17-87.28-87.27-34.17-34.17,34.17-34.17,87.28-87.27,34.17,34.17-87.28,87.27,87.28,87.27ZM377.36,450.54h-47.38V122.51h47.38v328.03Z';
+const loadImg=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+
+// הקיבוץ לסיפורים (מסך 1 / person.html)
+const story=it=>F.stories.find(s=>s.date===it.date&&s.versions.some(v=>v.network===it.network&&v.views===it.views));
+const imgKey=it=>{if(!it)return null;const k=it.network+'_'+it.id;if(OK[k])return k;const s=story(it);return s?(s.img||[]).find(x=>OK[x])||null:null};
+const groups=[];p.top.forEach(it=>{const g=groups.find(g=>g.items[0].date===it.date&&head(g.items[0].text).slice(0,18)===head(it.text).slice(0,18));g?g.items.push(it):groups.push({items:[it]})});
+groups.forEach(g=>{const s=story(g.items[0])||g.items.map(story).find(Boolean);g.story=s;g.vers=s?s.versions:g.items.map(i=>({network:i.network,views:i.views}));
+  g.total=g.vers.reduce((a,v)=>a+v.views,0);g.label=s?s.label:head(g.items[0].text);g.img=g.items.map(imgKey).find(Boolean)||null;g.date=g.items[0].date;g.net=g.vers[0].network});
+groups.sort((a,b)=>b.total-a.total);
+
+// ── 4 · הפוסט הכי נצפה: בדיוק התשובה של החידה (אותו איחוד של אותו סיפור, אותה כותרת נקייה, אותה כריכה, הצפיות של הפוסט עצמו) ──
+const QSTOP=new Set('של את על עם זה מה כך כל גם לא הוא היא הם אחרי לפני היום הבוקר הלילה אחד אחת שלו שלה הזה הזאת כאן חדשות תיעוד מיוחד פרסום ראשון דיווח בלעדי צפו הנה אזהרת צפייה מחר בחדשות שישי איך למה אבל כמו יותר עכשיו שנים בגלל רק עוד אין יש אני אנחנו אתם הייתם'.split(' '));
+const qWords=t=>[...new Set((t||'').replace(BIDI,'').replace(/https?:\S+|@\S+/g,' ').replace(EMO,' ').replace(/\([^)]*\)/g,' ').replace(/["'״׳`*]/g,'').replace(/[^א-תA-Za-z0-9]+/g,' ')
+  .split(' ').filter(x=>x.length>=3&&!QSTOP.has(x)).slice(0,24))];
+const qForms=x=>x.length>=4&&'בהולמשכ'.includes(x[0])?[x,x.slice(1)]:[x];
+const sameStory=(a,b)=>{if(a.date!==b.date||[...a.nets].some(n=>b.nets.has(n)))return false;
+  const fb=new Set(b.w.flatMap(qForms));return a.w.filter(x=>qForms(x).some(f=>fb.has(f))).length>=2};
+const qCens=/[א-ת][X*!@_$&0-9][א-ת]|(^|[\s"״])X[א-ת]|[א-ת]\*(?=[\s.,!?]|$)/;
+const QNAMES=[...new Set(P.people.map(x=>x.name).filter(Boolean))].sort((a,b)=>b.length-a.length);
+const qTitle=t=>{const wc=x=>x.split(' ').length;
+  t=(t||'').replace(BIDI,'').replace(/[\r\n]+/g,' ').replace(/[\u{1F4F8}\u{1F4F7}\u{1F3A5}][\s\S]*$/u,'').split(/\s\|\s/)[0]
+    .replace(/https?:\S+/g,' ').replace(/(^|\s)[@#]\S+/g,' ')
+    .replace(/\s[א-ת'׳"״-]+\s[א-ת'׳"״-]+,\sכאן חדשות[\s\S]*$/,'').replace(/\s\(?(צילום|צילומים|קרדיט|באדיבות)\s*:[\s\S]*$/,'')
+    .replace(/\(([^()]*)\)/g,(a,x)=>/[א-תA-Za-z]/.test(x)&&x.trim().split(/\s+/).length<=4?' ':a).replace(/^\s*\*[^*]{1,30}\*\s*/,'');
+  const sg=t.split(/[\p{Extended_Pictographic}️‍]+/u).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);if(!sg.length)return '';
+  if(sg.length>1&&/אזהר|קשי?ם? לצפייה|קשה לצפייה/.test(sg[0])&&sg[0].split(' ').length<=6)sg.shift();
+  let h=sg[0];
+  if(sg[1]&&(wc(h)<4||/^["״“].*["״”]$/.test(h))){const nx=sg[1].split(/(?<=[.!?:])\s/)[0];h=h+(/[.!?:"״”]$/.test(h)?' ':': ')+nx}
+  const m=h.match(/^([^:"״“”]{1,40}?):\s+(.*)$/);if(m&&wc(m[1].trim())<=3&&wc(m[2])>=4)h=m[2];
+  let r='';for(const x of h.split(/(?<=[.!?…])\s+/)){r=r?r+' '+x:x;if(r.length>=55)break}
+  r=r.replace(/\s*\([^()]*\)\s*$/,'').replace(/\s+[A-Z][a-z]+(\s+[A-Z][a-z]+){0,2}\s*$/,'');
+  for(let k=1;k;){k=0;for(const n of QNAMES)if(r.endsWith(n)&&r.length>n.length+12&&/[\s,(–-]$/.test(r.slice(0,-n.length))){r=r.slice(0,-n.length).replace(/[\s,(–-]+$/,'');k=1;break}}
+  return r.replace(/\s+([,.:;!?])/g,'$1').replace(/[\s\-–,:]+$/,'').trim()};
+const qPickTitle=m=>{const cens=i=>qCens.test((i.text||'').replace(/\*[^*]{1,30}\*/g,' ')), alt=m.items.filter(i=>i!==m.rep&&!cens(i));
+  let src=m.rep, t=qTitle(m.rep.text);
+  if(cens(m.rep)&&alt.length){src=alt.find(i=>i.network!=='tiktok')||alt[0];t=qTitle(src.text)}
+  if(t.split(' ').length<5){const b=alt.map(i=>[i,qTitle(i.text)]).sort((x,y)=>y[1].length-x[1].length)[0];if(b&&b[1].split(' ').length>t.split(' ').length){src=b[0];t=b[1]}}
+  return {t:t||head(m.rep.text),from:src===m.rep?'':src.network}};
+const TOPP=(()=>{
+  const gs=groups.map(g=>({gs:[g],items:[...g.items],total:g.total,date:g.date,nets:new Set(g.vers.map(v=>v.network)),
+    w:qWords([g.label,...g.items.map(i=>i.text)].join(' '))}));
+  for(let i=0;i<gs.length;i++)for(let j=i+1;j<gs.length;j++)if(sameStory(gs[i],gs[j])){const a=gs[i],b=gs.splice(j,1)[0];j=i;
+    a.gs.push(...b.gs);a.items.push(...b.items);a.total+=b.total;b.nets.forEach(n=>a.nets.add(n));a.w=[...new Set([...a.w,...b.w])]}
+  gs.forEach(m=>{m.items.sort((x,y)=>y.views-x.views);m.rep=m.items[0]});
+  gs.sort((a,b)=>b.rep.views-a.rep.views);
+  const m=gs[0];if(!m)return null;
+  const c=m.items.map(i=>i.network+'_'+i.id);m.gs.forEach(g=>{if(g.story)c.push(...(g.story.img||[]))});
+  const k=c.find(k=>OK[k])||null;
+  return {title:qPickTitle(m).t,date:m.rep.date,net:m.rep.network,views:m.rep.views,own:k===m.rep.network+'_'+m.rep.id,k:QS.get('nocv')==='1'?null:k}})();
+const heV=v=>v>=1e6?{n:(v/1e6).toFixed(v>=1e8?0:1).replace(/\.0$/,''),u:'מיליון צפיות'}:{n:fN(Math.max(0,Math.round(v/1e3))),u:'אלף צפיות'};
+
+// ── 3 · צפיות והשוואת העיר (ערים, ברירת המחדל של מסך 3; זוגות ערים כמו שם) ──
+const VIEWS=p.views, VMIL=VIEWS>=1e6;
+const fmtV=v=>VMIL?(VIEWS>=1e7?fN(v/1e6):(v/1e6).toFixed(1).replace(/\.0$/,'')):fN(v/1e3);
+const vUnit=VMIL?'מיליון צפיות':'אלף צפיות';
+const thousands=v=>v>=1e6?(v/1e6).toFixed(1).replace(/\.0$/,'')+' מיליון':fN(v/1e3)+' אלף';
+const CT=await fetch('cities.json').then(r=>r.ok?r.json():null).catch(()=>null);
+const CITIES=((CT&&CT.cities)||[]).slice().sort((a,b)=>a.pop-b.pop);
+const PAIRS=QS.get('pair')!=='0';
+const cityOf=q=>{const m=q.median_post;let b=null;for(const c of CITIES)if(c.pop<=m)b=c;
+  if(!b||!PAIRS||m/b.pop<=1.13)return b;
+  let best=null;for(let i=0;i<CITIES.length;i++)for(let j=i+1;j<CITIES.length;j++){const s=CITIES[i].pop+CITIES[j].pop;
+    if(s<=m&&(!best||s>best.pop))best={pop:s,parts:[CITIES[j],CITIES[i]]}}
+  if(!best||best.pop<b.pop*1.05)return b;
+  const [x,y]=best.parts;return {...best,code:x.code*31+y.code,name:`${x.name} ו${y.name}`}};
+const NUMW=['','פעם אחת','פעמיים','שלוש פעמים','ארבע פעמים','חמש פעמים'], NUMF=['','פעם','פעמיים','שלוש','ארבע','חמש'];
+const timesHe=r=>{const n=Math.round(r);
+  if(Math.abs(r-n)<.1)return NUMW[n];
+  if(r<n&&r>=n-.25)return 'כמעט '+NUMW[n];
+  const k=Math.floor(r);
+  if(r-k>=.5)return k===1?'פעם וחצי':k===2?'פעמיים וחצי':NUMF[k]+' וחצי פעמים';
+  return 'יותר מ'+(k===2?'פעמיים':NUMF[k]+' פעמים')};
+const CN=cityOf(p), CR=CN?p.median_post/CN.pop:0;
+const seeTimes=r=>r<1.8?'':' '+timesHe(r);
+
+// ── 5 · הקהל: אותו מדד כמו במסך 5 (התג אם הוא אחד מהארבעה, אחרת ה-lift הכי גבוה; השוואה רק מ-×1.4) ──
+const AK=['talk','like','share','follow'];
+const AV={talk:p.comments,like:p.likes,share:p.shares,follow:p.ig_follows};
+const aOK=(q,t)=>t==='follow'?q.ig_follows>=50&&q.lift.follow!=null:q.lift[t]!=null;
+const heroOf=q=>AK.includes(q.accolade)?q.accolade:(AK.filter(t=>aOK(q,t)).sort((a,b)=>q.lift[b]-q.lift[a])[0]||'like');
+const HERO=heroOf(p), HL=p.lift[HERO], HCMP=HL!=null&&HL>=1.4, HV=Math.max(0,AV[HERO]||0), HMIL=HV>=1e6;
+const AUNIT={talk:'תגובות',like:'לייקים',share:'שיתופים',follow:'עוקבים חדשים'};
+const AX=(HL||0).toFixed(1);
+const HCOL={talk:{hc:'#ffc9a6',hg:'rgba(255,110,50,.6)',m1:'#ff4d1f',m2:'#9c1446'},like:{hc:'#ffc0d2',hg:'rgba(255,45,105,.6)',m1:'#ff2a5f',m2:'#c2003f'},
+  share:{hc:'#ffe0a0',hg:'rgba(255,150,40,.6)',m1:'#ff8a1f',m2:'#3a1170'},follow:{hc:'#ffd4a8',hg:'rgba(255,90,150,.6)',m1:'#e1306c',m2:'#7b2cbf'}}[HERO];
+
+// ── 6 · איפה בלטת: הרשת שבה החלק שלך מהצפיות עולה הכי הרבה על החלק שלה בכאן כולה (לפחות 10%, פער מ-4 נקודות) ──
+const NMIN=10, NGAP=4, KSH=F.share_views;
+const mshOf=q=>Object.fromEntries(NETS.map(n=>[n,q.views?100*(q.views_by_net[n]||0)/q.views:0]));
+const netOf=q=>{const m=mshOf(q);return NETS.filter(n=>m[n]>=NMIN&&m[n]-KSH[n]>=NGAP).sort((a,b)=>(m[b]-KSH[b])-(m[a]-KSH[a]))[0]||null};
+const MSH=mshOf(p), NBIG=[...NETS].sort((a,b)=>MSH[b]-MSH[a])[0], NET0=netOf(p);
+const NET=NET0||NBIG, NFALL=!NET0, NLIKE=NETS.every(n=>Math.abs(MSH[n]-KSH[n])<NGAP);
+const pcT=v=>v>0&&v<.5?'<1%':Math.round(v)+'%';
+const NME=MSH[NET], NK=KSH[NET];
+const NCOL={facebook:{nt:'#a9cdff',ng:'rgba(8,102,255,.75)'},instagram:{nt:'#ffb3c6',ng:'rgba(225,48,108,.7)'},tiktok:{nt:'#a6fffb',ng:'rgba(37,244,238,.45)'},youtube:{nt:'#ffaaa0',ng:'rgba(255,0,0,.6)'}}[NET];
+
+// ── 7 · הפוסט הראשון: הנוסח של מסך 7 (הוחלף = "מהפוסטים הראשונים", בלי "ב־"; אחרת "הפוסט הראשון ... ב־") ──
+const FP=p.first, FSW=!!(FP&&FP.swapped);
+
+// ── התג (person.html, ACC) ──
+const TAG={million:'מועדון המיליון',reach:'טווח ארוך',talk:'על זה מדברים',like:'אהבה ממבט ראשון',share:'עובר מיד ליד',follow:'דלת הכניסה'}[p.accolade]||null;
+
+// ── ציור ─────────────────────────────────────────────────────────────────────
+await Promise.all(['300','600','700','900'].map(w=>document.fonts.load(`${w} 40px SimplerPro`,'אבג 0123456789,.%')));
+await document.fonts.ready;
+const coverIm=TOPP&&TOPP.k?await loadImg(`img/${TOPP.k}.jpg`):null;
+const Wc=1080, Hc=1920, u=Wc/100, c=cv.getContext('2d');
+cv.width=Wc;cv.height=Hc;
+const font=(w,s)=>`${w} ${s*u}px SimplerPro, Heebo, sans-serif`;
+const LS='letterSpacing' in c;
+const PAPER='#f3ede4', PEACH='#ffc2a3';
+const FAILS=[], NOTES=[], BOX=[];
+const reg=(g,k,n,x0,y0,x1,y1)=>BOX.push({g,k,n,x0:x0/u,y0:y0/u,x1:x1/u,y1:y1/u});
+
+// גבולות: כותרת, ואז חמש קוביות. מימין לשמאל ומלמעלה למטה, בסדר של הסיפור: 2+7 · 3 · 4 · 5 | 6
+const HDR={x:5,y:9,w:90,h:35.4};
+const TL={
+  C:{x:5,y:45,w:90,h:24},          // פוסטים + לוח השנה + הפוסט הראשון
+  V:{x:5,y:71.8,w:90,h:31},        // צפיות
+  T:{x:5,y:105.6,w:90,h:31},       // הכי נצפה
+  A:{x:51.4,y:139.4,w:43.6,h:23},  // הקהל (ימין)
+  N:{x:5,y:139.4,w:43.6,h:23}};    // איפה בלטתי (שמאל)
+const FOOT_Y=167.2;
+
+// מלבן מעוגל
+const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);
+  c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath()};
+const rgba=(rgb,a)=>`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+// כתם אור רך (כמו .mesh i: radial-gradient(closest-side,c,transparent))
+const blob=(x,y,r,col,a,sy=1)=>{const g=c.createRadialGradient(0,0,0,0,0,r);const k=hex(col);
+  g.addColorStop(0,rgba(k,a));g.addColorStop(.35,rgba(k,a*.78));g.addColorStop(.7,rgba(k,a*.3));g.addColorStop(1,rgba(k,0));
+  c.save();c.translate(x,y);c.scale(1,sy);c.fillStyle=g;c.fillRect(-r,-r,2*r,2*r);c.restore()};
+const sprite=(r,stops)=>{const s=Math.ceil(r*2)+2, o=document.createElement('canvas');o.width=o.height=s;const g=o.getContext('2d'),gr=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
+  stops.forEach(([t,col])=>gr.addColorStop(t,col));g.fillStyle=gr;g.fillRect(0,0,s,s);return o};
+const spr=(S,x,y,sc=1)=>{const w=S.width*sc;c.drawImage(S,x-w/2,y-w/2,w,w)};
+
+// ── טקסט: "ריצות" מימין לשמאל. כל ריצה בכיוון משלה (עברית rtl, מספר ltr), כך שאין הפתעות של bidi ──
+// ריצה: {t, s (גודל ב-u), w (משקל), col, dir, grad:[עליון,תחתון], glow:[צבע,טשטוש ב-u], a, gap (לפני הריצה, ב-u), ls (ריווח באותיות, em), dy}
+const mRun=r=>{c.font=font(r.w||600,r.s);c.direction=r.dir||'rtl';if(LS)c.letterSpacing=(r.ls||0)*r.s*u+'px';const m=c.measureText(r.t);if(LS)c.letterSpacing='0px';
+  return {w:m.width,asc:m.actualBoundingBoxAscent,desc:m.actualBoundingBoxDescent}};
+function runs(rs,x,y,{align='right',g=null,n='',k='text'}={}){
+  const ms=rs.map(mRun), gaps=rs.map((r,i)=>i?(r.gap!=null?r.gap:.26*r.s)*u:0), tot=ms.reduce((a,m)=>a+m.w,0)+gaps.reduce((a,b)=>a+b,0);
+  let xr=align==='right'?x:align==='left'?x+tot:x+tot/2, y0=1e9, y1=-1e9;
+  rs.forEach((r,i)=>{xr-=gaps[i];const m=ms[i], xl=xr-m.w, yy=y+(r.dy||0)*u;
+    c.save();c.font=font(r.w||600,r.s);c.direction=r.dir||'rtl';c.textAlign='left';c.textBaseline='alphabetic';if(LS)c.letterSpacing=(r.ls||0)*r.s*u+'px';
+    if(r.grad){const gr=c.createLinearGradient(0,yy-m.asc,0,yy+m.desc);gr.addColorStop(.22,r.grad[0]);gr.addColorStop(1,r.grad[1]);c.fillStyle=gr}else c.fillStyle=r.col||PAPER;
+    c.globalAlpha=r.a!=null?r.a:1;
+    if(r.glow){c.shadowColor=r.glow[0];c.shadowBlur=r.glow[1]*u}
+    c.fillText(r.t,xl,yy);c.restore();
+    y0=Math.min(y0,yy-m.asc);y1=Math.max(y1,yy+m.desc);xr=xl});
+  const x0=xr, x1=xr+tot;if(g)reg(g,k,n,x0,y0,x1,y1);
+  return {w:tot,x0,x1,y0,y1}}
+const asc=(s,w,t='אב')=>mRun({t,s,w}).asc/u;     // גובה האותיות מעל קו הבסיס, ב-u
+// שבירת שורות במילים שלמות, מאוזנת (כמו text-wrap:balance); מעבר למקסימום: "…" במילה שלמה
+function wrap(t,maxW,s,w,maxL){const W_=maxW*u, ws=t.split(/\s+/).filter(Boolean), mw=x=>mRun({t:x,s,w}).w;
+  const greedy=lim=>{const out=[];let l='';for(const x of ws){const tt=l?l+' '+x:x;if(mw(tt)>lim&&l){out.push(l);l=x}else l=tt}if(l)out.push(l);return out};
+  let L_=greedy(W_), trunc=false;
+  if(L_.length>maxL){trunc=true;const keep=L_.slice(0,maxL-1), rest=ws.slice(keep.join(' ').split(' ').filter(Boolean).length);let last=rest.join(' ');
+    while(last&&mw(last+'…')>W_){last=last.replace(/\s*\S+$/,'')}L_=[...keep,(last||rest[0]).replace(/[\s,.:;–-]+$/,'')+'…']}
+  else if(L_.length>1){let lo=W_*.5, hi=W_;for(let k=0;k<14;k++){const mid=(lo+hi)/2;if(greedy(mid).length<=L_.length)hi=mid;else lo=mid}L_=greedy(hi)}
+  return {lines:L_,trunc,over:L_.some(l=>mw(l)>W_+1)}}
+// הקטנה עד שנכנס (שורה אחת)
+const fit=(t,s,w,maxW,min)=>{while(s>min&&mRun({t,s,w}).w>maxW*u)s-=.1;return s};
+
+// ── רקע: דיו עם שדות אדום-כתום (צבע חי), וגרעין ──
+c.fillStyle='#130a09';c.fillRect(0,0,Wc,Hc);
+blob(80*u,4*u,78*u,'#ff3300',.95);
+blob(16*u,12*u,66*u,'#d10a24',.85);
+blob(52*u,-4*u,40*u,'#ff7a3c',.7);
+blob(94*u,60*u,62*u,'#7a0b1a',.85);
+blob(8*u,74*u,70*u,'#5a0a14',.9);
+blob(84*u,112*u,66*u,'#3a0618',.9);
+blob(20*u,132*u,64*u,'#7a0b2e',.75);
+blob(50*u,190*u,96*u,'#ff3300',.9,.62);
+blob(12*u,176*u,56*u,'#c8001e',.7);
+blob(92*u,170*u,46*u,'#ff7a3c',.45);
+
+// זכוכית: כמו .glass בסיפור (בלי טשטוש הרקע: הרקע ממילא רך)
+function glass(t,{r=4.6,f0=.17,f1=.05,edge=.3}={}){const x=t.x*u,y=t.y*u,w=t.w*u,h=t.h*u;
+  c.save();c.shadowColor='rgba(25,0,0,.35)';c.shadowBlur=5*u;c.shadowOffsetY=1.2*u;rr(x,y,w,h,r*u);c.fillStyle='rgba(30,6,6,.16)';c.fill();c.restore();
+  c.save();rr(x,y,w,h,r*u);const g=c.createLinearGradient(x,y,x+w*.45,y+h*1.1);g.addColorStop(0,`rgba(255,255,255,${f0})`);g.addColorStop(1,`rgba(255,255,255,${f1})`);c.fillStyle=g;c.fill();
+  const e=c.createLinearGradient(0,y,0,y+h);e.addColorStop(0,`rgba(255,255,255,${edge+.16})`);e.addColorStop(.5,`rgba(255,255,255,${edge*.55})`);e.addColorStop(1,`rgba(255,255,255,${edge*.9})`);
+  c.strokeStyle=e;c.lineWidth=.3*u;c.stroke();c.restore()}
+const clipT=t=>{rr(t.x*u,t.y*u,t.w*u,t.h*u,4.6*u);c.clip()};
+// נקודה זוהרת (כמו .kick i / .xtra i)
+const glowDot=(x,y,r)=>{c.save();c.shadowColor='rgba(255,80,30,.8)';c.shadowBlur=r*1.6;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fffaf5');g.addColorStop(.35,'#fffaf5');g.addColorStop(.7,'#ffb08a');g.addColorStop(1,'rgba(255,176,138,.6)');
+  c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.restore()};
+const kanMark=(x,y,s,col)=>{c.save();c.translate(x,y);c.scale(s/572,s/572);c.fillStyle=col;c.fill(new Path2D(KAN));c.restore()};
+
+// ════ הכותרת: הסימן של כאן, 2026, השם, "השנה שלי ברשתות של כאן", והתג ════
+{const top=11.2, ms=5.6, descOf=s=>mRun({t:'גפץק',s,w:900}).desc/u*.4;
+  kanMark((95-ms)*u,top*u,ms*u,PAPER);reg('hdr','el','kan',(95-ms)*u,top*u,95*u,(top+ms)*u);
+  const by=top+ms*.5+asc(3.6,700,'חדשות')/2;
+  runs([{t:'חדשות',s:3.6,w:700}],(95-ms-1.4)*u,by*u,{g:'hdr',n:'bug'});
+  runs([{t:YEAR,s:4.6,w:900,dir:'ltr',ls:-.02},{t:'wrapped',s:4.6,w:300,dir:'ltr',gap:1.2,a:.92}].reverse(),5*u,by*u,{align:'left',g:'hdr',n:'year'});
+  // השם: הכי גדול שנכנס בשורה אחת (עד 11.6u); אם צריך מתחת ל-9.2u, שתי שורות מאוזנות
+  const NM=p.name||'@'+p.key, NW=90, glowN=['rgba(255,120,60,.55)',4.5];
+  let s=fit(NM,11.6,900,NW,9.2), lines=[NM];
+  if(mRun({t:NM,s,w:900}).w>NW*u){s=8.8;let W_=wrap(NM,NW,s,900,2);while((W_.over||W_.trunc)&&s>6.4){s-=.2;W_=wrap(NM,NW,s,900,2)}lines=W_.lines;if(W_.over||W_.trunc)FAILS.push('name:fit')}
+  if(s<7)NOTES.push('name:small');
+  const a0=asc(s,900,'אבגדל'), lh=s*.98;let y=21+a0;
+  lines.forEach((l,i)=>runs([{t:l,s,w:900,col:PAPER,glow:glowN,ls:-.015}],95*u,(y+i*lh)*u,{g:'hdr',n:'name'+i}));
+  y+=(lines.length-1)*lh;
+  // שורת המשנה, והתג משמאל באותה שורה
+  const nDesc=mRun({t:lines[lines.length-1],s,w:900}).desc/u;
+  const ly=Math.max(y+descOf(s)+2.6+asc(4.3,600), TAG?y+nDesc+.9+3.2+asc(4.3,600)/2:0);
+  runs([{t:'השנה שלי ברשתות של כאן',s:4.3,w:600,a:.94}],95*u,ly*u,{g:'hdr',n:'lead'});
+  if(TAG){const ts=3.4, tw=mRun({t:TAG,s:ts,w:900}).w/u, ph=6.4, pw=tw+3.2+4.4, px=5, py=ly-asc(4.3,600)/2-ph/2;
+    c.save();c.shadowColor='rgba(255,90,40,.55)';c.shadowBlur=4*u;rr(px*u,py*u,pw*u,ph*u,ph/2*u);
+    const g=c.createLinearGradient(px*u,0,(px+pw)*u,0);g.addColorStop(0,'#ffe2d2');g.addColorStop(1,'#ffb08a');c.fillStyle=g;c.fill();c.restore();
+    // ניצוץ: התג הוא פרס
+    const sx=(px+pw-2.6)*u, sy=(py+ph/2)*u, R=1.35*u;c.save();c.fillStyle='#2a0a0a';c.beginPath();
+    for(let k=0;k<8;k++){const a=k*Math.PI/4-Math.PI/2, rr_=k%2?R*.36:R;c.lineTo(sx+Math.cos(a)*rr_,sy+Math.sin(a)*rr_)}c.closePath();c.fill();c.restore();
+    runs([{t:TAG,s:ts,w:900,col:'#2a0a0a'}],(px+pw-4.6)*u,(py+ph/2+asc(ts,900)/2)*u,{g:'hdr',n:'tag'});
+    reg('hdr','el','tagpill',px*u,py*u,(px+pw)*u,(py+ph)*u)}
+}
+// הכותרת נבדקת בנפרד: התג והשורה צריכים להיות באותה שורה בלי לגעת אחד בשני
+const tagAllow=new Set(['tag|tagpill']);
+
+// ════ 2+7 · פוסטים: המספר, לוח השנה (יום-יום, כמו מסך 2), והפוסט הראשון בטבעת (מסך 7) ════
+{const t=TL.C;glass(t);
+  const R0=(t.x+t.w-3.4), Y0=t.y;
+  // ימין: "418 פוסטים", ומתחת: הפוסט הראשון
+  const ns=9.6, nb=Y0+3.2+asc(ns,900,'0123');
+  const num=runs([{t:fN(p.items),s:ns,w:900,dir:'ltr',grad:['#fff',PEACH],glow:['rgba(255,90,40,.55)',3.4],ls:-.035},{t:'פוסטים',s:4.4,w:900,gap:1.6}],R0*u,nb*u,{g:'C',n:'posts'});
+  const dd=+FP.date.slice(8,10), mm=+FP.date.slice(5,7)-1;
+  const kick=FSW?'מהפוסטים הראשונים שלי השנה':'הפוסט הראשון שלי השנה';
+  const kb=t.y+t.h-3.1-asc(4.6,900,'בי')-1.6;
+  // מקרא: טבעת קטנה, כמו הטבעת שבלוח
+  const kr=runs([{t:kick,s:2.75,w:600,a:.82}],(R0-3)*u,kb*u,{g:'C',n:'firstkick'});
+  const ringAt=(x,y,r)=>{c.save();c.strokeStyle='#fff6ef';c.lineWidth=.26*u;c.shadowColor='rgba(255,120,60,.9)';c.shadowBlur=1.4*u;c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.restore()};
+  ringAt((R0-1.1)*u,(kb-asc(2.75,600)/2)*u,.95*u);reg('C','el','ring-key',(R0-2.2)*u,(kb-asc(2.75,600)/2-1.1)*u,R0*u,(kb-asc(2.75,600)/2+1.1)*u);
+  const db=t.y+t.h-3.1;
+  runs([...(FSW?[]:[{t:'ב־',s:4.6,w:900,col:PEACH,glow:['rgba(255,90,40,.5)',2.4]}]),{t:String(dd),s:4.6,w:900,dir:'ltr',grad:['#fff',PEACH],glow:['rgba(255,90,40,.5)',2.4],gap:FSW?0:.15},
+    {t:'ב'+MONTHS[mm],s:4.6,w:900,grad:['#fff',PEACH],glow:['rgba(255,90,40,.5)',2.4],gap:1.2}],R0*u,db*u,{g:'C',n:'firstdate'});
+  // שמאל: השנה יום-יום, כמו לוח השנה של מסך 2 בפס אחד: שורה לכל חודש (ינואר למעלה), יום 1 מימין.
+  // כל יום שהופעת בו נדלק, גדול ובהיר יותר ככל שיש יותר פוסטים באותו יום (1 / 2–3 / 4+); הימים אחרי סוף הנתונים מקווקווים.
+  const dIn=m=>new Date(+YEAR,m+1,0).getDate();
+  const ENDM=+F.period_to.slice(5,7)-1, ENDD=+F.period_to.slice(8,10);
+  const leftEdge=t.x+3.4, rightEdge=Math.min(num.x0/u, kr.x0/u-2.2)-4;
+  const avail=rightEdge-leftEdge, pitch=Math.min(1.62,avail/31,(t.h-5.4)/12);
+  const cw=31*pitch, chh=12*pitch, cx0=rightEdge-(avail-cw)/2, cy0=t.y+(t.h-chh)/2;
+  const P_=pitch*u, TR=[0,.25,.31,.37].map(k=>k*P_);
+  const CORES=[null,sprite(TR[1]*1.1,[[0,'#ffe8da'],[.55,'#ffc4a3'],[.8,'rgba(255,140,90,.9)'],[1,'rgba(255,110,60,0)']]),
+    sprite(TR[2]*1.1,[[0,'#fff6f0'],[.5,'#ffd9c4'],[.78,'rgba(255,170,120,.95)'],[1,'rgba(255,120,70,0)']]),
+    sprite(TR[3]*1.1,[[0,'#ffffff'],[.45,'#fff1e8'],[.75,'rgba(255,200,160,.95)'],[1,'rgba(255,130,80,0)']])];
+  const HALOS=[null,...[1,2,3].map(k=>sprite(TR[k]*[0,2,2.4,2.8][k],[[0,`rgba(255,110,50,${[0,.3,.42,.55][k]})`],[.4,`rgba(255,70,20,${[0,.1,.16,.22][k]})`],[1,'rgba(255,51,0,0)']]))];
+  const tierOf=n=>n>=4?3:n>=2?2:n?1:0;
+  const lit=[];let fpos=null;
+  blob((cx0-cw/2)*u,(cy0+chh/2)*u,cw*.62*u,'#ff3300',.16,.55);
+  for(let m=0;m<12;m++){const y=(cy0+(m+.5)*pitch)*u;
+    for(let d=1;d<=dIn(m);d++){const x=(cx0-(d-.5)*pitch)*u;
+      const out=m>ENDM||(m===ENDM&&d>ENDD), n=out?0:(p.by_day[String(m+1).padStart(2,'0')+String(d).padStart(2,'0')]||0);
+      if(FP&&m===mm&&d===dd)fpos=[x,y];
+      if(out){c.strokeStyle='rgba(255,215,190,.22)';c.lineWidth=Math.max(1,.1*u);c.beginPath();c.moveTo(x-.16*P_,y+.16*P_);c.lineTo(x+.16*P_,y-.16*P_);c.stroke()}
+      else if(!n){c.fillStyle='rgba(255,222,200,.22)';c.beginPath();c.arc(x,y,.15*P_,0,7);c.fill()}
+      else lit.push([x,y,tierOf(n)])}}
+  for(const [x,y,k] of lit)spr(HALOS[k],x,y);
+  for(const [x,y,k] of lit)spr(CORES[k],x,y);
+  if(fpos)ringAt(fpos[0],fpos[1],.58*P_);
+  reg('C','el','cal',(cx0-cw)*u,cy0*u,cx0*u,(cy0+chh)*u);
+  if(pitch<1.2)NOTES.push('cal:small');
+}
+
+// ════ 3 · צפיות: המספר הענק, העיר בלילה, "מספיק צפיות כדי שכל תושבי..." ════
+{const t=TL.V;glass(t,{f0:.15,f1:.04});
+  // העיר: קו רקיע לאורך תחתית הקובייה, כל החלונות דולקים (המצב הסופי של מסך 3)
+  const band=11.4, bx=t.x*u, bw=t.w*u, base=(t.y+t.h)*u-.2*u, bh=band*u;
+  c.save();clipT(t);
+  let sd=((CN?CN.code:p.median_post)*7919)%2147483647||7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const pop=CN?CN.pop:p.median_post, tz=Math.max(0,Math.min(1,(Math.log10(pop)-3.7)/2.4));
+  const maxF=Math.round(4+tz*9), fh=bh*.9/(maxF+3);
+  blob(bx+bw/2,base-bh*.35,bw*.55,'#ff5a1e',.42,.42);
+  const blds=[];
+  for(const layer of [1,0]){let x=bx-rnd()*3*u;
+    while(x<bx+bw){const w=(layer?3.6:4.4)*u+rnd()*(layer?4.4:5.2)*u, cx=(x+w/2-bx)/bw, env=.4+.6*Math.exp(-Math.pow((cx-.5)/.32,2));
+      let fl=Math.round(maxF*env*(layer?.72+.4*rnd():.3+.62*rnd()));fl=Math.max(layer?3:2,Math.min(maxF+(layer?3:0),fl+(layer?2:0)));
+      blds.push({x,w,fl,h:fl*fh+fh*.55,layer,roof:!layer&&fl<=6&&rnd()<.5?'sun':fl>=maxF*.8&&rnd()<.5?'mast':''});
+      x+=w+(layer?-.15*u:.3*u+rnd()*.8*u)}}
+  const fillF=c.createLinearGradient(0,base-maxF*fh,0,base);fillF.addColorStop(0,'rgba(46,2,0,.5)');fillF.addColorStop(1,'rgba(22,0,0,.72)');
+  const winS=[['#fff3ea','rgba(255,150,90,.95)'],['#ffdcc2','rgba(255,110,60,.95)'],['#ffeaf2','rgba(255,90,140,.9)']].map(([a,b])=>{const ww=fh*.42, wh=fh*.52, gp=Math.ceil(fh*.7), o=document.createElement('canvas');
+    o.width=Math.ceil(ww+gp*2);o.height=Math.ceil(wh+gp*2);const x=o.getContext('2d');x.shadowColor=b;x.shadowBlur=fh*.6;x.fillStyle=a;x.fillRect(gp,gp,ww,wh);x.shadowBlur=fh*.25;x.fillRect(gp,gp,ww,wh);o._g=gp;return o});
+  for(const L of [1,0])for(const b of blds){if(b.layer!==L)continue;const top=base-b.h;
+    c.globalAlpha=1;c.fillStyle=L?'rgba(120,24,8,.22)':fillF;c.fillRect(b.x,top,b.w,b.h);
+    c.strokeStyle='rgba(255,218,196,.5)';c.lineWidth=Math.max(1,.13*u);c.globalAlpha=L?.3:.75;c.beginPath();c.moveTo(b.x,top);c.lineTo(b.x+b.w,top);c.stroke();
+    if(b.roof==='sun'){const s=fh*1.1, sx=b.x+b.w*.28;c.beginPath();c.moveTo(sx,top);c.lineTo(sx+s*.9,top-s*.62);c.lineTo(sx+s*1.3,top-s*.62);c.lineTo(sx+s*.4,top);c.stroke();
+      c.strokeRect(sx+s*1.5,top-s*.78,s*1.25,s*.42)}
+    if(b.roof==='mast'){c.beginPath();c.moveTo(b.x+b.w/2,top);c.lineTo(b.x+b.w/2,top-fh*1.6);c.stroke()}
+    const ww=fh*.42, cols=Math.max(1,Math.floor((b.w-fh*.7+ww*1.25)/(ww*2.25))), span=cols*ww+(cols-1)*ww*1.25, pad=(b.w-span)/2;
+    c.globalAlpha=L?.55:1;
+    for(let f=0;f<b.fl;f++)for(let k=0;k<cols;k++){const S=winS[Math.floor(rnd()*3)], x=b.x+pad+k*ww*2.25, y=base-fh*.55-(f+1)*fh+fh*.24;c.globalAlpha=(L?.5:1)*(.75+.25*rnd());c.drawImage(S,x-S._g,y-S._g)}}
+  c.globalAlpha=1;
+  const lg=c.createLinearGradient(bx,0,bx+bw,0);lg.addColorStop(0,'rgba(255,218,196,0)');lg.addColorStop(.18,'rgba(255,218,196,.5)');lg.addColorStop(.82,'rgba(255,218,196,.5)');lg.addColorStop(1,'rgba(255,218,196,0)');
+  c.fillStyle=lg;c.fillRect(bx,base-.15*u,bw,.2*u);
+  c.restore();
+  const skyTop=(base-(maxF+3)*fh)/u;reg('V','sky','skyline',t.x*u,skyTop*u,(t.x+t.w)*u,(t.y+t.h)*u);
+  // ימין: המספר הענק ו"מיליון צפיות"
+  const R0=t.x+t.w-3.6, vs=fit(fmtV(VIEWS),17,900,40,10), vb=t.y+3.4+asc(vs,900,'0123');
+  const vn=runs([{t:fmtV(VIEWS),s:vs,w:900,dir:'ltr',grad:['#fff',PEACH],glow:['rgba(255,90,40,.65)',4],ls:-.045}],R0*u,vb*u,{g:'V',n:'vnum'});
+  const ub=vb+1.4+asc(4.6,900);
+  const un=runs([{t:vUnit,s:4.6,w:900,glow:['rgba(255,90,40,.4)',2.4]}],R0*u,ub*u,{g:'V',n:'vunit'});
+  // שמאל: העיר, בנוסח של מסך 3 בגוף ראשון
+  const cR0=Math.min(vn.x0,un.x0)/u-4, cL0=t.x+3.4, cW=cR0-cL0, cR=(cR0+cL0)/2, lim=skyTop-1.2;   // ממורכז בעמודה שלו, כמו במסך 3
+  if(CN){const s1=3.05, cs=fit(CN.name,6.4,900,cW,3.8), s3=3.7;
+    const ls=[[{t:'פוסט טיפוסי שלי: מספיק צפיות',s:s1,w:600,a:.92}],[{t:'כדי שכל תושבי',s:s1,w:600,a:.92}],
+      [{t:CN.name,s:cs,w:900,glow:['rgba(255,120,60,.55)',3]}],[{t:'יראו אותו'+seeTimes(CR),s:s3,w:900,col:PEACH,glow:['rgba(255,90,40,.5)',2]}]];
+    if(mRun({t:CN.name,s:cs,w:900}).w>cW*u+1)FAILS.push('city:fit');
+    // הגבהים לפי האותיות עצמן (ל עולה מעל השורה), והבלוק ממורכז בין ראש הקובייה לקו הרקיע
+    const mt=ls.map(r=>mRun(r[0])), lead=[0,1.1,1.5,1.3], hgt=mt.reduce((a,m,i)=>a+(i?lead[i]:0)+(m.asc+m.desc)/u,0);
+    let y=t.y+Math.max(3.2,(lim-t.y-hgt)/2);
+    ls.forEach((r,i)=>{y+=(i?lead[i]+mt[i-1].desc/u:0)+mt[i].asc/u;runs(r,cR*u,y*u,{align:'center',g:'V',n:'city'+i})});
+    if(y+mt[3].desc/u>lim)NOTES.push('city:low')}
+  else{const s1=3.1;runs([{t:'פוסט טיפוסי שלי נצפה בערך',s:s1,w:600,a:.92}],cR*u,(t.y+3.4+asc(s1,600))*u,{align:'center',g:'V',n:'typ0'});
+    runs([{t:thousands(p.median_post)+' פעמים',s:5.4,w:900,col:PEACH}],cR*u,(t.y+11)*u,{align:'center',g:'V',n:'typ1'})}
+}
+
+// ════ 4 · הכי נצפה: הכרטיס המנצח של החידה (מילוי של אור, מסגרת זוהרת, "הכי נצפה") ════
+{const t=TL.T, x=t.x*u, y=t.y*u, w=t.w*u, h=t.h*u, R=4.6*u;
+  c.save();c.shadowColor='rgba(255,80,30,.6)';c.shadowBlur=7*u;rr(x,y,w,h,R);c.fillStyle='rgba(255,90,40,.32)';c.fill();c.restore();
+  glass(t,{f0:.17,f1:.05,edge:0});
+  c.save();clipT(t);
+  const fl=c.createLinearGradient(x+w,0,x,0);fl.addColorStop(0,'rgba(255,104,48,.62)');fl.addColorStop(1,'rgba(255,70,110,.34)');c.fillStyle=fl;c.fillRect(x,y,w,h);
+  const bar=c.createLinearGradient(x+w,0,x,0);bar.addColorStop(0,'#fff3ea');bar.addColorStop(.45,PEACH);bar.addColorStop(1,'#ff6a3d');c.fillStyle=bar;c.fillRect(x,y+h-1.2*u,w,1.2*u);
+  c.restore();
+  // הכריכה: ביחס האמיתי שלה, בתוך מסגרת זכוכית, עם הילה מטושטשת מאחור (כמו .cvg)
+  const pad=2.8, H0=t.h-pad*2;let cwid,chgt;
+  const ar=coverIm&&coverIm.naturalWidth?coverIm.naturalWidth/coverIm.naturalHeight:9/16;
+  cwid=H0*ar;chgt=H0;if(cwid>34){cwid=34;chgt=34/ar}if(cwid<15)cwid=15;
+  const cx=t.x+t.w-pad-cwid, cy=t.y+(t.h-chgt)/2;
+  if(coverIm){// הילה: הכריכה מוקטנת מאוד ומוגדלת בחזרה (טשטוש בלי ctx.filter, שאין בספארי), ונמוגה בקצוות
+    const sm=document.createElement('canvas'), k=12/coverIm.naturalWidth;sm.width=12;sm.height=Math.max(2,Math.round(coverIm.naturalHeight*k));sm.getContext('2d').drawImage(coverIm,0,0,sm.width,sm.height);
+    const gw=cwid*1.9*u, gh=chgt*1.5*u, o=document.createElement('canvas');o.width=Math.ceil(gw);o.height=Math.ceil(gh);const ox=o.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(sm,0,0,gw,gh);
+    ox.globalCompositeOperation='destination-in';ox.translate(gw/2,gh/2);ox.scale(1,gh/gw);const m=ox.createRadialGradient(0,0,0,0,0,gw/2);m.addColorStop(0,'#000');m.addColorStop(.45,'rgba(0,0,0,.8)');m.addColorStop(1,'rgba(0,0,0,0)');ox.fillStyle=m;ox.fillRect(-gw/2,-gw/2,gw,gw);
+    c.save();clipT(t);c.globalAlpha=.7;c.drawImage(o,(cx+cwid/2)*u-gw/2,(cy+chgt/2)*u-gh/2);c.restore()}
+  c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=4*u;c.shadowOffsetY=1.6*u;rr(cx*u,cy*u,cwid*u,chgt*u,2.8*u);c.fillStyle='#1a0f0b';c.fill();c.restore();
+  c.save();rr(cx*u,cy*u,cwid*u,chgt*u,2.8*u);c.clip();
+  if(coverIm){const iw=coverIm.naturalWidth, ih=coverIm.naturalHeight, s=Math.max(cwid*u/iw,chgt*u/ih), sw=cwid*u/s, sh=chgt*u/s;c.drawImage(coverIm,(iw-sw)/2,(ih-sh)/2,sw,sh,cx*u,cy*u,cwid*u,chgt*u)}
+  else{// בלי כריכה: כמו .cv.tx בחידה, התאריך על כתום-ארגמן
+    const g=c.createLinearGradient(cx*u,cy*u,(cx+cwid)*u,(cy+chgt)*u);g.addColorStop(0,'#ff5a2a');g.addColorStop(1,'#b0103a');c.fillStyle=g;c.fillRect(cx*u,cy*u,cwid*u,chgt*u);
+    const d_=+TOPP.date.slice(8), m_=+TOPP.date.slice(5,7)-1, mid=cx+cwid/2;
+    c.restore();c.save();
+    runs([{t:String(d_),s:9,w:900,dir:'ltr'}],mid*u,(cy+chgt/2+1.2)*u,{align:'center',g:'T',n:'nocv-d'});
+    runs([{t:MONTHS[m_],s:3.4,w:700,a:.9}],mid*u,(cy+chgt/2+5.8)*u,{align:'center',g:'T',n:'nocv-m'})}
+  c.restore();
+  c.save();rr(cx*u,cy*u,cwid*u,chgt*u,2.8*u);c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=.3*u;c.stroke();c.restore();
+  reg('T','el','cover',cx*u,cy*u,(cx+cwid)*u,(cy+chgt)*u);
+  if(!coverIm)NOTES.push('top:nocover');
+  // הטקסט: הכותרת (עד 3 שורות), תאריך ורשת, והצפיות
+  const R0=cx-3.2, L0=t.x+3.4, TW=R0-L0, ts=4.2, tlh=ts*1.17;
+  const V_=heV(TOPP.views), vbB=t.y+t.h-3.6;
+  const vr=runs([{t:V_.n,s:6.2,w:900,dir:'ltr',ls:-.02},{t:V_.u,s:3.2,w:700,col:'#ffd9c4',gap:1.4}],R0*u,vbB*u,{g:'T',n:'tviews'});
+  // תאריך · נקודה בצבע הרשת · רשת: באותה שורה עם הצפיות (בצד השמאלי) כשיש מקום, אחרת בשורה מעליהן
+  const mw=(mRun({t:long(TOPP.date),s:2.9,w:700}).w+mRun({t:NETN[TOPP.net],s:2.9,w:600}).w)/u+4.4, same=vr.w/u+mw+3<=TW;
+  const mb=same?vbB:vbB-asc(6.2,900,'0123')-2.4, mR=same?L0+mw:R0;
+  const md=runs([{t:long(TOPP.date),s:2.9,w:700,a:.85}],mR*u,mb*u,{g:'T',n:'tdate'});
+  const dx=md.x0-1.8*u, dy=(mb-asc(2.9,700)/2)*u;c.save();c.fillStyle=NETC[TOPP.net];c.beginPath();c.arc(dx-.85*u,dy,.85*u,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=.25*u;c.stroke();c.restore();
+  runs([{t:NETN[TOPP.net],s:2.9,w:600,a:.85}],dx-2.6*u,mb*u,{g:'T',n:'tnet'});
+  const ttop=t.y+4.2, tbot=(same?vbB-asc(6.2,900,'0123'):mb-asc(2.9,700))-2.2, a1=asc(ts,900,'אבגדל');
+  const maxL=Math.max(1,Math.min(3,1+Math.floor((tbot-(ttop+a1+.28*ts))/tlh)));
+  const W_=wrap(TOPP.title,TW,ts,900,maxL);if(W_.trunc)NOTES.push('title:trunc');if(W_.over)FAILS.push('title:fit');
+  W_.lines.forEach((l,i)=>runs([{t:l,s:ts,w:900}],R0*u,(ttop+asc(ts,900,'אבגדל')+i*tlh)*u,{g:'T',n:'title'+i}));
+  // המסגרת הזוהרת של המנצח
+  c.save();rr(x,y,w,h,R);c.strokeStyle='#ffb08a';c.lineWidth=1*u;c.globalAlpha=.85;c.stroke();c.globalAlpha=1;c.strokeStyle='#ffd2bd';c.lineWidth=.32*u;c.stroke();c.restore();
+  // "הכי נצפה": התג של החידה, על המסגרת
+  const tg='הכי נצפה', gs=2.8, gw=mRun({t:tg,s:gs,w:900}).w/u+4.8, gh=4.6, gx=t.x+3.4, gy=t.y-gh/2+.3;
+  c.save();c.shadowColor='rgba(255,80,30,.55)';c.shadowBlur=2.6*u;rr(gx*u,gy*u,gw*u,gh*u,gh/2*u);const gg=c.createLinearGradient(gx*u,0,(gx+gw)*u,0);gg.addColorStop(0,'#ffe2d2');gg.addColorStop(1,'#ffb08a');c.fillStyle=gg;c.fill();c.restore();
+  runs([{t:tg,s:gs,w:900,col:'#2a0a0a'}],(gx+gw/2)*u,(gy+gh/2+asc(gs,900)/2)*u,{align:'center'});
+  reg('Ttag','deco','tag',gx*u,gy*u,(gx+gw)*u,(gy+gh)*u);
+}
+
+// ════ 5 · הקהל: המספר במדד של מסך 5, בצבעים ובמוטיב שלו ════
+const AICON={talk:'M4.5 5h15A1.5 1.5 0 0 1 21 6.5v9a1.5 1.5 0 0 1-1.5 1.5H11l-5 4v-4H4.5A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5z',
+  like:'M12 20.5s-7.6-4.6-9.4-9.3C1.3 7.9 3.4 4.5 6.9 4.5c2.1 0 3.7 1.1 5.1 3 1.4-1.9 3-3 5.1-3 3.5 0 5.6 3.4 4.3 6.7-1.8 4.7-9.4 9.3-9.4 9.3z',
+  share:'M21 3 2.5 10.6l7.4 2.6L12.6 21 21 3zM9.9 13.2 15.5 8.5',
+  follow:'M12.6 8a3.6 3.6 0 1 1-7.2 0a3.6 3.6 0 1 1 7.2 0zM2.6 20.2c.8-3.6 3.3-5.6 6.4-5.6s5.6 2 6.4 5.6M18.5 8.2v6M15.5 11.2h6'};
+{const t=TL.A;glass(t);
+  c.save();clipT(t);blob((t.x+8)*u,(t.y+t.h*.62)*u,20*u,HCOL.m1,.5);blob((t.x+t.w*.3)*u,(t.y+t.h+4)*u,18*u,HCOL.m2,.6);
+  // המוטיב של מסך 5, קטן, בצד השמאלי (בלי טקסט): לב של לבבות / גבעה של בועות / רשת שיתופים / ספירלה של עוקבים
+  const mx=(t.x+9.2)*u, my=(t.y+t.h/2+.2)*u, MS=6.6*u;
+  let msd=((I+3)*2654435761)%2147483647||7;const mr=()=>(msd=(msd*16807)%2147483647)/2147483647;
+  if(HERO==='like'){const HP=new Path2D(AICON.like);
+    for(let ring=0;ring<2;ring++){const k=ring?.56:1, m=ring?10:22;for(let j=0;j<m;j++){const a=(j+ring*.4)/m*Math.PI*2, hx=16*Math.pow(Math.sin(a),3), hy=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);
+      const px=mx+hx*k*MS/17, py=my-(hy+2.4)*k*MS/17, sz=(ring?1.25:1.4)*u*(.85+mr()*.3);
+      c.save();c.translate(px,py);c.rotate((mr()-.5)*.6);c.scale(sz/19.4,sz/19.4);c.translate(-12,-12.5);c.shadowColor='rgba(255,40,90,.9)';c.shadowBlur=sz*.6;
+      c.fillStyle=['#ff6f95','#ffc6d6','#ff3d5a'][Math.floor(mr()*3)];c.fill(HP);c.restore()}}}
+  else if(HERO==='talk'){// בועות דיבור עם זנב, נערמות לגבעה קטנה; שתיים מלאות, בכולן "..." (בלי מילה מומצאת)
+    const h0=2.5*u, bub=(X0,Y0,bw,side)=>{const r_=h0*.46, x1=X0+bw, y1=Y0+h0, tw=h0*.13, tx=side>0?X0+r_+tw+h0*.04:x1-r_-tw-h0*.04, tip=tx-side*h0*.26, th=h0*.34;
+      c.beginPath();c.moveTo(X0+r_,Y0);c.lineTo(x1-r_,Y0);c.arcTo(x1,Y0,x1,Y0+r_,r_);c.lineTo(x1,y1-r_);c.arcTo(x1,y1,x1-r_,y1,r_);
+      c.lineTo(tx+tw,y1);c.lineTo(tip,y1+th);c.lineTo(tx-tw,y1);c.lineTo(X0+r_,y1);c.arcTo(X0,y1,X0,y1-r_,r_);c.lineTo(X0,Y0+r_);c.arcTo(X0,Y0,X0+r_,Y0,r_);c.closePath()};
+    const BS=[[-.2,-4.6,4.6,1,0],[-2.6,-1.2,4.2,-1,1],[2.4,-1.4,3.8,1,0],[-4.6,2.2,3.8,1,0],[.2,2.1,4.4,-1,0],[4.8,2.3,3.4,1,1]];
+    for(const [bx_,by_,w_,side,f] of BS){const bw=w_*u, X0=mx+bx_*u-bw/2, Y0=my+by_*u-h0/2;c.save();bub(X0,Y0,bw,side);
+      if(f){const g=c.createLinearGradient(0,Y0,0,Y0+h0);g.addColorStop(0,'#ff9a64');g.addColorStop(1,'#ff4a6e');c.fillStyle=g;c.shadowColor='rgba(255,90,70,.85)';c.shadowBlur=1.8*u;c.fill();c.shadowBlur=0;c.strokeStyle='rgba(255,217,200,.7)';c.lineWidth=.16*u;c.stroke()}
+      else{const g=c.createLinearGradient(0,Y0,0,Y0+h0);g.addColorStop(0,'rgba(255,222,200,.22)');g.addColorStop(1,'rgba(255,120,90,.08)');c.fillStyle=g;c.fill();c.shadowColor='rgba(255,150,100,.95)';c.shadowBlur=1.1*u;c.strokeStyle='#ffe8d8';c.lineWidth=.2*u;c.stroke()}
+      c.shadowBlur=0;c.fillStyle='#fff';for(let j=-1;j<=1;j++){c.beginPath();c.arc(X0+bw/2+j*.62*u,Y0+h0/2,.22*u,0,7);c.fill()}c.restore()}}
+  else if(HERO==='share'){c.save();c.lineWidth=.16*u;c.strokeStyle='rgba(255,224,160,.6)';const tips=[];
+    for(let b=0;b<6;b++){const a=b/6*Math.PI*2+.3, L1=3*u, x1=mx+Math.cos(a)*L1, y1=my+Math.sin(a)*L1*.85;c.beginPath();c.moveTo(mx,my);c.lineTo(x1,y1);c.stroke();tips.push([x1,y1]);
+      for(const s_ of [-.42,.42]){const a2=a+s_, L2=L1+2.6*u, x2=mx+Math.cos(a2)*L2, y2=my+Math.sin(a2)*L2*.85;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();tips.push([x2,y2])}}
+    const D=sprite(.75*u,[[0,'#fff'],[.4,'#ffe0a0'],[1,'rgba(255,150,40,0)']]);for(const [a_,b_] of tips)spr(D,a_,b_);
+    blob(mx,my,4*u,'#ff8a1f',.9);c.fillStyle='#ffe0a0';rr(mx-1.1*u,my-1.1*u,2.2*u,2.2*u,.6*u);c.fill();c.restore()}
+  else{const n=Math.min(150,Math.max(40,Math.round(HV/6))), D=sprite(.55*u,[[0,'#fff'],[.45,'#ffd4a8'],[1,'rgba(255,90,150,0)']]);
+    for(let j=0;j<n;j++){const r=Math.sqrt(j/n)*MS*.95, a=j*2.39996;spr(D,mx+Math.cos(a)*r,my+Math.sin(a)*r,.7+.5*(1-j/n))}}
+  c.restore();
+  reg('A','el','motif',mx-MS,my-MS,mx+MS,my+MS);
+  // ימין, בשלוש קומות: המספר; אייקון המדד והיחידה; ושורת השוואה רק מ-×1.4 (כמו במסך 5)
+  const R0=t.x+t.w-3.4, TWm=R0-(mx/u+MS/u+1.4);
+  const nTxt=HMIL?(HV/1e6).toFixed(1).replace(/\.0$/,''):fN(HV), unit=(HMIL?'מיליון ':'')+AUNIT[HERO];
+  const sub=HERO==='follow'?(HCMP?`לכאן באינסטגרם, פי ${AX} מכתב טיפוסי על כל צפייה`:'לכאן באינסטגרם, מפוסטים שלי'):(HCMP?`פי ${AX} מכתב טיפוסי, על כל צפייה`:'');
+  const ss=2.55, subW=wrap(sub,TWm,ss,600,3), slh=3.25;
+  const ns=fit(nTxt,7,900,TWm,4.6), iconS=3, us=fit(unit,3.4,900,TWm-iconS-1.2,2.4);
+  const hN=asc(ns,900,'0123'), hU=asc(us,900), blockH=hN+1.9+hU+(sub?1.7+asc(ss,600)+(subW.lines.length-1)*slh:0);
+  const nb=t.y+(t.h-blockH)/2+hN;
+  runs([{t:nTxt,s:ns,w:900,dir:'ltr',grad:['#fff',HCOL.hc],glow:[HCOL.hg,3],ls:-.03}],R0*u,nb*u,{g:'A',n:'anum'});
+  const ub=nb+1.9+hU, ix=R0-iconS, iy=ub-hU/2-iconS/2;
+  c.save();c.translate(ix*u,iy*u);c.scale(iconS*u/24,iconS*u/24);c.strokeStyle=HCOL.hc;c.lineWidth=2.2;c.lineCap='round';c.lineJoin='round';c.shadowColor=HCOL.hc;c.shadowBlur=iconS*u*.3;c.stroke(new Path2D(AICON[HERO]));c.restore();
+  reg('A','el','icon',ix*u,iy*u,R0*u,(iy+iconS)*u);
+  runs([{t:unit,s:us,w:900,col:HCOL.hc}],(ix-1.2)*u,ub*u,{g:'A',n:'aunit'});
+  if(subW.trunc||subW.over)FAILS.push('aud:sub');
+  subW.lines.forEach((l,i)=>runs([{t:l,s:ss,w:600,a:.86}],R0*u,(ub+1.7+asc(ss,600)+i*slh)*u,{g:'A',n:'asub'+i}));
+  if(mRun({t:nTxt,s:ns,w:900}).w>TWm*u+1)FAILS.push('aud:num');if(mRun({t:unit,s:us,w:900}).w>(TWm-iconS-1.2)*u+1)FAILS.push('aud:unit');
+}
+
+// ════ 6 · איפה בלטתי: האייקון של הרשת, התג האדום עם החלק שלה בצפיות שלי, ו"בכאן כולה" ════
+const NGLYPH={
+  facebook:'M9.101 24.5V15.711H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246V24.5z',
+  instagram:'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077',
+  tiktok:'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z',
+  youtube:'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'};
+// אריח בצורה של אייקון אפליקציה (פינות רציפות; אותה פונקציה כמו במסך 6)
+const sqd=(w,h,r,s=.6)=>{const rad=x=>x*Math.PI/180, bud=Math.min(w,h)/2;let P0=(1+s)*r;if(P0>bud){s=Math.max(0,bud/r-1);P0=bud}
+  const am=90*(1-s), al=Math.sin(rad(am/2))*r*Math.SQRT2, p34=r*Math.tan(rad((90-am)/4)), be=45*s, c_=p34*Math.cos(rad(be)), d=c_*Math.tan(rad(be)), b=(P0-al-c_-d)/3, a=2*b;
+  const f=(...v)=>v.map(x=>+x.toFixed(3)).join(' '), R=+r.toFixed(3);
+  return `M${f(w-P0,0)}c${f(a,0,a+b,0,a+b+c_,d)}a${R} ${R} 0 0 1 ${f(al,al)}c${f(d,c_,d,b+c_,d,a+b+c_)}L${f(w,h-P0)}c${f(0,a,0,a+b,-d,a+b+c_)}a${R} ${R} 0 0 1 ${f(-al,al)}c${f(-c_,d,-(b+c_),d,-(a+b+c_),d)}`
+    +`L${f(P0,h)}c${f(-a,0,-(a+b),0,-(a+b+c_),-d)}a${R} ${R} 0 0 1 ${f(-al,-al)}c${f(-d,-c_,-d,-(b+c_),-d,-(a+b+c_))}L${f(0,P0)}c${f(0,-a,0,-(a+b),d,-(a+b+c_))}a${R} ${R} 0 0 1 ${f(al,-al)}c${f(c_,-d,b+c_,-d,a+b+c_,-d)}Z`};
+function appIcon(n,x,y,S){const SQ=new Path2D(sqd(100,100,22.4)), G=new Path2D(NGLYPH[n]);
+  c.save();c.translate(x,y);c.scale(S/100,S/100);
+  c.save();c.shadowColor='rgba(8,0,18,.45)';c.shadowBlur=S*.12*100/S*1.2;c.shadowOffsetY=2;c.fillStyle='#000';c.fill(SQ);c.restore();
+  c.save();c.clip(SQ);
+  const glyph=(fill,tx,ty,sc)=>{c.save();c.translate(tx,ty);c.scale(sc,sc);c.fillStyle=fill;c.fill(G);c.restore()};
+  if(n==='facebook'){c.fillStyle='#0866FF';c.fillRect(0,0,100,100);glyph('#fff',0,0,4.16667)}
+  else if(n==='instagram'){let g=c.createRadialGradient(26,108,0,26,108,125);g.addColorStop(0,'#fd5');g.addColorStop(.1,'#fd5');g.addColorStop(.5,'#ff543e');g.addColorStop(1,'#c837ab');c.fillStyle=g;c.fillRect(0,0,100,100);
+    g=c.createRadialGradient(-12,4,0,-12,4,62);g.addColorStop(0,'#3771c8');g.addColorStop(.128,'#3771c8');g.addColorStop(1,'rgba(102,0,255,0)');c.fillStyle=g;c.fillRect(0,0,100,100);glyph('#fff',20.75,20.75,2.4375)}
+  else if(n==='tiktok'){c.fillStyle='#010101';c.fillRect(0,0,100,100);c.save();c.translate(20.9,22);c.scale(2.33333,2.33333);
+    for(const [f,dx,dy] of [['#25F4EE',-.8,-.62],['#FE2C55',.8,.62],['#fff',0,0]]){c.save();c.translate(dx,dy);c.fillStyle=f;c.fill(G);c.restore()}c.restore()}
+  else{c.fillStyle='#fff';c.fillRect(0,0,100,100);glyph('#FF0000',19,19,2.58333)}
+  const e=c.createLinearGradient(0,0,0,100);e.addColorStop(0,'rgba(255,255,255,.3)');e.addColorStop(.55,'rgba(255,255,255,.05)');e.addColorStop(1,'rgba(255,255,255,.12)');c.strokeStyle=e;c.lineWidth=2.6;c.stroke(SQ);
+  c.restore();c.restore()}
+{const t=TL.N;glass(t);
+  const S=10.6, ix=t.x+t.w-4.2-S, iy=t.y+(t.h-S)/2+.6;
+  c.save();clipT(t);  const g=c.createRadialGradient((ix+S/2)*u,(iy+S/2)*u,0,(ix+S/2)*u,(iy+S/2)*u,13*u);g.addColorStop(0,NCOL.ng);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(t.x*u,t.y*u,t.w*u,t.h*u);
+  if(NET==='tiktok'){const g2=c.createRadialGradient((ix+S*.7)*u,(iy+S/2)*u,0,(ix+S*.7)*u,(iy+S/2)*u,11*u);g2.addColorStop(0,'rgba(254,44,85,.45)');g2.addColorStop(1,'rgba(254,44,85,0)');c.fillStyle=g2;c.fillRect(t.x*u,t.y*u,t.w*u,t.h*u)}
+  c.restore();
+  appIcon(NET,ix*u,iy*u,S*u);
+  let bx1=ix+S;
+  if(!NFALL){// התג האדום: החלק של הרשת בצפיות שלי
+    const bt=pcT(NME), bs=2.7, bw=Math.max(4.4,mRun({t:bt,s:bs,w:700,dir:'ltr'}).w/u+2.2), bh=4.4, bx=ix+S-bw*.62, by=iy-bh*.42;
+    c.save();c.shadowColor='rgba(40,0,0,.5)';c.shadowBlur=.9*u;c.shadowOffsetY=.3*u;rr(bx*u,by*u,bw*u,bh*u,bh/2*u);const bg=c.createLinearGradient(0,by*u,0,(by+bh)*u);bg.addColorStop(0,'#ff4d2e');bg.addColorStop(1,'#f02000');c.fillStyle=bg;c.fill();c.restore();
+    runs([{t:bt,s:bs,w:700,dir:'ltr',col:'#fff'}],(bx+bw/2)*u,(by+bh/2+asc(bs,700,'0123')/2)*u,{align:'center'});
+    bx1=Math.max(bx1,bx+bw);reg('N','el','icon',ix*u,by*u,bx1*u,(iy+S)*u)}
+  else reg('N','el','icon',ix*u,iy*u,(ix+S)*u,(iy+S)*u);
+  const R0=ix-2.8, kTxt=NFALL?'הרשתות שלי':'איפה בלטתי';
+  const nm=NETN[NET], ns=fit(nm,4.8,900,R0-(t.x+3),3.6);
+  const pillOf=z=>NFALL?(NLIKE?[{t:'בערך כמו בכאן כולה',s:z,w:700}]:[{t:pcT(NME),s:z,w:900,dir:'ltr'},{t:'מהצפיות שלי',s:z,w:700,gap:.9}])
+    :[{t:'בכאן כולה:',s:z,w:700},{t:pcT(NK),s:z,w:900,dir:'ltr',gap:.8}];
+  const ks=2.9, pwOf=z=>pillOf(z).reduce((a,r,i)=>a+mRun(r).w/u+(i?(r.gap||0):0),0)+1.1+ks+1+1.5;
+  let pz=2.55;while(pz>2&&pwOf(pz)>R0-(t.x+2.4))pz-=.05;
+  const pillT=pillOf(pz), pw=pwOf(pz), ph=4.8;if(pz<2.3)NOTES.push('net:pill-small');
+  const blockH=asc(2.7,700)+1.6+asc(ns,900)+1.9+ph, y0=t.y+(t.h-blockH)/2;
+  const kb=y0+asc(2.7,700);runs([{t:kTxt,s:2.7,w:700,col:PEACH}],R0*u,kb*u,{g:'N',n:'nkick'});
+  const nb=kb+1.6+asc(ns,900);runs([{t:nm,s:ns,w:900,col:NCOL.nt,glow:[NCOL.ng,2.2]}],R0*u,nb*u,{g:'N',n:'nname'});
+  // הגלולה של מסך 6: הסימן של כאן ו"בכאן כולה: X%"
+  const py=nb+1.9, px=R0-pw;
+  c.save();rr(px*u,py*u,pw*u,ph*u,ph/2*u);const pg=c.createLinearGradient(px*u,py*u,(px+pw)*u,(py+ph)*u);pg.addColorStop(0,'rgba(255,255,255,.3)');pg.addColorStop(1,'rgba(255,255,255,.13)');c.fillStyle=pg;c.fill();
+  c.strokeStyle='rgba(255,255,255,.36)';c.lineWidth=.16*u;c.stroke();c.restore();
+  c.save();c.translate((R0-1.1-ks)*u,(py+(ph-ks)/2)*u);c.save();c.scale(ks*u/100,ks*u/100);c.clip(new Path2D(sqd(100,100,22.4)));c.fillStyle='#ff3300';c.fillRect(0,0,100,100);c.restore();
+  c.scale(ks*u/100*.17498,ks*u/100*.17498);c.fillStyle='#fff';c.fill(new Path2D(KAN.slice(KAN.indexOf('Z')+1)));c.restore();
+  runs(pillT,(R0-1.1-ks-1)*u,(py+ph/2+asc(pz,700)/2)*u,{g:'N',n:'npill'});
+  reg('N','el','pillbox',px*u,py*u,R0*u,(py+ph)*u);
+}
+const pillAllow=new Set(['npill|pillbox']);
+
+// ── שורת המקור, קטנה, בתחתית ──
+runs([{t:`כאן חדשות · ${NETS.map(n=>NETN[n]).slice(0,3).join(', ')} ו${NETN.youtube} ·`,s:2.15,w:600,a:.55},{t:`1.1–${TO}.${YEAR}`,s:2.15,w:600,dir:'ltr',a:.55,gap:.8}],50*u,FOOT_Y*u,{align:'center',g:'foot',n:'foot'});
+
+// ── גרעין (כמו .grainC: רעש, overlay) ──
+{const N=256, g=document.createElement('canvas');g.width=g.height=N;const x=g.getContext('2d'), im=x.createImageData(N,N);let s=12345;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<N*N;i++){const v=r()*255;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}x.putImageData(im,0,0);
+  c.save();c.globalCompositeOperation='overlay';c.globalAlpha=.1;c.fillStyle=c.createPattern(g,'repeat');c.fillRect(0,0,Wc,Hc);c.restore()}
+
+// ── בדיקה: כל טקסט בתוך הקובייה שלו, בלי חפיפות, הקוביות לא נוגעות זו בזו ובתוך הכרטיס ──
+const GR={hdr:{x:HDR.x-.6,y:HDR.y,w:HDR.w+1.2,h:HDR.h},foot:{x:5,y:163.4,w:90,h:6}};
+Object.entries(TL).forEach(([k,t])=>GR[k]={x:t.x+1,y:t.y+1,w:t.w-2,h:t.h-2});
+const inR=(b,r)=>b.x0>=r.x-.05&&b.x1<=r.x+r.w+.05&&b.y0>=r.y-.05&&b.y1<=r.y+r.h+.05;
+const hit=(a,b,tol=.12)=>Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>tol&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>tol;
+for(const b of BOX){if(b.k==='deco'){for(const [k,t] of Object.entries(TL))if(k!=='T'&&hit(b,{x0:t.x,y0:t.y,x1:t.x+t.w,y1:t.y+t.h},0))FAILS.push(`${b.g}:${b.n}:touches-${k}`);continue}
+  if(b.k==='sky')continue;const r=GR[b.g];if(r&&!inR(b,r))FAILS.push(`${b.g}:${b.n}:out`)}
+const vis=BOX.filter(b=>b.k==='text'||b.k==='el');
+for(let i=0;i<vis.length;i++)for(let j=i+1;j<vis.length;j++){const a=vis[i],b=vis[j];if(a.g!==b.g)continue;
+  if(tagAllow.has(a.n+'|'+b.n)||tagAllow.has(b.n+'|'+a.n)||pillAllow.has(a.n+'|'+b.n)||pillAllow.has(b.n+'|'+a.n))continue;
+  if(hit(a,b))FAILS.push(`${a.g}:${a.n}x${b.n}`)}
+// טקסט לא נכנס לקו הרקיע של העיר
+for(const s of BOX.filter(b=>b.k==='sky'))for(const b of BOX.filter(b=>b.g===s.g&&b.k==='text'&&/^city|^typ/.test(b.n)))if(hit(b,s,.3))FAILS.push(`V:${b.n}xskyline`);
+const T_=Object.entries(TL);for(let i=0;i<T_.length;i++){const [ka,a]=T_[i];if(a.x<0||a.y<0||a.x+a.w>100||a.y+a.h>177.78)FAILS.push(ka+':offcard');
+  for(let j=i+1;j<T_.length;j++){const [kb,b]=T_[j];if(hit({x0:a.x,y0:a.y,x1:a.x+a.w,y1:a.y+a.h},{x0:b.x,y0:b.y,x1:b.x+b.w,y1:b.y+b.h},0))FAILS.push(ka+'x'+kb)}}
+if(TOPP&&TOPP.k&&!coverIm)FAILS.push('top:cover-missing');
+window.__card={i:I,fails:FAILS,notes:NOTES,boxes:BOX,hero:HERO,net:NET,fall:NFALL,tag:p.accolade,city:!!CN,cover:!!coverIm,own:!!(TOPP&&TOPP.own),swapped:FSW,first:FP&&FP.date};
+document.body.dataset.ready='1';
+
+// ── שמירה: הקנבס עצמו, בשיתוף (טלפון) או בהורדה ──
+document.getElementById('save').onclick=()=>cv.toBlob(b=>{const f=new File([b],`kan-${YEAR}-${(p.name||p.key).replace(/\s+/g,'-')}.png`,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}},'image/png');
+})();
+</script>
+</body>
+</html>

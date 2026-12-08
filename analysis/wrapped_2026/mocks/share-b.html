@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>השנה שלי ברשתות · כאן חדשות</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Light.otf) format("opentype");font-weight:300;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Regular.otf) format("opentype");font-weight:400;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Semibold.otf) format("opentype");font-weight:600;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Bold.otf) format("opentype");font-weight:700;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Black.otf) format("opentype");font-weight:900;font-display:block}
+  /* כרטיס השיתוף, כיוון ב': קולאז' הכריכות.
+     הרקע הוא קיר של הכריכות של הכתב/ת עצמו/ה (top + covers שיש להן תמונה ב-IMG_OK, פעם אחת לכל סיפור), בעמודות מוטות,
+     כולן במפת צבע אחת של כאן (דיו → יין → אדום → כתום → שמנת). כך הקיר נקרא כתמונה אחת, וכריכה קשה (מלחמה, מוות) הופכת
+     לצורה כתומה ולא לתמונה שקופצת. הפוסט הכי נצפה (כמו בחידה של מסך 4) יוצא מהקיר: גדול, במסגרת זכוכית, עם אור כתום
+     ו"פס כתוביות" של חדשות (לשונית "הפוסט הכי נצפה שלי", כותרת, צפיות). גם הוא בטיפול הצבע, בגרסה בהירה (ראו HARD למטה).
+     כריכה שחוזרת בקיר מקבלת חיתוך אחר בכל פעם. מעט כריכות (פחות מ-4): הקיר משלים את עצמו באריחי כותרות, טון על טון
+     (הכותרות האמיתיות של הפוסטים שלך, אותו ניקוי כמו בחידה), ובאריח של כאן. בלי כריכות בכלל: קיר של כותרות בלבד,
+     ובמרכז כרטיס טקסט כתום עם הכותרת. התג (אם יש) הוא מדבקה עגולה על פינת הפוסט.
+     הכרטיס מצויר כולו על canvas אחד ב-1080×1920: מה שרואים הוא בדיוק מה שנשמר. הבלוק התחתון נגמר ב-86% מהגובה
+     (מעל פס התגובה של סטורי); מתחת רק שורת המקור.
+     ?i=<n> (אינדקס ב-P.people)  &cv=N (רק N כריכות בקיר, לבדיקה; cv=0 = בלי כריכות בכלל)  &nocv=1 (לפוסט הכי נצפה אין כריכה)
+     &fc=1 (הפוסט המרכזי בצבע מלא, להשוואה)  &shot (בלי כפתור, לצילום) */
+  :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px 0;font-family:"SimplerPro",system-ui,sans-serif;color:var(--paper)}
+  .wrap{height:min(calc(100dvh - 96px),calc((100vw - 24px)*16/9));aspect-ratio:9/16;position:relative;background:var(--ink);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 20px 60px rgba(0,0,0,.6)}
+  canvas{width:100%;height:100%;display:block}
+  .save{display:inline-flex;align-items:center;gap:10px;font:700 17px/1 "SimplerPro",sans-serif;color:var(--paper);padding:13px 24px;border-radius:99px;cursor:pointer;
+    border:1.5px solid rgba(255,255,255,.35);background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.07))}
+  .save svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .save:active{transform:scale(.97)}
+  .shot body,body.shot{padding:0;gap:0}
+  body.shot .save{display:none}
+  body.shot .wrap{height:1920px;width:1080px;box-shadow:none}
+  .err{padding:24px;font-size:20px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap"><canvas id="card" width="1080" height="1920" aria-label="כרטיס השנה שלי ברשתות של כאן"></canvas></div>
+<button class="save" id="save" type="button"><svg viewBox="0 0 24 24"><path d="M12 3.5v11.5M7.5 10.5 12 15l4.5-4.5M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg>שמירה ושיתוף</button>
+<script src="data.js"></script>
+<script src="people/people.js" onerror="window.P=null"></script>
+<script src="img/available.js" onerror="window.IMG_OK={}"></script>
+<script>
+(async()=>{
+const QS=new URLSearchParams(location.search);
+if(QS.has('shot'))document.body.classList.add('shot');
+if(!window.P){document.body.innerHTML='<div class="err">חסר people/people.js. הריצו את make_people.py (הקובץ לא בגיט בכוונה).</div>';return}
+
+// ── נתונים: אותה לוגיקה כמו story.html (מועתקת כמו שהיא; אין כאן מספר שלא מופיע בסיפור) ─────────────
+const F=W.facts, OK=window.IMG_OK||{}, YEAR=F.period_to.slice(0,4);
+const NETS=['facebook','instagram','tiktok','youtube'];
+const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'};
+const NETC={facebook:'#1877F2',instagram:'#E4405F',tiktok:'#00c2c7',youtube:'#FF0000'};
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const fN=v=>Math.round(v).toLocaleString('en-US');
+const long=d=>{const[,m,dd]=d.split('-');return +dd+' ב'+MONTHS[m-1]};
+const BIDI=/[‎‏‪-‮⁦-⁩]/g;
+const EMO=/[\p{Extended_Pictographic}️‍]/gu;
+const head=t=>{t=(t||'').replace(BIDI,'').replace(/https?:\S+|@\S+/g,'').replace(EMO,' ').replace(/\s+/g,' ').trim();
+  const q=t.match(/^["“”״]([^"“”״]{6,80})["“”״]/);if(q)return '"'+q[1].trim()+'"';
+  t=t.replace(/\([^)]*\)\s*$/,'').replace(/[A-Z][a-z]+( [A-Z][a-z]+){1,2}(\s*[,|]?\s*[A-Z][a-z]+( [A-Z][a-z]+){1,2})*\s*$/,'').trim();
+  let parts=t.split(/:\s/);let s=parts[0];if(parts.length>1&&s.split(/\s+/).length<=3)s=parts.slice(1).join(': ');
+  s=s.split(/\s[-–|]\s|\n/)[0].trim().replace(/[.,]$/,'');return s.length>64?s.slice(0,s.lastIndexOf(' ',62))+'…':s};
+const KAN='M.89,77.51v418.03c0,42.22,34.22,76.44,76.44,76.44h418.03c42.22,0,76.44-34.22,76.44-76.44V77.51c0-42.22-34.22-76.44-76.44-76.44H77.33C35.11,1.07.89,35.3.89,77.51ZM282.6,373.8l-34.17,34.17-87.28-87.27-34.17-34.17,34.17-34.17,87.28-87.27,34.17,34.17-87.28,87.27,87.28,87.27ZM377.36,450.54h-47.38V122.51h47.38v328.03Z';
+const loadImg=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+
+const NPEOPLE=P.people.length, IDX=Math.max(0,Math.min(NPEOPLE-1,parseInt(QS.get('i')||'0',10)||0));
+const p=P.people[IDX];
+const NAME=p.name||'@'+p.key;
+
+// הקיבוץ לסיפורים (story.html, d.groups)
+const story=it=>F.stories.find(s=>s.date===it.date&&s.versions.some(v=>v.network===it.network&&v.views===it.views));
+const groups=[];p.top.forEach(it=>{const g=groups.find(g=>g.items[0].date===it.date&&head(g.items[0].text).slice(0,18)===head(it.text).slice(0,18));g?g.items.push(it):groups.push({items:[it]})});
+groups.forEach(g=>{const s=story(g.items[0])||g.items.map(story).find(Boolean);g.story=s;g.vers=s?s.versions:g.items.map(i=>({network:i.network,views:i.views}));
+  g.total=g.vers.reduce((a,v)=>a+v.views,0);g.label=s?s.label:head(g.items[0].text);g.date=g.items[0].date});
+
+// החידה (מסך 4): אותו סיפור מאותו יום אוחד, כל סיפור בפוסט הכי נצפה שלו, הכותרת מ-qPickTitle
+const QSTOP=new Set('של את על עם זה מה כך כל גם לא הוא היא הם אחרי לפני היום הבוקר הלילה אחד אחת שלו שלה הזה הזאת כאן חדשות תיעוד מיוחד פרסום ראשון דיווח בלעדי צפו הנה אזהרת צפייה מחר בחדשות שישי איך למה אבל כמו יותר עכשיו שנים בגלל רק עוד אין יש אני אנחנו אתם הייתם'.split(' '));
+const qWords=t=>[...new Set((t||'').replace(BIDI,'').replace(/https?:\S+|@\S+/g,' ').replace(EMO,' ').replace(/\([^)]*\)/g,' ').replace(/["'״׳`*]/g,'').replace(/[^א-תA-Za-z0-9]+/g,' ')
+  .split(' ').filter(x=>x.length>=3&&!QSTOP.has(x)).slice(0,24))];
+const qForms=x=>x.length>=4&&'בהולמשכ'.includes(x[0])?[x,x.slice(1)]:[x];
+const sameStory=(a,b)=>{if(a.date!==b.date||[...a.nets].some(n=>b.nets.has(n)))return false;
+  const fb=new Set(b.w.flatMap(qForms));return a.w.filter(x=>qForms(x).some(f=>fb.has(f))).length>=2};
+const qCens=/[א-ת][X*!@_$&0-9][א-ת]|(^|[\s"״])X[א-ת]|[א-ת]\*(?=[\s.,!?]|$)/;
+const QNAMES=[...new Set(P.people.map(x=>x.name).filter(Boolean))].sort((a,b)=>b.length-a.length);
+const qTitle=t=>{const wc=x=>x.split(' ').length;
+  t=(t||'').replace(BIDI,'').replace(/[\r\n]+/g,' ').replace(/[\u{1F4F8}\u{1F4F7}\u{1F3A5}][\s\S]*$/u,'').split(/\s\|\s/)[0]
+    .replace(/https?:\S+/g,' ').replace(/(^|\s)[@#]\S+/g,' ')
+    .replace(/\s[א-ת'׳"״-]+\s[א-ת'׳"״-]+,\sכאן חדשות[\s\S]*$/,'').replace(/\s\(?(צילום|צילומים|קרדיט|באדיבות)\s*:[\s\S]*$/,'')
+    .replace(/\(([^()]*)\)/g,(a,x)=>/[א-תA-Za-z]/.test(x)&&x.trim().split(/\s+/).length<=4?' ':a).replace(/^\s*\*[^*]{1,30}\*\s*/,'');
+  const sg=t.split(/[\p{Extended_Pictographic}️‍]+/u).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);if(!sg.length)return '';
+  if(sg.length>1&&/אזהר|קשי?ם? לצפייה|קשה לצפייה/.test(sg[0])&&sg[0].split(' ').length<=6)sg.shift();
+  let h=sg[0];
+  if(sg[1]&&(wc(h)<4||/^["״“].*["״”]$/.test(h))){const nx=sg[1].split(/(?<=[.!?:])\s/)[0];h=h+(/[.!?:"״”]$/.test(h)?' ':': ')+nx}
+  const m=h.match(/^([^:"״“”]{1,40}?):\s+(.*)$/);if(m&&wc(m[1].trim())<=3&&wc(m[2])>=4)h=m[2];
+  let r='';for(const x of h.split(/(?<=[.!?…])\s+/)){r=r?r+' '+x:x;if(r.length>=55)break}
+  r=r.replace(/\s*\([^()]*\)\s*$/,'').replace(/\s+[A-Z][a-z]+(\s+[A-Z][a-z]+){0,2}\s*$/,'');
+  for(let k=1;k;){k=0;for(const n of QNAMES)if(r.endsWith(n)&&r.length>n.length+12&&/[\s,(–-]$/.test(r.slice(0,-n.length))){r=r.slice(0,-n.length).replace(/[\s,(–-]+$/,'');k=1;break}}
+  return r.replace(/\s+([,.:;!?])/g,'$1').replace(/[\s\-–,:]+$/,'').trim()};
+const qPickTitle=m=>{const cens=i=>qCens.test((i.text||'').replace(/\*[^*]{1,30}\*/g,' ')), alt=m.items.filter(i=>i!==m.rep&&!cens(i));
+  let src=m.rep, t=qTitle(m.rep.text);
+  if(cens(m.rep)&&alt.length){src=alt.find(i=>i.network!=='tiktok')||alt[0];t=qTitle(src.text)}
+  if(t.split(' ').length<5){const b=alt.map(i=>[i,qTitle(i.text)]).sort((x,y)=>y[1].length-x[1].length)[0];if(b&&b[1].split(' ').length>t.split(' ').length){src=b[0];t=b[1]}}
+  return {t:t||head(m.rep.text),from:src===m.rep?'':src.network}};
+const GS=(()=>{const gs=groups.map(g=>({gs:[g],items:[...g.items],total:g.total,date:g.date,nets:new Set(g.vers.map(v=>v.network)),w:qWords([g.label,...g.items.map(i=>i.text)].join(' '))}));
+  for(let i=0;i<gs.length;i++)for(let j=i+1;j<gs.length;j++)if(sameStory(gs[i],gs[j])){const a=gs[i],b=gs.splice(j,1)[0];j=i;
+    a.gs.push(...b.gs);a.items.push(...b.items);a.total+=b.total;b.nets.forEach(n=>a.nets.add(n));a.w=[...new Set([...a.w,...b.w])]}
+  gs.forEach(m=>{m.items.sort((x,y)=>y.views-x.views);m.rep=m.items[0];m.title=qPickTitle(m).t});
+  return gs.sort((a,b)=>b.rep.views-a.rep.views)})();
+const cover=m=>{const c=m.items.map(i=>i.network+'_'+i.id);m.gs.forEach(g=>{if(g.story)c.push(...(g.story.img||[]))});return c.find(k=>OK[k])||null};
+const heV=v=>v>=1e6?{n:(v/1e6).toFixed(v>=1e8?0:1).replace(/\.0$/,''),u:'מיליון צפיות'}:{n:fN(Math.max(0,Math.round(v/1e3))),u:'אלף צפיות'};
+
+// מסך 3: המספר הגדול והיחידה
+const VIEWS=p.views, VMIL=VIEWS>=1e6;
+const fmtV=v=>VMIL?(VIEWS>=1e7?fN(v/1e6):(v/1e6).toFixed(1).replace(/\.0$/,'')):fN(v/1e3);
+const vUnit=VMIL?'מיליון צפיות':'אלף צפיות';
+
+// מסך 6: הרשת הבולטת (אותו כלל, אותם ספים)
+const NMIN=10, NGAP=4, KSH=F.share_views;
+const NFROM={facebook:'מפייסבוק',instagram:'מאינסטגרם',tiktok:'מטיקטוק',youtube:'מיוטיוב'};
+const mshOf=q=>Object.fromEntries(NETS.map(n=>[n,q.views?100*(q.views_by_net[n]||0)/q.views:0]));
+const netOf=q=>{const m=mshOf(q);return NETS.filter(n=>m[n]>=NMIN&&m[n]-KSH[n]>=NGAP).sort((a,b)=>(m[b]-KSH[b])-(m[a]-KSH[a]))[0]||null};
+const MSH=mshOf(p), NBIG=[...NETS].sort((a,b)=>MSH[b]-MSH[a])[0], NET0=netOf(p);
+const NET=NET0||NBIG, NFALL=!NET0, NLIKE=NETS.every(n=>Math.abs(MSH[n]-KSH[n])<NGAP);
+const pcT=v=>v>0&&v<.5?'<1%':Math.round(v)+'%';
+
+// התג (person.html, ACC)
+const ACCN={million:'מועדון המיליון',reach:'טווח ארוך',talk:'על זה מדברים',like:'אהבה ממבט ראשון',share:'עובר מיד ליד',follow:'דלת הכניסה'};
+const TAG=p.accolade&&ACCN[p.accolade]||null;
+
+// ── הפוסט המרכזי ומה שבקיר ─────────────
+const CVQ=QS.has('cv')?Math.max(0,parseInt(QS.get('cv'),10)||0):Infinity;   // לבדיקה: כמה כריכות מותר להראות
+const TOPM=GS[0];
+const TOPK=(CVQ===0||QS.get('nocv')==='1')?null:cover(TOPM);
+// הפוסט המרכזי גם הוא בטיפול הצבע (בגרסה בהירה, "hero"), לא בצבע מלא. ניסיתי לזהות פוסט קשה מהכיתוב (רשימת מילים):
+// הפוסט הכי נצפה של הכתב/ת הראשון/ה ברשימה הוא תמונה של מכות ושק צהוב על הכביש, והכיתוב שלו ("עימותים פרצו") עבר את הרשימה.
+// הכריכה היא תמונה, והכיתוב לא אומר מה רואים בה. אז בלי ניחוש: כולם באותו טיפול, והפוסט בולט בגודל, במסגרת ובאור.
+// ?fc=1: הפוסט המרכזי בצבע מלא, כדי לראות את ההבדל.
+const HARD=QS.get('fc')!=='1', MIX=QS.has('mix')?+QS.get('mix'):0;
+
+// הכריכות לקיר: top + covers שיש להן תמונה, פעם אחת לכל סיפור, בלי הסיפור של הפוסט המרכזי
+const sameAsTop=it=>TOPM.items.some(x=>x.date===it.date&&head(x.text).slice(0,18)===head(it.text).slice(0,18))||TOPM.items.some(x=>x.id===it.id);
+const WALL=(()=>{const seen=new Set(), st=new Set(), out=[];
+  for(const it of [...p.top,...(p.covers||[])]){const k=it.network+'_'+it.id, h=it.date+'|'+head(it.text).slice(0,18);
+    if(seen.has(k))continue;seen.add(k);if(!OK[k]||k===TOPK||sameAsTop(it)||st.has(h))continue;st.add(h);out.push({type:'cover',key:k,date:it.date,net:it.network})}
+  return out.slice(0,CVQ)})();
+// אריחי כותרות: שאר הסיפורים מהחידה (בלי הפוסט המרכזי), קודם אלה שאין להם כריכה בקיר
+const HEADS=GS.slice(1).filter(m=>m.title&&m.title.length>=8).map((m,i)=>({type:'head',key:'h'+i,title:m.title,date:m.rep.date,net:m.rep.network,
+  inWall:m.items.some(x=>WALL.some(w=>w.key===x.network+'_'+x.id))})).sort((a,b)=>a.inWall-b.inWall);
+
+const U=10.8, CH=1920/U, u=v=>v*U;   // 100 יחידות = רוחב הכרטיס (כמו cqw בסיפור)
+await Promise.all(['300','400','600','700','900'].map(w=>document.fonts.load(`${w} 40px SimplerPro`)));
+const [TOPIM,...WIMS]=await Promise.all([TOPK?loadImg(`img/${TOPK}.jpg`):null,...WALL.map(w=>loadImg(`img/${w.key}.jpg`))]);
+WALL.forEach((w,i)=>{w.im=WIMS[i];w.ar=w.im&&w.im.naturalWidth?w.im.naturalWidth/w.im.naturalHeight:0});
+const COVERS=WALL.filter(w=>w.ar);
+
+// ── ציור: כלים ─────────────
+const cv=document.getElementById('card'), c=cv.getContext('2d');
+const font=(w,s)=>`${w} ${u(s).toFixed(2)}px SimplerPro, "Heebo", sans-serif`;
+const rr=(x,y,w,h,r)=>{c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else{c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgba=(h,a)=>`rgba(${hex(h).join(',')},${a})`;
+const tw=(s,w,sz)=>{c.font=font(w,sz);return c.measureText(s).width/U};   // רוחב ביחידות
+const text=(s,x,y,w,sz,fill,{align='right',dir='rtl',alpha=1}={})=>{c.font=font(w,sz);c.textAlign=align;c.direction=dir;c.fillStyle=fill;c.globalAlpha=alpha;c.fillText(s,u(x),u(y));c.globalAlpha=1};
+// שבירה למילים: עד max שורות; אם נשאר טקסט, השורה האחרונה נחתכת במילה שלמה עם "…"
+const wrap=(s,w,sz,width,max)=>{c.font=font(w,sz);const ws=s.split(/\s+/).filter(Boolean), out=[];let l='';
+  for(const x of ws){const t=l?l+' '+x:x;if(c.measureText(t).width/U>width&&l){out.push(l);l=x}else l=t}if(l)out.push(l);
+  if(out.length>max){out.length=max;let z=out[max-1]+'…';while(c.measureText(z).width/U>width&&z.includes(' '))z=z.replace(/\s*\S+…$/,'…');out[max-1]=z}
+  return out};
+// שתי שורות מאוזנות (לשם ולתג)
+const balance2=(s,w,sz)=>{const ws=s.split(/\s+/);if(ws.length<2)return [s];let best=null;
+  for(let k=1;k<ws.length;k++){const a=ws.slice(0,k).join(' '),b=ws.slice(k).join(' '), m=Math.max(tw(a,w,sz),tw(b,w,sz));if(!best||m<best.m)best={m,l:[a,b]}}return best.l};
+
+// מפות צבע: כל כריכה עוברת לגווני הלוגו של כאן לפי הבהירות שלה (מתוחה לכל תמונה, כך שכהות ובהירות נוחתות באותו טווח)
+const mkLut=stops=>{const L=new Uint8ClampedArray(768), S=stops.map(([t,h])=>[t,hex(h)]);
+  for(let i=0;i<256;i++){const t=i/255;let k=0;while(k<S.length-2&&t>S[k+1][0])k++;const [t0,a]=S[k],[t1,b]=S[k+1], f=Math.max(0,Math.min(1,(t-t0)/(t1-t0)));
+    for(let j=0;j<3;j++)L[i*3+j]=a[j]+(b[j]-a[j])*f}return L};
+const PAL={ember:mkLut([[0,'#0e0606'],[.22,'#360910'],[.45,'#8a1010'],[.66,'#e02f0c'],[.84,'#ff7a3c'],[1,'#ffe2cf']]),
+  deep:mkLut([[0,'#0a0506'],[.3,'#26060e'],[.58,'#680b17'],[.82,'#bc1f0f'],[1,'#ff6a2a']]),
+  hero:mkLut([[0,'#1e0a0a'],[.26,'#640b17'],[.5,'#cf280c'],[.7,'#ff6224'],[.88,'#ffbe9b'],[1,'#fff5ee']])};
+const toneCache=new Map();
+function tone(im,pal,maxW=460,mix=0){const ck=im.src+'|'+pal+'|'+maxW+'|'+mix;if(toneCache.has(ck))return toneCache.get(ck);
+  const s=Math.min(1,maxW/im.naturalWidth), w=Math.max(1,Math.round(im.naturalWidth*s)), h=Math.max(1,Math.round(im.naturalHeight*s));
+  const o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+  const d=x.getImageData(0,0,w,h), a=d.data, L=PAL[pal], H=new Uint32Array(256), n=w*h;
+  for(let k=0;k<a.length;k+=4)H[(a[k]*77+a[k+1]*150+a[k+2]*29)>>8]++;
+  let lo=0,hi=255,acc=0;for(let i=0;i<256;i++){acc+=H[i];if(acc>n*.02){lo=i;break}}acc=0;for(let i=255;i>=0;i--){acc+=H[i];if(acc>n*.02){hi=i;break}}
+  const sp=Math.max(24,hi-lo);
+  const m0=1-mix;
+  for(let k=0;k<a.length;k+=4){let t=(((a[k]*77+a[k+1]*150+a[k+2]*29)>>8)-lo)/sp;t=t<0?0:t>1?1:t;const i=Math.round(t*255)*3;
+    a[k]=L[i]*m0+a[k]*mix;a[k+1]=L[i+1]*m0+a[k+1]*mix;a[k+2]=L[i+2]*m0+a[k+2]*mix}
+  x.putImageData(d,0,0);toneCache.set(ck,o);return o}
+// טשטוש זול ועובד גם ב-Safari: הקטנה והגדלה בשני שלבים
+function soft(src,w0=20){const sw=src.width||src.naturalWidth, sh=src.height||src.naturalHeight;const a=document.createElement('canvas');a.width=w0;a.height=Math.max(1,Math.round(w0*sh/sw));
+  const ax=a.getContext('2d');ax.imageSmoothingQuality='high';ax.drawImage(src,0,0,a.width,a.height);
+  const b=document.createElement('canvas');b.width=a.width*5;b.height=a.height*5;const bx=b.getContext('2d');bx.imageSmoothingQuality='high';bx.drawImage(a,0,0,b.width,b.height);return b}
+// הילה: הצבעים של התמונה, מטושטשים ודועכים באליפסה (בלי קצוות)
+function halo(src,w,h){const o=document.createElement('canvas');o.width=Math.max(1,Math.round(w));o.height=Math.max(1,Math.round(h));const x=o.getContext('2d');
+  x.imageSmoothingQuality='high';x.drawImage(soft(src),0,0,o.width,o.height);x.globalCompositeOperation='destination-in';
+  x.translate(o.width/2,o.height/2);x.scale(o.width/2,o.height/2);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=g;x.fillRect(-1,-1,2,2);return o}
+// ציור "כיסוי" (object-fit: cover) עם מוקד אנכי
+function drawCover(src,x,y,w,h,fy=.35,z=1,fx=.5){const iw=src.width||src.naturalWidth, ih=src.height||src.naturalHeight, s=Math.max(w/iw,h/ih)*z, sw=w/s, sh=h/s;
+  c.drawImage(src,(iw-sw)*fx,(ih-sh)*fy,sw,sh,x,y,w,h)}
+const kanMark=(x,y,s,fill,inner=false)=>{c.save();c.translate(x,y);c.scale(s/571.48,s/572.69);c.fillStyle=fill;c.fill(new Path2D(inner?KAN.slice(KAN.indexOf('Z')+1):KAN));c.restore()};
+
+// סימני הרשתות (מסך 6: simple-icons, CC0)
+const NGLYPH={
+  facebook:'M9.101 24.5V15.711H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246V24.5z',
+  instagram:'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077',
+  tiktok:'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z',
+  youtube:'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'};
+function appIcon(net,x,y,s){c.save();c.translate(u(x),u(y));c.scale(u(s)/100,u(s)/100);rr(0,0,100,100,22.4);c.save();c.clip();
+  const g=(fill,tr)=>{c.save();tr();c.fillStyle=fill;c.fill(new Path2D(NGLYPH[net]));c.restore()};
+  if(net==='facebook'){c.fillStyle='#0866FF';c.fillRect(0,0,100,100);g('#fff',()=>c.scale(4.16667,4.16667))}
+  else if(net==='instagram'){const a=c.createRadialGradient(27,108,0,27,108,128);a.addColorStop(0,'#fd5');a.addColorStop(.1,'#fd5');a.addColorStop(.5,'#ff543e');a.addColorStop(1,'#c837ab');
+    c.fillStyle=a;c.fillRect(0,0,100,100);const b=c.createLinearGradient(0,0,30,48);b.addColorStop(0,'rgba(55,113,200,.95)');b.addColorStop(1,'rgba(102,0,255,0)');c.fillStyle=b;c.fillRect(0,0,100,100);
+    g('#fff',()=>{c.translate(20.75,20.75);c.scale(2.4375,2.4375)})}
+  else if(net==='tiktok'){c.fillStyle='#010101';c.fillRect(0,0,100,100);
+    g('#25F4EE',()=>{c.translate(20.9,22);c.scale(2.33333,2.33333);c.translate(-.8,-.62)});g('#FE2C55',()=>{c.translate(20.9,22);c.scale(2.33333,2.33333);c.translate(.8,.62)});g('#fff',()=>{c.translate(20.9,22);c.scale(2.33333,2.33333)})}
+  else{c.fillStyle='#fff';c.fillRect(0,0,100,100);g('#FF0000',()=>{c.translate(19,19);c.scale(2.58333,2.58333)})}
+  c.restore();rr(.8,.8,98.4,98.4,21.8);const e=c.createLinearGradient(0,0,0,100);e.addColorStop(0,'rgba(255,255,255,.45)');e.addColorStop(.55,'rgba(255,255,255,.06)');e.addColorStop(1,'rgba(255,255,255,.18)');
+  c.strokeStyle=e;c.lineWidth=2.2;c.stroke();c.restore()}
+
+// ── פריסה: מלמטה למעלה. הבלוק התחתון נגמר ב-153 (מעל פס התגובה של סטורי), והפוסט המרכזי ממלא את מה שנשאר מעליו ─────────────
+const BOX=[];   // לבדיקה: כל מה שעל הכרטיס, ביחידות
+const box=(id,x,y,w,h,kind='text',maxW)=>BOX.push({id,x,y,w,h,kind,maxW});
+const MX=6, R=100-MX, BOT=153, TOPZ=17;
+const L={};
+// שורת הרשת הבולטת
+L.icon=9.6;L.iy=BOT-L.icon;
+L.s1=NFALL?'הרשתות שלי':'בלטתי ב'+NETN[NET];
+L.s2=NFALL&&NLIKE?`בערך כמו בכאן כולה. הכי הרבה ${NFROM[NET]}: ${pcT(MSH[NET])}.`:`${pcT(MSH[NET])} מהצפיות שלי${NFALL?' באו '+NFROM[NET]:''}. בכאן כולה: ${pcT(KSH[NET])}.`;
+L.sx=R-L.icon-2.8;L.sw=L.sx-MX;
+L.s1z=4.5;L.s2z=3.35;while(tw(L.s2,600,L.s2z)>L.sw&&L.s2z>2.6)L.s2z-=.05;
+// המספרים
+L.ny=L.iy-6.4;               // קו הבסיס של המספרים
+L.nz=13.2;
+L.posts=fN(p.items);L.views=fmtV(VIEWS);L.vu=vUnit.split(' ');
+const numW=()=>{const a=tw(L.posts,900,L.nz)+1.8+tw('פוסטים',700,4.5), b=tw(L.views,900,L.nz)+1.8+Math.max(...L.vu.map(s=>tw(s,700,4.5)));return {a,b,all:a+7+b}};
+while(numW().all>R-MX&&L.nz>9)L.nz-=.2;
+L.ntop=L.ny-L.nz*.74;
+// השם: שורה אחת אם נכנס (עד 13.6), אחרת שתי שורות מאוזנות
+L.nmz=13.6;L.name=[NAME];
+while(tw(NAME,900,L.nmz)>R-MX&&L.nmz>10.6)L.nmz-=.2;
+if(tw(NAME,900,L.nmz)>R-MX){L.nmz=12.4;L.name=balance2(NAME,900,L.nmz);while(Math.max(...L.name.map(s=>tw(s,900,L.nmz)))>R-MX&&L.nmz>7){L.nmz-=.2;L.name=balance2(NAME,900,L.nmz)}}
+L.nlh=L.nmz*.98;
+L.nameBase=L.ntop-5.4;                                  // קו הבסיס של שורת השם האחרונה
+L.nameTop=L.nameBase-(L.name.length-1)*L.nlh-L.nmz*.74;
+L.kick='השנה שלי ברשתות של כאן · '+YEAR;L.kz=4.5;
+L.kBase=L.nameTop-2.6;L.kTop=L.kBase-L.kz*.78;
+L.zone=[TOPZ,L.kTop-4.2];
+// הפוסט המרכזי ו"פס הכתוביות"
+L.topV=heV(TOPM.rep.views);L.topNet=TOPM.rep.network;
+L.ltw=78;L.ltx=(100-L.ltw)/2;
+L.tz=4.4;L.tlh=5.3;
+L.title=TOPK?wrap(TOPM.title,800,L.tz,L.ltw-6,3):[];
+L.tabH=5.6;L.plH=2.9+L.title.length*L.tlh+(L.title.length?1.4:0)+4.6+2.8;
+L.ov=TOPK?10:8;
+{const zh=L.zone[1]-L.zone[0], ar=TOPK&&TOPIM?TOPIM.naturalWidth/TOPIM.naturalHeight:.8;
+  let fhMax=Math.min(64,zh-L.plH+L.ov-L.tabH*0), fh, fw;
+  if(ar<1){fh=Math.min(fhMax,ar<.7?64:56);fw=fh*ar;if(fw>50){fw=50;fh=fw/ar}}
+  else{fw=Math.min(74,fhMax*ar);fh=fw/ar}
+  if(!TOPK){fw=Math.min(52,fh*.86);}
+  L.fw=fw;L.fh=fh;L.ar=ar;
+  const blockH=fh-L.ov+L.plH;L.fy=L.zone[0]+Math.max(0,(zh-blockH)/2);L.fx=(100-fw)/2;
+  L.ply=L.fy+fh-L.ov;L.taby=L.ply-L.tabH}
+
+// ── ציור ─────────────
+function blob(x,y,r,col,a=1,op='source-over'){const g=c.createRadialGradient(u(x),u(y),0,u(x),u(y),u(r));g.addColorStop(0,rgba(col,a));g.addColorStop(1,rgba(col,0));c.globalCompositeOperation=op;c.fillStyle=g;c.fillRect(0,0,1080,1920);c.globalCompositeOperation='source-over'}
+const SEED=[...String(p.key||IDX)].reduce((h,ch)=>(h*131+ch.charCodeAt(0))>>>0,7);
+
+function drawWall(){
+  // הקיר: עמודות מוטות (-8°) של אריחים בגבהים לפי היחס של כל כריכה; כל אריח שונה מהשכנים שלו
+  const ANG=-8*Math.PI/180, TW=25.5, G=1.7, P_=TW+G;
+  const deck=[];const fill=[];
+  const nC=COVERS.length, nH=HEADS.length;
+  // מילויים: מ-4 כריכות ומעלה רק אריח של כאן (כותרות קריאות בקיר מתחרות בטקסט של הכרטיס); מתחת ל-4, אריחי כותרות
+  if(nC>=7)fill.push('brand');else if(nC>=4)fill.push('brand','brand2');else if(nC>=1)fill.push('brand',0,1,2,'brand2',3,4);else fill.push(0,'brand',1,2,3,'brand2',4,5,6);
+  const F_=fill.map(f=>typeof f==='number'?HEADS[f]:f==='brand'?{type:'brand',key:'brand'}:f==='brand2'?{type:'brand',key:'brand2',alt:1}:null).filter(Boolean);
+  if(!F_.some(f=>f.type==='brand'))F_.push({type:'brand',key:'brand'});
+  // הפריסה: מילויים בפיזור שווה בין הכריכות
+  if(nC){const step=Math.max(1,nC/(F_.length));let j=0;COVERS.forEach((cv_,i)=>{deck.push(cv_);while(j<F_.length&&(i+1)>=step*(j+1)-1e-9){deck.push(F_[j]);j++}});while(j<F_.length)deck.push(F_[j++])}
+  else deck.push(...F_);
+  if(deck.length<3)deck.push({type:'brand',key:'brand3',alt:1});
+  const hOf=it=>it.type==='cover'?TW*(it.ar<.7?1.46:it.ar<1?1.2:.86):it.type==='head'?TW*1.08:TW*.86;
+  const ca=Math.cos(ANG), sa=Math.sin(ANG), hw=(100*Math.abs(ca)+CH*Math.abs(sa))/2+3, hh=(100*Math.abs(sa)+CH*Math.abs(ca))/2+3;
+  const ncol=Math.ceil(2*hw/P_)+1, x0=-ncol*P_/2, OFF=[.15,.72,.38,.92,.05,.6,.3,.85];
+  const cols=[];let ptr=SEED%deck.length, ti=0, lastBrand=-99;const BRAND_GAP=nC>=4?16:nC?10:9;
+  for(let ci=0;ci<ncol;ci++){const col=[];let y=-hh-OFF[ci%OFF.length]*P_*1.4;
+    while(y<hh){const prev=cols[ci-1]||[], above=col[col.length-1], above2=col[col.length-2];let pick=null;
+      for(let k=0;k<deck.length;k++){const it=deck[(ptr+k)%deck.length], h=hOf(it);
+        const clash=[above,above2].some(t=>t&&t.it.key===it.key)||prev.some(t=>t.y<y+h+G*2&&t.y+t.h>y-G*2&&t.it.key===it.key)
+          ||(it.type==='brand'&&ti-lastBrand<BRAND_GAP);
+        if(!clash){pick=it;ptr=(ptr+k+1)%deck.length;break}}
+      if(!pick){pick=deck[ptr%deck.length];ptr=(ptr+1)%deck.length}
+      if(pick.type==='brand')lastBrand=ti;
+      const h=hOf(pick);col.push({it:pick,x:x0+ci*P_,y,w:TW,h,ci,n:ti++});y+=h+G}
+    cols.push(col)}
+  c.save();c.translate(u(50),u(CH*.46));c.rotate(ANG);
+  // כריכה שחוזרת בקיר מקבלת בכל פעם חיתוך אחר (קרוב יותר, במקום אחר בתמונה), כך שהחזרות נקראות כפרטים ולא כהעתק
+  const SEEN={}, CROP=[[1,.5,.32],[1.7,.38,.28],[1.35,.66,.62],[2.1,.5,.45],[1.5,.3,.78]];
+  const HB=[['#ff3300','#b52000'],['#6e0a18','#ff5a2a'],['#2a0a0e','#9c2416'],['#b8001c','#ff8a5c']];
+  for(const t of cols.flat()){const X=u(t.x), Y=u(t.y), Wt=u(t.w), Ht=u(t.h), r=u(2.1);
+    c.save();rr(X,Y,Wt,Ht,r);c.clip();
+    if(t.it.type==='cover'){const pal=(t.ci+Math.round(t.y/P_))%3===1?'deep':'ember', k=SEEN[t.it.key]=(SEEN[t.it.key]||0)+1, [z,fx,fy]=CROP[(k-1)%CROP.length];
+      drawCover(tone(t.it.im,pal,z>1.2?720:460),X,Y,Wt,Ht,fy,z,fx)}
+    else if(t.it.type==='head'){const [bg,fg]=HB[(t.n+t.ci)%HB.length];
+      const g=c.createLinearGradient(X,Y,X+Wt,Y+Ht);g.addColorStop(0,bg);g.addColorStop(1,rgba(bg,.82));c.fillStyle='#120808';c.fillRect(X,Y,Wt,Ht);c.fillStyle=g;c.fillRect(X,Y,Wt,Ht);
+      const fz=3.35, lines=wrap(t.it.title,900,fz,t.w-5,Math.max(1,Math.floor((t.h-10)/(fz*1.18))));
+      lines.forEach((l,i)=>{c.font=font(900,fz);c.textAlign='right';c.direction='rtl';c.fillStyle=fg;c.fillText(l,X+Wt-u(2.5),Y+u(2.6+fz*.86+i*fz*1.18))});
+      c.font=font(700,2.2);c.globalAlpha=.8;c.fillStyle=fg;c.fillText(long(t.it.date)+' · '+NETN[t.it.net],X+Wt-u(2.5),Y+Ht-u(2.4));c.globalAlpha=1}
+    else{const alt=t.it.alt, g=c.createLinearGradient(X,Y,X+Wt,Y+Ht);g.addColorStop(0,alt?'#3a0a10':'#ff4a14');g.addColorStop(1,alt?'#1a0808':'#c81e00');c.fillStyle=g;c.fillRect(X,Y,Wt,Ht);
+      const s=Math.min(Wt,Ht)*.36;c.save();c.translate(X+Wt/2-s/2,Y+Ht/2-s/2-u(1.6));c.scale(s/571.48,s/572.69);c.fillStyle=alt?'#ff3300':'rgba(255,236,224,.9)';c.fill(new Path2D(KAN));c.restore();
+      c.font=font(700,2.7);c.textAlign='center';c.direction='rtl';c.fillStyle=alt?'#ffb08a':'#f3ede4';c.fillText('חדשות',X+Wt/2,Y+Ht/2+s/2+u(2.2))}
+    c.restore();
+    rr(X+.5,Y+.5,Wt-1,Ht-1,r);c.strokeStyle='rgba(255,236,224,.10)';c.lineWidth=u(.22);c.stroke()}
+  c.restore()}
+
+function grain(a=.13){const o=document.createElement('canvas');o.width=o.height=220;const x=o.getContext('2d'), d=x.createImageData(220,220);let s=SEED%2147483646+1;
+  for(let k=0;k<d.data.length;k+=4){s=(s*16807)%2147483647;const v=s/2147483647*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}x.putImageData(d,0,0);
+  c.save();c.globalCompositeOperation='overlay';c.globalAlpha=a;c.fillStyle=c.createPattern(o,'repeat');c.fillRect(0,0,1080,1920);c.restore()}
+
+function lin(y0,y1,stops){const g=c.createLinearGradient(0,u(y0),0,u(y1));stops.forEach(([t,col])=>g.addColorStop(t,col));c.fillStyle=g;c.fillRect(0,0,1080,1920)}
+
+function draw(){
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,1080,1920);
+  // 1 · רקע: דיו עם אור חי (כמו מסך הפתיחה)
+  c.fillStyle='#141110';c.fillRect(0,0,1080,1920);
+  blob(78,14,80,'#ff7a3c',.75);blob(10,70,85,'#d10a24',.6);blob(96,118,70,'#7a0b1a',.7);
+  // 2 · הקיר
+  drawWall();
+  // 3 · הקיר נסוג: מעט כהה בכלל, כהה למעלה (בשביל הסימן) וכהה מאוד מתחת לטקסט
+  c.fillStyle='rgba(18,8,8,.3)';c.fillRect(0,0,1080,1920);
+  {const g=c.createRadialGradient(u(50),u(L.fy+L.fh*.45),u(20),u(50),u(L.fy+L.fh*.45),u(95));g.addColorStop(0,'rgba(14,7,7,0)');g.addColorStop(1,'rgba(14,7,7,.5)');c.fillStyle=g;c.fillRect(0,0,1080,1920)}
+  lin(0,19,[[0,'rgba(14,8,8,.85)'],[.55,'rgba(14,8,8,.45)'],[1,'rgba(14,8,8,0)']]);
+  const fadeA=L.kTop-16, fadeB=L.kTop+2;
+  lin(fadeA,fadeB,[[0,'rgba(16,9,9,0)'],[.55,'rgba(16,9,9,.66)'],[1,'rgba(16,9,9,.84)']]);
+  c.fillStyle='rgba(16,9,9,.84)';c.fillRect(0,u(fadeB),1080,1920);
+  // אופק כתום למטה (כמו מסכים 2, 3, 5), מתחת לבלוק הטקסט
+  blob(56,CH+34,80,'#ff3300',.75,'screen');blob(12,CH+14,48,'#c8001e',.6,'screen');
+  // אור מאחורי הפוסט המרכזי
+  const fcx=L.fx+L.fw/2, fcy=L.fy+L.fh/2;
+  blob(fcx,fcy-L.fh*.12,Math.max(L.fw,L.fh)*1.05,'#ff3300',.55,'screen');blob(fcx+L.fw*.2,fcy-L.fh*.3,Math.max(L.fw,L.fh)*.6,'#ff9a4a',.35,'screen');
+  grain(.12);
+  // 4 · הפוסט המרכזי
+  drawFocal();
+  // 5 · פס הכתוביות
+  drawLowerThird();
+  // 6 · התג
+  if(TAG)drawSticker();
+  // 7 · כותרת עליונה: הסימן של כאן מימין, "2026 wrapped" משמאל (כמו בסיפור)
+  kanMark(u(R-5.4+.2),u(5.4),u(5.4),'#f3ede4');
+  text('חדשות',R-5.4-1.5,9.55,600,3.25,'#f3ede4');box('bug',R-5.4-1.5-tw('חדשות',600,3.25),5.4,5.4+1.5+tw('חדשות',600,3.25),5.4);
+  {c.font=font(900,4.3);c.textAlign='left';c.direction='ltr';c.fillStyle='#f3ede4';c.fillText(YEAR,u(MX),u(9.7));const yw=c.measureText(YEAR).width/U;
+    c.font=font(300,4.3);c.globalAlpha=.92;c.fillText('wrapped',u(MX+yw+1.1),u(9.7));c.globalAlpha=1;box('year',MX,6.3,yw+1.1+tw('wrapped',300,4.3),4.4)}
+  // 8 · הבלוק התחתון
+  drawBottom();
+}
+
+function drawFocal(){const {fx,fy,fw,fh}=L, X=u(fx), Y=u(fy), Wf=u(fw), Hf=u(fh);
+  box('focal',fx,fy,fw,fh,'img');
+  if(TOPK&&TOPIM){const src=HARD?tone(TOPIM,'hero',760,MIX):TOPIM;
+    // הילה מהצבעים של הכריכה עצמה
+    c.save();c.globalCompositeOperation='screen';c.globalAlpha=.8;c.drawImage(halo(src,Wf*2.1,Hf*1.6),X-Wf*.55,Y-Hf*.3);c.restore();
+    // מסגרת זכוכית (כמו הכרטיסים במסך 1)
+    c.save();c.shadowColor='rgba(30,0,0,.6)';c.shadowBlur=u(9);c.shadowOffsetY=u(3);rr(X-u(1),Y-u(1),Wf+u(2),Hf+u(2),u(4.2));
+    const gl=c.createLinearGradient(X,Y,X+Wf,Y+Hf);gl.addColorStop(0,'rgba(255,255,255,.78)');gl.addColorStop(.4,'rgba(255,255,255,.22)');gl.addColorStop(1,'rgba(255,255,255,.46)');c.fillStyle=gl;c.fill();c.restore();
+    c.save();rr(X,Y,Wf,Hf,u(3.3));c.clip();c.fillStyle='#000';c.fillRect(X,Y,Wf,Hf);drawCover(src,X,Y,Wf,Hf,.3);
+    const sh=c.createLinearGradient(X,Y,X+Wf,Y+Hf);sh.addColorStop(0,'rgba(255,214,160,.16)');sh.addColorStop(.5,'rgba(255,170,110,0)');sh.addColorStop(1,'rgba(70,24,0,.18)');c.fillStyle=sh;c.fillRect(X,Y,Wf,Hf);c.restore()}
+  else{ // בלי כריכה: כרטיס טקסט בשפה של מסך 7 (כתום-חום, סימן מים של כאן), הכותרת עצמה במרכז
+    c.save();c.shadowColor='rgba(30,0,0,.6)';c.shadowBlur=u(9);c.shadowOffsetY=u(3);rr(X-u(1),Y-u(1),Wf+u(2),Hf+u(2),u(4.2));
+    const gl=c.createLinearGradient(X,Y,X+Wf,Y+Hf);gl.addColorStop(0,'rgba(255,255,255,.62)');gl.addColorStop(.4,'rgba(255,255,255,.16)');gl.addColorStop(1,'rgba(255,255,255,.34)');c.fillStyle=gl;c.fill();c.restore();
+    c.save();rr(X,Y,Wf,Hf,u(3.3));c.clip();
+    const g=c.createLinearGradient(X,Y,X+Wf*.45,Y+Hf);g.addColorStop(0,'#ff5a1f');g.addColorStop(.55,'#c8240c');g.addColorStop(1,'#4a120c');c.fillStyle=g;c.fillRect(X,Y,Wf,Hf);
+    const hl=c.createRadialGradient(X+Wf*.9,Y,0,X+Wf*.9,Y,Wf*1.05);hl.addColorStop(0,'rgba(255,190,140,.55)');hl.addColorStop(1,'rgba(255,190,140,0)');c.fillStyle=hl;c.fillRect(X,Y,Wf,Hf);
+    c.save();c.globalAlpha=.1;c.translate(X-Wf*.18,Y+Hf*.52);c.rotate(-9*Math.PI/180);kanMark(0,0,Wf*.78,'#fff',true);c.restore();
+    kanMark(X+Wf-u(8.2),Y+u(3.6),u(4.6),'#f3ede4');
+    // הכותרת בין הסימן (למעלה) ללשונית (למטה)
+    const a0=fy+(TAG?16.5:11), a1=L.taby-2.4;let tz=Math.min(5.6,fw/8.4), lines;
+    // קטן עד 4.2; אם עדיין לא נכנס, נחתך במילה שלמה עם "…" (כמו בחידה)
+    for(;;){lines=wrap(TOPM.title,900,tz,fw-9,Math.max(1,Math.floor((a1-a0)/(tz*1.16))));if(!lines[lines.length-1].endsWith('…')||tz<=4.2)break;tz-=.1}
+    const lh=tz*1.16, top=a0+Math.max(0,(a1-a0-lines.length*lh)/2)+tz*.8;
+    c.restore();lines.forEach((l,i)=>text(l,fx+fw-4.5,top+i*lh,900,tz,'#fff4ec'));
+    L.ftitle=lines;L.ftFit=lines.length*lh<=a1-a0+.1;box('ftitle',fx+4.5,top-tz*.8,fw-9,lines.length*lh,'text',fw-9)}}
+
+function drawLowerThird(){const {ltx,ltw,ply,plH,taby,tabH}=L, X=u(ltx), Y=u(ply), Wp=u(ltw), Hp=u(plH);
+  // זכוכית: מה שמאחור, מטושטש, ועליו דיו
+  const sx=Math.max(0,X), sy=Math.max(0,Y), sw=Math.min(1080-sx,Wp), shh=Math.min(1920-sy,Hp);
+  const a=document.createElement('canvas');a.width=Math.max(1,Math.round(sw/14));a.height=Math.max(1,Math.round(shh/14));const ax=a.getContext('2d');ax.imageSmoothingQuality='high';ax.drawImage(cv,sx,sy,sw,shh,0,0,a.width,a.height);
+  c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=u(6);c.shadowOffsetY=u(1.6);rr(X,Y,Wp,Hp,u(1.8));c.fillStyle='#1a0e0d';c.fill();c.restore();
+  c.save();rr(X,Y,Wp,Hp,u(1.8));c.clip();c.imageSmoothingQuality='high';c.drawImage(a,sx,sy,sw,shh);
+  c.fillStyle='rgba(22,12,11,.8)';c.fillRect(X,Y,Wp,Hp);
+  const hi=c.createLinearGradient(X,Y,X,Y+Hp);hi.addColorStop(0,'rgba(255,255,255,.1)');hi.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=hi;c.fillRect(X,Y,Wp,Hp);c.restore();
+  rr(X+.5,Y+.5,Wp-1,Hp-1,u(1.8));c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=u(.22);c.stroke();
+  // הלשונית הכתומה, כמו פס "מבזק"
+  const kt='הפוסט הכי נצפה שלי', kw=tw(kt,800,3.15)+4.4, tx0=ltx+ltw-kw;
+  c.save();c.shadowColor='rgba(120,20,0,.45)';c.shadowBlur=u(3);rr(u(tx0),u(taby),u(kw),u(tabH+1.2),u(1.4));c.fillStyle='#ff3300';c.fill();c.restore();
+  rr(u(tx0),u(taby),u(kw),u(tabH),u(1.4));c.fillStyle='#ff3300';c.fill();
+  text(kt,ltx+ltw-2.2,taby+3.95,800,3.15,'#fff4ec');
+  box('tab',tx0,taby,kw,tabH);
+  // הכותרת
+  let y=ply+2.9;
+  L.title.forEach((l,i)=>{text(l,ltx+ltw-3,y+L.tz*.84+i*L.tlh,800,L.tz,'#f3ede4')});
+  if(L.title.length)box('title',ltx+3,y,ltw-6,L.title.length*L.tlh,'text',ltw-6);
+  y+=L.title.length*L.tlh+(L.title.length?1.4:0);
+  // הצפיות, הרשת והתאריך
+  const vb=y+3.9, xr=ltx+ltw-3;let x=xr;
+  c.font=font(900,4.5);c.textAlign='right';c.direction='ltr';c.fillStyle='#ffc2a3';c.fillText(L.topV.n,u(x),u(vb));x-=c.measureText(L.topV.n).width/U+1.2;
+  text(L.topV.u,x,vb,700,3.4,'#ffc2a3');x-=tw(L.topV.u,700,3.4)+2.6;
+  c.beginPath();c.arc(u(x-.9),u(vb-1.15),u(.9),0,7);c.fillStyle=NETC[L.topNet];c.fill();x-=2.6;
+  text(NETN[L.topNet],x,vb,600,3.2,'#f3ede4',{alpha:.82});x-=tw(NETN[L.topNet],600,3.2)+1.6;
+  text('·',x,vb,600,3.2,'#f3ede4',{alpha:.5});x-=1.6+tw('·',600,3.2);
+  text(long(TOPM.rep.date),x,vb,600,3.2,'#f3ede4',{alpha:.82});x-=tw(long(TOPM.rep.date),600,3.2);
+  box('meta',x,vb-3.6,xr-x,4.6,'text',ltw-6);
+  box('plate',ltx,ply,ltw,plH,'plate')}
+
+function drawSticker(){const r=9.9, cx=Math.min(L.fx+L.fw-.5,100-r-3.5), cy=L.fy+4.8;
+  c.save();c.translate(u(cx),u(cy));c.rotate(9*Math.PI/180);
+  c.save();c.shadowColor='rgba(60,0,0,.55)';c.shadowBlur=u(5);c.shadowOffsetY=u(1.6);c.beginPath();c.arc(0,0,u(r),0,7);
+  const g=c.createRadialGradient(-u(r*.35),-u(r*.45),0,0,0,u(r*1.1));g.addColorStop(0,'#ff8a4c');g.addColorStop(.45,'#ff3300');g.addColorStop(1,'#c41d00');c.fillStyle=g;c.fill();c.restore();
+  c.beginPath();c.arc(0,0,u(r-1.25),0,7);c.setLineDash([u(.7),u(.75)]);c.strokeStyle='rgba(255,240,228,.6)';c.lineWidth=u(.28);c.stroke();c.setLineDash([]);
+  // כוכב קטן ו"התג שלי"
+  const star=(x,y,s)=>{c.beginPath();c.moveTo(x,y-s);c.quadraticCurveTo(x,y,x+s,y);c.quadraticCurveTo(x,y,x,y+s);c.quadraticCurveTo(x,y,x-s,y);c.quadraticCurveTo(x,y,x,y-s);c.fillStyle='#fff4ec';c.fill()};
+  star(0,-u(r*.6),u(1.15));
+  c.font=font(700,2.35);c.textAlign='center';c.direction='rtl';c.fillStyle='rgba(255,244,236,.86)';c.fillText('התג שלי',0,-u(r*.27));
+  let z=4.3, ls=balance2(TAG,900,z);const fits=()=>ls.every((l,i)=>{const yy=(i? .48: -.02)*r;return tw(l,900,z)<=2*Math.sqrt(r*r-yy*yy)-3.4});
+  if(TAG.split(' ').length<3)ls=TAG.split(' ').length>1?balance2(TAG,900,z):[TAG];
+  while(!fits()&&z>2.8){z-=.1;ls=balance2(TAG,900,z)}
+  c.font=font(900,z);c.fillStyle='#fff4ec';ls.forEach((l,i)=>c.fillText(l,0,u(r*.14+i*z*1.06+(ls.length===1?z*.5:0))));
+  c.restore();L.sticker={cx,cy,r,z,fit:fits()};box('sticker',cx-r,cy-r,2*r,2*r,'sticker')}
+
+function drawBottom(){
+  // "השנה שלי ברשתות של כאן · 2026"
+  text(L.kick,R,L.kBase,600,L.kz,'#f3ede4',{alpha:.9});box('kicker',R-tw(L.kick,600,L.kz),L.kTop,tw(L.kick,600,L.kz),L.kz*1.02,'text',R-MX);
+  // השם
+  c.save();c.shadowColor='rgba(255,110,50,.5)';c.shadowBlur=u(4.5);
+  L.name.forEach((l,i)=>text(l,R,L.nameBase-(L.name.length-1-i)*L.nlh,900,L.nmz,'#f6efe6'));c.restore();
+  L.name.forEach((l,i)=>box('name'+i,R-tw(l,900,L.nmz),L.nameBase-(L.name.length-1-i)*L.nlh-L.nmz*.74,tw(l,900,L.nmz),L.nmz*.98,'text',R-MX));
+  // המספרים: פוסטים | צפיות (כמו מסכים 2 ו-3)
+  const NG=c.createLinearGradient(0,u(L.ntop),0,u(L.ny));NG.addColorStop(.15,'#ffffff');NG.addColorStop(1,'#ffc2a3');
+  const big=(s,x)=>{c.save();c.shadowColor='rgba(255,90,40,.45)';c.shadowBlur=u(3.5);c.font=font(900,L.nz);c.textAlign='right';c.direction='ltr';c.fillStyle=NG;c.fillText(s,u(x),u(L.ny));c.restore();return tw(s,900,L.nz)};
+  let x=R;const pw=big(L.posts,x);x-=pw+1.8;
+  text('פוסטים',x,L.ny-.2,700,4.5,'#f3ede4',{alpha:.92});const puw=tw('פוסטים',700,4.5);
+  box('posts',x-puw,L.ntop,R-(x-puw),L.ny-L.ntop+.8,'text');
+  x-=puw+3.5;
+  c.fillStyle='rgba(243,237,228,.28)';c.fillRect(u(x-.12),u(L.ntop+.8),u(.24),u(L.ny-L.ntop-.6));x-=3.5;
+  const x2=x, vw=big(L.views,x);x-=vw+1.8;
+  const uw=Math.max(...L.vu.map(s=>tw(s,700,4.5)));
+  if(L.vu.length>1){text(L.vu[0],x,L.ny-5.3,700,4.5,'#f3ede4',{alpha:.92});text(L.vu.slice(1).join(' '),x,L.ny-.2,700,4.5,'#f3ede4',{alpha:.92})}else text(L.vu[0],x,L.ny-.2,700,4.5,'#f3ede4',{alpha:.92});
+  box('views',x-uw,L.ntop,x2-(x-uw),L.ny-L.ntop+.8,'text');
+  // קו דק ואז הרשת הבולטת
+  c.fillStyle='rgba(243,237,228,.2)';c.fillRect(u(MX),u(L.iy-3.1),u(R-MX),u(.2));
+  appIcon(NET,R-L.icon,L.iy,L.icon);box('icon',R-L.icon,L.iy,L.icon,L.icon,'img');
+  text(L.s1,L.sx,L.iy+4.55,800,L.s1z,'#f6efe6');
+  text(L.s2,L.sx,L.iy+9.0,600,L.s2z,'#f3ede4',{alpha:.8});
+  const w1=tw(L.s1,800,L.s1z), w2=tw(L.s2,600,L.s2z);
+  box('s1',L.sx-w1,L.iy+.9,w1,L.s1z,'text',L.sw);box('s2',L.sx-w2,L.iy+6.4,w2,L.s2z*.98,'text',L.sw);
+  // מקור, קטן (person.html): מתחת לקו הבטוח של סטורי, כי זה לא חלק מהסיפור
+  const TO=F.period_to.split('-').slice(1).reverse().map(Number).join('.'), src_='פוסטים שבכיתוב שלהם מופיע השם שלי · פייסבוק, אינסטגרם, טיקטוק ויוטיוב · 1.1–'+TO+'.'+YEAR;
+  let fz=2.35;while(tw(src_,600,fz)>R-MX&&fz>1.6)fz-=.05;
+  text(src_,50,BOT+9.2,600,fz,'#f3ede4',{align:'center',alpha:.5});box('source',50-tw(src_,600,fz)/2,BOT+9.2-fz*.8,tw(src_,600,fz),fz,'text',R-MX)}
+
+draw();
+
+// ── בדיקה (לכל 72, מסקריפט הצילום): הכול בתוך הכרטיס, שום טקסט לא עולה על טקסט, הטקסט נכנס ברוחב שלו ─────────────
+window.__card={i:IDX,check(){const bad=[], T=BOX.filter(b=>b.kind==='text'), ov=(a,b,m=0)=>a.x<b.x+b.w-m&&b.x<a.x+a.w-m&&a.y<b.y+b.h-m&&b.y<a.y+a.h-m;
+  for(const b of BOX){if(b.x<2.5||b.x+b.w>97.5||b.y<2.5||b.y+b.h>CH-2.5)bad.push(b.id+' leaves the card');if(b.maxW&&b.w>b.maxW+.05)bad.push(b.id+' wider than its room')}
+  for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const a=T[i],b=T[j];
+    const inPlate=['title','meta'];if(inPlate.includes(a.id)&&inPlate.includes(b.id))continue;if(ov(a,b,.05))bad.push(a.id+' overlaps '+b.id)}
+  const get=id=>BOX.find(b=>b.id===id), st=get('sticker'), pl=get('plate'), fo=get('focal'), tab=get('tab');
+  for(const b of BOX)if(b.kind==='text'&&!['tab','title','meta','ftitle'].includes(b.id)){if(pl&&ov(pl,b))bad.push('plate overlaps '+b.id);if(fo&&ov(fo,b))bad.push('focal overlaps '+b.id)}
+  if(st){for(const b of BOX)if(b.id!=='sticker'&&b.id!=='focal'&&ov(st,b))bad.push('sticker overlaps '+b.id)}
+  if(get('s2').y+get('s2').h>BOT+.3)bad.push('bottom block below the story safe line');
+  if(L.fh<34)bad.push('focal post squeezed to '+L.fh.toFixed(1));
+  if(L.name.length>2)bad.push('name in '+L.name.length+' lines');
+  if(L.sticker&&!L.sticker.fit)bad.push('tag text does not fit the sticker');
+  if(L.ftFit===false)bad.push('title does not fit the text card');
+  if(L.nmz<8)bad.push('name shrunk to '+L.nmz.toFixed(1));
+  if(L.title.some(l=>l.endsWith('…'))&&L.title.length<2)bad.push('title cut on one line');
+  if(!document.fonts.check('900 40px SimplerPro'))bad.push('font not loaded');
+  return bad},
+  info:{idx:IDX,covers:COVERS.length,heads:HEADS.length,topCover:!!TOPK,toned:HARD,tag:p.accolade||null,net:NET,fall:NFALL,nameLines:L.name.length,nameSize:+L.nmz.toFixed(1),
+    focal:{w:+L.fw.toFixed(1),h:+L.fh.toFixed(1),ar:+L.ar.toFixed(2)},titleLines:L.title.length,titleCut:L.title.some(l=>l.endsWith('…')),items:p.items,views:p.views,first:p.first&&p.first.date,nameLen:NAME.length}};
+
+// ── שמירה ושיתוף (person.html): קובץ PNG בגודל מלא; בטלפון דרך תפריט השיתוף, אחרת הורדה ─────────────
+document.getElementById('save').addEventListener('click',()=>cv.toBlob(b=>{const f=new File([b],`kan-${YEAR}-${NAME.replace(/\s+/g,'-')}.png`,{type:'image/png'});
+  // תפריט השיתוף רק בטלפון (מגע); במחשב (גם Chrome ב-Windows, שתומך בשיתוף) הורדה רגילה
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}},'image/png'));
+requestAnimationFrame(()=>document.body.dataset.ready=1);
+})();
+</script>
+</body>
+</html>
