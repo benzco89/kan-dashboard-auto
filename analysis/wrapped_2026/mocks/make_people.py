@@ -9,9 +9,14 @@
 
     python analysis/wrapped_2026/mocks/make_people.py
     python analysis/wrapped_2026/mocks/make_people.py --programs   # אותו דבר לכל תוכנית (programs.py) → people/programs.js
+    python analysis/wrapped_2026/mocks/make_people.py --desks      # דסק החוץ ודסק הערבים (people/desks.json) → people/desks.js
 
 עם --programs "אדם" הוא תוכנית: פוסט שייך לה כשהכיתוב מסמן אותה (תגית, שם במירכאות וכו', ראו programs.py),
 ותוכנית נכנסת מ-30 פוסטים. התגים נמדדים מול התוכנית הטיפוסית ברשימה, באותה דרך.
+
+עם --desks (בן, 8.12: "הם יותר כמו כתבים וקשבים") "אדם" הוא דסק: פוסט שייך לו כשאחד האנשים שלו
+מופיע בכיתוב (או בתיאור, ביוטיוב), בכל כתיב — אותו זיהוי כמו make_desk.py --desk. רק שני דסקים,
+אז אין "דסק טיפוסי": ה-lift מול כאן כולה, בלי תג. ומהסיכום של make_desk.py נלקחת המילה של כל חודש.
 """
 import json
 import os
@@ -31,6 +36,8 @@ from credits import credits, split_runs, yt_credits  # noqa: E402
 from programs import NO_SUMMARY, programs, spellings  # noqa: E402
 
 PROG = '--programs' in sys.argv
+DESKS = '--desks' in sys.argv
+GROUP = PROG or DESKS   # פנייה ברבים, טופ 5, X
 
 NETS = ['facebook', 'instagram', 'tiktok', 'youtube']
 
@@ -56,6 +63,18 @@ if PROG:
     # ביוטיוב שם התוכנית בתיאור, לא בכותרת
     _ytd = dict(zip(_desc['video_id'], _desc['description']))
     a['who'] = [programs(t + ' ' + (_ytd.get(i, '') if n == 'youtube' else '')) for t, i, n in zip(a['text'], a['id'], a['network'])]
+if DESKS:
+    _cfg = {k: v for k, v in json.load(open(os.path.join(HERE, 'people', 'desks.json'), encoding='utf-8')).items() if not k.startswith('_')}
+
+    def _sp(nm, extra):   # כמו make_desk.py: כל הכתיבים מ-aliases.json, ה-handle, ומקף במקום רווח
+        sp = {x.lstrip('@') for x in ALIASES.get(nm, []) + extra} | {nm, nm.replace(' ', '-')}
+        return sp | {' '.join(nm.split()[:-1]) + '-' + nm.split()[-1]}
+    DSPELL = {c['name']: sorted({x for nm, ex in c['members'].items() for x in _sp(nm, ex)}, key=len, reverse=True) for c in _cfg.values()}
+    DRE = {k: re.compile('|'.join(re.escape(x) for x in v), re.I) for k, v in DSPELL.items()}
+    DID = {c['name']: did for did, c in _cfg.items()}
+    _ytd = dict(zip(_desc['video_id'], _desc['description']))
+    a['who'] = [{k for k, rx in DRE.items() if rx.search(t + ' ' + (_ytd.get(i, '') if n == 'youtube' else ''))}
+                for t, i, n in zip(a['text'], a['id'], a['network'])]
 
 v = a['views'].clip(lower=1)
 for c in ('comments', 'shares', 'likes', 'follows'):
@@ -107,7 +126,7 @@ def credit_line(d, k):
     """כיתוב אמיתי שבו רואים את הקרדיט: הפריט הכי נצפה שהשם מופיע בכיתוב שלו כמו שהוא.
     בשביל מסך "ככה מצאנו אותך" (person.html), שמדגיש את השם בתוך הכיתוב. יוטיוב לא, כי שם
     הקרדיט בתיאור ולא בכותרת."""
-    spell = sorted(spellings(k) if PROG else {s.lstrip('@') for s in ALIASES.get(k, []) + [k]}, key=len, reverse=True)
+    spell = DSPELL[k] if DESKS else sorted(spellings(k) if PROG else {s.lstrip('@') for s in ALIASES.get(k, []) + [k]}, key=len, reverse=True)
     for _, r in d[d['network'] != 'youtube'].sort_values('views', ascending=False).head(40).iterrows():
         t = r['text']
         for s in spell:
@@ -137,10 +156,10 @@ def first_post(d):
 
 people = {}
 counts = pd.Series([k for s in a['who'] for k in s]).value_counts()
-for k in counts[counts >= (30 if PROG else 50)].index:
+for k in counts[counts >= (30 if GROUP else 50)].index:
     d = a[a['who'].map(lambda s: k in s)]
     weeks = pd.to_datetime(d['date']).dt.isocalendar().week.nunique()
-    top = d.nlargest(20 if PROG else 8, 'views')   # 8 כדי שיישארו 3 סיפורים גם כשאותו סיפור עלה בכמה רשתות; לתוכניות 20, בשביל טופ 5
+    top = d.nlargest(20 if GROUP else 8, 'views')   # 8 כדי שיישארו 3 סיפורים גם כשאותו סיפור עלה בכמה רשתות; לתוכניות 20, בשביל טופ 5
     ig = d[d['network'] == 'instagram']
     people[k] = {
         'key': k, 'name': k if not k.startswith('@') and re.search('[א-ת]', k) else '',
@@ -168,6 +187,8 @@ for k in counts[counts >= (30 if PROG else 50)].index:
 
 # מול הכתב הטיפוסי, ואז חלוקה: קודם מי שיש לו הכי מעט אפשרויות, כל אחד לוקח את החזק שלו שעוד יש בו מקום
 typical = {t: pd.Series([p['raw'][t] for p in people.values()]).median() for t in TAGS}
+if DESKS:   # שני דסקים הם לא "טיפוסי": מול כאן כולה (raw כבר מחולק בחציון של כאן), ובלי תג
+    typical = {t: 1.0 for t in TAGS}
 for p in people.values():
     p['lift'] = {t: (None if pd.isna(p['raw'][t]) else round(float(p['raw'][t] / typical[t]), 2)) for t in TAGS}
     if p['over_1m'] < 5:   # "מועדון" של פריט אחד מעל מיליון הוא לא מועדון
@@ -176,7 +197,7 @@ for p in people.values():
     p['accolade'] = None
 used = {t: 0 for t in TAGS}
 elig = lambda p: {t: x for t, x in p['lift'].items() if x is not None and x >= BAR}
-for p in sorted(people.values(), key=lambda p: (len(elig(p)), -max(elig(p).values(), default=0))):
+for p in ([] if DESKS else sorted(people.values(), key=lambda p: (len(elig(p)), -max(elig(p).values(), default=0)))):
     for t, x in sorted(elig(p).items(), key=lambda kv: -kv[1]):
         if used[t] < CAP:
             p['accolade'], used[t] = t, used[t] + 1
@@ -196,17 +217,36 @@ if PROG:   # אחרי חלוקת התגים, כדי שהתגים של התוכנ
         n = int(xw.map(lambda s: p['key'] in s).sum())
         if n:
             p['x'] = {'tweets': n}
+if DESKS:
+    W_ = os.path.dirname(HERE)
+    xs = pd.concat([pd.read_csv(os.path.join(W_, 'raw', 'x_search', 'x_search_2026-01-01_2026-06-20.csv'), dtype=str),
+                    pd.read_csv(os.path.join(W_, 'x_2026_sheet_period.csv'), dtype=str)], ignore_index=True)
+    xs = xs[(xs['is_retweet'].fillna('') != 'True') & ~xs['text'].fillna('').str.startswith('RT @')].drop_duplicates('tweet_id')
+    xt = xs.loc[xs['date'].str.startswith('2026'), 'text'].fillna('')
+    for p in ranked:
+        p['id'] = DID[p['key']]
+        p['members'] = len(_cfg[p['id']]['members'])
+        n = int(xt.map(lambda t: bool(DRE[p['key']].search(t))).sum())
+        if n:
+            p['x'] = {'tweets': n}
+        # המילה של כל חודש: מהסיכום של make_desk.py --desk <id> (נבחרה ביד ב-desks.json). בלי מילים: בלי המסך
+        dj = os.path.join(HERE, 'desk_' + p['id'], 'desk.js')
+        if os.path.exists(dj):
+            _s = open(dj, encoding='utf-8').read()
+            p['words'] = [{'month': w['month'], 'm': w['m'], 'word': w['word'], 'n': w['n'], 'partial': w['partial'],
+                           'line': (w.get('post') or {}).get('line', ''), 'img': w.get('img')}
+                          for w in json.loads(_s[_s.index('=') + 1:].rstrip().rstrip(';'))['words']]
 for i, p in enumerate(ranked):
     p['rank_views'] = i + 1
-out = {'kind': 'program' if PROG else 'person', 'people': ranked, 'n': len(ranked),
+out = {'kind': 'desk' if DESKS else 'program' if PROG else 'person', 'people': ranked, 'n': len(ranked),
        'base': {'median_views': int(a['views'].median()),
                 # כמה שבועות (ISO, כמו active_weeks) יש בתקופת הנתונים, מהיום הראשון עד האחרון: "הופעת ב־X מתוך Y השבועות"
                 'period_weeks': int(pd.Series(pd.date_range(a['date'].min(), a['date'].max())).dt.isocalendar().week.nunique()),
                 'credited_pct': round(float((a['who'].map(len) > 0).mean()) * 100),
                 'credited_views_pct': round(float(a.loc[a['who'].map(len) > 0, 'views'].sum() / a['views'].sum()) * 100)}}
 os.makedirs(os.path.join(HERE, 'people'), exist_ok=True)
-with open(os.path.join(HERE, 'people', 'programs.js' if PROG else 'people.js'), 'w', encoding='utf-8', newline='\n') as f:
+with open(os.path.join(HERE, 'people', 'desks.js' if DESKS else 'programs.js' if PROG else 'people.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write('window.P=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
-print(len(ranked), 'programs with 30+ items;' if PROG else 'people with 50+ credited items;', out['base']['credited_pct'], '% of items carry a credit;', sum(1 for p in ranked if p['accolade']), 'with a tag', used)
+print(len(ranked), 'desks;' if DESKS else 'programs with 30+ items;' if PROG else 'people with 50+ credited items;', out['base']['credited_pct'], '% of items carry a credit;', sum(1 for p in ranked if p['accolade']), 'with a tag', used)
 for p in ranked[:12]:
     print(p['rank_views'], p['key'], p['items'], p['views'], p['accolade'], p['top'][0]['views'])

@@ -73,7 +73,7 @@
   </div>
 </div>
 <script src="data.js"></script>
-<script>document.write('<script src="people/'+(new URLSearchParams(location.search).get('set')==='programs'?'programs':'people')+'.js" onerror="window.P=null"><\/script>')</script>
+<script>document.write('<script src="people/'+(new URLSearchParams(location.search).get('set')==='programs'?'programs':new URLSearchParams(location.search).get('set')==='desks'?'desks':'people')+'.js" onerror="window.P=null"><\/script>')</script>
 <script>
 (async()=>{
 const QS=new URLSearchParams(location.search), cv=document.getElementById('card');
@@ -91,7 +91,7 @@ document.getElementById('prev').onclick=()=>go(I-1);document.getElementById('nex
 // ── נתונים: אותה לוגיקה כמו story.html (מועתקת כמו שהיא, כדי שהמספרים והנוסחים יהיו אותם מספרים) ──────────────
 const F=W.facts, YEAR=F.period_to.slice(0,4);
 // סיכום לתוכנית (make_people.py --programs): הכרטיס מדבר בשם הצוות, ברבים
-const PG=P.kind==='program', Y=(a,b)=>PG?b:a;
+const DK=P.kind==='desk', PG=P.kind==='program'||DK, Y=(a,b)=>PG?b:a, UNIT=DK?'הדסק':'התוכנית';   // דסק (make_people.py --desks): כמו תוכנית
 if(PG)document.title='הכרטיס שלנו לשיתוף · כאן חדשות';
 const NETS=['facebook','instagram','tiktok','youtube'];
 const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'};
@@ -301,7 +301,7 @@ function head(o){
   lines.forEach((l,i)=>runs([{t:l,s,w:900,col:PL.fg,ls:-.012}],R,nb+i*lh,{n:'name'+i}));
   nb+=(lines.length-1)*lh;
   const ts=4.3, tb=nb+mRun({t:lines[lines.length-1],s,w:900}).desc/u+o.g2+asc(ts,600);
-  const lead=runs([{t:Y('השנה שלי ברשתות של כאן','התוכנית שלנו ברשתות של כאן'),s:ts,w:600,...SUB()}],R,tb,{n:'lead'});
+  const lead=runs([{t:Y('השנה שלי ברשתות של כאן',UNIT+' שלנו ברשתות של כאן'),s:ts,w:600,...SUB()}],R,tb,{n:'lead'});
   y=tb+1.3;
   // התג (ביקורות 8.12: הכוכב נקרא כמו "+", כפתור): "התג שלי: <שם>", בלי סמל
   if(TAG){const gs=3.3, TT=Y('התג שלי: ','התג שלנו: ')+TAG, gw=mRun({t:TT,s:gs,w:800}).w/u, ph=6.2, pw=gw+4.6;
@@ -348,7 +348,7 @@ function renderFull(o){
     const sbP=STRIP?sb+.7+bh+1.6:sb;
     const fh=Math.max(sbP+(PS.length-1)*slh,sb+(subN.length-1)*slh)+1.2+pad-top;
     const fP=field('posts',half,top,100-half,fh,PL.f1), fN_=field('net',0,top,half,fh,PL.f2);
-    runs([{t:Y('השם שלי הופיע ב־','מהתוכנית שלנו עלו'),s:ks,w:800,col:fP.fg}],R,kb,{n:'pk',fld:fP});
+    runs([{t:Y('השם שלי הופיע ב־','מ'+UNIT+' שלנו עלו'),s:ks,w:800,col:fP.fg}],R,kb,{n:'pk',fld:fP});
     const ps=fit(fN(p.items),NS,900,half-L-4-16,NS*.7,'ltr');
     runs([{t:fN(p.items),s:ps,w:900,col:fP.fg,dir:'ltr',ls:-.04},{t:'פוסטים',s:5,w:900,col:fP.fg,gap:2}],R,nb2,{n:'posts',fld:fP});
     if(STRIP)strip(half+4,R,sb-asc(ss,600)+.7,bh,{col:fP.fg,hi:PL.hi,fld:fP});
@@ -393,7 +393,7 @@ function renderBig(o){
   {const top=y, pad=o.sp+sl*.2, ks=5, f0={n:'bigB'};
     const kb=top+pad+ascN(o.bn);
     let yy=kb+mRun({t:'0',s:o.bn,w:900,dir:'ltr'}).desc/u;
-    const body=()=>{runs([{t:Y('השם שלי הופיע ב־','מהתוכנית שלנו עלו'),s:ks,w:800,col:PL.f1.fg},{t:fN(p.items),s:o.bn,w:900,col:PL.f1.fg,dir:'ltr',ls:-.04,gap:1.4},{t:'פוסטים',s:ks,w:900,col:PL.f1.fg,gap:1.8}],R,kb,{n:'posts',fld:fB});
+    const body=()=>{runs([{t:Y('השם שלי הופיע ב־','מ'+UNIT+' שלנו עלו'),s:ks,w:800,col:PL.f1.fg},{t:fN(p.items),s:o.bn,w:900,col:PL.f1.fg,dir:'ltr',ls:-.04,gap:1.4},{t:'פוסטים',s:ks,w:900,col:PL.f1.fg,gap:1.8}],R,kb,{n:'posts',fld:fB});
       if(STRIP)return strip(L,R,yy+o.sg+1.6,o.bh*2,{col:PL.f1.fg,hi:PL.hi,fld:fB,lab:{col:PL.f1.fg}});
       let e=yy;POSTSUB.forEach((l,i)=>{e=yy+o.sg+asc(4,600)+i*5.2;line(l,{s:4,w:600,col:PL.f1.fg},R,e,{n:'psub'+i,fld:fB})});return e+1};
     // גובה השדה נקבע לפי התוכן: מודדים בלי לצייר, ואז מציירים שדה ותוכן

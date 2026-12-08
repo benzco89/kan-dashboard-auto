@@ -131,7 +131,7 @@
   .K .cols .cnt{transform:translate(-50%,-100%);font-size:2.9cqw}
   .K .key{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:2.4cqw;font-size:3cqw;font-weight:600;line-height:1;opacity:.76}
   .K .key span{display:flex;align-items:center;gap:1.3cqw}
-  .K .key .tiers{gap:.9cqw}.K .key .tiers i{margin-inline-start:1cqw}
+  .K .key .tiers{gap:.9cqw;white-space:nowrap}.K .key .tiers i{margin-inline-start:1cqw}
   .K .key .t1{width:1.1cqw;height:1.1cqw;opacity:.8}.K .key .t2{width:1.6cqw;height:1.6cqw}.K .key .t3{width:2.2cqw;height:2.2cqw;background:radial-gradient(circle,#fff 0 45%,#ffc8a8 75%)}
   .K .cal .mon{transform:translateX(-100%);font-size:2.9cqw}
   .K .cal .cnt{font-size:2.9cqw;opacity:.9}
@@ -228,6 +228,30 @@
   .T5 .vn{font-size:5.2cqw}.T5 .vu{font-size:3.05cqw}
   .T5.verd .opt:not(.win){opacity:.8;filter:saturate(.85)}
   .T5 .fnote5{margin-top:auto;text-align:center;font-size:3cqw;font-weight:600;line-height:1.3;opacity:.7}
+
+  /* ═════ 4ב · השנה ב-12 מילים (דסקים; מ-desk.html, על השלד של מסך הטופ 5) ═════ */
+  .Wd .wl{list-style:none;flex:1;display:flex;flex-direction:column;margin-top:3.6cqw;min-height:0}
+  .Wd .wr{position:relative;flex:1;display:flex;align-items:center;gap:2.6cqw;border-bottom:.2cqw solid rgba(255,226,210,.1);min-height:0}
+  .Wd .wr:first-child{border-top:.2cqw solid rgba(255,226,210,.1)}
+  .Wd .mo{flex:none;width:11cqw;font-size:3cqw;font-weight:700;line-height:1.05;opacity:.72}
+  .Wd .mo small{display:block;font-size:2.95cqw;font-weight:600;color:#ffc2a3;margin-top:.5cqw}
+  .Wd .cvr{flex:none;width:9.6cqw;height:9.6cqw;border-radius:1.6cqw;background:#2a1420 center/cover no-repeat;box-shadow:0 .8cqw 2.4cqw rgba(0,0,0,.45),0 0 0 .2cqw rgba(255,255,255,.14)}
+  .Wd .cvr.no{background:linear-gradient(150deg,#ff5a2a,#b0103a)}
+  .Wd .wt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.6cqw}
+  .Wd .wd{display:block;min-width:0;font-size:5.4cqw;font-weight:900;line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
+  .Wd .ln{font-size:3cqw;font-weight:600;line-height:1.15;opacity:.74;white-space:nowrap;overflow:hidden}
+  .Wd .wn{flex:none;font-size:3cqw;font-weight:600;line-height:1;opacity:.8;white-space:nowrap}
+  .Wd .wn b{font-weight:800}
+  .Wd .wr>i{position:absolute;bottom:-.2cqw;right:25.8cqw;height:.5cqw;width:calc(var(--w)*38cqw);border-radius:1cqw;transform-origin:right;
+    background:linear-gradient(to left,#fff1e6,#ffb08a 30%,#ff3300);box-shadow:0 0 2.2cqw rgba(255,80,30,.75)}
+  .Wd .wr::before{content:"";position:absolute;inset:0 -5cqw;background:linear-gradient(to left,rgba(255,120,60,0),rgba(255,120,60,.34) 30%,rgba(255,120,60,0));opacity:0;pointer-events:none}
+  .Wd .wr.rv{animation:wIn .55s cubic-bezier(.2,.8,.2,1) var(--d) both}
+  .Wd .wr.rv::before{animation:wFlash 1.1s ease-out var(--d) both}
+  .Wd .wr.rv>i{animation:wBar .9s cubic-bezier(.2,.8,.2,1) calc(var(--d) + .15s) both}
+  @keyframes wIn{from{transform:translateX(-9cqw);opacity:0}}
+  @keyframes wFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+  @keyframes wBar{from{transform:scaleX(0)}}
+  .Wd .fnoteW{margin-top:3cqw;font-size:3cqw;font-weight:600;line-height:1.3;opacity:.66;text-align:center;text-wrap:balance}
 
   /* ═════ 5 · הקהל ═════ */
   .A{background:#0e0610}
@@ -428,7 +452,7 @@
       </button></div></div>
 </div>
 <script src="data.js"></script>
-<script>document.write('<script src="people/'+(new URLSearchParams(location.search).get('set')==='programs'?'programs':'people')+'.js" onerror="window.P=null"><\/script>')</script>
+<script>document.write('<script src="people/'+(new URLSearchParams(location.search).get('set')==='programs'?'programs':new URLSearchParams(location.search).get('set')==='desks'?'desks':'people')+'.js" onerror="window.P=null"><\/script>')</script>
 <script src="img/available.js" onerror="window.IMG_OK={}"></script>
 <script src="sound.js"></script>
 <script>
@@ -445,7 +469,8 @@ document.documentElement.style.setProperty('--grain',`url("data:image/svg+xml,${
 // ── נתונים (אותה לוגיקה כמו directions.html / person.html) ─────────────────────
 const F=W.facts, OK=window.IMG_OK||{}, YEAR=F.period_to.slice(0,4);
 // סיכום לתוכנית (make_people.py --programs, בן 8.12): אותו מנוע, פנייה ברבים לצוות, ומסך טופ 5 במקום החידה
-const PG=P.kind==='program', Y=(a,b)=>PG?b:a;
+// דסק החוץ ודסק הערבים (make_people.py --desks, בן 8.12: "יותר כמו כתבים"): כמו תוכנית, "הדסק" במקום "התוכנית", ועוד מסך המילה של כל חודש
+const DK=P.kind==='desk', PG=P.kind==='program'||DK, Y=(a,b)=>PG?b:a, UNIT=DK?'הדסק':'התוכנית';
 if(PG)document.title='השנה שלכם ברשתות · כאן חדשות';
 const NETS=['facebook','instagram','tiktok','youtube'];
 const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'};
@@ -552,14 +577,14 @@ const GV=({cal:1,rows:1,cols:1})[QS.get('g')]?QS.get('g'):'cal';
 // לשאר אין שורה בכלל. &x=weeks|none לבדיקה.
 const WK=P.base.period_weeks, XQ=QS.get('x'), XV=['auto','weeks','none'].includes(XQ)?XQ:'auto';
 const XK=XV==='auto'?(p.active_weeks/WK>=.6?'weeks':'none'):XV;
-const xtraHtml=()=>`<i></i><span>${Y('הופעת','פוסטים מהתוכנית עלו')} ב־<b>${p.active_weeks}</b> מתוך ${WK} השבועות</span>`;
+const xtraHtml=()=>`<i></i><span>${Y('הופעת',`פוסטים מ${UNIT} עלו`)} ב־<b>${p.active_weeks}</b> מתוך ${WK} השבועות</span>`;
 const countHtml=()=>`${mesh('count')}${BG2!=='code'?`<div class="bgimg" style="background-image:url(gen/${BG2}.png)"></div>`:''}<div class="grainC"></div>
   <div class="cw">
-    <div class="l1 e" style="${A_('up',T2.l1/1000,.6)}">${Y('השם שלך הופיע','מהתוכנית שלכם עלו')}</div>
+    <div class="l1 e" style="${A_('up',T2.l1/1000,.6)}">${Y('השם שלך הופיע',`מ${UNIT} שלכם עלו`)}</div>
     <div class="big e" style="${A_('up',T2.big/1000,.6)}">${PG?'':'<span class="pre">ב־</span>'}<b class="num">${fN(p.items)}</b></div>
     <div class="l3 e" style="${A_('up',T2.l3/1000,.6)}"><b>פוסטים</b> בסושיאל של&nbsp;כאן&nbsp;חדשות השנה${p.x?`, ועוד <b>${fN(p.x.tweets)}</b>&nbsp;ציוצים ב־X`:''}.</div>
     ${XK!=='none'?`<div class="xtra glass e" style="--a:up;--d:99s">${xtraHtml()}</div>`:''}
-    <div class="sky ${GV}"><canvas></canvas><div class="lab"></div><div class="key e" style="--a:fade;--d:99s">${GV==='cal'?`<span><i></i>כל נקודה מאירה היא ${Y('יום שהופעת בו','יום שעלה בו פוסט מהתוכנית')}</span><span class="tiers"><i class="t1"></i>${L('1')}<i class="t2"></i>${L('2–3')}<i class="t3"></i>${L('4+')} פוסטים ביום</span>`:'<span><i></i>כל נקודה היא פוסט אחד</span>'}</div></div>
+    <div class="sky ${GV}"><canvas></canvas><div class="lab"></div><div class="key e" style="--a:fade;--d:99s">${GV==='cal'?`<span><i></i>כל נקודה מאירה היא ${Y('יום שהופעת בו','יום שעלה בו פוסט')}</span><span class="tiers"><i class="t1"></i>${L('1')}<i class="t2"></i>${L('2–3')}<i class="t3"></i>${L('4+')} פוסטים ביום</span>`:'<span><i></i>כל נקודה היא פוסט אחד</span>'}</div></div>
   </div>`;
 
 // ── הגרף. כל פריסה מחזירה נקודות (x,y בפיקסלים, ביחס ל-.sky), תוויות, וגודל נקודה (pitch) ──
@@ -1126,7 +1151,7 @@ const T5T={c0:1000,gap:560,run:900};
 const top5Html=()=>{const Z=QZ, n=Z.opts.length, H0=17.6;return `${mesh('quiz')}<div class="grainC"></div>
   <div class="qw">
     <div class="kick e" style="${A_('up',.2,.6)}"><i></i>הטופ ${L(n)}</div>
-    <div class="qh"><div class="qq e" style="${A_('up',.42,.7)}">הפוסטים הכי נצפים מהתוכנית השנה</div></div>
+    <div class="qh"><div class="qq e" style="${A_('up',.42,.7)}">הפוסטים הכי נצפים מ${UNIT} השנה</div></div>
     <div class="opts">${Z.opts.map((o,j)=>{const dl=(T5T.c0+(n-1-j)*T5T.gap)/1000;
       let w=H0*o.ar, h=H0;if(w>26){w=26;h=26/o.ar}if(w<10)w=10;
       const cv=o.k?`<div class="cvg" style="background-image:url(img/${o.k}.jpg)"></div><div class="cv" style="width:${w.toFixed(2)}cqw;height:${h.toFixed(2)}cqw;background-image:url(img/${o.k}.jpg)"></div>`
@@ -1150,6 +1175,28 @@ function top5Scene(sec){
   window.__top5={covers:Z.opts.map(o=>o.k),posts:Z.opts.map(o=>o.net+'_'+o.id),views:Z.opts.map(o=>o.total),titles:Z.opts.map(o=>o.label),merged:Z.opts.map(o=>!!o.merged)};
   return {frame,end}}
 
+
+// ═════ 4ב · השנה ב-12 מילים (רק לדסקים, מ-desk.html) ═════
+// המילה של כל חודש (נבחרה ביד ב-people/desks.json, make_desk.py), עם הפוסט הכי נצפה מהדסק שבו היא מופיעה.
+// חודש כל שלושה רבעים של פעמה: שורה נכנסת, נדלקת, והפס שלה גדל לפי בכמה פוסטים היא הופיעה.
+const WDS=DK&&p.words&&p.words.length>=6?p.words:null, TWD={rows:900,step:60000/BPM*.75};
+function fitOne(el,min=.8){el.style.fontSize='';const fs=parseFloat(getComputedStyle(el).fontSize), W0=stage.clientWidth;let s=fs;
+  while((el.scrollWidth>el.clientWidth+1||el.offsetWidth>el.parentElement.clientWidth+1)&&s>fs*min){s*=.97;el.style.fontSize=(s/W0*100).toFixed(3)+'cqw'}}
+function clampWords(el,text){el.textContent=text;if(el.scrollWidth<=el.clientWidth+1)return;
+  const cl=[...text.matchAll(/[,;]\s|\s[-–]\s/g)].map(m=>text.slice(0,m.index)).reverse();
+  for(const t of cl){if(t.split(' ').length<3)continue;el.textContent=t+'…';if(el.scrollWidth<=el.clientWidth+1)return}
+  el.textContent=text;const w=text.split(' ');
+  while(w.length>1){w.pop();el.textContent=w.join(' ').replace(/[\s,.:;–\-]+$/,'')+'…';if(el.scrollWidth<=el.clientWidth+1)return}}
+const wordsHtml=()=>{const WM=Math.max(...WDS.map(w=>w.n));return `${mesh('quiz')}<div class="grainC"></div>
+  <div class="qw">
+    <div class="kick e" style="${A_('up',.2,.6)}"><i></i>השנה ב־${L(WDS.length)} מילים</div>
+    <div class="qh"><div class="qq e" style="${A_('up',.42,.7)}">המילה של כל חודש, בפוסטים מהדסק</div></div>
+    <ol class="wl">${WDS.map((w,i)=>`<li class="wr rv${w.n===WM?' top':''}" style="--d:${((TWD.rows+i*TWD.step)/1000).toFixed(2)}s;--w:${(w.n/WM).toFixed(3)}">
+      <span class="mo">${w.month}${w.partial?`<small>עד ${L(TO)}</small>`:''}</span><span class="cvr${w.img&&OK[w.img]?'':' no'}"${w.img&&OK[w.img]?` style="background-image:url(img/${w.img}.jpg)"`:''}></span>
+      <span class="wt"><b class="wd">${esc(w.word)}</b><span class="ln" data-t="${esc(w.line||'')}"></span></span>
+      <span class="wn">ב־<b>${L(fN(w.n))}</b> פוסטים</span><i></i></li>`).join('')}</ol>
+    <div class="fnoteW e" style="${A_('fade',((TWD.rows+WDS.length*TWD.step+300)/1000).toFixed(2),.6)}">המילה שבלטה בפוסטים מהדסק באותו חודש, ובכמה מהם היא הופיעה. התמונה והשורה: הפוסט הכי נצפה מהדסק שבו היא מופיעה.</div></div>`};
+function wordsScene(sec){sec.querySelectorAll('.wd').forEach(el=>fitOne(el,.7));sec.querySelectorAll('.ln').forEach(el=>clampWords(el,el.dataset.t));return {frame(){},end:TWD.rows+WDS.length*TWD.step+900}}
 
 // ═════ 5 · הקהל ═════
 // בן (7.12): במרכז מה שחזק אצלך. אחד מארבעה: תגובות, לייקים, שיתופים, עוקבים חדשים לכאן באינסטגרם (רק מ-50).
@@ -1954,6 +2001,7 @@ const S=[
 // 4 · החידה מחכה להקשה (או לתשובה האוטומטית); אחרי התשובה, המרוץ ופסק הדין, ואז הלאה
 if(QZ&&PG)S.push({id:'top5',cls:'Q T5',html:top5Html,after:sec=>{sec.scene=top5Scene(sec)},get revealEnd(){return this.scene?this.scene.end:5000},get dur(){return this.revealEnd+4000}});
 else if(QZ)S.push({id:'quiz',cls:'Q',html:quizHtml,after:sec=>{sec.scene=quizScene(sec)},get revealEnd(){return this.scene?this.scene.end:2400},get dur(){return this.scene?this.scene.dur:Infinity}});
+if(WDS)S.push({id:'words',cls:'Q Wd',html:wordsHtml,after:sec=>{sec.scene=wordsScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+4000}});
 // 5 · הקהל: אחרי החידה (מסך הפוסט הגדול ירד, TARGET.md)
 S.push({id:'aud',cls:'A h-'+HERO,html:audHtml,after:sec=>{fitAud(sec);sec.scene=audScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+3500}});
 // 6 · איפה בלטת: אחרי הקהל (מסך התגים ירד, TARGET.md)
@@ -1961,7 +2009,7 @@ S.push({id:'net',cls:'N n-'+NET+(NFALL?' fall':''),html:netHtml,after:sec=>{sec.
 // 7 · ונחזור להתחלה: אחרי "איפה בלטת"
 if(FP)S.push({id:'first',cls:'F'+(FV.late?' late':'')+(FV.sw?' swp':'')+(FHAS?'':' nocv'),html:firstHtml,after:sec=>{sec.scene=firstScene(sec)},get revealEnd(){return this.scene?this.scene.end:7500},get dur(){return this.revealEnd+3500}});
 // 8 · כרטיס השיתוף (share-d.html, נעול 8.12): הדף עצמו בתוך המסך, עם הבורר שלו. לא מתקדם לבד.
-S.push({id:'share',cls:'SH',wait:true,html:()=>`<iframe class="shf" title="${Y('הכרטיס שלי לשיתוף','הכרטיס שלנו לשיתוף')}" src="share-d.html?embed&i=${P.people.indexOf(p)}${PG&&QS.get('set')==='programs'?'&set=programs':''}"></iframe>`,revealEnd:0});
+S.push({id:'share',cls:'SH',wait:true,html:()=>`<iframe class="shf" title="${Y('הכרטיס שלי לשיתוף','הכרטיס שלנו לשיתוף')}" src="share-d.html?embed&i=${P.people.indexOf(p)}${PG&&['programs','desks'].includes(QS.get('set'))?'&set='+QS.get('set'):''}"></iframe>`,revealEnd:0});
 addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.wrapped==='back'&&cur>0)go(cur-1,-1)});
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');

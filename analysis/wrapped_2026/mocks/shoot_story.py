@@ -41,6 +41,7 @@ ap.add_argument('--screens', default='1,2,3')
 ap.add_argument('--extra', default='', help='more query, e.g. "copy=1" or "bg=horizon"')
 ap.add_argument('--motion', action='store_true')
 ap.add_argument('--programs', action='store_true', help='the programme summaries (people/programs.js); screen 4 is the top 5')
+ap.add_argument('--desks', action='store_true', help='the foreign and Arab desks (people/desks.js); screen 5 is the words of the year')
 args = ap.parse_args()
 os.makedirs(OUT, exist_ok=True)
 errors, problems = [], []
@@ -185,7 +186,7 @@ CHECK7 = r'''(async()=>{const st=document.getElementById('stage').getBoundingCli
     sw=!!f.swapped, late=f.date.slice(5)>='03-01', rate=span?since/span:0, pace=!late?'':rate>=1.1?'יותר מפוסט ביום':rate>=1?'פוסט ביום, בממוצע':rate>=.9?'כמעט פוסט ביום':'';
   if(!sw&&since!==pp.items)out.push('the first post is not on the first day ('+since+' of '+pp.items+')');
   // הנוסח
-  const you=P.kind==='program'?'שלכם':'שלך', want1=sw?`מהפוסטים הראשונים ${you} השנה,`:late?`הפוסט הראשון ${you} השנה עלה רק`:`הפוסט הראשון ${you} השנה עלה`;
+  const you=P.kind==='program'||P.kind==='desk'?'שלכם':'שלך', want1=sw?`מהפוסטים הראשונים ${you} השנה,`:late?`הפוסט הראשון ${you} השנה עלה רק`:`הפוסט הראשון ${you} השנה עלה`;
   if(tx($('.fl1'))!==want1)out.push('line 1 says "'+tx($('.fl1'))+'"');
   const own=['.fh','.fl1','.fd','.fb'].map(s=>tx($(s))||'').join(' | ');
   if(sw&&/הפוסט הראשון/.test(own))out.push('swapped, but the screen says "the first post"');
@@ -231,6 +232,21 @@ CHECK7 = r'''(async()=>{const st=document.getElementById('stage').getBoundingCli
   if((a.frames||0)<3&&!a.rm)out.push('(note) only '+(a.frames||0)+' covers in the pile');
   return out})()'''
 
+# מסך המילים (דסקים): כל השורות בתוך המסך, מילה שלא נחתכת, שורה מהפוסט בכל אחת, המספר לא נוגע במילה, וההערה מתחת לרשימה
+CHECKW = '''(()=>{const st=document.getElementById('stage').getBoundingClientRect(), sec=document.querySelector('.scr.on'), out=[], R=e=>e.getBoundingClientRect();
+  const rows=[...sec.querySelectorAll('.wr')];if(rows.length<6)out.push('only '+rows.length+' rows');
+  for(const [i,w] of rows.entries()){const b=R(w);if(b.top<st.top||b.bottom>st.bottom+1)out.push('row '+(i+1)+' outside the screen');
+    const wd=w.querySelector('.wd'), ln=w.querySelector('.ln'), wn=w.querySelector('.wn'), wt=w.querySelector('.wt');
+    if(wd.scrollWidth>wd.clientWidth+1)out.push('word '+(i+1)+' cut');
+    if(!ln.textContent.trim())out.push('row '+(i+1)+' has no line');
+    if(R(wt).left<R(wn).right-1)out.push('count touches word in row '+(i+1))}
+  const q=sec.querySelector('.qq'), n=sec.querySelector('.fnoteW');
+  if(rows.length&&R(q).bottom>R(rows[0]).top+1)out.push('heading overlaps the list');
+  if(n&&rows.length&&R(n).top<R(rows[rows.length-1]).bottom-1)out.push('note overlaps the list');
+  if(n&&R(n).bottom>st.bottom+1)out.push('note outside the screen');
+  return out})()'''
+BYID = {'count': CHECK, 'views': CHECK3, 'quiz': CHECK4, 'top5': CHECK4, 'aud': CHECK5, 'net': CHECK6, 'first': CHECK7, 'words': CHECKW}
+
 # רגע באמצע התנועה, לכל מסך (ברירת מחדל 4300ms, באמצע הנפילה של מסך 2); במסך 5 הקהל עדיין מתאסף ב-2300,
 # במסך 6 האייקון כבר קפץ והתג עוד סופר ב-3000, ובמסך 7 המונה באמצע הגלילה אחורה והערימה מתקלפת ב-2400
 MOTION_AT = {'5': 2300, '6': 3000, '7': 2400}
@@ -241,12 +257,12 @@ with sync_playwright() as pw:
     pg = ctx.new_page()
     pg.on('console', lambda m: m.type == 'error' and errors.append(f'{pg.url}: {m.text}'))
     pg.on('pageerror', lambda e: errors.append(f'{pg.url}: {e}'))
-    SET = '&set=programs' if args.programs else ''
+    SET = '&set=programs' if args.programs else '&set=desks' if args.desks else ''
     pg.goto(BASE + '?static' + SET)
     pg.wait_for_selector('body[data-ready]')
     keys = pg.evaluate('P.people.map(p=>p.key)')
     people = keys if args.all else [keys[int(i)] for i in args.idx.split(',')] if args.idx else ([w.strip() for w in args.people.split(',') if w.strip()] or pg.evaluate(PICK))
-    slug = {k: f'{"g" if args.programs else "p"}{keys.index(k):02d}' for k in people}
+    slug = {k: f'{"g" if args.programs else "d" if args.desks else "p"}{keys.index(k):02d}' for k in people}
     with open(os.path.join(OUT, 'index.txt'), 'a', encoding='utf-8') as f:
         f.writelines(f'{slug[k]}\t{k}\n' for k in people)
     extra = (('&' + args.extra) if args.extra else '') + SET
@@ -260,8 +276,9 @@ with sync_playwright() as pw:
                 pg.wait_for_timeout(MOTION_AT.get(c, 4300) if motion else 250)
                 name = f'{slug[who]}-s{c}{tag}{"-motion" if motion else ""}.png'
                 pg.screenshot(path=os.path.join(OUT, name))
-                if c in ('2', '3', '4', '5', '6', '7') and not motion:
-                    bad = pg.evaluate({'2': CHECK, '3': CHECK3, '4': CHECK4, '5': CHECK5, '6': CHECK6, '7': CHECK7}[c])
+                sid = pg.evaluate("document.querySelector('.scr.on').dataset.id")   # הבדיקה לפי המסך עצמו, לא לפי המספר (בדסק נוסף מסך)
+                if sid in BYID and not motion:
+                    bad = pg.evaluate(BYID[sid])
                     notes = [x for x in bad if x.startswith('(note)')]
                     bad = [x for x in bad if not x.startswith('(note)')]
                     if notes:

@@ -3,7 +3,7 @@
     python build_site.py 0 60 35 43 7 41      # לפי המיקום ב-people.js
     python build_site.py --all
     python build_site.py --desk               # רק הסיכום של דסק הסושיאל (desk-<קוד>/), מ-desk.html, share-desk.html ו-desk/
-    python build_site.py --desks              # הדסקים האחרים (people/desks.json): <id>-desk-<קוד>/ מ-desk_<id>/
+    python build_site.py --desks              # דסק החוץ ודסק הערבים (people/desks.js, make_people.py --desks): <id>-desk-<קוד>/, אותו story.html
     python build_site.py --programs --all     # הסיכומים של התוכניות (people/programs.js, make_people.py --programs); אותו story.html
     python build_site.py --hub                # רק דף אחד, לבן, עם כל מה שנבנה (hub-<קוד>/): הדסק, התוכניות והכתבים
 
@@ -123,14 +123,15 @@ def main(args):
     desks = '--desks' in args
     prog = '--programs' in args
     args = [a for a in args if a not in ('--desk', '--desks', '--programs')]
-    P = load_js(HERE / 'people' / ('programs.js' if prog else 'people.js'), 'P')
+    P = load_js(HERE / 'people' / ('desks.js' if desks else 'programs.js' if prog else 'people.js'), 'P')
     people = P['people']
-    idx = list(range(len(people))) if args == ['--all'] else [int(a) for a in args]
+    idx = list(range(len(people))) if args == ['--all'] or desks else [int(a) for a in args]
     aliases = json.loads((HERE / 'people' / 'aliases.json').read_text(encoding='utf-8'))
     imgs = load_js(HERE / 'img' / 'available.js', 'IMG_OK')
     names = {q['name'] for q in people if q.get('name')}
-    if prog:   # בתוכנית: גם שמות הכתבים, כדי להוריד קרדיטים מסוף כותרות
+    if prog or desks:   # בתוכנית ובדסק: גם שמות הכתבים, כדי להוריד קרדיטים מסוף כותרות
         names |= {q['name'] for q in load_js(HERE / 'people' / 'people.js', 'P')['people'] if q.get('name')}
+    if prog:
         sys.path.insert(0, str(HERE.parent))
         from programs import SLUG
     names = sorted(names, key=len, reverse=True)
@@ -144,8 +145,9 @@ def main(args):
     for i in idx:
         p = {k: v for k, v in people[i].items() if k != 'rank_views'}
         sk = ('תוכנית: ' + p['key']) if prog else p['key']
-        if sk not in slugs:
-            slugs[sk] = f"{SLUG.get(p['key']) or latin_slug(p['name'], aliases)}-{code()}" if prog else f"{latin_slug(p['name'], aliases)}-{code()}"
+        if sk not in slugs:   # דסק: אותו קישור כמו בגרסה הקודמת (desk.html), המפתח הוא שם הדסק
+            slugs[sk] = (f"{p['id']}-desk-{code()}" if desks else
+                         f"{SLUG.get(p['key']) or latin_slug(p['name'], aliases)}-{code()}" if prog else f"{latin_slug(p['name'], aliases)}-{code()}")
         slug = slugs[sk]
         d = OUT / slug
         if d.exists():
@@ -181,25 +183,6 @@ def main(args):
         (d / 'share-desk.html').write_text(rewrite((HERE / 'share-desk.html').read_text(encoding='utf-8')), encoding='utf-8')   # מסך 10
         print(f"desk {slugs[DESK_KEY]}")
 
-    if desks:
-        # הדסקים האחרים (people/desks.json, make_desk.py --desk <id>): אותו desk.html, הנתונים מ-desk_<id>/ אל <slug>/desk/
-        cfgs = json.loads((HERE / 'people' / 'desks.json').read_text(encoding='utf-8'))
-        for did, cfg in cfgs.items():
-            if did.startswith('_') or not (HERE / f'desk_{did}' / 'desk.js').exists():
-                continue
-            if cfg['name'] not in slugs:
-                slugs[cfg['name']] = f'{did}-desk-{code()}'
-            d = OUT / slugs[cfg['name']]
-            if d.exists():
-                shutil.rmtree(d)
-            (d / 'desk').mkdir(parents=True)
-            for f in ('desk.js', 'mosaic.jpg', 'top.jpg', 'words.jpg'):
-                if (HERE / f'desk_{did}' / f).exists():
-                    shutil.copy2(HERE / f'desk_{did}' / f, d / 'desk' / f)
-            (d / 'index.html').write_text(rewrite((HERE / 'desk.html').read_text(encoding='utf-8')), encoding='utf-8')
-            (d / 'share-desk.html').write_text(rewrite((HERE / 'share-desk.html').read_text(encoding='utf-8')), encoding='utf-8')
-            print(f"{did} {slugs[cfg['name']]}")
-
     SLUGS.write_text(json.dumps(slugs, ensure_ascii=False, indent=1), encoding='utf-8')
     # כל מה שנבנה עד עכשיו (לא רק בריצה הזו), כדי שבנייה חלקית לא תמחק קישורים מהרשימה
     links = [f"{k}\t{HOST}/{v}/" for k, v in slugs.items() if (OUT / v).is_dir()]
@@ -208,4 +191,4 @@ def main(args):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    main(a if a == ['--hub'] or [x for x in a if x not in ('--desk', '--desks', '--programs')] else a + (['--all'] if '--programs' in a else ['0', '60', '35', '43', '7', '41']))
+    main(a if a == ['--hub'] or '--desks' in a or [x for x in a if x not in ('--desk', '--desks', '--programs')] else a + (['--all'] if '--programs' in a else ['0', '60', '35', '43', '7', '41']))
