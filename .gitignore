@@ -79,5 +79,6 @@ analysis/wrapped_2026/mocks/people/
 # Soundtrack (generated, licence per provider) and test exports (names, post covers).
 analysis/wrapped_2026/mocks/audio/
 analysis/wrapped_2026/mocks/out/
+analysis/wrapped_2026/mocks/desk/
 # Textures generated with Codex for the design directions (directions.html); re-generate, never commit.
 analysis/wrapped_2026/mocks/gen/

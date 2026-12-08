@@ -1,0 +1,157 @@
+"""הסיכום לדסק הסושיאל (TARGET_DESK.md, סבב 2): כל המספרים של desk.html, מהנתונים עצמם.
+
+    python analysis/wrapped_2026/mocks/make_desk.py
+
+כותב ל-mocks/desk/desk.js (לא בגיט: יש בו כיתובים אמיתיים, ובחלקם שמות של כתבים).
+ארבע הרשתות (פייסבוק, אינסטגרם, טיקטוק, יוטיוב), אותה תקופה כמו הסטורי של הכתבים. פוסטים שנמחקו לא נספרים.
+כל ספירת מילה היא "בכמה כיתובים היא מופיעה" (פוסט אחד = 1, גם אם המילה חוזרת בו),
+עם אותיות השימוש ו/ב/ל/מ/ה/ש לפניה (בלי כ: "כרמלה" הוא שם של כתבת, לא "כ+רמלה"), ולא בתוך מילה ארוכה יותר (memory: hebrew-rtl-traps).
+"""
+import json
+import os
+import re
+import sys
+from collections import Counter
+
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import findings as F  # noqa: E402
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
+NETS = ['facebook', 'instagram', 'tiktok', 'youtube']
+BIDI = '[⁦-⁩‎‏‪-‮]'
+MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר']
+
+a = pd.concat([F.norm(n) for n in NETS], ignore_index=True)
+a = a[~a['removed']].copy()
+a['text'] = a['text'].fillna('').astype(str).str.replace(BIDI, '', regex=True)
+a = a.sort_values(['date', 'time']).reset_index(drop=True)
+a['m'] = a['date'].str[5:7]
+
+
+def has(words):
+    """כיתובים שמופיעה בהם אחת המילים (עם אותיות שימוש לפניה, לא בתוך מילה אחרת)."""
+    alt = '|'.join(re.escape(w) for w in words)
+    return a['text'].str.contains(rf'(?<![א-ת])(?:[ובלמהש]{{0,2}})(?:{alt})(?![א-ת])', regex=True)
+
+
+def item(r):
+    return {'network': r['network'], 'date': r['date'], 'time': str(r['time'])[:5], 'views': int(r['views']),
+            'text': ' '.join(r['text'].split())[:220], 'permalink': r.get('permalink', '')}
+
+
+# ── המספרים הגדולים ─────────────────────────────────────────────────────────────
+days_all = pd.date_range(a['date'].min(), a['date'].max()).strftime('%Y-%m-%d')
+per_day = a.groupby('date').agg(n=('id', 'size'), v=('views', 'sum'))
+out = {'period': {'from': a['date'].min(), 'to': a['date'].max()},
+       'items': len(a), 'views': int(a['views'].sum()),
+       'days': len(days_all), 'days_with_posts': int(per_day.shape[0])}
+
+# ── 1 · השנה ב-12 מילים ─────────────────────────────────────────────────────────
+# המועמדים: מילים (3+ אותיות) שמופיעות בחודש בלפחות 25 כיתובים, לפי כמה הן נפוצות בחודש לעומת שאר השנה.
+# הבחירה הסופית ביד (PICK), מתוך המועמדים או צירוף שלהם; עורך עובר עליה לפני שזה יוצא (TARGET_DESK.md).
+tok = a['text'].map(lambda t: set(re.findall(r'[א-ת][א-ת"״׳\']{2,}', t)))
+tot = Counter(w for s in tok for w in s)
+N = len(a)
+cands = {}
+for m in sorted(a['m'].unique()):
+    sel = a['m'] == m
+    c = Counter(w for s in tok[sel] for w in s)
+    n = int(sel.sum())
+    sc = {w: (c[w] / n) / ((tot[w] - c[w] + 1) / (N - n)) for w in c if c[w] >= 25}
+    cands[m] = [[w, c[w], round(sc[w], 1)] for w in sorted(sc, key=lambda w: -sc[w])[:6]]
+# בחירה ביד מתוך המועמדים (8.12). המילה שמוצגת, ומה סופרים בשבילה (כמה כתיבים = כיתוב שיש בו אחד מהם).
+PICK = {'01': ('גואילי', ['גואילי']), '02': ('אפשטיין', ['אפשטיין']), '03': ('אזעקה', ['אזעקה', 'אזעקות']),
+        '04': ('העצמאות', ['העצמאות']), '05': ('האירוויזיון', ['אירוויזיון', 'האירוויזיון']),
+        '06': ('החרדים', ['החרדים', 'חרדים']), '07': ('המונדיאל', ['מונדיאל', 'המונדיאל']),
+        '08': ('מלי וליאל', ['מלי וליאל']), '09': ('האו"ם', ['האו"ם', 'או"ם']),
+        '10': ('פליי דובאי', ['פליי דובאי']), '11': ('אחדות', ['אחדות']), '12': ('איזנקוט', ['איזנקוט'])}
+words = []
+for m, (show, forms) in PICK.items():
+    sel = a['m'] == m
+    alt = '|'.join(re.escape(f) for f in forms)
+    hit = a.loc[sel, 'text'].str.contains(rf'(?<![א-ת])(?:[ובלמהש]{{0,2}})(?:{alt})(?![א-ת])', regex=True)
+    words.append({'month': MONTHS[int(m) - 1], 'm': m, 'word': show, 'n': int(hit.sum()), 'partial': m == '12'})
+out['words'] = words
+out['word_candidates'] = cands
+
+# ── 2 · מהלך הפתיחה: המילה הראשונה של הכיתוב ─────────────────────────────────────
+first = a['text'].str.strip().str.split().str[0].fillna('').str.strip('"״׳\'.:,;-–—!?()[]')
+first = first[first.str.match(r'^[א-ת]')]
+out['openers'] = [[w, int(n)] for w, n in first.value_counts().head(8).items()]
+colon = a['text'].str.extract(r'^\s*([א-ת][א-ת"״׳\' ]{1,18}?):')[0].dropna().str.strip()
+out['colon_openers'] = [[w, int(n)] for w, n in colon.value_counts().head(8).items()]
+out['openers_base'] = int(first.shape[0])
+
+# ── 3 · המירוץ ──────────────────────────────────────────────────────────────────
+RACE = {'נתניהו': ['נתניהו'], 'טראמפ': ['טראמפ']}
+out['race'] = {k: [int(has(v)[a['m'] == f'{m:02d}'].sum()) for m in range(1, 13)] for k, v in RACE.items()}
+out['race_total'] = {k: int(has(v).sum()) for k, v in RACE.items()}
+out['race_note'] = 'דצמבר: עד ' + a['date'].max()[8:10] + '.12'
+
+# ── 4 · המפה ────────────────────────────────────────────────────────────────────
+# מחוץ לישראל: מקום = כמה כתיבים (כיתוב שיש בו אחד מהם נספר פעם אחת). קואורדינטות: הבירה או העיר, בקירוב (מעלה עשרונית אחת).
+# בחוץ בכוונה: "הודו" (גם הפועל), "ירדן" (גם הנהר ושם), "פרו" (נתפס בתוך מילים), "מצרים" (גם "המצרים").
+WORLD = [('איראן', ['איראן', 'טהרן', 'שיראז'], 35.7, 51.4), ('עזה', ['עזה'], 31.5, 34.5), ('לבנון', ['לבנון', 'ביירות'], 33.9, 35.5),
+         ('ארה"ב', ['ארה"ב', 'ארצות הברית', 'אמריקה', 'וושינגטון'], 38.9, -77.0), ('ניו יורק', ['ניו יורק'], 40.7, -74.0),
+         ('דובאי', ['דובאי'], 25.2, 55.3), ('ספרד', ['ספרד', 'מדריד', 'ברצלונה'], 40.4, -3.7), ('צרפת', ['צרפת', 'פריז'], 48.9, 2.4),
+         ('בריטניה', ['בריטניה', 'לונדון'], 51.5, -0.1), ('גרמניה', ['גרמניה', 'ברלין'], 52.5, 13.4), ('סוריה', ['סוריה', 'דמשק'], 33.5, 36.3),
+         ('ארגנטינה', ['ארגנטינה'], -34.6, -58.4), ('טורקיה', ['טורקיה'], 39.9, 32.9), ('סעודיה', ['סעודיה'], 24.7, 46.7),
+         ('רוסיה', ['רוסיה', 'מוסקבה'], 55.8, 37.6), ('איטליה', ['איטליה', 'רומא'], 41.9, 12.5), ('אוסטרליה', ['אוסטרליה'], -33.9, 151.2),
+         ('יוון', ['יוון'], 38.0, 23.7), ('סין', ['סין'], 39.9, 116.4), ('תאילנד', ['תאילנד'], 13.8, 100.5), ('תימן', ['תימן'], 15.4, 44.2),
+         ('אוקראינה', ['אוקראינה'], 50.5, 30.5), ('מקסיקו', ['מקסיקו'], 19.4, -99.1), ('הולנד', ['הולנד'], 52.4, 4.9),
+         ('פולין', ['פולין'], 52.2, 21.0), ('מרוקו', ['מרוקו'], 34.0, -6.8), ('עיראק', ['עיראק'], 33.3, 44.4), ('ונצואלה', ['ונצואלה'], 10.5, -66.9),
+         ('יפן', ['יפן'], 35.7, 139.7), ('שווייץ', ['שווייץ'], 46.9, 7.4), ('קולומביה', ['קולומביה'], 4.7, -74.1),
+         ('קפריסין', ['קפריסין'], 35.2, 33.4), ('קנדה', ['קנדה'], 45.4, -75.7), ('אירלנד', ['אירלנד'], 53.3, -6.3), ('האלפים', ['האלפים'], 46.5, 10.0)]
+out['world'] = sorted([{'name': n, 'n': int(has(forms).sum()), 'lat': la, 'lon': lo} for n, forms, la, lo in WORLD],
+                      key=lambda x: -x['n'])
+# בארץ: יישובים מ-cities.json. בחוץ: "רחובות" (גם רחובות של עיר), "אריאל", "שלומי", "אילת" (גם שמות של אנשים).
+AMBIG = {'רחובות', 'אריאל', 'שלומי', 'אילת', 'עומר', 'גדרה', 'יהוד', 'אור יהודה', 'נשר', 'עפולה'}
+cities = [c['name'] for c in json.load(open(os.path.join(HERE, 'cities.json'), encoding='utf-8'))['cities']]
+il = [{'name': c, 'n': int(has([c]).sum())} for c in cities if len(c) >= 3 and c not in AMBIG]
+out['israel'] = sorted([x for x in il if x['n'] > 0], key=lambda x: -x['n'])[:14]
+out['israel_count'] = sum(1 for x in il if x['n'] > 0)
+out['world_count'] = sum(1 for x in out['world'] if x['n'] > 0)
+
+# ── 5 · נפתחו השנה ──────────────────────────────────────────────────────────────
+hour = a['time'].astype(str).str[:2]
+night = a[hour.isin(['01', '02', '03', '04'])]   # 01:00 עד 04:59
+over = a[a['views'] >= 1_000_000]
+L = a['text'].str.strip().str.replace(r'\s*(\([^()]*\)|@\S+)\s*$', '', regex=True).str.len()
+short = a[(a['views'] >= 1_000_000) & (L > 0)].assign(L=L).nsmallest(1, 'L').iloc[0]
+under = a[a['views'] < 1_000_000].nlargest(1, 'views').iloc[0]
+out['ach'] = {
+    'streak': {'days': out['days_with_posts'], 'of': out['days']},
+    'night': {'n': len(night), 'over_1m': int((night['views'] >= 1_000_000).sum()), 'top': item(night.nlargest(1, 'views').iloc[0])},
+    'million': {'n': len(over)},
+    'almost': {**item(under), 'missing': 1_000_000 - int(under['views'])},
+    # הקרדיט בסוף ("(שם)" או @handle) לא חלק מהכיתוב שהעורך כתב
+    'shortest_million': {**item(short), 'len': int(short['L']), 'bare': re.sub(r'\s*(\([^()]*\)|@\S+)\s*$', '', short['text'].strip())},
+    'post_10000': {**item(a.iloc[9999]), 'k': 10000},
+    'first': item(a.iloc[0]), 'last': item(a.iloc[-1]),
+}
+
+# ── 6 · העיר שבניתם: יום = בניין ─────────────────────────────────────────────────
+out['city'] = [[d, int(per_day.loc[d, 'n']) if d in per_day.index else 0, int(per_day.loc[d, 'v']) if d in per_day.index else 0]
+               for d in days_all]
+busiest = per_day['n'].idxmax()
+out['city_peak'] = {'date': busiest, 'n': int(per_day.loc[busiest, 'n']),
+                    'top': item(a[a['date'] == busiest].nlargest(1, 'views').iloc[0])}
+
+os.makedirs(os.path.join(HERE, 'desk'), exist_ok=True)
+with open(os.path.join(HERE, 'desk', 'desk.js'), 'w', encoding='utf-8', newline='\n') as f:
+    f.write('window.DESK=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
+
+print(out['items'], 'posts', out['views'], 'views,', out['days_with_posts'], '/', out['days'], 'days')
+print('words', [(w['m'], w['word'], w['n']) for w in words])
+print('openers', out['openers'][:5], 'colon', out['colon_openers'][:5])
+print('race', out['race_total'])
+print('world', [(x['name'], x['n']) for x in out['world'][:8]], 'israel', [(x['name'], x['n']) for x in out['israel'][:8]])
+ach = out['ach']
+print('night', ach['night']['n'], ach['night']['over_1m'], '| 1m', ach['million']['n'], '| almost', ach['almost']['missing'],
+      '| shortest', repr(ach['shortest_million']['text']), ach['shortest_million']['views'], '| #10000', ach['post_10000']['date'], ach['post_10000']['time'])
+print('peak day', out['city_peak']['date'], out['city_peak']['n'])
