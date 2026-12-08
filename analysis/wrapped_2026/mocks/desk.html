@@ -102,7 +102,7 @@
   .Wd .wr:first-child{border-top:.2cqw solid rgba(255,226,210,.1)}
   .Wd .mo{flex:none;width:11cqw;font-size:3cqw;font-weight:700;line-height:1.05;opacity:.72}
   /* הפלייליסט (בן, 8.12): עטיפה מרובעת לכל מילה, מהפוסט הכי נצפה שבו היא מופיעה (desk/words.jpg, make_desk.py), ומתחת למילה שורה מהכיתוב שלו */
-  .Wd .cvr{flex:none;width:9.6cqw;height:9.6cqw;border-radius:1.6cqw;background:#2a1420 url(desk/words.jpg) var(--bx) 0/1200% 100% no-repeat;box-shadow:0 .8cqw 2.4cqw rgba(0,0,0,.45),0 0 0 .2cqw rgba(255,255,255,.14)}
+  .Wd .cvr{flex:none;width:9.6cqw;height:9.6cqw;border-radius:1.6cqw;background:#2a1420 url(desk/words.jpg) var(--bx) 0/calc(var(--wn,12)*100%) 100% no-repeat;box-shadow:0 .8cqw 2.4cqw rgba(0,0,0,.45),0 0 0 .2cqw rgba(255,255,255,.14)}
   .Wd .cvr.no{background:linear-gradient(150deg,#ff5a2a,#b0103a)}
   .Wd .wt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.6cqw}
   .Wd .ln{font-size:3cqw;font-weight:600;line-height:1.15;opacity:.74;white-space:nowrap;overflow:hidden}
@@ -348,6 +348,7 @@ document.documentElement.style.setProperty('--grain',`url("data:image/svg+xml,${
 
 // ── נתונים ומעצבים ─────────────────────────────────────────────────────────────
 const D=window.DESK, YEAR=D.period.to.slice(0,4);
+if(D.name)document.title=document.title.replace('דסק הסושיאל',D.name);   // דסק אחר (make_desk.py --desk)
 const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const MSHORT=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
 const WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
@@ -376,7 +377,8 @@ const sprite=(r,dpr,stops)=>{const s=Math.ceil(r*2*dpr)+2, o=document.createElem
 const canv=(cv)=>{const dpr=Math.min(2,devicePixelRatio||1), W=cv.clientWidth, H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c,W,H,dpr}};
 // שורה אחת שלא גולשת: קודם מקטינים (עד min), ואם צריך גם מקצרים במילים שלמות עם "…"
 function fitOne(el,min=.8){el.style.fontSize='';const fs=parseFloat(getComputedStyle(el).fontSize), W0=stage.clientWidth;let s=fs;
-  while(el.scrollWidth>el.clientWidth+1&&s>fs*min){s*=.97;el.style.fontSize=(s/W0*100).toFixed(3)+'cqw'}}
+  // גם כשהקופסה צמודה לתוכן (פלטה b: align-self:flex-start), אז scrollWidth לא גולש: משווים לרוחב של ההורה
+  while((el.scrollWidth>el.clientWidth+1||el.offsetWidth>el.parentElement.clientWidth+1)&&s>fs*min){s*=.97;el.style.fontSize=(s/W0*100).toFixed(3)+'cqw'}}
 function clampWords(el,text){el.textContent=text;if(el.scrollWidth<=el.clientWidth+1)return;
   // קודם: לחתוך בסוף פסוקית (פסיק, נקודה-פסיק, מקף) אם זה נכנס ומשאיר משפט של ממש
   const cl=[...text.matchAll(/[,;]\s|\s[-–]\s/g)].map(m=>text.slice(0,m.index)).reverse();
@@ -554,7 +556,7 @@ const YAW0=-2.32, PITCH0=.6;   // ינואר מאחור מימין, דצמבר �
 const VV=bigV(D.views);
 const openHtml=()=>`${mesh('open')}<canvas class="tease"></canvas><div class="grainC"></div>
   <div class="ttl e" style="${A_('up',.2,.6)}"><span>סיכום</span><b>${YEAR}</b></div>
-  <div class="nb"><div class="nm e" style="${A_('up',.6,.8)}">דסק הסושיאל</div>
+  <div class="nb"><div class="nm e" style="${A_('up',.6,.8)}">${esc(D.name||'דסק הסושיאל')}</div>
     <div class="lead e" style="${A_('up',.85,.6)}">השנה שלכם ברשתות של כאן<small>הנתונים עד ${+D.period.to.slice(8)} ב${MONTHS[+D.period.to.slice(5,7)-1]}</small></div>
     <div class="nums e" style="${A_('up',1.1,.6)}"><div class="st"><b class="gnum">${fN(D.items)}</b><span>פוסטים</span></div>
       <div class="st"><b class="gnum">${VV.n}</b><span>${VV.u} צפיות</span></div></div>
@@ -574,7 +576,7 @@ const WMAX=Math.max(...D.words.map(w=>w.n));
 const wordsHtml=()=>`${mesh('words')}<div class="grainC"></div><div class="hw">
   <div class="kick e" style="${A_('up',.2,.6)}">השנה ב־${L(D.words.length)} מילים</div>
   <div class="q e" style="${A_('up',.45,.6)}">המילה של כל חודש, בכיתובים שכתבתם.</div>
-  <ol class="wl">${D.words.map((w,i)=>`<li class="wr rv${w.n===WMAX?' top':''}" style="--d:${((T2.rows+i*T2.step)/1000).toFixed(2)}s;--w:${(w.n/WMAX).toFixed(3)}">
+  <ol class="wl" style="--wn:${D.words.length}">${D.words.map((w,i)=>`<li class="wr rv${w.n===WMAX?' top':''}" style="--d:${((T2.rows+i*T2.step)/1000).toFixed(2)}s;--w:${(w.n/WMAX).toFixed(3)}">
     <span class="mo">${w.month}${w.partial?`<small>עד ${L(TO)}</small>`:''}</span><span class="cvr${w.img?'':' no'}" style="--bx:${(i/(D.words.length-1)*100).toFixed(3)}%"></span>
     <span class="wt"><b class="wd">${esc(w.word)}</b><span class="ln" data-t="${esc(w.post?w.post.line:'')}"></span></span>
     <span class="wn">ב־<b>${L(fN(w.n))}</b> פוסטים</span><i></i></li>`).join('')}</ol>
@@ -604,8 +606,9 @@ const raceSay=(()=>{const A=RS[0],B=RS[1],lead=m=>A[m]>B[m]?0:B[m]>A[m]?1:-1, ru
   if(runs.length>3||runs.some(r=>r.l<0&&r.to>r.from))return '';
   return runs.map((r,k)=>{if(r.l<0)return `ב${MONTHS[r.from]}: תיקו, ${L(A[r.from]+'–'+B[r.from])}.`;
     const nm=`<b style="color:${RCOL[r.l]}">${esc(RN[r.l])}</b>`;
-    if(k===0&&r.to===11)return `${nm} הוזכר יותר בכל חודש.`;
-    if(k===0)return `עד ${MONTHS[r.to]}, ${nm} הוזכר יותר בכל חודש.`;
+    const hz=(D.race_fem||[]).includes(RN[r.l])?'הוזכרה':'הוזכר';   // "איראן הוזכרה"
+    if(k===0&&r.to===11)return `${nm} ${hz} יותר בכל חודש.`;
+    if(k===0)return `עד ${MONTHS[r.to]}, ${nm} ${hz} יותר בכל חודש.`;
     if(r.to===11)return `ומ${MONTHS[r.from]}, ${nm}${r.to>r.from?' בכל חודש':''}.`;
     return `מ${MONTHS[r.from]} עד ${MONTHS[r.to]}, ${nm}.`}).join(' ')})();
 const raceHtml=()=>`${mesh('race')}<div class="grainC"></div><div class="hw">
@@ -751,6 +754,7 @@ const ICON={flame:'<path d="M12 2.8c.9 3.3 4.9 5.2 4.9 10.1a4.9 4.9 0 0 1-9.8 0c
   gauge:'<path d="M3.8 16.5a8.2 8.2 0 1 1 16.4 0"/><path d="M12 16.5l6.3-3.6"/><circle cx="12" cy="16.5" r="1.3"/><path d="M6.2 11.2l1 .8M12 8.3v1.3M17.8 11.2l-1 .8"/>',
   rocket:'<path d="M12 2.8c3.3 1.9 4.8 5.3 4.8 8.8l-2.4 3h-4.8l-2.4-3c0-3.5 1.5-6.9 4.8-8.8z"/><circle cx="12" cy="9.2" r="1.5"/><path d="M9.6 14.6l-2.2 3.9 3-.9M14.4 14.6l2.2 3.9-3-.9M12 16.8v4"/>',
   flag:'<path d="M6 21V3.6"/><path d="M6 4.2h11.6l-2.3 3.7 2.3 3.7H6"/>',
+  at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 8.4v4.8a2.4 2.4 0 0 0 4.8 0V12a8.4 8.4 0 1 0-3.3 6.7"/>',
   lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>'};
 const ACH=(()=>{const a=D.ach, o=[];
   // הראשון הוא הגדול (hero): מועדון המיליון, עם מדף של נקודה לכל פוסט שעבר מיליון, לפי חודש. הרצף כבר נאמר במסך 9
@@ -759,8 +763,11 @@ const ACH=(()=>{const a=D.ach, o=[];
   const n=a.night;o.push({ic:'moon',k:'משמרת לילה',m:`<b>${L(fN(n.n))}</b><span>פוסטים</span>`,s:`בין ${L('01:00')} ל־${L('04:59')}`+(n.over_1m===1?', ואחד מהם עבר מיליון':n.over_1m>1?`, ו־${L(fN(n.over_1m))} מהם עברו מיליון`:'')});
   const al=a.almost;o.push({ic:'gauge',k:'כמעט',m:`<b>${L(fN(al.missing))}</b><span>צפיות חסרו למיליון</span>`,q:head(al.text),qp:`${L(dm(al.date))} · `});
   const sm=a.shortest_million, bare=(sm.bare||'').trim(), allEmo=bare&&!bare.replace(EMO,'').trim(), sv=bigV(sm.views);
-  o.push({ic:'rocket',k:'הכי קצר, הכי רחוק',m:`<b class="${allEmo?'emo':''}">${esc(bare)}</b><span>${L(sv.n)} ${sv.u} צפיות</span>`,s:`הכיתוב הכי קצר שעבר מיליון${allEmo?'. בלי אף מילה':`: ${L(sm.len)} תווים`}`});
-  const p=a.post_10000;o.push({ic:'flag',k:`הפוסט ה־${L(fN(p.k))}`,m:`<b>${L(dm(p.date))}</b><span>בשעה ${L(p.time)}</span>`,q:head(p.text),qp:''});
+  // רק כשהכיתוב באמת קצר: בדסק קטן "הכי קצר שעבר מיליון" יכול להיות משפט שלם, וזה כבר לא הישג (ולא נכנס למסך)
+  if((sm.len||0)<=30)o.push({ic:'rocket',k:'הכי קצר, הכי רחוק',m:`<b class="${allEmo?'emo':''}">${esc(bare)}</b><span>${L(sv.n)} ${sv.u} צפיות</span>`,s:`הכיתוב הכי קצר שעבר מיליון${allEmo?'. בלי אף מילה':`: ${L(sm.len)} תווים`}`});
+  const p=a.post_10000;if(p)o.push({ic:'flag',k:`הפוסט ה־${L(fN(p.k))}`,m:`<b>${L(dm(p.date))}</b><span>בשעה ${L(p.time)}</span>`,q:head(p.text),qp:''});
+  // דסק אחר (make_desk.py --desk): כמה ציוצים בחשבון X של כאן תייגו את האנשים שלו. רק מספר ציוצים, כי הצפיות ב-X לא שוות בהגדרה לאורך השנה
+  if(D.x)o.push({ic:'at',k:'גם ב־X',m:`<b>${L(fN(D.x.tweets))}</b><span>ציוצים</span>`,s:'בחשבון של כאן הזכירו אתכם'});
   return o})();
 const T6={t0:1200,step:BEATMS*1.5,count:1900,rest:2500};
 const achSt=i=>`${PAL?` style="--bdg:${TH('ach').badges[i%6][0]};--bdf:${TH('ach').badges[i%6][1]}"`:''}`;
@@ -783,7 +790,9 @@ function achScene(sec){
     if(x.q!=null){as.innerHTML=x.qp+'<span class="qq"></span>';const qq=as.querySelector('.qq');qq.style.cssText='display:inline-block;max-width:100%;overflow:hidden;white-space:nowrap;vertical-align:bottom';
       // כל מה שלפני הציטוט (התאריך וגם " · "), מימין ב-RTL
       const pre=as.getBoundingClientRect().right-qq.getBoundingClientRect().right;qq.style.maxWidth=(as.clientWidth-pre-2)+'px';clampWords(qq,'"'+x.q+'"');
-      if(/…$/.test(qq.textContent))qq.textContent=qq.textContent.replace(/…$/,'…"')}
+      if(/…$/.test(qq.textContent)){qq.textContent=qq.textContent.replace(/…$/,'…"');
+        // המירכאה שנוספה יכולה לדחוף מעבר לקצה: מורידים עוד מילה עד שנכנס
+        for(let w=qq.textContent.slice(0,-2).split(' ');qq.scrollWidth>qq.clientWidth+1&&w.length>3;){w.pop();qq.textContent=w.join(' ')+'…"'}}}
     else fitOne(as,.78);fitOne(r.querySelector('.am'),.7)});
   // ההישג הגדול נפתח ראשון והמונה שלו רץ; האחרים נפתחים אחריו, אחד אחד
   const HI=ACH.findIndex(x=>x.hero), hero=rows[HI], hb=hero&&hero.querySelector('.hn b'), dots=hero?[...hero.querySelectorAll('.mc i')]:[];let shown=STATIC?dots.length:0;
@@ -956,7 +965,7 @@ function mosaicScene(sec){
 const DUR=s=>s.revealEnd+3500;
 const S=[
   {id:'open',cls:'O',wait:true,html:openHtml,after:sec=>{fitNm(sec);sec.scene=teaseScene(sec)},revealEnd:0},
-  {id:'words',cls:'Wd',html:wordsHtml,after:sec=>{sec.scene=wordsScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return DUR(this)}},
+  ...(D.words.length?[{id:'words',cls:'Wd',html:wordsHtml,after:sec=>{sec.scene=wordsScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return DUR(this)}}]:[]),   // דסק בלי מילה שבולטת בכל חודש: בלי המסך
   {id:'open3',cls:'Op',html:opHtml,after:sec=>{fitOne(sec.querySelector('.big'),.6);sec.scene=opScene(sec)},get revealEnd(){return this.scene?this.scene.end:5000},get dur(){return DUR(this)}},
   {id:'race',cls:'Rc',html:raceHtml,after:sec=>{sec.scene=raceScene(sec)},get revealEnd(){return this.scene?this.scene.end:8000},get dur(){return DUR(this)}},
   {id:'map',cls:'Mp',html:mapHtml,after:sec=>{sec.scene=mapScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return DUR(this)}},

@@ -3,6 +3,7 @@
     python build_site.py 0 60 35 43 7 41      # לפי המיקום ב-people.js
     python build_site.py --all
     python build_site.py --desk               # רק הסיכום של דסק הסושיאל (desk-<קוד>/), מ-desk.html, share-desk.html ו-desk/
+    python build_site.py --desks              # הדסקים האחרים (people/desks.json): <id>-desk-<קוד>/ מ-desk_<id>/
     python build_site.py --programs --all     # הסיכומים של התוכניות (people/programs.js, make_people.py --programs); אותו story.html
     python build_site.py --hub                # רק דף אחד, לבן, עם כל מה שנבנה (hub-<קוד>/): הדסק, התוכניות והכתבים
 
@@ -90,9 +91,10 @@ def hub(slugs):
     built = {k: v for k, v in slugs.items() if k != '__hub__' and (OUT / v).is_dir()}
     if '__hub__' not in slugs:
         slugs['__hub__'] = f'hub-{code(8)}'
-    groups = [('דסק הסושיאל', [(k, v) for k, v in built.items() if k == DESK_KEY]),
+    isdesk = lambda k, v: k == DESK_KEY or re.match(r'[a-z]+-desk-', v)
+    groups = [('הדסקים', [(k, v) for k, v in built.items() if isdesk(k, v)]),
               ('התוכניות', [(k.split(': ', 1)[1], v) for k, v in built.items() if k.startswith('תוכנית: ')]),
-              ('כתבים (דוגמאות)', [(k, v) for k, v in built.items() if k != DESK_KEY and not k.startswith('תוכנית: ')])]
+              ('כתבים (דוגמאות)', [(k, v) for k, v in built.items() if not isdesk(k, v) and not k.startswith('תוכנית: ')])]
     esc = lambda t: t.replace('&', '&amp;').replace('<', '&lt;')
     li = ''.join(f'<h2>{g} <span>{len(xs)}</span></h2><ul>' + ''.join(
         f'<li><a href="../{v}/">{esc(k)}</a></li>' for k, v in xs) + '</ul>' for g, xs in groups if xs)
@@ -118,8 +120,9 @@ def main(args):
         SLUGS.write_text(json.dumps(slugs, ensure_ascii=False, indent=1), encoding='utf-8')
         return
     desk = '--desk' in args
+    desks = '--desks' in args
     prog = '--programs' in args
-    args = [a for a in args if a not in ('--desk', '--programs')]
+    args = [a for a in args if a not in ('--desk', '--desks', '--programs')]
     P = load_js(HERE / 'people' / ('programs.js' if prog else 'people.js'), 'P')
     people = P['people']
     idx = list(range(len(people))) if args == ['--all'] else [int(a) for a in args]
@@ -178,6 +181,25 @@ def main(args):
         (d / 'share-desk.html').write_text(rewrite((HERE / 'share-desk.html').read_text(encoding='utf-8')), encoding='utf-8')   # מסך 10
         print(f"desk {slugs[DESK_KEY]}")
 
+    if desks:
+        # הדסקים האחרים (people/desks.json, make_desk.py --desk <id>): אותו desk.html, הנתונים מ-desk_<id>/ אל <slug>/desk/
+        cfgs = json.loads((HERE / 'people' / 'desks.json').read_text(encoding='utf-8'))
+        for did, cfg in cfgs.items():
+            if did.startswith('_') or not (HERE / f'desk_{did}' / 'desk.js').exists():
+                continue
+            if cfg['name'] not in slugs:
+                slugs[cfg['name']] = f'{did}-desk-{code()}'
+            d = OUT / slugs[cfg['name']]
+            if d.exists():
+                shutil.rmtree(d)
+            (d / 'desk').mkdir(parents=True)
+            for f in ('desk.js', 'mosaic.jpg', 'top.jpg', 'words.jpg'):
+                if (HERE / f'desk_{did}' / f).exists():
+                    shutil.copy2(HERE / f'desk_{did}' / f, d / 'desk' / f)
+            (d / 'index.html').write_text(rewrite((HERE / 'desk.html').read_text(encoding='utf-8')), encoding='utf-8')
+            (d / 'share-desk.html').write_text(rewrite((HERE / 'share-desk.html').read_text(encoding='utf-8')), encoding='utf-8')
+            print(f"{did} {slugs[cfg['name']]}")
+
     SLUGS.write_text(json.dumps(slugs, ensure_ascii=False, indent=1), encoding='utf-8')
     # כל מה שנבנה עד עכשיו (לא רק בריצה הזו), כדי שבנייה חלקית לא תמחק קישורים מהרשימה
     links = [f"{k}\t{HOST}/{v}/" for k, v in slugs.items() if (OUT / v).is_dir()]
@@ -186,4 +208,4 @@ def main(args):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    main(a if a == ['--hub'] or [x for x in a if x not in ('--desk', '--programs')] else a + (['--all'] if '--programs' in a else ['0', '60', '35', '43', '7', '41']))
+    main(a if a == ['--hub'] or [x for x in a if x not in ('--desk', '--desks', '--programs')] else a + (['--all'] if '--programs' in a else ['0', '60', '35', '43', '7', '41']))

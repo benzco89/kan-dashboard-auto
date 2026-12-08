@@ -81,6 +81,7 @@ if(QS.has('embed')){document.documentElement.classList.add('embed');
   document.addEventListener('pointerup',e=>{if(e.target.closest('button'))return;if(e.clientX/innerWidth>.74)parent.postMessage({wrapped:'back'},location.origin)})}
 if(!window.DESK){document.body.innerHTML='<p class="msg">חסר desk/desk.js. הריצו את make_desk.py (הקובץ לא בגיט בכוונה).</p>';return}
 const D=window.DESK, I=0;
+if(D.name)document.title=document.title.replace('דסק הסושיאל',D.name);
 ['prev','next'].forEach(k=>document.getElementById(k).disabled=true);
 
 // ── נתונים: מ-desk/desk.js (make_desk.py). בכרטיס של הדסק אין השוואה לאף אחד: רק המספרים של הדסק עצמו, ובין הרשתות ──
@@ -99,7 +100,7 @@ const NGLYPH={
   youtube:'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'};
 
 // 3 · צפיות (fmtV / vUnit של מסך 3), ועיר לפוסט טיפוסי (cityOf של מסך 3, עם הזוגות)
-const p={key:'desk',name:'דסק הסושיאל',items:D.items,views:D.views,views_by_net:{},posts_by_net:{},by_month:Array(12).fill(0)};
+const p={key:'desk',name:D.name||'דסק הסושיאל',items:D.items,views:D.views,views_by_net:{},posts_by_net:{},by_month:Array(12).fill(0)};
 NETS.forEach((n,i)=>{p.views_by_net[n]=D.nets[i].views;p.posts_by_net[n]=D.nets[i].n});
 D.city.forEach(([d,n])=>p.by_month[+d.slice(5,7)-1]+=n);
 const VIEWS=p.views;

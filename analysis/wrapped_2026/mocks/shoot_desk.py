@@ -41,10 +41,13 @@ ap.add_argument('--extra', default='')
 ap.add_argument('--pal', default='')
 ap.add_argument('--strip', action='store_true')
 ap.add_argument('--motion-screens', default='')
+ap.add_argument('--url', default=BASE, help='a built desk page, e.g. http://localhost:8437/out/site/<slug>/index.html')
+ap.add_argument('--out', default='', help='subfolder of out/desk for this run')
 args = ap.parse_args()
+BASE = args.url
+OUT = os.path.join(OUT, args.out) if args.out else OUT
 pals = ['a', 'b', 'c'] if args.pal == 'all' else [x.strip() for x in args.pal.split(',') if x.strip()] or ['']
 os.makedirs(OUT, exist_ok=True)
-screens = [s.strip() for s in args.screens.split(',') if s.strip()]
 extra = ('&' + args.extra) if args.extra else ''
 tag = ('-' + re.sub(r'[^\w-]+', '_', args.extra)) if args.extra else ''
 
@@ -104,6 +107,11 @@ with sync_playwright() as pw:
         print('desk/desk.js is missing (run make_desk.py)')
         sys.exit(1)
     fn = lambda n: f'{n:,}'
+    # דסק בלי מילים או בלי פסיפס מדלג על המסך: c הוא המספר בפועל, הבדיקות לפי המסך הלוגי (1 עד 10 של דסק הסושיאל)
+    IDS = ['open', 'words', 'open3', 'race', 'map', 'ach', 'city', 'swarm', 'mosaic', 'share']
+    ACT = [i for i in IDS if not (i == 'words' and not D['words']) and not (i == 'mosaic' and not D.get('mosaic'))]
+    LOG = {str(k + 1): str(IDS.index(i) + 1) for k, i in enumerate(ACT)}
+    screens = [s.strip() for s in args.screens.split(',') if s.strip() and s.strip() in LOG]
 
     def expected(c):
         """מספרים שחייבים להופיע במסך, ישר מ-DESK"""
@@ -121,7 +129,8 @@ with sync_playwright() as pw:
         if c == '6':
             a = D['ach']
             bm = a['million'].get('by_month') or [0]
-            return [fn(a['streak']['days']), fn(a['night']['n']), fn(a['million']['n']), fn(a['almost']['missing']), fn(max(bm))]
+            return [fn(a['streak']['days']), fn(a['night']['n']), fn(a['million']['n']), fn(a['almost']['missing']), fn(max(bm))] + (
+                [fn(D['x']['tweets'])] if D.get('x') else [])
         if c == '7':
             p = D['city_peak']
             return [fn(p['n']), f"{int(p['date'][8:10])}.{int(p['date'][5:7])}"]
@@ -130,7 +139,7 @@ with sync_playwright() as pw:
         if c == '9':
             return [fn(D['items'])]
         if c == '10':
-            return [fn(D['items']), f"{D['views'] / 1e9:.2f}"]
+            return [fn(D['items']), f"{D['views'] / 1e9:.2f}" if D['views'] >= 1e9 else None]
         return []
 
     for pal in pals:
@@ -151,7 +160,8 @@ with sync_playwright() as pw:
             res = pg.evaluate(LAYOUT)
             bad = list(res['out'])
             text = res['text']
-            if c == '10':
+            lc = LOG[c]
+            if lc == '10':
                 # התמונה לשיתוף: כל צורה בכל פלטה, הבדיקות של הדף עצמו (גלישה, חפיפה, ניגודיות, מילים אסורות)
                 fr = next((f for f in pg.frames if 'share-desk' in f.url), None)
                 if not fr:
@@ -163,7 +173,7 @@ with sync_playwright() as pw:
                             r = fr.evaluate(f'window.__paint("{fm}","{pl}")')
                             bad += [f'share {fm}/{pl}: {x}' for x in r['out']]
                             text += ' ' + ' '.join(r['data']['shown'])
-            if c == '9':
+            if lc == '9':
                 # הפסיפס: בודקים שהתמונות נטענו ושהקנבס צויר (לפחות אחד מכמה פיקסלים בתוך הלוגו לא כהה)
                 px = pg.evaluate("(()=>{const c=document.querySelector('.scr.on canvas.ms');if(!c)return null;const x=c.getContext('2d');return Math.max(...[[.5,.2],[.15,.36],[.85,.36],[.5,.5]].map(([u,v])=>{const d=x.getImageData(c.width*u|0,c.height*v|0,1,1).data;return d[0]+d[1]+d[2]}))})()")
                 if not px or px < 60:
@@ -171,7 +181,7 @@ with sync_playwright() as pw:
             m = BANNED.search(text)
             if m:
                 bad.append(f'banned wording on screen: "{m.group(0)}"')
-            for want in expected(c):
+            for want in expected(lc):
                 if want and want not in text:
                     bad.append(f'missing from screen: {want}')
             if bad:
@@ -193,7 +203,7 @@ with sync_playwright() as pw:
         from PIL import Image
         W, H = 360, 640
         strip = Image.new('RGB', (W * 5 + 4 * 12, H * 2 + 12), (20, 20, 20))
-        for k, c in enumerate([str(x) for x in range(1, 11)]):
+        for k, c in enumerate([str(x) for x in range(1, len(ACT) + 1)]):
             f = os.path.join(OUT, f's{c}-1080{ptag}.png')
             if not os.path.exists(f):
                 continue

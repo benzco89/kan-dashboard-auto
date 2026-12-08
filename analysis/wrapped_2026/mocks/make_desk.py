@@ -1,6 +1,7 @@
 """הסיכום לדסק הסושיאל (TARGET_DESK.md, סבב 2): כל המספרים של desk.html, מהנתונים עצמם.
 
     python analysis/wrapped_2026/mocks/make_desk.py
+    python analysis/wrapped_2026/mocks/make_desk.py --desk foreign   # דסק אחר: רק הפוסטים של האנשים שלו (people/desks.json) -> mocks/desk_foreign/
 
 כותב ל-mocks/desk/desk.js (לא בגיט: יש בו כיתובים אמיתיים, ובחלקם שמות של כתבים).
 ארבע הרשתות (פייסבוק, אינסטגרם, טיקטוק, יוטיוב), אותה תקופה כמו הסטורי של הכתבים. פוסטים שנמחקו לא נספרים.
@@ -33,6 +34,20 @@ a['text'] = a['text'].fillna('').astype(str).str.replace(BIDI, '', regex=True)
 a = a.sort_values(['date', 'time']).reset_index(drop=True)
 a['m'] = a['date'].str[5:7]
 
+# ── דסק אחר (בן, 8.12): רק פוסטים שבכיתוב שלהם אחד האנשים שלו, בכל כתיב (people/aliases.json, ומקף במקום רווח) ──
+DESK = sys.argv[sys.argv.index('--desk') + 1] if '--desk' in sys.argv else None
+CFG = {}
+if DESK:
+    CFG = json.load(open(os.path.join(HERE, 'people', 'desks.json'), encoding='utf-8'))[DESK]
+    _al = json.load(open(os.path.join(HERE, 'people', 'aliases.json'), encoding='utf-8'))
+
+    def spellings(nm, extra):
+        sp = {x.lstrip('@') for x in _al.get(nm, []) + extra} | {nm, nm.replace(' ', '-')}
+        return sp | {' '.join(nm.split()[:-1]) + '-' + nm.split()[-1]}
+    SPELL = sorted({x for nm, ex in CFG['members'].items() for x in spellings(nm, ex)}, key=len, reverse=True)
+    a = a[a['text'].str.contains('|'.join(re.escape(x) for x in SPELL))].reset_index(drop=True)
+OUTD = os.path.join(HERE, 'desk_' + DESK if DESK else 'desk')
+
 
 def has(words):
     """כיתובים שמופיעה בהם אחת המילים (עם אותיות שימוש לפניה, לא בתוך מילה אחרת)."""
@@ -59,7 +74,7 @@ def item(r):
 # ── המספרים הגדולים ─────────────────────────────────────────────────────────────
 days_all = pd.date_range(a['date'].min(), a['date'].max()).strftime('%Y-%m-%d')
 per_day = a.groupby('date').agg(n=('id', 'size'), v=('views', 'sum'))
-out = {'period': {'from': a['date'].min(), 'to': a['date'].max()},
+out = {'name': CFG.get('name', 'דסק הסושיאל'), 'period': {'from': a['date'].min(), 'to': a['date'].max()},
        'items': len(a), 'views': int(a['views'].sum()),
        'days': len(days_all), 'days_with_posts': int(per_day.shape[0])}
 
@@ -84,6 +99,8 @@ PICK = {'01': ('גואילי', ['גואילי']), '02': ('אפשטיין', ['א�
         '06': ('החרדים', ['החרדים', 'חרדים']), '07': ('המונדיאל', ['מונדיאל', 'המונדיאל']),
         '08': ('מלי וליאל', ['מלי וליאל']), '09': ('האו"ם', ['האו"ם', 'או"ם']),
         '10': ('פליי דובאי', ['פליי דובאי']), '11': ('אחדות', ['אחדות']), '12': ('איזנקוט', ['איזנקוט'])}
+if DESK:   # בחירה ביד לכל דסק (people/desks.json); בלי words המסך יורד
+    PICK = {m: (v[0], v[1]) for m, v in CFG.get('words', {}).items()}
 words = []
 for m, (show, forms) in PICK.items():
     sel = a['m'] == m
@@ -92,6 +109,12 @@ for m, (show, forms) in PICK.items():
     # הפלייליסט (בן, 8.12, כיוון 1): לכל מילה הפוסט הכי נצפה שבו היא מופיעה, עם תמונת שער (מגרסה אחרת של אותו סיפור אם צריך)
     h = a.loc[sel][hit].sort_values('views', ascending=False)
     top = next((r for _, r in h.iterrows() if len(headline(r['text']).split()) >= 4), h.iloc[0])   # שורה שאומרת משהו
+    if DESK:   # בדסק קטן הפוסט הכי נצפה עם המילה יכול להיות על משהו אחר ("ראינו מה קרה בוונצואלה"): קודם פוסט שהמילה בתחילת השורה שלו
+        top = next((r for _, r in h.iterrows() if len(headline(r['text']).split()) >= 4
+                    and re.search(rf'(?<![א-ת])(?:[ובלמהש]{{0,2}})(?:{alt})(?![א-ת])', headline(r['text'])[:30])), top)
+        pin = (CFG['words'][m] + [None])[2]   # פוסט שנבחר ביד (מזהה), כשהשורה האוטומטית לא מתאימה לסיכום
+        if pin:
+            top = h[h['id'].astype(str) == pin].iloc[0]
     ws = lambda t: set(re.findall(r'[א-ת]{3,}', t[:90]))
     t0 = ws(top['text'])
     same = h[(h['date'] == top['date']) & h['text'].map(lambda t: len(ws(t) & t0) >= max(2, .4 * min(len(t0), len(ws(t)))))]
@@ -110,7 +133,8 @@ out['colon_openers'] = [[w, int(n)] for w, n in colon.value_counts().head(8).ite
 out['openers_base'] = int(first.shape[0])
 
 # ── 3 · המירוץ ──────────────────────────────────────────────────────────────────
-RACE = {'נתניהו': ['נתניהו'], 'טראמפ': ['טראמפ']}
+RACE = CFG.get('race') or {'נתניהו': ['נתניהו'], 'טראמפ': ['טראמפ']}
+out['race_fem'] = CFG.get('race_fem', [])   # שם שבא בלשון נקבה ("איראן הוזכרה")
 out['race'] = {k: [int(has(v)[a['m'] == f'{m:02d}'].sum()) for m in range(1, 13)] for k, v in RACE.items()}
 out['race_total'] = {k: int(has(v).sum()) for k, v in RACE.items()}
 out['race_note'] = 'דצמבר: עד ' + a['date'].max()[8:10] + '.12'
@@ -148,13 +172,13 @@ short = a[(a['views'] >= 1_000_000) & (L > 0)].assign(L=L).nsmallest(1, 'L').ilo
 under = a[a['views'] < 1_000_000].nlargest(1, 'views').iloc[0]
 out['ach'] = {
     'streak': {'days': out['days_with_posts'], 'of': out['days']},
-    'night': {'n': len(night), 'over_1m': int((night['views'] >= 1_000_000).sum()), 'top': item(night.nlargest(1, 'views').iloc[0])},
+    'night': {'n': len(night), 'over_1m': int((night['views'] >= 1_000_000).sum()), 'top': item(night.nlargest(1, 'views').iloc[0]) if len(night) else None},
     # לכל חודש: כמה פוסטים עברו מיליון (המדף במסך ההישגים)
     'million': {'n': len(over), 'by_month': [int((pd.to_datetime(over['date']).dt.month == m).sum()) for m in range(1, 13)]},
     'almost': {**item(under), 'missing': 1_000_000 - int(under['views'])},
     # הקרדיט בסוף ("(שם)" או @handle) לא חלק מהכיתוב שהעורך כתב
     'shortest_million': {**item(short), 'len': int(short['L']), 'bare': re.sub(r'\s*(\([^()]*\)|@\S+)\s*$', '', short['text'].strip())},
-    'post_10000': {**item(a.iloc[9999]), 'k': 10000},
+    'post_10000': {**item(a.iloc[9999]), 'k': 10000} if len(a) >= 10000 else None,
     'first': item(a.iloc[0]), 'last': item(a.iloc[-1]),
 }
 
@@ -175,6 +199,18 @@ out['top'] = item(a.loc[a['views'].idxmax()])
 out['nets'] = [{'n': int((a['network'] == n).sum()), 'views': int(a.loc[a['network'] == n, 'views'].sum())} for n in NETS]
 out['swarm'] = [int(x) for row in zip(di, mi, a['network'].map({n: i for i, n in enumerate(NETS)}), vb) for x in row]
 
+# ── דסק אחר: כמה ציוצים בחשבון X של כאן תייגו את האנשים שלו (בשם או ב-handle). בלי ריטוויטים.
+# ינואר עד 20.6 מהחיפוש של GetXAPI (raw/x_search, TARGET_DESK.md), מ-21.6 מהגיליון. הצפיות לא שוות בהגדרה, אז רק מספר ציוצים.
+if DESK:
+    W_ = os.path.dirname(HERE)
+    xs = pd.concat([pd.read_csv(os.path.join(W_, 'raw', 'x_search', 'x_search_2026-01-01_2026-06-20.csv'), dtype=str),
+                    pd.read_csv(os.path.join(W_, 'x_2026_sheet_period.csv'), dtype=str)], ignore_index=True)
+    xs = xs[(xs['is_retweet'].fillna('') != 'True') & ~xs['text'].fillna('').str.startswith('RT @')].drop_duplicates('tweet_id')
+    xs = xs[xs['date'].str.startswith('2026')]
+    hx = xs['text'].fillna('').str.contains('|'.join(re.escape(x) for x in SPELL), case=False)
+    out['x'] = {'tweets': int(hx.sum()), 'of': len(xs), 'to': xs['date'].max(),
+                'by_month': [int((hx & (xs['date'].str[5:7] == f'{m:02d}')).sum()) for m in range(1, 13)]}
+
 # ── 9 · הפסיפס: תמונות השער שיש לנו (img/), מהנצפית ביותר. לוח אחד (desk/mosaic.jpg) ועוד הראשונה בגודל מלא (desk/top.jpg) ──
 from PIL import Image  # noqa: E402
 IMG = os.path.join(HERE, 'img')
@@ -183,20 +219,20 @@ have = {f[:-4] for f in os.listdir(IMG) if f.endswith('.jpg')} if os.path.isdir(
 cov = a[a['k'].isin(have)].sort_values('views', ascending=False)
 TW, TH, TC = 80, 142, 25
 if len(cov):
-    os.makedirs(os.path.join(HERE, 'desk'), exist_ok=True)
+    os.makedirs(OUTD, exist_ok=True)
     rows_ = -(-len(cov) // TC)
     atlas = Image.new('RGB', (TW * TC, TH * rows_), (20, 16, 24))
     for k, key in enumerate(cov['k']):
         im = Image.open(os.path.join(IMG, key + '.jpg')).convert('RGB').resize((TW, TH), Image.LANCZOS)
         atlas.paste(im, ((k % TC) * TW, (k // TC) * TH))
-    atlas.save(os.path.join(HERE, 'desk', 'mosaic.jpg'), quality=72, optimize=True, progressive=True)
+    atlas.save(os.path.join(OUTD, 'mosaic.jpg'), quality=72, optimize=True, progressive=True)
     Image.open(os.path.join(IMG, cov['k'].iloc[0] + '.jpg')).convert('RGB').resize((720, 1280), Image.LANCZOS).save(
-        os.path.join(HERE, 'desk', 'top.jpg'), quality=80, optimize=True)
+        os.path.join(OUTD, 'top.jpg'), quality=80, optimize=True)
     out['mosaic'] = {'n': len(cov), 'tw': TW, 'th': TH, 'cols': TC, 'top': item(cov.iloc[0])}
 
 # הפלייליסט: עטיפה מרובעת לכל מילה, רצועה אחת desk/words.jpg (12 של 200x200, חיתוך מרכזי)
 WS = 200
-strip = Image.new('RGB', (WS * len(words), WS), (20, 16, 24))
+strip = Image.new('RGB', (WS * max(1, len(words)), WS), (20, 16, 24))
 for k, w in enumerate(words):
     w['img'] = next((v for v in w['versions'] if v in have), None)
     if w['img']:
@@ -205,14 +241,14 @@ for k, w in enumerate(words):
         im = im.crop(((im.width - s_) // 2, (im.height - s_) // 2 if im.height <= im.width else int((im.height - s_) * .3),
                       (im.width - s_) // 2 + s_, ((im.height - s_) // 2 if im.height <= im.width else int((im.height - s_) * .3)) + s_))
         strip.paste(im.resize((WS, WS), Image.LANCZOS), (k * WS, 0))
-os.makedirs(os.path.join(HERE, 'desk'), exist_ok=True)
-strip.save(os.path.join(HERE, 'desk', 'words.jpg'), quality=82, optimize=True)
+os.makedirs(OUTD, exist_ok=True)
+strip.save(os.path.join(OUTD, 'words.jpg'), quality=82, optimize=True)
 missing = [w['versions'] for w in words if not w['img']]
 if missing:
     print('words without a cover:', missing)
 
-os.makedirs(os.path.join(HERE, 'desk'), exist_ok=True)
-with open(os.path.join(HERE, 'desk', 'desk.js'), 'w', encoding='utf-8', newline='\n') as f:
+os.makedirs(OUTD, exist_ok=True)
+with open(os.path.join(OUTD, 'desk.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write('window.DESK=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 print(out['items'], 'posts', out['views'], 'views,', out['days_with_posts'], '/', out['days'], 'days')
@@ -221,7 +257,8 @@ print('openers', out['openers'][:5], 'colon', out['colon_openers'][:5])
 print('race', out['race_total'])
 print('world', [(x['name'], x['n']) for x in out['world'][:8]], 'israel', [(x['name'], x['n']) for x in out['israel'][:8]])
 ach = out['ach']
+print('x', out.get('x'))
 print('night', ach['night']['n'], ach['night']['over_1m'], '| 1m', ach['million']['n'], '| almost', ach['almost']['missing'],
-      '| shortest', repr(ach['shortest_million']['text']), ach['shortest_million']['views'], '| #10000', ach['post_10000']['date'], ach['post_10000']['time'])
+      '| shortest', repr(ach['shortest_million']['text']), ach['shortest_million']['views'], '| #10000', (ach['post_10000'] or {}).get('date'))
 print('peak day', out['city_peak']['date'], out['city_peak']['n'])
 print('swarm', len(out['swarm']) // 4, 'mosaic', out.get('mosaic', {}).get('n'), out.get('mosaic', {}).get('top', {}).get('views'))

@@ -185,6 +185,17 @@ for p in sorted(people.values(), key=lambda p: (len(elig(p)), -max(elig(p).value
 ranked = sorted(people.values(), key=lambda p: -p['views'])
 if PROG:   # אחרי חלוקת התגים, כדי שהתגים של התוכניות שנשארו לא ישתנו
     ranked = [p for p in ranked if p['key'] not in NO_SUMMARY]
+    # X (בן, 8.12): כמה ציוצים בחשבון של כאן זוהו כמהתוכנית, באותו זיהוי כמו הכיתובים. בלי ריטוויטים.
+    # ינואר עד 20.6 מהחיפוש של GetXAPI (raw/x_search, TARGET_DESK.md), מ-21.6 מהגיליון. רק מספר, כי הצפיות לא שוות בהגדרה לאורך השנה.
+    W_ = os.path.dirname(HERE)
+    xs = pd.concat([pd.read_csv(os.path.join(W_, 'raw', 'x_search', 'x_search_2026-01-01_2026-06-20.csv'), dtype=str),
+                    pd.read_csv(os.path.join(W_, 'x_2026_sheet_period.csv'), dtype=str)], ignore_index=True)
+    xs = xs[(xs['is_retweet'].fillna('') != 'True') & ~xs['text'].fillna('').str.startswith('RT @')].drop_duplicates('tweet_id')
+    xw = xs.loc[xs['date'].str.startswith('2026'), 'text'].fillna('').map(programs)
+    for p in ranked:
+        n = int(xw.map(lambda s: p['key'] in s).sum())
+        if n:
+            p['x'] = {'tweets': n}
 for i, p in enumerate(ranked):
     p['rank_views'] = i + 1
 out = {'kind': 'program' if PROG else 'person', 'people': ranked, 'n': len(ranked),

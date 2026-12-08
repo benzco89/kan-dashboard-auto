@@ -557,7 +557,7 @@ const countHtml=()=>`${mesh('count')}${BG2!=='code'?`<div class="bgimg" style="b
   <div class="cw">
     <div class="l1 e" style="${A_('up',T2.l1/1000,.6)}">${Y('השם שלך הופיע','מהתוכנית שלכם עלו')}</div>
     <div class="big e" style="${A_('up',T2.big/1000,.6)}">${PG?'':'<span class="pre">ב־</span>'}<b class="num">${fN(p.items)}</b></div>
-    <div class="l3 e" style="${A_('up',T2.l3/1000,.6)}"><b>פוסטים</b> בסושיאל של&nbsp;כאן&nbsp;חדשות השנה.</div>
+    <div class="l3 e" style="${A_('up',T2.l3/1000,.6)}"><b>פוסטים</b> בסושיאל של&nbsp;כאן&nbsp;חדשות השנה${p.x?`, ועוד <b>${fN(p.x.tweets)}</b>&nbsp;ציוצים ב־X`:''}.</div>
     ${XK!=='none'?`<div class="xtra glass e" style="--a:up;--d:99s">${xtraHtml()}</div>`:''}
     <div class="sky ${GV}"><canvas></canvas><div class="lab"></div><div class="key e" style="--a:fade;--d:99s">${GV==='cal'?`<span><i></i>כל נקודה מאירה היא ${Y('יום שהופעת בו','יום שעלה בו פוסט מהתוכנית')}</span><span class="tiers"><i class="t1"></i>${L('1')}<i class="t2"></i>${L('2–3')}<i class="t3"></i>${L('4+')} פוסטים ביום</span>`:'<span><i></i>כל נקודה היא פוסט אחד</span>'}</div></div>
   </div>`;
