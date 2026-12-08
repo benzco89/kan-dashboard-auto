@@ -10,42 +10,58 @@
   @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Semibold.otf) format("opentype");font-weight:600;font-display:block}
   @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Bold.otf) format("opentype");font-weight:700;font-display:block}
   @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Black.otf) format("opentype");font-weight:900;font-display:block}
-  /* הכרטיס לשיתוף, כיוון ד': סיכום במספרים (בן, 8.12: "הכתום כתום מדי"; "שילוב של צבעים טיפה שונה ומעניין יותר, ויותר סיכומים מספריים").
-     ההפך מהפוסטר: בלי כריכות, בלי זוהר. שדות צבע שטוחים, מספרים גדולים, תוויות קצרות, ורשימה נקייה.
-       למעלה  · הסימן של כאן, 2026, השם, "השנה שלי ברשתות של כאן", והתג (למי שיש)
-       שדה 1  · הצפיות: המספר הכי גדול בכרטיס
-       שדה 2  · פוסטים (ומתחת: השבועות, או החודש הכי עמוס) | איפה בלטתי (הכלל של מסך 6)
-       רשימה · שלוש שורות שנבחרות לכל אדם (הכלל ב-ROWS למטה)
-     שלוש פלטות, וכתום של כאן בכל אחת, אבל כצבע אחד מתוך כמה: לילה (סגול עמוק), נייר (שמנת וכחול קובלט), מנטה (ירוק עמוק).
-     הפלטה נקבעת לפי גיבוב של המפתח של האדם (אותו גיבוב כמו "הצבע שלך" ב-person.html, מודולו 3), כך שהיא קבועה ומתחלקת בערך שווה.
+  /* הכרטיס לשיתוף, כיוון ד' (בן, 8.12: "ד' מעולה... זה הכיוון הטוב"), גרסה 2.
+     השפה: שדות צבע שטוחים, מספרים גדולים, תוויות קצרות. בלי כריכות, בלי כותרות של פוסטים, בלי זוהר.
+     שלוש צורות, והאדם בוחר (כמו כרטיסי השיתוף של ספוטיפיי):
+       full · "הסיכום": צפיות, פוסטים (עם השנה חודש אחרי חודש) | איפה בלטתי, ושלוש שורות שנבחרות לכל אדם (ROWS)
+       big  · "המספר":  רק הצפיות, ענקיות, ומתחתן הפוסטים והשנה חודש אחרי חודש
+       nets · "הרשתות": הצפיות מחולקות לפי רשת; גובה כל שדה לפי החלק שלה
+     שלוש פלטות (לילה, נייר, מנטה); ברירת המחדל לפי גיבוב של המפתח של האדם, והאדם יכול להחליף.
+     הכלל של בן: לא מפיצים החוצה השוואות בין כתבים, רק מרימים. לכן אין בכרטיס "כתב טיפוסי", דירוג או מקום.
+     ההשוואה היחידה היא לכאן כולה ("בכאן כולה: 48%"), לא לעמיתים.
      הכרטיס מצויר ישר על canvas של 1080×1920, כך שמה שרואים הוא בדיוק מה שנשמר.
-     ?i=<מספר> (המקום ב-people.js)  &pal=night|paper|mint (פלטה אחרת)  &raw (רק הכרטיס, בגודל מלא)  &nocv=1 (אין כאן כריכות; מתקבל ולא משנה) */
+     ?i=<מספר> (המקום ב-people.js)  &form=full|big|nets  &pal=night|paper|mint  &raw (רק הכרטיס, בגודל מלא)  &nav (חצים לאדם הקודם והבא) */
   :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#0b0a0a}
-  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;font-family:"SimplerPro","Heebo",system-ui,sans-serif;color:var(--paper)}
-  #card{display:block;height:min(calc(100dvh - 92px),calc((100vw - 24px)*16/9));width:auto;aspect-ratio:9/16;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
-  .bar{display:flex;align-items:center;gap:10px}
-  .bar button{font:700 16px/1 "SimplerPro",system-ui,sans-serif;padding:12px 22px;border-radius:99px;border:0;cursor:pointer;color:var(--paper);background:#2a2320}
-  .bar button.go{background:var(--kan);color:#141110;padding:12px 28px}
-  .bar button.pl{padding:12px 16px}
-  .bar button.pl.on{outline:2px solid var(--paper)}
-  .bar button:disabled{opacity:.35;cursor:default}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 12px 14px;font-family:"SimplerPro","Heebo",system-ui,sans-serif;color:var(--paper)}
+  #card{display:block;height:min(calc(100dvh - 196px),calc((100vw - 24px)*16/9));width:auto;aspect-ratio:9/16;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+  .ui{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:420px}
+  .forms{display:flex;gap:10px;justify-content:center}
+  .fm{display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 9px 6px;border:0;border-radius:12px;background:transparent;color:var(--paper);font:600 14px/1 "SimplerPro",system-ui,sans-serif;cursor:pointer;opacity:.62}
+  .fm canvas{display:block;width:45px;height:80px;border-radius:6px;outline:2px solid transparent;outline-offset:2px}
+  .fm[aria-pressed="true"]{opacity:1;background:#231d1a;font-weight:700}
+  .fm[aria-pressed="true"] canvas{outline-color:var(--paper)}
+  .row{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+  .pl{width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;outline:2px solid transparent;outline-offset:3px;flex:none}
+  .pl[aria-pressed="true"]{outline-color:var(--paper)}
+  .go{font:700 17px/1 "SimplerPro",system-ui,sans-serif;padding:13px 26px;border-radius:99px;border:0;cursor:pointer;background:var(--kan);color:#141110;margin-inline-start:8px}
+  .nv{font:700 18px/1 system-ui,sans-serif;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;color:var(--paper);background:#2a2320;display:none}
+  .nav .nv{display:block}
+  .nv:disabled{opacity:.35;cursor:default}
+  button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   .raw{padding:0;display:block}
   .raw #card{height:1920px;width:1080px;border-radius:0;box-shadow:none}
-  .raw .bar{display:none}
+  .raw .ui{display:none}
   .msg{font-size:18px;font-weight:700;max-width:520px;text-align:center;line-height:1.5}
 </style>
 </head>
 <body>
 <canvas id="card" width="1080" height="1920"></canvas>
-<div class="bar">
-  <button id="prev" aria-label="הקודם">‹</button>
-  <button class="pl" data-pal="night">לילה</button>
-  <button class="pl" data-pal="paper">נייר</button>
-  <button class="pl" data-pal="mint">מנטה</button>
-  <button id="save" class="go">שמירת התמונה</button>
-  <button id="next" aria-label="הבא">›</button>
+<div class="ui">
+  <div class="forms" role="group" aria-label="צורת הכרטיס">
+    <button class="fm" data-form="full"><canvas width="135" height="240"></canvas><span>הסיכום</span></button>
+    <button class="fm" data-form="big"><canvas width="135" height="240"></canvas><span>המספר</span></button>
+    <button class="fm" data-form="nets"><canvas width="135" height="240"></canvas><span>הרשתות</span></button>
+  </div>
+  <div class="row" role="group" aria-label="צבע">
+    <button id="prev" class="nv" aria-label="הקודם">›</button>
+    <button class="pl" data-pal="night" aria-label="צבע: לילה" title="לילה"></button>
+    <button class="pl" data-pal="paper" aria-label="צבע: נייר" title="נייר"></button>
+    <button class="pl" data-pal="mint" aria-label="צבע: מנטה" title="מנטה"></button>
+    <button id="save" class="go">שמירת התמונה</button>
+    <button id="next" class="nv" aria-label="הבא">‹</button>
+  </div>
 </div>
 <script src="data.js"></script>
 <script src="people/people.js" onerror="window.P=null"></script>
@@ -53,11 +69,12 @@
 (async()=>{
 const QS=new URLSearchParams(location.search), cv=document.getElementById('card');
 if(QS.has('raw'))document.body.classList.add('raw');
+if(QS.has('nav'))document.body.classList.add('nav');
 if(!window.P){document.body.innerHTML='<p class="msg">חסר people/people.js. הריצו את make_people.py (הקובץ לא בגיט בכוונה).</p>';return}
 const NP_=P.people.length, I=Math.max(0,Math.min(NP_-1,parseInt(QS.get('i')||'0',10)||0)), p=P.people[I];
-const nav=(k,v)=>{const q=new URLSearchParams(location.search);q.set(k,v);location.search=q.toString()};
+const go=i=>{const q=new URLSearchParams(location.search);q.set('i',i);location.search=q.toString()};
 document.getElementById('prev').disabled=I<=0;document.getElementById('next').disabled=I>=NP_-1;
-document.getElementById('prev').onclick=()=>nav('i',I-1);document.getElementById('next').onclick=()=>nav('i',I+1);
+document.getElementById('prev').onclick=()=>go(I-1);document.getElementById('next').onclick=()=>go(I+1);
 
 // ── נתונים: אותה לוגיקה כמו story.html (מועתקת כמו שהיא, כדי שהמספרים והנוסחים יהיו אותם מספרים) ──────────────
 const F=W.facts, YEAR=F.period_to.slice(0,4);
@@ -132,20 +149,19 @@ const NME=MSH[NET], NK=KSH[NET];
 // התג (person.html, ACC)
 const TAG={million:'מועדון המיליון',reach:'טווח ארוך',talk:'על זה מדברים',like:'אהבה ממבט ראשון',share:'עובר מיד ליד',follow:'דלת הכניסה'}[p.accolade]||null;
 
-// ── הרשימה: שלוש שורות, לכל אדם מה שחזק ונכון אצלו ─────────────────────────────
-// 1. המדד של מסך 5 (תמיד: זה המקום שבו הקהל שלך עונה יותר מאצל כתב טיפוסי, או התג שלך).
+// ── הרשימה: שלוש שורות, לכל אדם מה שחזק ונכון אצלו. כל שורה היא מספר של האדם עצמו; אין שורה שמשווה לכתבים אחרים ──
+// 1. המדד של מסך 5 (התג אם הוא אחד מהארבעה, אחרת המדד הכי חזק של האדם). מוצג המספר בלבד, בלי "פי X".
 // 2. שורה לפי התג והנתונים:
 //    מועדון המיליון, או 2+ פוסטים מעל מיליון  → כמה פוסטים עברו מיליון צפיות
-//    טווח ארוך                                → הצפיות לפוסט טיפוסי, ו"מספיק כדי שכל תושבי X יראו אותו" (מסך 3)
+//    טווח ארוך                                → הצפיות לפוסט טיפוסי שלי, ו"מספיק כדי שכל תושבי X יראו אותו" (מסך 3)
 //    50+ עוקבים חדשים באינסטגרם (ולא המדד הראשון) → העוקבים החדשים
-//    אחרת                                     → המדד הבא של הקהל לפי ה-lift
+//    אחרת                                     → המדד הבא של הקהל
 //    (פוסט אחד מעל מיליון לא מקבל שורה: השורה השלישית כבר אומרת את זה.)
 // 3. הפוסט הכי נצפה: הצפיות, הרשת והתאריך. בלי כותרת ובלי כריכה: בין הפוסטים הגדולים יש הרבה חדשות קשות,
 //    והכותרת והכריכה כבר נמצאות בחידה (מסך 4). מה שלא מוצג: 0 או מספר חלש (עוקבים מתחת ל-50, שבועות מתחת ל-60%).
 const AUN={talk:'תגובות',like:'לייקים',share:'שיתופים',follow:'עוקבים חדשים לכאן באינסטגרם'};
-const AXS=v=>`על כל צפייה: פי ${v.toFixed(1)} מכתב טיפוסי`;
-const audRow=t=>{if(t==='follow')return {k:t,n:fN(p.ig_follows),u:'',l:AUN.follow,sub:t===HERO&&HCMP?AXS(HL):null};
-  const k=aCmp(AV[t]);return {k:t,n:k.n,u:k.u,l:AUN[t],sub:t===HERO&&HCMP?AXS(HL):null}};
+const audRow=t=>{if(t==='follow')return {k:t,n:fN(p.ig_follows),u:'',l:AUN.follow};
+  const k=aCmp(AV[t]);return {k:t,n:k.n,u:k.u,l:AUN[t]}};
 const second=(()=>{
   if(p.accolade==='million'||p.over_1m>=2)return {k:'million',n:fN(p.over_1m),u:'',l:'פוסטים שעברו מיליון צפיות'};
   if(p.accolade==='reach'&&CN){const t=thousands(p.median_post);return {k:'typical',n:t.n,u:t.u,l:'צפיות לפוסט טיפוסי שלי',sub:`מספיק כדי שכל תושבי ${CN.name} יראו אותו${seeTimes(CR)}`}}
@@ -153,27 +169,32 @@ const second=(()=>{
   const nx=AK.filter(t=>t!==HERO&&aOK(p,t)).sort((a,b)=>p.lift[b]-p.lift[a])[0]||AK.filter(t=>t!==HERO&&t!=='follow').sort((a,b)=>AV[b]-AV[a])[0];
   return audRow(nx)})();
 const topRow=(()=>{const h=heV(TOP.views);return {k:'top',n:h.n,u:h.u,l:'צפיות לפוסט הכי נצפה שלי',sub:`${NETN[TOP.network]} · ${long(TOP.date)}`}})();
-// סדר: קודם הקהל, אחר כך הפוסטים
 const ROWS=[audRow(HERO),second,topRow];
+// השנה חודש אחרי חודש (by_month): 12 עמודות, ינואר מימין. מוצג רק למי שפרסם ב-10 חודשים ומעלה, כדי שהרצועה תרים ולא תיראה ריקה.
+const BYM=p.by_month, BYMAX=Math.max(...BYM), STRIP=BYM.filter(v=>v>0).length>=10;
 
 // ── פלטות ─────────────────────────────────────────────────────────────────────
 // כל שדה: רקע + צבע טקסט. על כתום תמיד דיו (לבן על #ff3300 הוא 3.7:1 בלבד). הניגודיות נבדקת לכל טקסט (WCAG: 4.5 לקטן, 3 לגדול).
+// tone: ה-2026 הענק שמאחור, גוון על גוון (קישוט, באזור העליון של הסטורי). big: השדה של "המספר". f3: השדה הרביעי של "הרשתות".
 const PALS={
-  night:{he:'לילה',bg:'#1d0e40',fg:'#ffffff',sub:.8,yr:'#ff3300',logo:'#ffffff',num:'#ffc3d6',rule:'rgba(255,255,255,.2)',
-    hero:{bg:'#ff3300',fg:'#141110'},f1:{bg:'#ffc3d6',fg:'#141110'},f2:{bg:'#4a2bb3',fg:'#ffffff'},tag:{bg:'#ffc3d6',fg:'#141110'}},
-  paper:{he:'נייר',bg:'#f3ede4',fg:'#141110',sub:.78,yr:'#2440d6',logo:'#141110',num:'#2440d6',rule:'rgba(20,17,16,.2)',
-    hero:{bg:'#2440d6',fg:'#ffffff'},f1:{bg:'#ff3300',fg:'#141110'},f2:{bg:'#141110',fg:'#f3ede4'},tag:{bg:'#ff3300',fg:'#141110'}},
-  mint:{he:'מנטה',bg:'#0d2c24',fg:'#ffffff',sub:.8,yr:'#8ef0c4',logo:'#ffffff',num:'#8ef0c4',rule:'rgba(255,255,255,.2)',
-    hero:{bg:'#8ef0c4',fg:'#141110'},f1:{bg:'#ff3300',fg:'#141110'},f2:{bg:'#f3ede4',fg:'#141110'},tag:{bg:'#ff3300',fg:'#141110'}}};
-const PKEYS=['night','paper','mint'];
+  night:{he:'לילה',bg:'#1d0e40',fg:'#ffffff',sub:.8,yr:'#ff3300',num:'#ffc3d6',rule:'rgba(255,255,255,.2)',tone:'#29175a',
+    hero:{bg:'#ff3300',fg:'#141110'},f1:{bg:'#ffc3d6',fg:'#141110'},f2:{bg:'#4a2bb3',fg:'#ffffff'},f3:{bg:'#f3ede4',fg:'#141110'},
+    big:{bg:'#4a2bb3',fg:'#ffffff',num:'#ffc3d6'},hi:'#ff3300',tag:{bg:'#ffc3d6',fg:'#141110'}},
+  paper:{he:'נייר',bg:'#f3ede4',fg:'#141110',sub:.78,yr:'#2440d6',num:'#2440d6',rule:'rgba(20,17,16,.2)',tone:'#e9e1d5',
+    hero:{bg:'#2440d6',fg:'#ffffff'},f1:{bg:'#ff3300',fg:'#141110'},f2:{bg:'#141110',fg:'#f3ede4'},f3:{bg:'#ffc3d6',fg:'#141110'},
+    big:{bg:'#2440d6',fg:'#ffffff',num:'#ffffff'},hi:'#f3ede4',tag:{bg:'#ff3300',fg:'#141110'}},
+  mint:{he:'מנטה',bg:'#0d2c24',fg:'#ffffff',sub:.8,yr:'#8ef0c4',num:'#8ef0c4',rule:'rgba(255,255,255,.2)',tone:'#143a30',
+    hero:{bg:'#8ef0c4',fg:'#141110'},f1:{bg:'#ff3300',fg:'#141110'},f2:{bg:'#f3ede4',fg:'#141110'},f3:{bg:'#1d5c49',fg:'#ffffff'},
+    big:{bg:'#8ef0c4',fg:'#141110',num:'#141110'},hi:'#f3ede4',tag:{bg:'#ff3300',fg:'#141110'}}};
+const PKEYS=['night','paper','mint'], FKEYS=['full','big','nets'];
 const PHASH=[...p.key].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%3;
-const PK=PKEYS.includes(QS.get('pal'))?QS.get('pal'):PKEYS[PHASH], PL=PALS[PK];
-document.querySelectorAll('.pl').forEach(b=>{b.classList.toggle('on',b.dataset.pal===PK);b.onclick=()=>nav('pal',b.dataset.pal)});
+let PL=PALS[PKEYS[PHASH]];
 
 // ── ציור ─────────────────────────────────────────────────────────────────────
 await Promise.all(['600','700','800','900'].map(w=>document.fonts.load(`${w} 40px SimplerPro`,'אבג 0123456789,.%')));
 await document.fonts.ready;
-const Wc=1080, Hc=1920, u=Wc/100, c=cv.getContext('2d');
+const Wc=1080, Hc=1920, u=Wc/100;
+let c=cv.getContext('2d');
 cv.width=Wc;cv.height=Hc;
 const H100=Hc/u, SAFE_T=H100*.12, SAFE_B=H100*.86;   // אזורי הסטורי: 12% למעלה ו-14% למטה בלי תוכן חשוב
 const font=(w,s)=>`${w} ${s*u}px SimplerPro, Heebo, sans-serif`;
@@ -240,131 +261,222 @@ const L=6, R=94, CW=R-L;   // שוליים: 6 מכל צד
 const NM=p.name||'@'+p.key;
 let NAMEL=1, NAMEFS=0, NAMETR=false;
 
-function render(o){
-  BOX=[];TX=[];FLD=[];
-  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,Wc,Hc);c.fillStyle=PL.bg;c.fillRect(0,0,Wc,Hc);
-  const fgSub={col:PL.fg,a:PL.sub};
-  // ════ ראש: הסימן של כאן + "חדשות" מימין, 2026 משמאל ════
-  let y=SAFE_T+1.3;
-  const ms=5.4;kanMark(R-ms,y,ms,PL.logo);BOX.push({n:'kan',fld:null,key:true,x0:R-ms,x1:R,y0:y,y1:y+ms});
-  const bb=y+ms/2+asc(3.6,700,'חדשות')/2;
-  runs([{t:'חדשות',s:3.6,w:700,col:PL.logo}],R-ms-1.4,bb,{n:'bug'});
+// ── חלקים משותפים לשלוש הצורות ────────────────────────────────────────────────
+const SUB=()=>({col:PL.fg,a:PL.sub});
+const FOOT=SAFE_B+4.6, LIMIT=SAFE_B-1;   // התוכן נגמר בתוך האזור הבטוח; שורת המקור קצת מתחתיו (לא תוכן חשוב)
+// 2026 ענק מאחור, גוון על גוון, חתוך בקצה העליון: ממלא את הרצועה העליונה (שם אינסטגרם שם את הממשק שלו) בלי לשים שם תוכן
+function decor(){c.save();let s=40;c.font=font(900,s);c.direction='ltr';if(LS)c.letterSpacing=-.03*s*u+'px';
+  s*=106*u/c.measureText(YEAR).width;c.font=font(900,s);if(LS)c.letterSpacing=-.03*s*u+'px';
+  c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=PL.tone;c.fillText(YEAR,50*u-(LS?.015*s*u:0),(SAFE_T-2.4)*u);c.restore()}
+// הלוגו של כאן חדשות: הסימן הכתום עם החץ הלבן, ולידו "חדשות" בצבע הטקסט של הפלטה. הפרופורציות של .bug בסיפור (סימן 5.2, רווח 1.4, מילה 3.1)
+function logo(y){const ms=6.2, x=R-ms, ts=ms*3.1/5.2;
+  c.fillStyle='#ffffff';rr((x+ms*.12)*u,(y+ms*.12)*u,ms*.76*u,ms*.76*u,ms*.06*u);c.fill();
+  kanMark(x,y,ms,'#ff3300');BOX.push({n:'kan',fld:null,key:true,x0:x,x1:R,y0:y,y1:y+ms});
+  runs([{t:'חדשות',s:ts,w:600,col:PL.fg}],x-ms*1.4/5.2,y+ms/2+asc(ts,600,'חדשות')/2,{n:'bug'});
   runs([{t:YEAR,s:5.4,w:900,col:PL.yr,dir:'ltr',ls:-.01}],L,y+ms/2+ascN(5.4)/2,{align:'left',n:'year'});
-  y+=ms+o.g1;
-  // ════ השם: הכי גדול שנכנס בשורה אחת (עד 11.4); אחרת שתי שורות מאוזנות ════
+  return y+ms}
+// ראש: לוגו + 2026, השם (הכי גדול שנכנס בשורה אחת, עד 11.4; אחרת שתי שורות מאוזנות), שורת המשנה, והתג משמאל (אם אין מקום: בשורה משלו)
+function head(o){
+  decor();
+  let y=logo(SAFE_T+1+(o.off||0))+o.g1;
   let s=fit(NM,11.4,900,CW,8.6), lines=[NM];NAMETR=false;
   if(mRun({t:NM,s,w:900}).w>CW*u){s=8.6;let w_=wrap(NM,CW,s,900,2);while((w_.over||w_.trunc)&&s>6.4){s-=.2;w_=wrap(NM,CW,s,900,2)}lines=w_.lines;NAMETR=w_.over||w_.trunc}
   NAMEL=lines.length;NAMEFS=s;
   const lh=s*1.02;let nb=y+asc(s,900,'אבגדל');
   lines.forEach((l,i)=>runs([{t:l,s,w:900,col:PL.fg,ls:-.012}],R,nb+i*lh,{n:'name'+i}));
   nb+=(lines.length-1)*lh;
-  // שורת המשנה, והתג משמאל באותה שורה (אם אין מקום: בשורה משלו)
   const ts=4.3, tb=nb+mRun({t:lines[lines.length-1],s,w:900}).desc/u+o.g2+asc(ts,600);
-  const lead=runs([{t:'השנה שלי ברשתות של כאן',s:ts,w:600,...fgSub}],R,tb,{n:'lead'});
+  const lead=runs([{t:'השנה שלי ברשתות של כאן',s:ts,w:600,...SUB()}],R,tb,{n:'lead'});
   y=tb+1.3;
   if(TAG){const gs=3.3, gw=mRun({t:TAG,s:gs,w:800}).w/u, ph=6.2, pw=gw+3.2+4.2;
     let px=L, py=tb-asc(ts,600)/2-ph/2;
     if(lead.x0-pw<L+2.5){px=R-pw;py=tb+2.2;y=py+ph+.4}
     c.fillStyle=PL.tag.bg;rr(px*u,py*u,pw*u,ph*u,ph/2*u);c.fill();
-    const tf={n:'tagpill',bg:PL.tag.bg};
     star(px+pw-2.6,py+ph/2,1.3,PL.tag.fg);
-    runs([{t:TAG,s:gs,w:800,col:PL.tag.fg}],px+pw-4.6,py+ph/2+asc(gs,800)/2,{n:'tag',fld:tf});
+    runs([{t:TAG,s:gs,w:800,col:PL.tag.fg}],px+pw-4.6,py+ph/2+asc(gs,800)/2,{n:'tag',fld:{n:'tagpill',bg:PL.tag.bg}});
     BOX.push({n:'tagpill',fld:null,key:true,x0:px,x1:px+pw,y0:py,y1:py+ph})}
-  y+=o.g3;
-  // ════ שדה 1: הצפיות. המספר הכי גדול בכרטיס, ושתי מילים מימין לו ════
-  {const NS=o.hs, num=fmtV(VIEWS), us=6.6;
-    const a=ascN(NS), top=y, pad=o.hp, base=top+pad+a;
+  return y}
+function foot(){runs([{t:'פייסבוק, אינסטגרם, טיקטוק ויוטיוב ·',s:2.8,w:600,...SUB()},{t:`${FROM}–${TO}.${YEAR}`,s:2.8,w:600,dir:'ltr',...SUB(),gap:1}],50,FOOT,{align:'center',n:'foot',key:false})}
+// השנה חודש אחרי חודש: 12 עמודות שטוחות, ינואר מימין, גובה יחסי לחודש הכי מלא של האדם; החודש הכי מלא בצבע ההדגשה. חודש בלי פוסטים: קו דק.
+function strip(x0,x1,top,h,{col,hi,fld=null,n='strip',lab=null}){const pitch=(x1-x0)/12, bw=pitch*.78;
+  BYM.forEach((v,m)=>{const bh=v?Math.max(.7,v/BYMAX*h):.3, xr=x1-m*pitch;
+    c.save();c.fillStyle=v===BYMAX?hi:col;c.globalAlpha=v?1:.45;c.fillRect((xr-bw)*u,(top+h-bh)*u,bw*u,bh*u);c.restore()});
+  BOX.push({n,fld:fld?fld.n:null,key:true,x0,x1,y0:top,y1:top+h});
+  if(!lab)return top+h;
+  const ls=2.8, lb=top+h+1.3+asc(ls,600);
+  runs([{t:MONTHS[0],s:ls,w:600,...lab}],x1,lb,{n:n+'jan',fld});runs([{t:MONTHS[11],s:ls,w:600,...lab}],x0,lb,{n:n+'dec',fld,align:'left'});
+  return lb+.8}
+const iconEdge=(x,y,s,bg)=>{if(lum(bg)>.4)return;c.save();rr(x*u,y*u,s*u,s*u,s*.224*u);c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=Math.max(1.5,.14*u);c.stroke();c.restore()};
+
+// ════ צורה 1 · "הסיכום" ════════════════════════════════════════════════════════
+function renderFull(o){
+  const sl=o.slack||0;
+  let y=head({...o,off:sl*.18})+o.g3+sl*.22;
+  // שדה 1: הצפיות. המספר הכי גדול בכרטיס, והיחידה בשתי שורות צפופות משמאל לו, על קו הבסיס שלו
+  {const num=fmtV(VIEWS), us=6.6, uw=Math.max(mRun({t:vUnit[0],s:us,w:900}).w,mRun({t:vUnit[1],s:us,w:900}).w)/u;
+    const NS=fit(num,o.hs,900,CW-uw-3.4,20,'ltr'), a=ascN(NS), top=y, pad=o.hp, base=top+pad+a;
     const fh=pad+a+mRun({t:num,s:NS,w:900,dir:'ltr'}).desc/u+pad*.9;
     const f=field('hero',0,top,100,fh,PL.hero);
     const nr=runs([{t:num,s:NS,w:900,col:f.fg,dir:'ltr',ls:-.045}],R,base,{n:'views',fld:f});
-    // היחידה בשתי שורות צפופות, משמאל למספר, על קו הבסיס שלו
     const ux=nr.x0-2.8;
     runs([{t:vUnit[0],s:us,w:900,col:f.fg}],ux,base-us*1.04,{n:'vunit0',fld:f});
     runs([{t:vUnit[1],s:us,w:900,col:f.fg}],ux,base,{n:'vunit1',fld:f});
     y=top+fh}
-  // ════ שדה 2: פוסטים | איפה בלטתי. שני שדות צמודים, באותו גובה, המספרים על אותו קו ════
+  // שדה 2: פוסטים | איפה בלטתי. שני שדות צמודים, באותו גובה, המספרים על אותו קו
   {const top=y, pad=o.sp, KH=5.6, ks=4.1, NS=o.ss, ss=3.4, half=50;
     const kb=top+pad+KH/2+asc(ks,800)/2, nb2=top+pad+KH+o.sg+ascN(NS);
-    // השורות שמתחת למספר: קבועות מראש (לא שבירה אוטומטית), כדי שכל שורה תהיה משפט שלם
     const subN=['מהצפיות שלי',NFALL&&NLIKE?'בערך כמו בכאן כולה':`בכאן כולה: ${pcT(NK)}`];
-    const wP={lines:POSTSUB}, wN={lines:subN}, nl=Math.max(wP.lines.length,wN.lines.length);
-    for(const l of [...wP.lines,...wN.lines])if(mRun({t:l,s:ss,w:600}).w/u>half-L-4)o.fails.push('sub line too wide');
+    // כשיש רצועת חודשים, השורה שמתחת קצרה (שורה אחת), והעמודות עצמן מראות את החודש הכי מלא
+    const PS=STRIP&&POSTSUB.length>1?[`הכי הרבה ב${MONTHS[PEAK]}: ${fN(PEAKN)}`]:POSTSUB, bh=STRIP?o.bh:0;
+    for(const l of [...PS,...subN])if(mRun({t:l,s:ss,w:600}).w/u>half-L-4)o.fails.push('sub line too wide');
     const sb=nb2+mRun({t:'0',s:NS,w:900,dir:'ltr'}).desc/u+o.sg2+asc(ss,600), slh=ss*1.3;
-    const fh=sb+(nl-1)*slh+1.2+pad-top;
+    const sbP=STRIP?sb+.7+bh+1.6:sb;
+    const fh=Math.max(sbP+(PS.length-1)*slh,sb+(subN.length-1)*slh)+1.2+pad-top;
     const fP=field('posts',half,top,100-half,fh,PL.f1), fN_=field('net',0,top,half,fh,PL.f2);
-    // פוסטים (ימין)
     runs([{t:'השם שלי הופיע ב־',s:ks,w:800,col:fP.fg}],R,kb,{n:'pk',fld:fP});
     const ps=fit(fN(p.items),NS,900,half-L-4-16,NS*.7,'ltr');
-    const pn=runs([{t:fN(p.items),s:ps,w:900,col:fP.fg,dir:'ltr',ls:-.04},{t:'פוסטים',s:5,w:900,col:fP.fg,gap:2}],R,nb2,{n:'posts',fld:fP});
-    wP.lines.forEach((l,i)=>line(l,{s:ss,w:600,col:fP.fg},R,sb+i*slh,{n:'psub'+i,fld:fP}));
-    // איפה בלטתי (שמאל): האייקון של הרשת, "בלטתי ב..." (או "הכי הרבה מ..." כשאין רשת בולטת), והחלק מהצפיות
+    runs([{t:fN(p.items),s:ps,w:900,col:fP.fg,dir:'ltr',ls:-.04},{t:'פוסטים',s:5,w:900,col:fP.fg,gap:2}],R,nb2,{n:'posts',fld:fP});
+    if(STRIP)strip(half+4,R,sb-asc(ss,600)+.7,bh,{col:fP.fg,hi:PL.hi,fld:fP});
+    PS.forEach((l,i)=>line(l,{s:ss,w:600,col:fP.fg},R,sbP+i*slh,{n:'psub'+i,fld:fP}));
     const rN=half-4;
-    netIcon(NET,rN-KH,top+pad,KH,lum(fN_.bg)>.4);BOX.push({n:'neticon',fld:'net',key:true,x0:rN-KH,x1:rN,y0:top+pad,y1:top+pad+KH});
+    netIcon(NET,rN-KH,top+pad,KH,lum(fN_.bg)>.4);iconEdge(rN-KH,top+pad,KH,fN_.bg);BOX.push({n:'neticon',fld:'net',key:true,x0:rN-KH,x1:rN,y0:top+pad,y1:top+pad+KH});
     const nkT=NFALL?'הכי הרבה '+NFROM[NET]:'בלטתי ב'+NETN[NET], nks=fit(nkT,ks,800,rN-KH-1.8-L,3.4);
     runs([{t:nkT,s:nks,w:800,col:fN_.fg}],rN-KH-1.8,top+pad+KH/2+asc(nks,800)/2,{n:'nk',fld:fN_});
     runs([{t:pcT(NME),s:NS,w:900,col:fN_.fg,dir:'ltr',ls:-.04}],rN,nb2,{n:'netpc',fld:fN_});
-    wN.lines.forEach((l,i)=>line(l,{s:ss,w:600,col:fN_.fg},rN,sb+i*slh,{n:'nsub'+i,fld:fN_}));
+    subN.forEach((l,i)=>line(l,{s:ss,w:600,col:fN_.fg},rN,sb+i*slh,{n:'nsub'+i,fld:fN_}));
     y=top+fh}
-  // ════ הרשימה: שלוש שורות על הרקע, מספר מימין ותווית משמאל לו, קו דק ביניהן ════
-  {y+=o.g4;const NS=o.ls, us=4.2, ls=4.3, ss=3.3, rows=ROWS.slice(0,o.rows);
+  // הרשימה: שלוש שורות על הרקע, מספר מימין ותווית משמאל לו, קו דק ביניהן
+  {y+=o.g4+sl*.3;const NS=o.ls, us=4.2, ls=4.3, ss=3.3, rp=o.rp+sl*.03;
+    const rule=()=>{c.fillStyle=PL.rule;c.fillRect(L*u,y*u,CW*u,Math.max(1.5,.16*u))};
     const nw=r=>mRun({t:r.n,s:NS,w:900,dir:'ltr'}).w/u+(r.u?2+mRun({t:r.u,s:us,w:900}).w/u:0);
-    const colW=Math.max(...rows.map(nw)), lx=R-colW-3.6, lw=lx-L;
-    rows.forEach((r,i)=>{
-      c.fillStyle=PL.rule;c.fillRect(L*u,y*u,CW*u,Math.max(1.5,.16*u));
-      const a=ascN(NS), base=y+o.rp+a;
-      const nr=runs([{t:r.n,s:NS,w:900,col:PL.num,dir:'ltr',ls:-.03},...(r.u?[{t:r.u,s:us,w:900,col:PL.num,gap:1.6}]:[])],R,base,{n:'r'+i+'n'});
+    const colW=Math.max(...ROWS.map(nw)), lx=R-colW-3.6, lw=lx-L;
+    ROWS.forEach((r,i)=>{rule();
+      const a=ascN(NS), base=y+rp+a;
+      runs([{t:r.n,s:NS,w:900,col:PL.num,dir:'ltr',ls:-.03},...(r.u?[{t:r.u,s:us,w:900,col:PL.num,gap:1.6}]:[])],R,base,{n:'r'+i+'n'});
       const lsz=fit(r.l,ls,700,lw,3.8);
       let bot=base+mRun({t:r.n,s:NS,w:900,dir:'ltr'}).desc/u;
       if(r.sub){const lb=base-a+asc(lsz,700);
         line(r.l,{s:lsz,w:700,col:PL.fg},lx,lb,{n:'r'+i+'l'});
         const ws_=wrap(r.sub,lw,ss,600,2);if(ws_.trunc)o.fails.push('row sub cut');
-        ws_.lines.forEach((l,j)=>{const sb=lb+1.6+asc(ss,600)+j*ss*1.3;line(l,{s:ss,w:600,...fgSub},lx,sb,{n:'r'+i+'s'+j});bot=Math.max(bot,sb+.9)})}
+        ws_.lines.forEach((l,j)=>{const sb=lb+1.6+asc(ss,600)+j*ss*1.3;line(l,{s:ss,w:600,...SUB()},lx,sb,{n:'r'+i+'s'+j});bot=Math.max(bot,sb+.9)})}
       else line(r.l,{s:lsz,w:700,col:PL.fg},lx,base-a/2+asc(lsz,700)/2,{n:'r'+i+'l'});
       if(lsz<ls-.01)o.notes.push('row'+i+' label shrunk');
-      y=bot+o.rp});
-    c.fillStyle=PL.rule;c.fillRect(L*u,y*u,CW*u,Math.max(1.5,.16*u))}
-  const end=y;
-  // ════ שורת המקור, למטה (באזור התחתון; לא תוכן חשוב) ════
-  runs([{t:'פייסבוק, אינסטגרם, טיקטוק ויוטיוב ·',s:2.6,w:600,...fgSub},{t:`${FROM}–${TO}.${YEAR}`,s:2.6,w:600,dir:'ltr',...fgSub,gap:1}],50,H100-15.6,{align:'center',n:'foot',key:false});
-  return end}
+      y=bot+rp});
+    rule()}
+  foot();return y}
 
-// הפריסה: הכי מרווחת שנכנסת בין אזורי הסטורי. בין "מרווח" ל"צפוף" בצעדים של עשירית: רווחים, ואז גודל המספרים.
-const LOOSE={g1:4.6,g2:2.6,g3:5.4,hs:34,hp:4.8,sp:4.6,ss:13.4,sg:2.4,sg2:2.4,g4:5,ls:8.8,rp:2.8},
-      TIGHT={g1:3.2,g2:1.9,g3:3.4,hs:27,hp:3.6,sp:3.2,ss:11.4,sg:1.7,sg2:1.7,g4:3,ls:7,rp:1.8};
+// ════ צורה 2 · "המספר": עובדה אחת, ענקית. הצפיות, ומתחתן הפוסטים והשנה חודש אחרי חודש ═══════════════
+function renderBig(o){
+  const sl=o.slack||0;
+  let y=head({...o,off:sl*.1})+o.g3+sl*.1;
+  {const num=fmtV(VIEWS), NS=fit(num,o.bs,900,CW+1,24,'ltr'), a=ascN(NS), us=o.bu, pad=o.bp+sl*.2, top=y;
+    const base=top+pad+a, ub=base+o.bg+asc(us,900), fh=ub+mRun({t:'צפיות',s:us,w:900}).desc/u+pad-top;
+    const f=field('bigA',0,top,100,fh,PL.big);
+    runs([{t:num,s:NS,w:900,col:PL.big.num,dir:'ltr',ls:-.05}],R+.6,base,{n:'views',fld:f});
+    runs([{t:vUnit[0],s:us,w:900,col:f.fg},{t:vUnit[1],s:us,w:900,col:f.fg}],R,ub,{n:'vunit',fld:f});
+    y=top+fh}
+  {const top=y, pad=o.sp+sl*.2, ks=5, f0={n:'bigB'};
+    const kb=top+pad+ascN(o.bn);
+    let yy=kb+mRun({t:'0',s:o.bn,w:900,dir:'ltr'}).desc/u;
+    const body=()=>{runs([{t:'השם שלי הופיע ב־',s:ks,w:800,col:PL.f1.fg},{t:fN(p.items),s:o.bn,w:900,col:PL.f1.fg,dir:'ltr',ls:-.04,gap:1.4},{t:'פוסטים',s:ks,w:900,col:PL.f1.fg,gap:1.8}],R,kb,{n:'posts',fld:fB});
+      if(STRIP)return strip(L,R,yy+o.sg+1.6,o.bh*2,{col:PL.f1.fg,hi:PL.hi,fld:fB,lab:{col:PL.f1.fg}});
+      let e=yy;POSTSUB.forEach((l,i)=>{e=yy+o.sg+asc(4,600)+i*5.2;line(l,{s:4,w:600,col:PL.f1.fg},R,e,{n:'psub'+i,fld:fB})});return e+1};
+    // גובה השדה נקבע לפי התוכן: מודדים בלי לצייר, ואז מציירים שדה ותוכן
+    const h0=STRIP?yy+o.sg+1.6+o.bh*2+1.3+asc(2.8,600)+.8:yy+o.sg+asc(4,600)+(POSTSUB.length-1)*5.2+1;
+    var fB=field('bigB',0,top,100,h0+pad-top,PL.f1);
+    body();y=top+fB.h}
+  foot();return y}
+
+// ════ צורה 3 · "הרשתות": הצפיות לפי רשת. ארבעה שדות שטוחים, גובה כל אחד לפי החלק שלה בצפיות שלי ═══════
+function renderNets(o){
+  let y=head(o)+o.g3*.75;
+  {const num=fmtV(VIEWS), NS=o.ns, base=y+ascN(NS);
+    runs([{t:num,s:NS,w:900,col:PL.num,dir:'ltr',ls:-.04},{t:vUnit.join(' '),s:6.2,w:900,col:PL.fg,gap:2.2}],R,base,{n:'views'});
+    y=base+mRun({t:num,s:NS,w:900,dir:'ltr'}).desc/u+o.g4*.8}
+  const list=NETS.filter(n=>(p.views_by_net[n]||0)>0).sort((a,b)=>MSH[b]-MSH[a]);
+  const star_=n=>!NFALL&&n===NET, minH=n=>star_(n)?o.nm+5.5:o.nm;
+  // גבהים: יחסיים לחלק, עם גובה מינימלי שבו השורה עדיין נקראת
+  const avail=LIMIT-y;let hs=Object.fromEntries(list.map(n=>[n,0])), free=new Set(list), left=avail;
+  for(let k=0;k<5;k++){const tot=[...free].reduce((a,n)=>a+MSH[n],0);let ch=false;
+    for(const n of [...free]){const h=left*MSH[n]/tot;if(h<minH(n)){hs[n]=minH(n);free.delete(n);left-=minH(n);ch=true}else hs[n]=h}
+    if(!ch)break}
+  if(Object.values(hs).reduce((a,b)=>a+b,0)>avail+.01)return 1e3;
+  const cols=[PL.hero,PL.f1,PL.f2,PL.f3];
+  list.forEach((n,i)=>{const h=hs[n], f=field('band'+i,0,y,100,h,cols[i]), mid=y+h/2, sub=star_(n);
+    const KH=Math.min(7.4,Math.max(5.4,h*.34)), ks=Math.min(6.4,Math.max(4.6,h*.26)), ss=3.4;
+    const ps=Math.min(24,Math.max(7.5,h*.5)), pb=mid+ascN(ps)/2;
+    runs([{t:pcT(MSH[n]),s:ps,w:900,col:f.fg,dir:'ltr',ls:-.04}],L,pb,{n:'pc'+i,fld:f,align:'left'});
+    const cy=sub?mid-2.6:mid;
+    netIcon(n,R-KH,cy-KH/2,KH,lum(f.bg)>.4);iconEdge(R-KH,cy-KH/2,KH,f.bg);BOX.push({n:'icon'+i,fld:f.n,key:true,x0:R-KH,x1:R,y0:cy-KH/2,y1:cy+KH/2});
+    runs([{t:NETN[n],s:ks,w:800,col:f.fg}],R-KH-2,cy+asc(ks,800)/2,{n:'net'+i,fld:f});
+    if(sub)line(`הכי בלטתי כאן · בכאן כולה: ${pcT(KSH[n])}`,{s:ss,w:600,col:f.fg},R,cy+KH/2+1.5+asc(ss,600),{n:'nsub',fld:f});
+    y+=h});
+  foot();return y}
+
+// הפריסה: הכי מרווחת שנכנסת מעל שורת המקור. מ"מרווח מאוד" (‎-0.5) עד "צפוף" (1) בצעדים של עשירית; מה שנשאר מתחלק בין הרווחים (slack).
+const LOOSE={g1:4.6,g2:2.6,g3:5.4,hs:34,hp:4.8,sp:4.6,ss:13.4,sg:2.4,sg2:2.4,g4:5,ls:8.8,rp:2.8,bh:5.6,bs:66,bu:12,bg:3.4,bp:6.5,bn:10,ns:17,nm:10.5},
+      TIGHT={g1:3.2,g2:1.9,g3:3.4,hs:27,hp:3.6,sp:3.2,ss:11.4,sg:1.7,sg2:1.7,g4:3,ls:7,rp:1.8,bh:4,bs:50,bu:9.5,bg:2.4,bp:4,bn:8,ns:13,nm:9.2};
 const lay=t=>Object.fromEntries(Object.keys(LOOSE).map(k=>[k,LOOSE[k]+(TIGHT[k]-LOOSE[k])*t]));
 function lum(h){const [r,g,b]=hex(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b}
-let o, end, li=0;
-for(;li<=10;li++){o={...lay(li/10),rows:3,fails:[],notes:[]};end=render(o);if(end<=SAFE_B-1)break}
-if(li>10){li=10;o.fails.push('does not fit even at the tightest layout')}
-grain();
-
-// ── בדיקה: בתוך הכרטיס ובתוך השדה, בלי חפיפה, בתוך אזור הסטורי, וניגודיות לכל טקסט ──
-const out=[...o.fails], notes=[...o.notes];
+const FORMS={full:{he:'הסיכום',fn:renderFull,t0:-5},big:{he:'המספר',fn:renderBig,t0:-3},nets:{he:'הרשתות',fn:renderNets,t0:0}};
 const blend=(fg,a,bg)=>{const F_=hex(fg), B_=hex(bg);return '#'+F_.map((v,i)=>Math.round(v*a+B_[i]*(1-a)).toString(16).padStart(2,'0')).join('')};
 const cr=(x,y)=>{const a=lum(x),b=lum(y);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
 const large=t=>(t.w>=700&&t.s>=4.8)||t.s>=6.2;   // בטלפון ברוחב 390: 4.8u מודגש ≈ 18.7px, 6.2u ≈ 24px
-let minSmall=99, minLarge=99;
-for(const t of TX){const k=cr(blend(t.col,t.a,t.bg),t.bg);t.cr=+k.toFixed(2);t.large=large(t);
-  if(t.large){minLarge=Math.min(minLarge,k);if(k<3)out.push(t.n+' contrast '+k.toFixed(2))}else{minSmall=Math.min(minSmall,k);if(k<4.5)out.push(t.n+' contrast '+k.toFixed(2))}}
-for(const b of BOX){
-  if(b.x0<L-.6||b.x1>R+.6)out.push(b.n+' outside the side margins ('+b.x0.toFixed(1)+'–'+b.x1.toFixed(1)+')');
-  if(b.key&&(b.y0<SAFE_T-.01||b.y1>SAFE_B+.01))out.push(b.n+' outside the safe zone ('+b.y0.toFixed(1)+'–'+b.y1.toFixed(1)+')');
-  if(b.fld){const f=FLD.find(f=>f.n===b.fld);if(f&&(b.x0<f.x+1.8||b.x1>f.x+f.w-1.8||b.y0<f.y+1.8||b.y1>f.y+f.h-1.8))out.push(b.n+' too close to the edge of '+f.n)}}
-const pair=new Set(['tag|tagpill','tagpill|tag']);
-for(let i=0;i<BOX.length;i++)for(let j=i+1;j<BOX.length;j++){const a=BOX[i],b=BOX[j];if(pair.has(a.n+'|'+b.n))continue;
-  if(a.x0<b.x1&&b.x0<a.x1&&a.y0<b.y1&&b.y0<a.y1)out.push(a.n+' touches '+b.n)}
-if(NAMEL>2||NAMETR)out.push('name does not fit in two lines');
-if(NAMEFS<7)notes.push('name small ('+NAMEFS.toFixed(1)+')');
-if(end>SAFE_B)out.push('content ends at '+end.toFixed(1)+' (safe '+SAFE_B.toFixed(1)+')');
-if(li>0)notes.push('layout '+li);
-const ALL=TX.map(t=>t.t).join(' ');
-if(/פריט/.test(ALL))out.push('"פריט"');
-if(TAG&&!TX.some(t=>t.t===TAG))out.push('tag missing');
-window.__share={i:I,pal:PK,phash:PKEYS[PHASH],out,notes,layout:li,end:+end.toFixed(2),minSmall:+minSmall.toFixed(2),minLarge:+minLarge.toFixed(2),
-  rows:ROWS.map(r=>r.k),weeks:WEEKS,net:NET,nfall:NFALL,acc:p.accolade||null,nameLines:NAMEL,
-  data:{views:fmtV(VIEWS),items:p.items,top:TOP.views,net:NET,pc:pcT(NME),rows:ROWS.map(r=>({k:r.k,n:r.n,u:r.u}))},texts:TX.map(t=>({n:t.n,s:t.s,cr:t.cr,large:t.large}))};
+// כל מה שמשווה לכתבים אחרים אסור בכרטיס (הכלל של בן)
+const BANNED=/כתב טיפוסי|מכתב |כתבים|מקום \d|#\s?\d|דירוג|מתוך 72/;
 
-document.getElementById('save').onclick=()=>cv.toBlob(b=>{const f=new File([b],`kan-${YEAR}-${(p.name||p.key).replace(/\s+/g,'-')}.png`,{type:'image/png'});
+// מצייר צורה ופלטה על canvas, ובודק: בתוך הכרטיס ובתוך השדה, בלי חפיפה, בתוך אזור הסטורי, ניגודיות לכל טקסט, ובלי השוואות
+function paint(target,form,pal){
+  c=target.getContext('2d');PL=PALS[pal];
+  const clear=()=>{BOX=[];TX=[];FLD=[];c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,Wc,Hc);c.fillStyle=PL.bg;c.fillRect(0,0,Wc,Hc)};
+  const F_=FORMS[form];let o, end, li=F_.t0;
+  for(;li<=10;li++){o={...lay(li/10),fails:[],notes:[]};clear();end=F_.fn(o);if(end<=LIMIT+.01)break}
+  if(li>10){li=10;o.fails.push('does not fit even at the tightest layout')}
+  else if(LIMIT-end>.4){o={...o,slack:LIMIT-end,fails:[],notes:[]};clear();end=F_.fn(o)}
+  grain();
+  const out=[...o.fails], notes=[...o.notes];
+  let minSmall=99, minLarge=99;
+  for(const t of TX){const k=cr(blend(t.col,t.a,t.bg),t.bg);t.cr=+k.toFixed(2);t.large=large(t);
+    if(t.large){minLarge=Math.min(minLarge,k);if(k<3)out.push(t.n+' contrast '+k.toFixed(2))}else{minSmall=Math.min(minSmall,k);if(k<4.5)out.push(t.n+' contrast '+k.toFixed(2))}}
+  for(const b of BOX){
+    if(b.x0<L-.6||b.x1>R+.7)out.push(b.n+' outside the side margins ('+b.x0.toFixed(1)+'–'+b.x1.toFixed(1)+')');
+    if(b.key&&(b.y0<SAFE_T-.01||b.y1>SAFE_B+.01))out.push(b.n+' outside the safe zone ('+b.y0.toFixed(1)+'–'+b.y1.toFixed(1)+')');
+    if(b.fld){const f=FLD.find(f=>f.n===b.fld);if(f&&(b.x0<f.x+1.8||b.x1>f.x+f.w-1.8||b.y0<f.y+1.5||b.y1>f.y+f.h-1.5))out.push(b.n+' too close to the edge of '+f.n)}}
+  const pair=new Set(['tag|tagpill','tagpill|tag']);
+  for(let i=0;i<BOX.length;i++)for(let j=i+1;j<BOX.length;j++){const a=BOX[i],b=BOX[j];if(pair.has(a.n+'|'+b.n))continue;
+    if(a.x0<b.x1&&b.x0<a.x1&&a.y0<b.y1&&b.y0<a.y1)out.push(a.n+' touches '+b.n)}
+  if(NAMEL>2||NAMETR)out.push('name does not fit in two lines');
+  if(NAMEFS<7)notes.push('name small ('+NAMEFS.toFixed(1)+')');
+  if(end>LIMIT+.01)out.push('content ends at '+end.toFixed(1)+' (limit '+LIMIT.toFixed(1)+')');
+  if(li>0)notes.push('layout '+li);
+  const ALL=TX.map(t=>t.t).join(' ');
+  if(/פריט/.test(ALL))out.push('"פריט"');
+  if(BANNED.test(ALL))out.push('comparison with other reporters: '+(ALL.match(BANNED)||[''])[0]);
+  if(TAG&&!TX.some(t=>t.t===TAG))out.push('tag missing');
+  for(const need of [YEAR,'חדשות',NM.split(/\s+/)[0]])if(!ALL.includes(need))out.push('missing: brand, year or name');
+  return {i:I,form,pal,phash:PKEYS[PHASH],out,notes,layout:li,end:+end.toFixed(2),minSmall:+minSmall.toFixed(2),minLarge:+minLarge.toFixed(2),
+    rows:ROWS.map(r=>r.k),weeks:WEEKS,strip:STRIP,net:NET,nfall:NFALL,acc:p.accolade||null,nameLines:NAMEL,
+    data:{views:fmtV(VIEWS),items:p.items,top:TOP.views,net:NET,pc:pcT(NME),shown:TX.map(t=>t.t),rows:ROWS.map(r=>({k:r.k,n:r.n,u:r.u}))}}}
+
+// ── הבחירה: צורה וצבע. מה שנבחר הוא מה שמצויר על הכרטיס, ומה שנשמר ──────────────────────────────
+const ST={form:FKEYS.includes(QS.get('form'))?QS.get('form'):'full',pal:PKEYS.includes(QS.get('pal'))?QS.get('pal'):PKEYS[PHASH]};
+const off=document.createElement('canvas');off.width=Wc;off.height=Hc;
+const fmB=[...document.querySelectorAll('.fm')], plB=[...document.querySelectorAll('.pl')];
+plB.forEach(b=>{const q=PALS[b.dataset.pal];b.style.background=`conic-gradient(from 210deg,${q.hero.bg} 0 34%,${q.f1.bg} 34% 60%,${q.bg} 60%)`;b.style.boxShadow='inset 0 0 0 1px rgba(255,255,255,.25)'});
+const RAW=QS.has('raw');
+function thumbs(){if(RAW)return;for(const b of fmB){paint(off,b.dataset.form,ST.pal);const t=b.querySelector('canvas'), x=t.getContext('2d');
+  x.imageSmoothingQuality='high';x.clearRect(0,0,t.width,t.height);x.drawImage(off,0,0,t.width,t.height)}}
+function show(th){if(th)thumbs();window.__share=paint(cv,ST.form,ST.pal);
+  fmB.forEach(b=>b.setAttribute('aria-pressed',b.dataset.form===ST.form));plB.forEach(b=>b.setAttribute('aria-pressed',b.dataset.pal===ST.pal));
+  const q=new URLSearchParams(location.search);q.set('form',ST.form);q.set('pal',ST.pal);history.replaceState(null,'','?'+q.toString())}
+fmB.forEach(b=>b.onclick=()=>{ST.form=b.dataset.form;show(false)});
+plB.forEach(b=>b.onclick=()=>{ST.pal=b.dataset.pal;show(true)});
+show(true);
+// לבדיקות: כל צורה וכל פלטה לאותו אדם, בלי לטעון את העמוד מחדש
+window.__paint=(form,pal)=>paint(off,form,pal);
+window.__forms=FKEYS;window.__pals=PKEYS;
+
+document.getElementById('save').onclick=()=>cv.toBlob(b=>{const f=new File([b],`kan-${YEAR}-${(p.name||p.key).replace(/\s+/g,'-')}-${ST.form}.png`,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
   else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}},'image/png');
 document.body.dataset.ready='1';
