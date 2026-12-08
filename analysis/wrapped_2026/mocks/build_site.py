@@ -2,6 +2,7 @@
 
     python build_site.py 0 60 35 43 7 41      # לפי המיקום ב-people.js
     python build_site.py --all
+    python build_site.py --desk               # רק הסיכום של דסק הסושיאל (desk-<קוד>/), מ-desk.html ו-desk/desk.js
 
 כותב ל-out/site/ (לא בגיט):
   _s/                  מה שמשותף לכולם: פונטים, רקעים, מוזיקה, data.js מצומצם (facts בלבד), ערים ומקומות
@@ -25,6 +26,7 @@ OUT = HERE / 'out' / 'site'
 SLUGS = HERE / 'out' / 'site_slugs.json'
 HOST = 'https://shana2026.benzcohq.com'   # ה-subdomain של האירוע; להחליף כאן אם משנים
 
+DESK_KEY = 'דסק הסושיאל'
 SHARED_DIRS = ['fonts', 'gen', 'audio']
 SHARED_FILES = ['sound.js', 'venues.json', 'cities.json']
 HEAD_EXTRA = ('<meta name="robots" content="noindex,nofollow">'
@@ -82,6 +84,8 @@ def build_shared():
 
 
 def main(args):
+    desk = '--desk' in args
+    args = [a for a in args if a != '--desk']
     P = load_js(HERE / 'people' / 'people.js', 'P')
     people = P['people']
     idx = list(range(len(people))) if args == ['--all'] else [int(a) for a in args]
@@ -118,9 +122,24 @@ def main(args):
         links.append(f"{p['name']}\t{HOST}/{slug}/")
         print(f'{i:>3} {slug:<40} {len(mine):>3} covers, {len(others)} other names')
 
+    if desk:
+        # הסיכום של דסק הסושיאל (desk.html, make_desk.py): אותו אתר, תיקייה עם קוד משלה
+        if DESK_KEY not in slugs:
+            slugs[DESK_KEY] = f'desk-{code()}'
+        d = OUT / slugs[DESK_KEY]
+        if d.exists():
+            shutil.rmtree(d)
+        (d / 'desk').mkdir(parents=True)
+        shutil.copy2(HERE / 'desk' / 'desk.js', d / 'desk' / 'desk.js')
+        (d / 'index.html').write_text(rewrite((HERE / 'desk.html').read_text(encoding='utf-8')), encoding='utf-8')
+        print(f"desk {slugs[DESK_KEY]}")
+
     SLUGS.write_text(json.dumps(slugs, ensure_ascii=False, indent=1), encoding='utf-8')
+    # כל מה שנבנה עד עכשיו (לא רק בריצה הזו), כדי שבנייה חלקית לא תמחק קישורים מהרשימה
+    links = [f"{k}\t{HOST}/{v}/" for k, v in slugs.items() if (OUT / v).is_dir()]
     (OUT / 'links.txt').write_text('\n'.join(links) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or ['0', '60', '35', '43', '7', '41'])
+    a = sys.argv[1:]
+    main(a if [x for x in a if x != '--desk'] else a + ['0', '60', '35', '43', '7', '41'])
