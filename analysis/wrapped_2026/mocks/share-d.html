@@ -18,7 +18,7 @@
        nets · "הרשתות": הצפיות מחולקות לפי רשת; גובה כל שדה לפי החלק שלה
      שלוש פלטות (לילה, נייר, מנטה); ברירת המחדל לפי גיבוב של המפתח של האדם, והאדם יכול להחליף.
      הכלל של בן: לא מפיצים החוצה השוואות בין כתבים, רק מרימים. לכן אין בכרטיס "כתב טיפוסי", דירוג או מקום.
-     ההשוואה היחידה היא לכאן כולה ("בכאן כולה: 48%"), לא לעמיתים.
+     גם לא לכאן כולה (בן 8.12): אין "בכאן כולה" בכרטיס.
      הכרטיס מצויר ישר על canvas של 1080×1920, כך שמה שרואים הוא בדיוק מה שנשמר.
      ?i=<מספר> (המקום ב-people.js)  &form=full|big|nets  &pal=night|paper|mint  &raw (רק הכרטיס, בגודל מלא)  &nav (חצים לאדם הקודם והבא) */
   :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300}
@@ -325,7 +325,7 @@ function renderFull(o){
   // שדה 2: פוסטים | איפה בלטתי. שני שדות צמודים, באותו גובה, המספרים על אותו קו
   {const top=y, pad=o.sp, KH=5.6, ks=4.1, NS=o.ss, ss=3.4, half=50;
     const kb=top+pad+KH/2+asc(ks,800)/2, nb2=top+pad+KH+o.sg+ascN(NS);
-    const subN=['מהצפיות שלי',NFALL&&NLIKE?'בערך כמו בכאן כולה':`בכאן כולה: ${pcT(NK)}`];
+    const subN=['מהצפיות שלי'];   // בלי "בכאן כולה" (בן 8.12: לא משווים החוצה, גם לא לכאן כולה)
     // כשיש רצועת חודשים, השורה שמתחת קצרה (שורה אחת), והעמודות עצמן מראות את החודש הכי מלא
     const PS=STRIP&&POSTSUB.length>1?[`הכי הרבה ב${MONTHS[PEAK]}: ${fN(PEAKN)}`]:POSTSUB, bh=STRIP?o.bh:0;
     for(const l of [...PS,...subN])if(mRun({t:l,s:ss,w:600}).w/u>half-L-4)o.fails.push('sub line too wide');
@@ -409,7 +409,7 @@ function renderNets(o){
     const cy=sub?mid-2.6:mid;
     netIcon(n,R-KH,cy-KH/2,KH,lum(f.bg)>.4);iconEdge(R-KH,cy-KH/2,KH,f.bg);BOX.push({n:'icon'+i,fld:f.n,key:true,x0:R-KH,x1:R,y0:cy-KH/2,y1:cy+KH/2});
     runs([{t:NETN[n],s:ks,w:800,col:f.fg}],R-KH-2,cy+asc(ks,800)/2,{n:'net'+i,fld:f});
-    if(sub)line(`הכי בלטתי כאן · בכאן כולה: ${pcT(KSH[n])}`,{s:ss,w:600,col:f.fg},R,cy+KH/2+1.5+asc(ss,600),{n:'nsub',fld:f});
+    if(sub)line('הכי בלטתי כאן',{s:ss,w:600,col:f.fg},R,cy+KH/2+1.5+asc(ss,600),{n:'nsub',fld:f});
     y+=h});
   foot();return y}
 
@@ -423,7 +423,7 @@ const blend=(fg,a,bg)=>{const F_=hex(fg), B_=hex(bg);return '#'+F_.map((v,i)=>Ma
 const cr=(x,y)=>{const a=lum(x),b=lum(y);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
 const large=t=>(t.w>=700&&t.s>=4.8)||t.s>=6.2;   // בטלפון ברוחב 390: 4.8u מודגש ≈ 18.7px, 6.2u ≈ 24px
 // כל מה שמשווה לכתבים אחרים אסור בכרטיס (הכלל של בן)
-const BANNED=/כתב טיפוסי|מכתב |כתבים|מקום \d|#\s?\d|דירוג|מתוך 72/;
+const BANNED=/בכאן כולה|כתב טיפוסי|מכתב |כתבים|מקום \d|#\s?\d|דירוג|מתוך 72/;
 
 // מצייר צורה ופלטה על canvas, ובודק: בתוך הכרטיס ובתוך השדה, בלי חפיפה, בתוך אזור הסטורי, ניגודיות לכל טקסט, ובלי השוואות
 function paint(target,form,pal){
