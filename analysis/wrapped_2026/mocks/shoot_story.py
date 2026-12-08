@@ -113,6 +113,7 @@ CHECK5 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRec
   const a=window.__aud||{};if(a.over)out.push('scene taller than its box');if(a.zone<35)out.push('scene box only '+a.zone+'cqw');
   if(a.top!=null&&a.top*u+st.top<textB-1)out.push('bubbles reach the text');
   if(!a.n)out.push('empty scene');
+  if(/כאן כולה|כתב טיפוסי|מכתב /.test(sec.textContent))out.push('a comparison is on the screen');   // בן, 8.12
   return out})()'''
 
 # מסך 6: איפה בלטת (מסך בית של טלפון). הכותרת, המשפט והטלפון בתוך המסך ולא נוגעים זה בזה; המשפט עד שלוש שורות; הטלפון
@@ -156,15 +157,14 @@ CHECK6 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRec
     if(hi.width<1.6*14.4*q)out.push('popped icon is not bigger');if(!touch(bd,hi,0))out.push('badge is not on the popped icon');
     for(const [n,b] of parts.concat(wds,row)){if(touch(hi,b,0))out.push('popped icon covers '+n);if(touch(bd,b,0))out.push('badge covers '+n)}
     if(hi.top<head.bottom+1*u||bd.top<head.bottom+1*u)out.push('popped icon reaches the heading');
-    if(!pill)out.push('no "all of Kan" pill');
-    else{const pt=pill.textContent.replace(/\\s+/g,' ').trim();if(!pt.endsWith(' '+pct(K[a.net])))out.push('pill says "'+pt+'", Kan is '+pct(K[a.net]));
-      if(R(pill).top<hi.bottom)out.push('pill touches the popped icon')}}
+    // בן (8.12): בלי השוואות, אז אין גלולה של "בכאן כולה"
+    if(pill)out.push('an "all of Kan" pill is back')}
   // הסדר בשורה, מימין לשמאל, הוא הסדר שהמסך הכריז עליו (הרשת הבולטת ראשונה)
   const mid=e=>{const b=R(e.querySelector('.ic'));return b.left+b.right}, seen=[...nets].sort((x,y)=>mid(y)-mid(x)).map(e=>e.dataset.n).join(' ');
   if(a.order&&seen!==a.order.join(' '))out.push('icons in the order '+seen+', expected '+a.order.join(' '));
   if(pill){const pb=R(pill);inside('pill',pb,scr,'the phone screen');for(const [n,b] of parts.concat(wds,row))if(touch(pb,b,0))out.push('pill covers '+n)}
   const sent=line.textContent;if(!sent.includes(pct(sh(a.net))))out.push('the sentence does not carry '+pct(sh(a.net)));
-  if(!a.fall&&!sent.includes(pct(K[a.net])))out.push('the sentence does not carry Kan '+pct(K[a.net]));
+  if(/כאן כולה|כתב טיפוסי/.test(sec.textContent))out.push('a comparison is on the screen');
   return out})()'''
 
 # מסך 7: ונחזור להתחלה. הכול מחושב כאן שוב מהנתונים, לא ממה שהמסך חישב: התאריך המוצג (עם "ב־" ונקודתיים; בלי "ב־" למי שהפוסט
