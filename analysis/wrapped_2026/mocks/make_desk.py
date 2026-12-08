@@ -149,6 +149,7 @@ d0 = pd.Timestamp(a['date'].min())
 di = (pd.to_datetime(a['date']) - d0).dt.days
 mi = a['time'].astype(str).map(lambda t: int(t[:2]) * 60 + int(t[3:5]) if re.match(r'\d\d:\d\d', t) else 720)
 vb = (2 * np.log10(a['views'].clip(lower=0) + 1)).round().astype(int)
+out['top'] = item(a.loc[a['views'].idxmax()])
 out['nets'] = [{'n': int((a['network'] == n).sum()), 'views': int(a.loc[a['network'] == n, 'views'].sum())} for n in NETS]
 out['swarm'] = [int(x) for row in zip(di, mi, a['network'].map({n: i for i, n in enumerate(NETS)}), vb) for x in row]
 

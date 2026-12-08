@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """צילומים ובדיקות של desk.html (הסיכום של דסק הסושיאל), כמו shoot_story.py.
 
-כל מסך (1 עד 9) במצב הסופי (&static) בשני גדלים: 1080×1920, וטלפון 390×844 (is_mobile, has_touch).
+כל מסך (1 עד 10) במצב הסופי (&static) בשני גדלים: 1080×1920, וטלפון 390×844 (is_mobile, has_touch).
 ואז מעבר תנועה (&mute, בערך 5 שניות אחרי הכניסה) לכל מסך. הכול ל-mocks/out/desk/ (לא בגיט).
 
 צריך שרת על התיקייה (פורט 8437) ו-Chrome.
@@ -12,11 +12,11 @@
     python analysis/wrapped_2026/mocks/shoot_desk.py --pal a,b,c --strip --motion-screens 6,7
 
 --pal a|b|c|a,b,c|all: מערכות הצבע החלופיות (?pal=). קבצים עם סיומת -pal_<x>. ריק = המראה הרגיל.
---strip: לכל פלטה, פס של 9 המסכים (1080, מוקטנים ל-360×640, שתי שורות של 5) ב-out/desk/pal_<x>_strip.jpg.
+--strip: לכל פלטה, פס של 10 המסכים (1080, מוקטנים ל-360×640, שתי שורות של 5) ב-out/desk/pal_<x>_strip.jpg.
 בריצה עם --pal נבדקת גם הניגודיות של כל טקסט על הרקע שלו (בערך: צבעי הרקע של כל ההורים, כולל שקיפות).
 
 יוצא עם 1 אם: שגיאת קונסול או שגיאת עמוד, בקשה שחזרה עם 400 ומעלה, טקסט שיוצא מהמסך או נוגע בטקסט אחר,
-טקסט שנחתך, מילה אסורה (יחיד, "פריט", השוואות), מספר על המסך שלא שווה למה שיש ב-DESK, או שמסך 9 (הפסיפס) לא צויר.
+טקסט שנחתך, מילה אסורה (יחיד, "פריט", השוואות), מספר על המסך שלא שווה למה שיש ב-DESK, או שמסך 9 (הפסיפס) לא צויר, או שאחת הצורות של התמונה לשיתוף (מסך 10) נכשלת בבדיקות של share-desk.html.
 """
 import argparse
 import os
@@ -34,7 +34,7 @@ BASE = 'http://localhost:8437/desk.html'
 BANNED = re.compile(r'שלך|השם שלך|פריט|בכאן כולה|כתב טיפוסי|מקום \d|דירוג')
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--screens', default='1,2,3,4,5,6,7,8,9')
+ap.add_argument('--screens', default='1,2,3,4,5,6,7,8,9,10')
 ap.add_argument('--no-motion', action='store_true')
 ap.add_argument('--motion-ms', type=int, default=5000)
 ap.add_argument('--extra', default='')
@@ -128,6 +128,8 @@ with sync_playwright() as pw:
             return [f"{round(100 * x['views'] / D['views'])}%" for x in D['nets']]
         if c == '9':
             return [fn(D['items'])]
+        if c == '10':
+            return [fn(D['items']), f"{D['views'] / 1e9:.2f}"]
         return []
 
     for pal in pals:
@@ -148,6 +150,18 @@ with sync_playwright() as pw:
             res = pg.evaluate(LAYOUT)
             bad = list(res['out'])
             text = res['text']
+            if c == '10':
+                # התמונה לשיתוף: כל צורה בכל פלטה, הבדיקות של הדף עצמו (גלישה, חפיפה, ניגודיות, מילים אסורות)
+                fr = next((f for f in pg.frames if 'share-desk' in f.url), None)
+                if not fr:
+                    bad.append('share frame missing')
+                else:
+                    fr.wait_for_selector('body[data-ready]')
+                    for fm in fr.evaluate('window.__forms'):
+                        for pl in fr.evaluate('window.__pals'):
+                            r = fr.evaluate(f'window.__paint("{fm}","{pl}")')
+                            bad += [f'share {fm}/{pl}: {x}' for x in r['out']]
+                            text += ' ' + ' '.join(r['data']['shown'])
             if c == '9':
                 # הפסיפס: בודקים שהתמונות נטענו ושהקנבס צויר (לפחות אחד מכמה פיקסלים בתוך הלוגו לא כהה)
                 px = pg.evaluate("(()=>{const c=document.querySelector('.scr.on canvas.ms');if(!c)return null;const x=c.getContext('2d');return Math.max(...[[.5,.2],[.15,.36],[.85,.36],[.5,.5]].map(([u,v])=>{const d=x.getImageData(c.width*u|0,c.height*v|0,1,1).data;return d[0]+d[1]+d[2]}))})()")
@@ -178,7 +192,7 @@ with sync_playwright() as pw:
         from PIL import Image
         W, H = 360, 640
         strip = Image.new('RGB', (W * 5 + 4 * 12, H * 2 + 12), (20, 20, 20))
-        for k, c in enumerate('123456789'):
+        for k, c in enumerate([str(x) for x in range(1, 11)]):
             f = os.path.join(OUT, f's{c}-1080{ptag}.png')
             if not os.path.exists(f):
                 continue

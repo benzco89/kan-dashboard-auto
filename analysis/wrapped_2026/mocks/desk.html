@@ -20,6 +20,7 @@
      6 · נפתחו השנה — הישגים שנפתחים אחד אחרי השני.
      7 · העיר שבניתם — בניין לכל יום (שבועות × ימים), גובה = פוסטים, אור = צפיות. גוררים לסיבוב, נוגעים בבניין.
      8 · כל פוסט נקודה — 16 אלף נקודות על שעון השנה (יום = זווית, שעה = מרחק מהמרכז), ואז מתגבשות ללוגו.
+     10 · התמונה לשיתוף — share-desk.html בתוך המסך (ארבע צורות, שלוש פלטות, שמירה), כמו המסך האחרון של הכתבים.
      9 · הסיום — זום-אאוט מהפוסט הכי נצפה אל הלוגו של כאן, בנוי מתמונות השער של השנה (desk/mosaic.jpg, make_desk.py).
      ?c=N (מסך, מ-1)  &static (המצב הסופי, בלי תנועה)  &mute
      מסך 7: &sel=YYYY-MM-DD (בניין נבחר, לבדיקה) */
@@ -225,6 +226,8 @@
   .Sw .nt i{width:3cqw;height:3cqw;border-radius:50%}
   .Sw .nt b{font-size:4cqw;font-weight:900}
   .Sw .nt span{opacity:.82}.Sw .nt .nv{opacity:1;font-weight:900}
+  /* ═════ 10 · התמונה לשיתוף ═════ */
+  .scr.SH{background:#0b0a0a}.shf{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
   /* ═════ 9 · הסיום ═════ */
   .Ms{background:#0d0a12;color:#fff}
   .Ms canvas.ms{position:absolute;inset:0;width:100%;height:100%;z-index:4}
@@ -379,6 +382,7 @@ const PALS={
        win:[255,228,186],base:[22,26,62],edge:'rgba(200,210,255,.16)',glow:[120,110,255],top:[255,214,190],line:'rgba(255,226,206,.75)'}},
      swarm:{bg:'#150b2e',fg:'#fff',a1:PINK,a2:MINT,bo:.12},
      mosaic:{bg:'#0d0a12',fg:'#fff',a1:KANO},
+     share:{bg:'#0b0a0a',fg:'#fff',a1:KANO},
      card:{bg:'#0d2c24',fg:'#fff',a1:MINT,pl:{bg:'#0d2c24',fg:'#ffffff',sub:.8,yr:KANO,num:MINT,tone:'#143a30',rule:'rgba(255,255,255,.2)',
        hero:{bg:MINT,fg:INK},f1:{bg:PINK,fg:INK},f2:{bg:CREAM,fg:INK},hi:CREAM,lo:MINT}}},
   b:{open:{bg:CREAM,fg:INK,a1:VIOLET,a2:INK,light:1,blk1:VIOLET,blk2:PINK,sky:{b0:[26,22,34],b1:[74,43,179],win:[243,237,228],base:null,glow:null}},
@@ -391,6 +395,7 @@ const PALS={
        win:[255,236,204],base:[20,24,56],edge:'rgba(190,220,255,.16)',glow:[110,170,255],top:[210,236,255],line:'rgba(214,236,255,.75)'}},
      swarm:{bg:'#12162e',fg:'#fff',a1:PINK,a2:MINT,bo:.12},
      mosaic:{bg:'#0d0a12',fg:'#fff',a1:KANO},
+     share:{bg:'#0b0a0a',fg:'#fff',a1:KANO},
      card:{bg:'#e9e1d5',fg:INK,a1:VIOLET,light:1,pl:{bg:CREAM,fg:INK,sub:.78,yr:KANO,num:'#2440d6',rule:'rgba(20,17,16,.2)',tone:'#e9e1d5',
        hero:{bg:'#2440d6',fg:'#ffffff'},f1:{bg:PINK,fg:INK},f2:{bg:INK,fg:CREAM},hi:KANO,lo:INK}}},
   c:{open:{bg:'#1a1240',fg:'#fff',a1:MINT,a2:PINK,bo:.22,sky:{b0:[30,22,82],b1:[64,52,146],win:[142,240,196],base:[24,16,64],glow:[201,182,255]}},
@@ -403,6 +408,7 @@ const PALS={
        win:[200,255,230],base:[16,18,50],edge:'rgba(190,255,230,.14)',glow:[142,240,196],top:[190,255,230],line:'rgba(200,255,232,.75)'}},
      swarm:{bg:'#0b0a1c',fg:'#fff',a1:PINK,a2:MINT,bo:.12},
      mosaic:{bg:'#0d0a12',fg:'#fff',a1:KANO},
+     share:{bg:'#0b0a0a',fg:'#fff',a1:KANO},
      card:{bg:'#0b0a14',fg:'#fff',a1:MINT,pl:{bg:'#0d1330',fg:'#ffffff',sub:.8,yr:KANO,num:MINT,tone:'#17204a',rule:'rgba(255,255,255,.2)',
        hero:{bg:MINT,fg:INK},f1:{bg:PINK,fg:INK},f2:{bg:VIOLET,fg:'#ffffff'},hi:CORAL,lo:LILAC}}}};
 // בן (8.12) בחר את א' (עולם צבע לכל מסך): היא ברירת המחדל. ?pal=orig מחזיר את המראה הכתום הראשון, ?pal=b|c את החלופות
@@ -907,7 +913,10 @@ const S=[
   {id:'ach',cls:'Ac',html:achHtml,after:sec=>{sec.scene=achScene(sec)},get revealEnd(){return this.scene?this.scene.end:9000},get dur(){return DUR(this)}},
   {id:'city',cls:'Ct',wait:true,html:cityHtml,after:sec=>{sec.scene=cityScene(sec)},get revealEnd(){return this.scene?this.scene.end:5000}},
   {id:'swarm',cls:'Sw',html:swarmHtml,after:sec=>{sec.scene=swarmScene(sec)},get revealEnd(){return this.scene?this.scene.end:T8.end},get dur(){return DUR(this)}},
-  ...(D.mosaic?[{id:'mosaic',cls:'Ms',wait:true,html:mosaicHtml,after:sec=>{sec.scene=mosaicScene(sec)},get revealEnd(){return this.scene?this.scene.end:T9.end}}]:[])];
+  ...(D.mosaic?[{id:'mosaic',cls:'Ms',html:mosaicHtml,after:sec=>{sec.scene=mosaicScene(sec)},get revealEnd(){return this.scene?this.scene.end:T9.end},get dur(){return DUR(this)+1500}}]:[]),
+  // 10 · התמונה לשיתוף (share-desk.html, כמו המסך האחרון של הכתבים): הדף עצמו בתוך המסך, עם הבורר שלו. לא מתקדם לבד.
+  {id:'share',cls:'SH',wait:true,html:()=>`<iframe class="shf" title="תמונה לשיתוף" src="share-desk.html?embed"></iframe>`,revealEnd:0}];
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.wrapped==='back'&&cur>0)go(cur-1,-1)});
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');
 prog.innerHTML=S.map(()=>'<i><b></b></i>').join('');
@@ -915,7 +924,7 @@ box.innerHTML=S.map(s=>`<section class="scr" data-id="${s.id}"></section>`).join
 const secs=[...box.children];
 let cur=-1, T=0, last=performance.now(), paused=false, BEAT=0;
 async function go(i,dir=1){i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;const prev=cur;cur=i;T=0;
-  const s=S[i], sec=secs[i];sec.className=`scr ${s.cls}`;stage.classList.toggle('on-card',s.id==='mosaic');if(i>=6)loadMos();
+  const s=S[i], sec=secs[i];sec.className=`scr ${s.cls}`;stage.classList.toggle('on-card',s.id==='mosaic'||s.id==='share');if(i>=6)loadMos();
   if(PAL){const t=TH(s.id);sec.style.cssText=thVars(t);document.querySelector('.chrome').style.color=t.fg}sec.innerHTML=s.html();sec.scene=null;s.scene=null;
   secs.forEach((e,j)=>{e.classList.toggle('on',j===i);e.classList.toggle('out',j===prev);if(j!==i&&j!==prev&&e.innerHTML)e.innerHTML=''});
   if(!STATIC&&prev>=0){void sec.offsetWidth;sec.classList.add(dir>0?'fwd':'back')}

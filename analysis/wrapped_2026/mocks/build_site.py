@@ -2,7 +2,7 @@
 
     python build_site.py 0 60 35 43 7 41      # לפי המיקום ב-people.js
     python build_site.py --all
-    python build_site.py --desk               # רק הסיכום של דסק הסושיאל (desk-<קוד>/), מ-desk.html ו-desk/desk.js
+    python build_site.py --desk               # רק הסיכום של דסק הסושיאל (desk-<קוד>/), מ-desk.html, share-desk.html ו-desk/
 
 כותב ל-out/site/ (לא בגיט):
   _s/                  מה שמשותף לכולם: פונטים, רקעים, מוזיקה, data.js מצומצם (facts בלבד), ערים ומקומות
@@ -135,6 +135,7 @@ def main(args):
             if (HERE / 'desk' / f).exists():
                 shutil.copy2(HERE / 'desk' / f, d / 'desk' / f)
         (d / 'index.html').write_text(rewrite((HERE / 'desk.html').read_text(encoding='utf-8')), encoding='utf-8')
+        (d / 'share-desk.html').write_text(rewrite((HERE / 'share-desk.html').read_text(encoding='utf-8')), encoding='utf-8')   # מסך 10
         print(f"desk {slugs[DESK_KEY]}")
 
     SLUGS.write_text(json.dumps(slugs, ensure_ascii=False, indent=1), encoding='utf-8')
