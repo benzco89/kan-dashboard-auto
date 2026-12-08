@@ -157,7 +157,7 @@ const NFROM={facebook:'מפייסבוק',instagram:'מאינסטגרם',tiktok:'
 const mshOf=q=>Object.fromEntries(NETS.map(n=>[n,q.views?100*(q.views_by_net[n]||0)/q.views:0]));
 const netOf=q=>{const m=mshOf(q);return NETS.filter(n=>m[n]>=NMIN&&m[n]-KSH[n]>=NGAP).sort((a,b)=>(m[b]-KSH[b])-(m[a]-KSH[a]))[0]||null};
 const MSH=mshOf(p), NBIG=[...NETS].sort((a,b)=>MSH[b]-MSH[a])[0], NET0=netOf(p);
-const NET=NET0||NBIG, NFALL=!NET0, NLIKE=NETS.every(n=>Math.abs(MSH[n]-KSH[n])<NGAP);
+const NBM=QS.get('nm')!=='gap', NET=NBM?NBIG:NET0||NBIG, NFALL=!NBM&&!NET0, NLIKE=NETS.every(n=>Math.abs(MSH[n]-KSH[n])<NGAP);
 const pcT=v=>v>0&&v<.5?'<1%':Math.round(v)+'%';
 const NME=MSH[NET], NK=KSH[NET];
 
@@ -301,14 +301,14 @@ function head(o){
   lines.forEach((l,i)=>runs([{t:l,s,w:900,col:PL.fg,ls:-.012}],R,nb+i*lh,{n:'name'+i}));
   nb+=(lines.length-1)*lh;
   const ts=4.3, tb=nb+mRun({t:lines[lines.length-1],s,w:900}).desc/u+o.g2+asc(ts,600);
-  const lead=runs([{t:Y('השנה שלי ברשתות של כאן','השנה שלנו ברשתות של כאן'),s:ts,w:600,...SUB()}],R,tb,{n:'lead'});
+  const lead=runs([{t:Y('השנה שלי ברשתות של כאן','התוכנית שלנו ברשתות של כאן'),s:ts,w:600,...SUB()}],R,tb,{n:'lead'});
   y=tb+1.3;
-  if(TAG){const gs=3.3, gw=mRun({t:TAG,s:gs,w:800}).w/u, ph=6.2, pw=gw+3.2+4.2;
+  // התג (ביקורות 8.12: הכוכב נקרא כמו "+", כפתור): "התג שלי: <שם>", בלי סמל
+  if(TAG){const gs=3.3, TT=Y('התג שלי: ','התג שלנו: ')+TAG, gw=mRun({t:TT,s:gs,w:800}).w/u, ph=6.2, pw=gw+4.6;
     let px=L, py=tb-asc(ts,600)/2-ph/2;
     if(lead.x0-pw<L+2.5){px=R-pw;py=tb+2.2;y=py+ph+.4}
     c.fillStyle=PL.tag.bg;rr(px*u,py*u,pw*u,ph*u,ph/2*u);c.fill();
-    star(px+pw-2.6,py+ph/2,1.3,PL.tag.fg);
-    runs([{t:TAG,s:gs,w:800,col:PL.tag.fg}],px+pw-4.6,py+ph/2+asc(gs,800)/2,{n:'tag',fld:{n:'tagpill',bg:PL.tag.bg}});
+    runs([{t:TT,s:gs,w:800,col:PL.tag.fg}],px+pw-2.3,py+ph/2+asc(gs,800)/2,{n:'tag',fld:{n:'tagpill',bg:PL.tag.bg}});
     BOX.push({n:'tagpill',fld:null,key:true,x0:px,x1:px+pw,y0:py,y1:py+ph})}
   return y}
 function foot(){runs([{t:'פייסבוק, אינסטגרם, טיקטוק ויוטיוב ·',s:2.8,w:600,...SUB()},{t:`${FROM}–${TO}.${YEAR}`,s:2.8,w:600,dir:'ltr',...SUB(),gap:1}],50,FOOT,{align:'center',n:'foot',key:false})}
@@ -348,14 +348,14 @@ function renderFull(o){
     const sbP=STRIP?sb+.7+bh+1.6:sb;
     const fh=Math.max(sbP+(PS.length-1)*slh,sb+(subN.length-1)*slh)+1.2+pad-top;
     const fP=field('posts',half,top,100-half,fh,PL.f1), fN_=field('net',0,top,half,fh,PL.f2);
-    runs([{t:Y('השם שלי הופיע ב־','מהתוכנית עלו'),s:ks,w:800,col:fP.fg}],R,kb,{n:'pk',fld:fP});
+    runs([{t:Y('השם שלי הופיע ב־','מהתוכנית שלנו עלו'),s:ks,w:800,col:fP.fg}],R,kb,{n:'pk',fld:fP});
     const ps=fit(fN(p.items),NS,900,half-L-4-16,NS*.7,'ltr');
     runs([{t:fN(p.items),s:ps,w:900,col:fP.fg,dir:'ltr',ls:-.04},{t:'פוסטים',s:5,w:900,col:fP.fg,gap:2}],R,nb2,{n:'posts',fld:fP});
     if(STRIP)strip(half+4,R,sb-asc(ss,600)+.7,bh,{col:fP.fg,hi:PL.hi,fld:fP});
     PS.forEach((l,i)=>line(l,{s:ss,w:600,col:fP.fg},R,sbP+i*slh,{n:'psub'+i,fld:fP}));
     const rN=half-4;
     netIcon(NET,rN-KH,top+pad,KH,lum(fN_.bg)>.4);iconEdge(rN-KH,top+pad,KH,fN_.bg);BOX.push({n:'neticon',fld:'net',key:true,x0:rN-KH,x1:rN,y0:top+pad,y1:top+pad+KH});
-    const nkT=NFALL?'הכי הרבה '+NFROM[NET]:Y('בלטתי ב','בלטנו ב')+NETN[NET], nks=fit(nkT,ks,800,rN-KH-1.8-L,3.4);
+    const nkT=NFALL||NBM?'הכי הרבה '+NFROM[NET]:Y('בלטתי ב','בלטנו ב')+NETN[NET], nks=fit(nkT,ks,800,rN-KH-1.8-L,3.4);
     runs([{t:nkT,s:nks,w:800,col:fN_.fg}],rN-KH-1.8,top+pad+KH/2+asc(nks,800)/2,{n:'nk',fld:fN_});
     runs([{t:pcT(NME),s:NS,w:900,col:fN_.fg,dir:'ltr',ls:-.04}],rN,nb2,{n:'netpc',fld:fN_});
     subN.forEach((l,i)=>line(l,{s:ss,w:600,col:fN_.fg},rN,sb+i*slh,{n:'nsub'+i,fld:fN_}));
@@ -393,7 +393,7 @@ function renderBig(o){
   {const top=y, pad=o.sp+sl*.2, ks=5, f0={n:'bigB'};
     const kb=top+pad+ascN(o.bn);
     let yy=kb+mRun({t:'0',s:o.bn,w:900,dir:'ltr'}).desc/u;
-    const body=()=>{runs([{t:Y('השם שלי הופיע ב־','מהתוכנית עלו'),s:ks,w:800,col:PL.f1.fg},{t:fN(p.items),s:o.bn,w:900,col:PL.f1.fg,dir:'ltr',ls:-.04,gap:1.4},{t:'פוסטים',s:ks,w:900,col:PL.f1.fg,gap:1.8}],R,kb,{n:'posts',fld:fB});
+    const body=()=>{runs([{t:Y('השם שלי הופיע ב־','מהתוכנית שלנו עלו'),s:ks,w:800,col:PL.f1.fg},{t:fN(p.items),s:o.bn,w:900,col:PL.f1.fg,dir:'ltr',ls:-.04,gap:1.4},{t:'פוסטים',s:ks,w:900,col:PL.f1.fg,gap:1.8}],R,kb,{n:'posts',fld:fB});
       if(STRIP)return strip(L,R,yy+o.sg+1.6,o.bh*2,{col:PL.f1.fg,hi:PL.hi,fld:fB,lab:{col:PL.f1.fg}});
       let e=yy;POSTSUB.forEach((l,i)=>{e=yy+o.sg+asc(4,600)+i*5.2;line(l,{s:4,w:600,col:PL.f1.fg},R,e,{n:'psub'+i,fld:fB})});return e+1};
     // גובה השדה נקבע לפי התוכן: מודדים בלי לצייר, ואז מציירים שדה ותוכן
@@ -424,7 +424,7 @@ function renderNets(o){
     const cy=sub?mid-2.6:mid;
     netIcon(n,R-KH,cy-KH/2,KH,lum(f.bg)>.4);iconEdge(R-KH,cy-KH/2,KH,f.bg);BOX.push({n:'icon'+i,fld:f.n,key:true,x0:R-KH,x1:R,y0:cy-KH/2,y1:cy+KH/2});
     runs([{t:NETN[n],s:ks,w:800,col:f.fg}],R-KH-2,cy+asc(ks,800)/2,{n:'net'+i,fld:f});
-    if(sub)line(Y('הכי בלטתי כאן','הכי בלטנו כאן'),{s:ss,w:600,col:f.fg},R,cy+KH/2+1.5+asc(ss,600),{n:'nsub',fld:f});
+    if(sub)line(NBM?'הכי הרבה צפיות':Y('הכי בלטתי כאן','הכי בלטנו כאן'),{s:ss,w:600,col:f.fg},R,cy+KH/2+1.5+asc(ss,600),{n:'nsub',fld:f});
     y+=h});
   foot();return y}
 
@@ -467,7 +467,7 @@ function paint(target,form,pal){
   const ALL=TX.map(t=>t.t).join(' ');
   if(/פריט/.test(ALL))out.push('"פריט"');
   if(BANNED.test(ALL))out.push('comparison with other reporters: '+(ALL.match(BANNED)||[''])[0]);
-  if(TAG&&!TX.some(t=>t.t===TAG))out.push('tag missing');
+  if(TAG&&!TX.some(t=>t.t.includes(TAG)))out.push('tag missing');
   for(const need of [YEAR,'חדשות',NM.split(/\s+/)[0]])if(!ALL.includes(need))out.push('missing: brand, year or name');
   return {i:I,form,pal,phash:PKEYS[PHASH],out,notes,layout:li,end:+end.toFixed(2),minSmall:+minSmall.toFixed(2),minLarge:+minLarge.toFixed(2),
     rows:ROWS.map(r=>r.k),weeks:WEEKS,strip:STRIP,net:NET,nfall:NFALL,acc:p.accolade||null,nameLines:NAMEL,
