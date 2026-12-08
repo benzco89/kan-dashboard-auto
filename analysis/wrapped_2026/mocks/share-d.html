@@ -43,6 +43,15 @@
   .raw{padding:0;display:block}
   .raw #card{height:1920px;width:1080px;border-radius:0;box-shadow:none}
   .raw .ui{display:none}
+  /* &embed: המסך האחרון בתוך story.html. רקע שקוף, מקום למעלה לפס ההתקדמות של הסיפור, בורר קומפקטי */
+  .embed,.embed body{background:transparent}
+  .embed body{justify-content:flex-start;padding:15vw 10px 10px;gap:9px}
+  .embed #card{height:min(calc(100dvh - 15vw - 178px),calc((100vw - 20px)*16/9));border-radius:10px}
+  .embed .fm canvas{width:34px;height:60px}
+  .embed .fm{font-size:13px;padding:4px 8px 5px}
+  .embed .pl{width:34px;height:34px}
+  .embed .go{font-size:16px;padding:11px 20px}
+  .embed .ui{gap:9px}
   .msg{font-size:18px;font-weight:700;max-width:520px;text-align:center;line-height:1.5}
 </style>
 </head>
@@ -70,6 +79,9 @@
 const QS=new URLSearchParams(location.search), cv=document.getElementById('card');
 if(QS.has('raw'))document.body.classList.add('raw');
 if(QS.has('nav'))document.body.classList.add('nav');
+// בתוך הסיפור: הקשה ברבע הימני (לא על כפתור) = חזרה למסך הקודם, כמו בשאר הסיפור
+if(QS.has('embed')){document.documentElement.classList.add('embed');
+  document.addEventListener('pointerup',e=>{if(e.target.closest('button'))return;if(e.clientX/innerWidth>.74)parent.postMessage({wrapped:'back'},location.origin)})}
 if(!window.P){document.body.innerHTML='<p class="msg">חסר people/people.js. הריצו את make_people.py (הקובץ לא בגיט בכוונה).</p>';return}
 const NP_=P.people.length, I=Math.max(0,Math.min(NP_-1,parseInt(QS.get('i')||'0',10)||0)), p=P.people[I];
 const go=i=>{const q=new URLSearchParams(location.search);q.set('i',i);location.search=q.toString()};

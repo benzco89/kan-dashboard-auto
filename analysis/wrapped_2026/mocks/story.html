@@ -48,6 +48,8 @@
   /* מסכים, ומעבר ברך מימין לשמאל: קצה רך של אור במקום חיתוך */
   .scr{position:absolute;inset:0;visibility:hidden;overflow:hidden;isolation:isolate}
   .scr.on{visibility:visible;z-index:2}.scr.out{visibility:visible;z-index:1}
+  .scr.SH{background:#0b0a0a}.shf{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+  .stage.on-share .bug{visibility:hidden}
   .scr.on.fwd{animation:inF .75s cubic-bezier(.65,0,.35,1)}
   .scr.on.back{animation:inB .75s cubic-bezier(.65,0,.35,1)}
   @keyframes inF{from{-webkit-mask:linear-gradient(to right,transparent 40%,#000 60%) 0 0/250% 100% no-repeat;mask:linear-gradient(to right,transparent 40%,#000 60%) 0 0/250% 100% no-repeat}
@@ -1905,14 +1907,18 @@ S.push({id:'aud',cls:'A h-'+HERO,html:audHtml,after:sec=>{fitAud(sec);sec.scene=
 S.push({id:'net',cls:'N n-'+NET+(NFALL?' fall':''),html:netHtml,after:sec=>{sec.scene=netScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+3500}});
 // 7 · ונחזור להתחלה: אחרי "איפה בלטת"
 if(FP)S.push({id:'first',cls:'F'+(FV.late?' late':'')+(FV.sw?' swp':'')+(FHAS?'':' nocv'),html:firstHtml,after:sec=>{sec.scene=firstScene(sec)},get revealEnd(){return this.scene?this.scene.end:7500},get dur(){return this.revealEnd+3500}});
+// 8 · כרטיס השיתוף (share-d.html, נעול 8.12): הדף עצמו בתוך המסך, עם הבורר שלו. לא מתקדם לבד.
+S.push({id:'share',cls:'SH',wait:true,html:()=>`<iframe class="shf" title="הכרטיס שלי לשיתוף" src="share-d.html?embed&i=${P.people.indexOf(p)}"></iframe>`,revealEnd:0});
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.wrapped==='back'&&cur>0)go(cur-1,-1)});
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');
-prog.innerHTML=Array.from({length:Math.max(d.nScr,S.length)},()=>'<i><b></b></i>').join('');
+prog.innerHTML=Array.from({length:S.length},   // nScr היה מהמבנה הישן (מסכי הגיבור והתגים ירדו)
+  ()=>'<i><b></b></i>').join('');
 box.innerHTML=S.map(s=>`<section class="scr" data-id="${s.id}"></section>`).join('');
 const secs=[...box.children];
 let cur=-1, T=0, last=performance.now(), paused=false, BEAT=0;
 async function go(i,dir=1){i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;const prev=cur;cur=i;T=0;
-  const s=S[i], sec=secs[i];sec.className=`scr ${s.cls}`;sec.innerHTML=s.html();sec.scene=null;s.scene=null;
+  const s=S[i], sec=secs[i];sec.className=`scr ${s.cls}`;stage.classList.toggle('on-share',s.id==='share');sec.innerHTML=s.html();sec.scene=null;s.scene=null;
   secs.forEach((e,j)=>{e.classList.toggle('on',j===i);e.classList.toggle('out',j===prev)});
   if(!STATIC&&prev>=0){void sec.offsetWidth;sec.classList.add(dir>0?'fwd':'back')}
   if(STATIC)sec.classList.add('done');
