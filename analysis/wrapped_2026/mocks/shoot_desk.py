@@ -9,6 +9,11 @@
     python analysis/wrapped_2026/mocks/shoot_desk.py
     python analysis/wrapped_2026/mocks/shoot_desk.py --screens 2,7 --no-motion
     python analysis/wrapped_2026/mocks/shoot_desk.py --extra sel=2026-09-30 --screens 7
+    python analysis/wrapped_2026/mocks/shoot_desk.py --pal a,b,c --strip --motion-screens 6,7
+
+--pal a|b|c|a,b,c|all: מערכות הצבע החלופיות (?pal=). קבצים עם סיומת -pal_<x>. ריק = המראה הרגיל.
+--strip: לכל פלטה, פס של 8 המסכים (1080, מוקטנים ל-360×640, שתי שורות של 4) ב-out/desk/pal_<x>_strip.jpg.
+בריצה עם --pal נבדקת גם הניגודיות של כל טקסט על הרקע שלו (בערך: צבעי הרקע של כל ההורים, כולל שקיפות).
 
 יוצא עם 1 אם: שגיאת קונסול או שגיאת עמוד, בקשה שחזרה עם 400 ומעלה, טקסט שיוצא מהמסך או נוגע בטקסט אחר,
 טקסט שנחתך, מילה אסורה (יחיד, "פריט", השוואות), מספר על המסך שלא שווה למה שיש ב-DESK, או בעיה בכרטיס (מסך 8).
@@ -33,7 +38,11 @@ ap.add_argument('--screens', default='1,2,3,4,5,6,7,8')
 ap.add_argument('--no-motion', action='store_true')
 ap.add_argument('--motion-ms', type=int, default=5000)
 ap.add_argument('--extra', default='')
+ap.add_argument('--pal', default='')
+ap.add_argument('--strip', action='store_true')
+ap.add_argument('--motion-screens', default='')
 args = ap.parse_args()
+pals = ['a', 'b', 'c'] if args.pal == 'all' else [x.strip() for x in args.pal.split(',') if x.strip()] or ['']
 os.makedirs(OUT, exist_ok=True)
 screens = [s.strip() for s in args.screens.split(',') if s.strip()]
 extra = ('&' + args.extra) if args.extra else ''
@@ -57,6 +66,19 @@ LAYOUT = r'''(()=>{const st=document.getElementById('stage').getBoundingClientRe
   sec.querySelectorAll('*').forEach(e=>{const cs=getComputedStyle(e);if(!vis(e))return;
     if(cs.whiteSpace==='nowrap'&&cs.overflow==='hidden'&&e.scrollWidth>e.clientWidth+2)out.push('cut: '+(e.textContent||'').trim().slice(0,24));
     if(cs.overflowY==='hidden'&&!/scr|mesh|ach|stage/.test(e.className)&&e.scrollHeight>e.clientHeight+2&&e.textContent.trim())out.push('cut (height): '+(e.textContent||'').trim().slice(0,24))});
+  // ניגודיות: צבע הטקסט (כולל שקיפות של ההורים) מול הרקע שנבנה מכל צבעי הרקע של ההורים, מהבמה ועד האלמנט
+  const P=c=>{const m=c.match(/[\d.]+/g)||[0,0,0,0];return [+m[0],+m[1],+m[2],m[3]==null?1:+m[3]]};
+  const over=(top,bot)=>[0,1,2].map(i=>top[i]*top[3]+bot[i]*(1-top[3])).concat(1);
+  const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+  const W0=st.width/100, seen=new Set();
+  const tw2=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT);let n2;
+  while(document.body.classList.contains('pal')&&(n2=tw2.nextNode())){if(!n2.textContent.trim())continue;const el=n2.parentElement;if(seen.has(el)||!vis(el))continue;seen.add(el);
+    const cs=getComputedStyle(el);let col=P(cs.color);if(col[3]<.05)continue;
+    const chain=[];let op=1;for(let e=el;e;e=e.parentElement){const s=getComputedStyle(e);op*=+s.opacity;chain.push(P(s.backgroundColor));if(e.id==='stage')break}
+    let bg=[0,0,0,1];for(const b of chain.reverse())if(b[3]>0)bg=over(b,bg);
+    const fg=over([col[0],col[1],col[2],col[3]*op],bg), L1=lum(fg), L2=lum(bg), cr=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05);
+    const fs=parseFloat(cs.fontSize)/W0, need=fs<4?3.8:3;
+    if(cr<need)out.push(`low contrast ${cr.toFixed(2)} (need ${need}): `+n2.textContent.trim().slice(0,22))}
   return {out:[...new Set(out)],text:sec.innerText+' '+document.querySelector('.chrome').innerText}})()'''
 
 with sync_playwright() as pw:
@@ -106,16 +128,20 @@ with sync_playwright() as pw:
             return [fn(D['items']), fn(D['ach']['streak']['days'])]
         return []
 
-    for size, pg in pages.items():
+    for pal in pals:
+      pq = f'&pal={pal}' if pal else ''
+      ptag = tag + (f'-pal_{pal}' if pal else '')
+      pk = f'pal {pal} ' if pal else ''
+      for size, pg in pages.items():
         for c in screens:
-            url = f'{BASE}?c={c}&static{extra}'
+            url = f'{BASE}?c={c}&static{extra}{pq}'
             pg.goto(url)
             pg.wait_for_selector('body[data-ready]')
             pg.wait_for_timeout(350)
-            name = f's{c}-{size}{tag}.png'
+            name = f's{c}-{size}{ptag}.png'
             pg.screenshot(path=os.path.join(OUT, name))
             if pg.evaluate('document.body.dataset.ready') == 'err':
-                problems.append(f's{c} [{size}]: the page failed to build')
+                problems.append(f'{pk}s{c} [{size}]: the page failed to build')
                 continue
             res = pg.evaluate(LAYOUT)
             bad = list(res['out'])
@@ -131,18 +157,34 @@ with sync_playwright() as pw:
                 if want and want not in text:
                     bad.append(f'missing from screen: {want}')
             if bad:
-                problems.append(f's{c} [{size}]: ' + ' | '.join(bad))
+                problems.append(f'{pk}s{c} [{size}]: ' + ' | '.join(bad))
             print(name, 'ok' if not bad else f'{len(bad)} problem(s)')
 
-    if not args.no_motion:
+      if not args.no_motion:
         pg = pages['1080']
-        for c in screens:
-            pg.goto(f'{BASE}?c={c}&mute{extra}')
+        mscreens = [x.strip() for x in args.motion_screens.split(',') if x.strip()] or screens
+        for c in mscreens:
+            pg.goto(f'{BASE}?c={c}&mute{extra}{pq}')
             pg.wait_for_selector('body[data-ready]')
             pg.wait_for_timeout(args.motion_ms)
-            name = f's{c}-motion{tag}.png'
+            name = f's{c}-motion{ptag}.png'
             pg.screenshot(path=os.path.join(OUT, name))
             print(name)
+
+      if args.strip and pal:
+        from PIL import Image
+        W, H = 360, 640
+        strip = Image.new('RGB', (W * 4 + 3 * 12, H * 2 + 12), (20, 20, 20))
+        for k, c in enumerate('12345678'):
+            f = os.path.join(OUT, f's{c}-1080{ptag}.png')
+            if not os.path.exists(f):
+                continue
+            im = Image.open(f).convert('RGB').resize((W, H), Image.LANCZOS)
+            # מימין לשמאל, כמו הסיפור עצמו
+            strip.paste(im, ((3 - k % 4) * (W + 12), (k // 4) * (H + 12)))
+        sp = os.path.join(OUT, f'pal_{pal}_strip.jpg')
+        strip.save(sp, quality=88)
+        print(sp)
     b.close()
 
 print('\n'.join(errors) if errors else 'no console/page/HTTP errors')

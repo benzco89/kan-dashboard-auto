@@ -213,6 +213,58 @@
   .Cd .cardw{position:absolute;inset:4cqw 0 19cqw;display:flex;justify-content:center;z-index:10}
   .Cd canvas{height:100%;width:auto;aspect-ratio:9/16;border-radius:2.4cqw;box-shadow:0 2cqw 8cqw rgba(0,0,0,.6)}
   .Cd .save{position:absolute;left:50%;bottom:6.2cqw;transform:translateX(-50%);z-index:12;font:700 4.4cqw/1 "SimplerPro",system-ui,sans-serif;padding:3.2cqw 7cqw;border-radius:99cqw;border:0;cursor:pointer;background:var(--kan);color:#141110;white-space:nowrap}
+
+  /* ═════ ?pal=a|b|c — שלוש מערכות צבע חלופיות. בלי pal: המראה הרגיל, בלי שינוי.
+     הצבעים של כל מסך באים מ-PALS (בסקריפט) כמשתנים על ה-section: --bg --fg --a1 --a2 --hi --bar --g1 --g2 --glow --gl --glb --card --rule --chk.
+     הכתום של כאן: רק הלוגו ועוד הדגשה אחת לכל היותר במסך. ═════ */
+  body.pal .scr{background:var(--bg);color:var(--fg)}
+  body.pal .chrome{transition:color .4s}
+  body.pal .snd{border-color:color-mix(in srgb,currentColor 30%,transparent);background:color-mix(in srgb,currentColor 10%,transparent)}
+  body.pal .glass{background:var(--gl);border-color:var(--glb)}
+  body.pal .grainC{opacity:var(--grain-o,.4)}
+  body.pal .kick,body.pal .O .nm{text-shadow:0 0 6cqw var(--glow)}
+  body.pal .q b,body.pal .Op .bn b{color:var(--a1)}
+  body.pal .gnum{background-image:linear-gradient(180deg,var(--g1) 22%,var(--g2) 100%)}
+  body.pal .O .st b{filter:drop-shadow(0 0 3cqw var(--glow))}
+  body.pal .O .st+.st b{--g1:var(--g1b,var(--g1));--g2:var(--a2)}
+  body.pal .O .go i{background:currentColor;box-shadow:0 0 3cqw var(--glow)}
+  body.pal .Wd .wr,body.pal .Wd .wr:first-child{border-color:var(--rule)}
+  body.pal .Wd .mo small{color:var(--a2)}
+  body.pal .Wd .wr>i{background:var(--bar);box-shadow:0 0 2cqw var(--glow)}
+  body.pal .Wd .wr.top>i{background:var(--hi)}
+  body.pal .Wd .wr::before{background:linear-gradient(to left,transparent,color-mix(in srgb,var(--a1) 22%,transparent) 30%,transparent)}
+  body.pal .Wd .wd{transform-origin:right center}
+  body.pal .Wd .wr.rv .wd{animation:stk .62s cubic-bezier(.3,1.5,.5,1) var(--d) both}
+  @keyframes stk{0%{transform:scale(.35) rotate(-8deg);opacity:0}60%{transform:scale(1.08) rotate(1.5deg);opacity:1}100%{transform:none}}
+  body.pal .Op .board{background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/20cqw 20cqw}
+  body.pal .Op .big{filter:drop-shadow(0 0 4cqw var(--glow))}
+  body.pal .Op .orow i{background:var(--bar);box-shadow:0 0 1.6cqw var(--glow)}
+  body.pal .Op .orow span,body.pal .Op .chip>span,body.pal .Mp .ic>span,body.pal .Mp .ml>span,body.pal .Ct .cl>span,body.pal .Ac .ak{color:var(--a1)}
+  body.pal .Op .chip.e{--a:sticker!important}
+  @keyframes sticker{0%{transform:scale(.3) rotate(-10deg);opacity:0}65%{transform:scale(1.1) rotate(2deg);opacity:1}100%{transform:none}}
+  body.pal .Rc .tn i{box-shadow:0 0 2cqw var(--glow)}
+  body.pal .Mp .ml{text-shadow:0 0 1.2cqw var(--bg),0 0 .5cqw var(--bg)}
+  body.pal .Ac .ach{background:var(--card);border-color:var(--glb)}
+  body.pal .Ac .ach.lock{background:color-mix(in srgb,var(--fg) 5%,transparent);border-color:color-mix(in srgb,var(--fg) 10%,transparent)}
+  body.pal .Ac .bd{background:var(--bdg);box-shadow:0 0 0 .6cqw color-mix(in srgb,var(--bdg) 28%,transparent),0 0 4cqw color-mix(in srgb,var(--bdg) var(--bdglow,0%),transparent)}
+  body.pal .Ac .bd svg{stroke:var(--bdf);filter:none}
+  body.pal .Ac .ach::after{background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%)}
+  body.pal .Ac .ach.un{animation:achB .7s cubic-bezier(.3,1.8,.5,1) both}
+  body.pal .Ac .ach.un .bd{animation:unPop .7s cubic-bezier(.3,1.6,.5,1) both,wob 1.2s ease-in-out .1s}
+  @keyframes achB{0%{transform:scale(.93)}100%{transform:none}}
+  @keyframes wob{25%{transform:rotate(-12deg)}50%{transform:rotate(9deg)}75%{transform:rotate(-4deg)}}
+  .Ac .cf{position:absolute;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
+  body.pal .Ct .cl{background:color-mix(in srgb,var(--bg) 72%,transparent);border-color:color-mix(in srgb,var(--a1) 45%,transparent)}
+  /* b (נייר): בלוקים של צבע מלא למספרים הגדולים, כמו במגזין */
+  body.pal-b .O .st b{background:var(--blk1);color:#fff;-webkit-background-clip:border-box;background-clip:border-box;padding:1.6cqw 2.4cqw 1.2cqw;filter:none}
+  body.pal-b .O .st+.st b{background:var(--blk2);color:#141110}
+  body.pal-b .O .st span{margin-top:1.8cqw}
+  body.pal-b .Op .big{background:#141110;color:var(--blk1);-webkit-background-clip:border-box;background-clip:border-box;align-self:flex-start;padding:1cqw 3.4cqw 2.4cqw;border-radius:2cqw;filter:none}
+  body.pal-b .Rc .tc{background:var(--rc);border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
+  body.pal-b .Rc .tv{color:#fff;filter:none}
+  body.pal-b .Rc .tn i{background:#fff;box-shadow:none}
+  body.pal-b .Rc .tu{opacity:1}
+  body.pal-a .Rc .tv{filter:none}
 </style>
 </head>
 <body>
@@ -292,7 +344,54 @@ const MESH={
        {c:'#3a0618',x:'50%',y:'80%',s:'140cqw',dx:'8cqw',dy:'-6cqw',t:'18s',o:.95},{c:'#7a0b2e',x:'86%',y:'62%',s:'80cqw',dx:'-10cqw',dy:'-12cqw',t:'14s',o:.85}],
   city:[{c:'#2a0a3a',x:'50%',y:'30%',s:'140cqw',dx:'-8cqw',dy:'6cqw',t:'18s'},{c:'#ff3300',x:'50%',y:'74%',s:'110cqw',dx:'8cqw',dy:'-6cqw',t:'15s',o:.45},
         {c:'#0b0610',x:'50%',y:'96%',s:'120cqw',dx:'-6cqw',dy:'4cqw',t:'17s',o:.9},{c:'#7a0b2e',x:'14%',y:'16%',s:'80cqw',dx:'10cqw',dy:'8cqw',t:'13s',o:.6}]};
-const mesh=k=>`<div class="mesh">${MESH[k].map(b=>`<i style="--c:${b.c};--x:${b.x};--y:${b.y};--s:${b.s};--dx:${b.dx};--dy:${b.dy};--t:${b.t};--o:${b.o||1};--k:${b.k||1.2}"></i>`).join('')}</div>`;
+// ═════ ?pal=a|b|c: שלוש מערכות צבע. בלי pal: PAL=null וכל מה שלמטה לא נוגע בכלום ═════
+// a: עולם צבע משלו לכל מסך (בהיר וכהה לסירוגין). b: נייר — רקעים בהירים, דיו, בלוקים של צבע מלא. c: לילה צבעוני — כחול-לילה/יער/סגול עם 2–3 צבעים חיים.
+// הכתום של כאן רק בלוגו ובהדגשה אחת לכל היותר במסך (hi). בלי צהוב ליד כחול.
+const INK='#141110', CREAM='#f3ede4', PINK='#ffc3d6', MINT='#8ef0c4', VIOLET='#4a2bb3', LILAC='#c9b6ff', SKY='#8fd3ff', CORAL='#ff8a7a', KANO='#ff3300';
+const PALS={
+  a:{open:{bg:VIOLET,fg:'#fff',a1:PINK,a2:MINT,bo:.12,sky:{b0:[34,16,96],b1:[66,34,150],win:[255,195,214],base:[30,14,84],glow:[255,195,214]}},
+     words:{bg:CREAM,fg:INK,a1:VIOLET,a2:VIOLET,light:1},
+     open3:{bg:MINT,fg:'#0d2c24',a1:'#0d2c24',a2:'#0d2c24',bar:'#0d2c24',g1:VIOLET,g2:VIOLET,light:1},
+     race:{bg:'#1d0e40',fg:'#fff',a1:MINT,a2:PINK,bo:.1,race:[MINT,PINK]},
+     map:{bg:'#0b3b3c',fg:'#fff',a1:PINK,a2:MINT,bo:.1,radar:{ring:[142,240,196],dot:[255,195,214]}},
+     ach:{bg:LILAC,fg:INK,a1:VIOLET,light:1,card:'rgba(255,255,255,.6)',badges:[[KANO,'#fff'],['#1d0e40',PINK],[VIOLET,'#fff'],[MINT,INK],[PINK,INK],[INK,MINT]],conf:[VIOLET,PINK,MINT,'#fff',INK]},
+     city:{bg:'#0c1233',fg:'#fff',a1:'#ffd2b8',a2:LILAC,bo:.12,city:{ramp:[[0,[26,30,74]],[.35,[48,46,128]],[.6,[104,78,186]],[.8,[196,132,214]],[.93,[255,200,212]],[1,[255,244,232]]],
+       win:[255,228,186],base:[22,26,62],edge:'rgba(200,210,255,.16)',glow:[120,110,255],top:[255,214,190],line:'rgba(255,226,206,.75)'}},
+     card:{bg:'#0d2c24',fg:'#fff',a1:MINT,pl:{bg:'#0d2c24',fg:'#ffffff',sub:.8,yr:KANO,num:MINT,tone:'#143a30',rule:'rgba(255,255,255,.2)',
+       hero:{bg:MINT,fg:INK},f1:{bg:PINK,fg:INK},f2:{bg:CREAM,fg:INK},hi:CREAM,lo:MINT}}},
+  b:{open:{bg:CREAM,fg:INK,a1:VIOLET,a2:INK,light:1,blk1:VIOLET,blk2:PINK,sky:{b0:[26,22,34],b1:[74,43,179],win:[243,237,228],base:null,glow:null}},
+     words:{bg:'#ebe5ff',fg:INK,a1:VIOLET,a2:VIOLET,light:1},
+     open3:{bg:'#dcf3e7',fg:INK,a1:'#1d5c49',a2:'#1d5c49',bar:INK,blk1:MINT,light:1},
+     race:{bg:CREAM,fg:INK,a1:VIOLET,light:1,race:[VIOLET,'#d4306f']},
+     map:{bg:'#fde8ee',fg:INK,a1:'#b0245a',a2:VIOLET,light:1,radar:{ring:[20,17,16],dot:[74,43,179]}},
+     ach:{bg:'#e3edfb',fg:INK,a1:'#2a3fa8',light:1,card:'rgba(255,255,255,.72)',badges:[[KANO,'#fff'],[INK,MINT],[VIOLET,'#fff'],[MINT,INK],[PINK,INK],['#2a3fa8','#fff']],conf:[VIOLET,PINK,MINT,INK,'#2a3fa8']},
+     city:{bg:'#12162e',fg:'#fff',a1:SKY,a2:MINT,bo:.1,city:{ramp:[[0,[24,30,70]],[.35,[36,62,156]],[.6,[62,118,214]],[.8,[143,211,255]],[.93,[214,240,255]],[1,[250,252,255]]],
+       win:[255,236,204],base:[20,24,56],edge:'rgba(190,220,255,.16)',glow:[110,170,255],top:[210,236,255],line:'rgba(214,236,255,.75)'}},
+     card:{bg:'#e9e1d5',fg:INK,a1:VIOLET,light:1,pl:{bg:CREAM,fg:INK,sub:.78,yr:KANO,num:'#2440d6',rule:'rgba(20,17,16,.2)',tone:'#e9e1d5',
+       hero:{bg:'#2440d6',fg:'#ffffff'},f1:{bg:PINK,fg:INK},f2:{bg:INK,fg:CREAM},hi:KANO,lo:INK}}},
+  c:{open:{bg:'#1a1240',fg:'#fff',a1:MINT,a2:PINK,bo:.22,sky:{b0:[30,22,82],b1:[64,52,146],win:[142,240,196],base:[24,16,64],glow:[201,182,255]}},
+     words:{bg:'#0c1430',fg:'#fff',a1:SKY,a2:CORAL,bar:`linear-gradient(to left,${SKY},${MINT})`,bo:.2},
+     open3:{bg:'#0a2a22',fg:'#fff',a1:MINT,a2:SKY,g1:'#ffffff',g2:MINT,bar:`linear-gradient(to left,${MINT},${SKY})`,bo:.2},
+     race:{bg:'#120f24',fg:'#fff',a1:CORAL,a2:SKY,bo:.18,race:[CORAL,SKY]},
+     map:{bg:'#0b1530',fg:'#fff',a1:MINT,a2:SKY,bo:.18,radar:{ring:[143,211,255],dot:[142,240,196]}},
+     ach:{bg:'#1a1240',fg:'#fff',a1:MINT,bo:.2,bdglow:'55%',badges:[[MINT,INK],[CORAL,INK],[LILAC,INK],[SKY,INK],[PINK,INK],[KANO,'#fff']],conf:[MINT,CORAL,LILAC,SKY,PINK]},
+     city:{bg:'#070c22',fg:'#fff',a1:MINT,a2:LILAC,bo:.14,city:{ramp:[[0,[22,24,64]],[.35,[46,42,128]],[.6,[104,88,206]],[.8,[130,196,232]],[.93,[160,245,212]],[1,[235,255,245]]],
+       win:[200,255,230],base:[16,18,50],edge:'rgba(190,255,230,.14)',glow:[142,240,196],top:[190,255,230],line:'rgba(200,255,232,.75)'}},
+     card:{bg:'#0b0a14',fg:'#fff',a1:MINT,pl:{bg:'#0d1330',fg:'#ffffff',sub:.8,yr:KANO,num:MINT,tone:'#17204a',rule:'rgba(255,255,255,.2)',
+       hero:{bg:MINT,fg:INK},f1:{bg:PINK,fg:INK},f2:{bg:VIOLET,fg:'#ffffff'},hi:CORAL,lo:LILAC}}}};
+const PALQ=QS.get('pal'), PAL=PALQ&&PALS[PALQ]?PALQ:null, TH=id=>PAL?PALS[PAL][id]:null;
+if(PAL)document.body.classList.add('pal','pal-'+PAL);
+const hexRGB=h=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const thVars=t=>{const Lt=!!t.light, v={'--bg':t.bg,'--fg':t.fg,'--a1':t.a1,'--a2':t.a2||t.a1,'--hi':t.hi||KANO,'--bar':t.bar||t.a1,
+    '--g1':t.g1||(Lt?t.a1:'#ffffff'),'--g2':t.g2||t.a1,'--g1b':t.g1b||(Lt?(t.a2||t.a1):'#ffffff'),'--glow':Lt?'transparent':`color-mix(in srgb,${t.a1} 35%,transparent)`,
+    '--gl':Lt?'rgba(255,255,255,.6)':'linear-gradient(150deg,rgba(255,255,255,.18),rgba(255,255,255,.06))','--glb':Lt?`color-mix(in srgb,${t.fg} 16%,transparent)`:'rgba(255,255,255,.24)',
+    '--card':t.card||(Lt?'rgba(255,255,255,.6)':'linear-gradient(150deg,rgba(255,255,255,.15),rgba(255,255,255,.05))'),'--rule':`color-mix(in srgb,${t.fg} 13%,transparent)`,
+    '--chk':`color-mix(in srgb,${t.fg} ${Lt?7:8}%,transparent)`,'--grain-o':Lt?.22:.4,'--blk1':t.blk1||t.a1,'--blk2':t.blk2||t.a2||t.a1,'--bdglow':t.bdglow||'0%'};
+  return Object.entries(v).map(([k,x])=>k+':'+x).join(';')};
+// הכתמים ברקע: בפלטות, רק בגוני המסך עצמו ובעדינות (בלי האובך הכתום)
+const palBlobs=t=>t.light?[{c:'#ffffff',x:'82%',y:'14%',s:'110cqw',dx:'-10cqw',dy:'8cqw',t:'15s',o:.5},{c:t.a1,x:'14%',y:'92%',s:'120cqw',dx:'10cqw',dy:'-6cqw',t:'18s',o:.08}]
+  :[{c:t.a1,x:'84%',y:'14%',s:'105cqw',dx:'-12cqw',dy:'8cqw',t:'15s',o:t.bo||.15},{c:t.a2||t.a1,x:'12%',y:'90%',s:'120cqw',dx:'12cqw',dy:'-8cqw',t:'18s',o:(t.bo||.15)*.75}];
+const mesh=k=>`<div class="mesh">${(PAL?palBlobs(TH(k)):MESH[k]).map(b=>`<i style="--c:${b.c};--x:${b.x};--y:${b.y};--s:${b.s};--dx:${b.dx};--dy:${b.dy};--t:${b.t};--o:${b.o||1};--k:${b.k||1.2}"></i>`).join('')}</div>`;
 
 // ═════ העיר: יום = בניין. משותף למסך 1 (ברקע) ולמסך 7 ═════
 // שבוע מיום ראשון, כמו בלוח ישראלי; העמודות הן שבועות, השורות הן ימי השבוע. הגובה לפי מספר הפוסטים,
@@ -305,13 +404,16 @@ const CITY=(()=>{const day=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,
   const weeks=Object.values(wk), W1=[...weeks].filter(w=>w.days.length===7).sort((a,b)=>b.n-a.n)[0];
   return {items,NW:Math.max(...items.map(b=>b.w))+1,NMAX:Math.max(...items.map(b=>b.n)),W1,peak:items.find(b=>b.d===D.city_peak.date)||[...items].sort((a,b)=>b.n-a.n)[0]}})();
 const RAMP=[[0,[52,10,30]],[.35,[130,14,44]],[.6,[214,32,28]],[.8,[255,92,32]],[.93,[255,178,128]],[1,[255,240,226]]];
-const ramp=t=>{for(let i=1;i<RAMP.length;i++)if(t<=RAMP[i][0]){const [a,ca]=RAMP[i-1],[b,cb]=RAMP[i],k=(t-a)/(b-a);return ca.map((v,j)=>v+(cb[j]-v)*k)}return RAMP[RAMP.length-1][1]};
+const ramp=(t,RP=RAMP)=>{for(let i=1;i<RP.length;i++)if(t<=RP[i][0]){const [a,ca]=RP[i-1],[b,cb]=RP[i],k=(t-a)/(b-a);return ca.map((v,j)=>v+(cb[j]-v)*k)}return RP[RP.length-1][1]};
+const rampCss=RP=>'linear-gradient(to left,'+RP.map(([t,c])=>`rgb(${c.map(v=>v|0)}) ${(t*100).toFixed(0)}%`).join(',')+')';
 const rgb=(c,k=1,a=1)=>`rgba(${Math.min(255,c[0]*k)|0},${Math.min(255,c[1]*k)|0},${Math.min(255,c[2]*k)|0},${a})`;
 const hsh=n=>{n=Math.imul(n^61^(n>>>16),9);n^=n>>>4;n=Math.imul(n,0x27d4eb2d);return ((n^(n>>>15))>>>0)/4294967296};
 // מנוע תלת-ממד קטן על canvas: מצלמה שמסתובבת סביב העיר, פרספקטיבה, ציור מהרחוק לקרוב.
 function cityRenderer(cv,o){
   const C=CITY, S_=.76, HM=o.hmax||15, X0=-(C.NW-1)/2;
-  const B=C.items.map(b=>({b,x:b.w+X0,z:b.wd-3,h:Math.max(.35,b.n/C.NMAX*HM),col:o.tease?[44,8,12].map((v,j)=>v+[60,10,14][j]*b.t):ramp(b.t)}));
+  // בפלטות: הצבעים של העיר מ-PALS (sky = העיר ברקע של הפתיחה, city = מסך 7)
+  const TS=PAL?TH('open').sky:null, TC=PAL?TH('city').city:null;
+  const B=C.items.map(b=>({b,x:b.w+X0,z:b.wd-3,h:Math.max(.35,b.n/C.NMAX*HM),col:o.tease?(TS?TS.b0.map((v,j)=>v+(TS.b1[j]-v)*b.t):[44,8,12].map((v,j)=>v+[60,10,14][j]*b.t)):ramp(b.t,TC?TC.ramp:RAMP)}));
   const PLN={x0:X0-1.2,x1:-X0+1.2,z0:-4.4,z1:4.4,y0:-1.1};
   let {c,W,H,dpr}=canv(cv), cam={};
   function setCam(yaw,pitch){const dist=o.dist||70;cam={cy:Math.cos(yaw),sy:Math.sin(yaw),cp:Math.cos(pitch),sp:Math.sin(pitch),dist,ty:HM*.2,f:1,ox:0,oy:0};
@@ -340,7 +442,10 @@ function cityRenderer(cv,o){
     const polys=[];
     for(const [f,k,fi] of faces){quad(f,rgb(col,k*(opt.dim||1)));polys.push(f);
       if(opt.win){const hh=Math.abs(f[3][1]-f[0][1]);if(hh>4){const fl=Math.max(1,Math.round((y1-y0)/1.05));c.beginPath();
-        for(let k2=0;k2<fl;k2++)for(let cc=0;cc<2;cc++){if(hsh(opt.id*131+k2*17+cc*7+fi*1009)>opt.lit)continue;
+        for(let k2=0;k2<fl;k2++)for(let cc=0;cc<2;cc++){const sd=opt.id*131+k2*17+cc*7+fi*1009;let on=hsh(sd)<=opt.lit;
+          // חלונות שמהבהבים (רק בפלטות, ורק כשיש תנועה): כל חלון בקצב משלו
+          if(opt.tw!=null){const h2=hsh(sd*3+11);if(h2<.1&&((opt.tw/(700+h2*9000)+h2*13)|0)%3===0)on=!on}
+          if(!on)continue;
           const v0=(k2+.3)/fl, v1=(k2+.7)/fl, u0=cc?.56:.16, u1=cc?.84:.44, q=[fpt(f,u0,v0),fpt(f,u1,v0),fpt(f,u1,v1),fpt(f,u0,v1)];
           c.moveTo(q[0][0],q[0][1]);c.lineTo(q[1][0],q[1][1]);c.lineTo(q[2][0],q[2][1]);c.lineTo(q[3][0],q[3][1]);c.closePath()}
         c.fillStyle=opt.wc;c.fill()}}}
@@ -353,21 +458,23 @@ function cityRenderer(cv,o){
     c.clearRect(0,0,W,H);
     // אור על הקרקע מתחת לעיר
     const g0=P(0,0,0), R0=cam.f*34/g0[2], gr=c.createRadialGradient(g0[0],g0[1],0,g0[0],g0[1],R0);
-    gr.addColorStop(0,`rgba(255,80,30,${(o.tease?.22:.34)*(1+(st.beat||0)*.3)})`);gr.addColorStop(.55,'rgba(255,51,0,.08)');gr.addColorStop(1,'rgba(255,51,0,0)');
+    const GL=PAL?(o.tease?TS.glow:TC.glow):[255,80,30];
+    if(GL){gr.addColorStop(0,`rgba(${GL},${(o.tease?.22:.34)*(1+(st.beat||0)*.3)})`);gr.addColorStop(.55,`rgba(${GL},.08)`);gr.addColorStop(1,`rgba(${GL},0)`)}else gr.addColorStop(0,'rgba(0,0,0,0)');
     c.save();c.translate(g0[0],g0[1]);c.scale(1,.5);c.translate(-g0[0],-g0[1]);c.fillStyle=gr;c.fillRect(g0[0]-R0,g0[1]-R0,R0*2,R0*2);c.restore();
     // הבסיס
-    boxDraw(PLN.x0,PLN.x1,PLN.y0,0,PLN.z0,PLN.z1,o.tease?[40,8,10]:[46,14,24],{topk:o.tease?1:1.0,edge:o.tease?null:'rgba(255,190,160,.22)',ew:1});
+    if(!(PAL&&o.tease&&!TS.base))boxDraw(PLN.x0,PLN.x1,PLN.y0,0,PLN.z0,PLN.z1,PAL?(o.tease?TS.base:TC.base):o.tease?[40,8,10]:[46,14,24],{topk:o.tease?1:1.0,edge:o.tease?null:PAL?TC.edge:'rgba(255,190,160,.22)',ew:1});
     const order=B.map((b,i)=>[i,(b.x-cam.px)**2+(b.z-cam.pz)**2]).sort((a,b)=>b[1]-a[1]);
     const glows=[];
     for(const [i] of order){const b=B[i], g=st.grow?st.grow(i):1;if(g<=.001)continue;
       const y1=b.h*g, x0=b.x-S_/2, x1=b.x+S_/2, z0=b.z-S_/2, z1=b.z+S_/2, sel=st.sel===i;
       const lit=o.tease?.25+.7*b.b.t:.12+.82*b.b.t, wa=o.tease?.75+.25*b.b.t:.32+.6*b.b.t;
-      const polys=boxDraw(x0,x1,0,y1,z0,z1,sel?[255,236,222]:b.col,{id:i,win:true,lit,wc:o.tease?`rgba(255,222,190,${wa})`:`rgba(255,232,210,${Math.min(1,wa*(1+(st.beat||0)*.15))})`,
-        topk:o.tease?1.6:1.22,edge:sel?'#fff':o.tease?null:'rgba(255,225,205,.16)',ew:sel?2:.6,dim:o.tease?1:1});
+      const WC=PAL?(o.tease?TS.win:TC.win):o.tease?[255,222,190]:[255,232,210];
+      const polys=boxDraw(x0,x1,0,y1,z0,z1,sel?[255,236,222]:b.col,{id:i,win:true,lit,tw:st.tw,wc:o.tease?`rgba(${WC},${wa})`:`rgba(${WC},${Math.min(1,wa*(1+(st.beat||0)*.15))})`,
+        topk:o.tease?1.6:1.22,edge:sel?'#fff':o.tease?null:PAL?TC.edge:'rgba(255,225,205,.16)',ew:sel?2:.6,dim:o.tease?1:1});
       hits.push([i,polys]);
       if(!o.tease&&b.b.t>.9&&g>.95)glows.push([P(b.x,y1,b.z),b.b.t])}
     if(glows.length){c.globalCompositeOperation='lighter';
-      for(const [p,t] of glows){const r=cam.f*(1+(t-.9)*14)/p[2], gg=c.createRadialGradient(p[0],p[1],0,p[0],p[1],r);gg.addColorStop(0,`rgba(255,170,120,${.2*(1+(st.beat||0)*.4)})`);gg.addColorStop(1,'rgba(255,90,40,0)');c.fillStyle=gg;c.fillRect(p[0]-r,p[1]-r,r*2,r*2)}
+      for(const [p,t] of glows){const r=cam.f*(1+(t-.9)*14)/p[2], gg=c.createRadialGradient(p[0],p[1],0,p[0],p[1],r);const TG=PAL?TC.top:[255,170,120];gg.addColorStop(0,`rgba(${TG},${.2*(1+(st.beat||0)*.4)})`);gg.addColorStop(1,`rgba(${TG},0)`);c.fillStyle=gg;c.fillRect(p[0]-r,p[1]-r,r*2,r*2)}
       c.globalCompositeOperation='source-over'}}
   const inPoly=(p,q)=>{let ins=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const [xi,yi]=q[i],[xj,yj]=q[j];if(((yi>p[1])!==(yj>p[1]))&&p[0]<(xj-xi)*(p[1]-yi)/(yj-yi)+xi)ins=!ins}return ins};
   function hit(x,y){for(let k=hits.length-1;k>=0;k--){const [i,polys]=hits[k];if(polys.some(q=>inPoly([x,y],q)))return i}return -1}
@@ -390,7 +497,7 @@ function fitNm(sec){const el=sec.querySelector('.nm'), W0=sec.clientWidth;el.sty
   for(let n=0;n<30&&(r()>el.clientWidth+1||el.getBoundingClientRect().height>fs*.92*2.3);n++){fs*=.95;el.style.fontSize=(fs/W0*100)+'cqw'}}
 function teaseScene(sec){const cv=sec.querySelector('.tease'), u=stage.clientWidth/100, R=cityRenderer(cv,{tease:true,hmax:15,pad:[6*u,0,10*u,0],zoom:1.75,dist:58});let ph=0, last=0;
   // קו רקיע: העיר של מסך 7 מהצד, רחבה מהמסך, ונעה לאט מצד לצד
-  function frame(T,now,beat){const dt=last?Math.min(50,now-last):0;last=now;if(!STATIC&&!REDUCED)ph+=dt;R.draw({yaw:Math.PI-.42+.16*Math.sin(ph/7000),pitch:.34,beat})}
+  function frame(T,now,beat){const dt=last?Math.min(50,now-last):0;last=now;if(!STATIC&&!REDUCED)ph+=dt;R.draw({yaw:Math.PI-.42+.16*Math.sin(ph/7000),pitch:.34,beat,tw:PAL&&!STATIC&&!REDUCED?now:null})}
   return {frame,end:0}}
 
 // ═════ 2 · השנה ב-12 מילים ═════
@@ -400,7 +507,7 @@ const WMAX=Math.max(...D.words.map(w=>w.n));
 const wordsHtml=()=>`${mesh('words')}<div class="grainC"></div><div class="hw">
   <div class="kick e" style="${A_('up',.2,.6)}">השנה ב־${L(D.words.length)} מילים</div>
   <div class="q e" style="${A_('up',.45,.6)}">המילה של כל חודש, בכיתובים שכתבתם.</div>
-  <ol class="wl">${D.words.map((w,i)=>`<li class="wr rv" style="--d:${((T2.rows+i*T2.step)/1000).toFixed(2)}s;--w:${(w.n/WMAX).toFixed(3)}">
+  <ol class="wl">${D.words.map((w,i)=>`<li class="wr rv${w.n===WMAX?' top':''}" style="--d:${((T2.rows+i*T2.step)/1000).toFixed(2)}s;--w:${(w.n/WMAX).toFixed(3)}">
     <span class="mo">${w.month}${w.partial?`<small>עד ${L(TO)}</small>`:''}</span><b class="wd">${esc(w.word)}</b>
     <span class="wn">ב־<b>${L(fN(w.n))}</b> פוסטים</span><i></i></li>`).join('')}</ol>
   <div class="fnote e" style="${A_('fade',((T2.rows+12*T2.step+300)/1000).toFixed(2),.6)}">המילה שבלטה בכיתובים של אותו חודש לעומת שאר השנה, ובכמה פוסטים של החודש היא הופיעה.</div></div>`;
@@ -422,7 +529,7 @@ function opScene(sec){return {frame(){},end:T3.chips+COLON.length*160+600}}
 
 // ═════ 4 · המירוץ ═════
 // שני צבעים ניטרליים (לא של מפלגה ולא הכתום של כאן). חודש כל פעמה; הקו האחרון (דצמבר, חלקי) מקווקו.
-const RN=Object.keys(D.race), RS=RN.map(n=>D.race[n]), RCOL=['#ffd166','#b9a7ff'];
+const RN=Object.keys(D.race), RS=RN.map(n=>D.race[n]), RCOL=PAL?PALS[PAL].race.race:['#ffd166','#b9a7ff'];
 const T4={t0:1500,step:BEATMS};
 const raceSay=(()=>{const A=RS[0],B=RS[1],lead=m=>A[m]>B[m]?0:B[m]>A[m]?1:-1, runs=[];
   for(let m=0;m<12;m++){const l=lead(m), r=runs[runs.length-1];if(r&&r.l===l)r.to=m;else runs.push({l,from:m,to:m})}
@@ -451,18 +558,18 @@ function raceScene(sec){
     +RS.map((s,k)=>`<span class="vl" style="color:${RCOL[k]}"></span>`).join('');
   const vls=[...lab.querySelectorAll('.vl')];
   sec.querySelector('.say').style.cssText=A_('up',(tEnd/1000).toFixed(2),.6);sec.querySelector('.fnote').style.cssText=A_('fade',((tEnd+300)/1000).toFixed(2),.6);
-  const HEAD=RCOL.map(col=>sprite(2.6*u,dpr,[[0,'#fff'],[.3,col],[1,'rgba(0,0,0,0)']]));
+  const HEAD=RCOL.map(col=>sprite(2.6*u,dpr,PAL&&TH('race').light?[[0,col],[.35,col+'55'],[1,col+'00']]:[[0,'#fff'],[.3,col],[1,'rgba(0,0,0,0)']]));
   const cum=(s,p)=>{let a=0;for(let m=0;m<=Math.floor(p);m++)a+=s[m];const f=p-Math.floor(p);if(f>0&&Math.floor(p)<11)a+=s[Math.floor(p)+1]*f;return a};
   const at=(s,p)=>{const m=Math.floor(p),f=p-m;return m>=11?s[11]:s[m]+(s[m+1]-s[m])*f};
-  const shown=[-1,-1];
+  const shown=[-1,-1], FG4=PAL?hexRGB(TH('race').fg):[255,255,255], LT4=PAL&&TH('race').light, ADD4=LT4?'source-over':'lighter';
   function frame(T,now,beat){
     const p=STATIC?11:Math.max(0,Math.min(11,(T-T4.t0)/T4.step));
     c.clearRect(0,0,W,H);
     // רשת: קווים אופקיים עדינים
-    c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=Math.max(1,.15*u);
+    c.strokeStyle=`rgba(${FG4},.08)`;c.lineWidth=Math.max(1,.15*u);
     for(const v of [50,100,150,200])if(v<=MX){c.beginPath();c.moveTo(1*u,y(v));c.lineTo(W-1*u,y(v));c.stroke()}
-    c.strokeStyle='rgba(255,255,255,.22)';c.beginPath();c.moveTo(1*u,y(0));c.lineTo(W-1*u,y(0));c.stroke();
-    c.font=`600 ${2.4*u}px SimplerPro`;c.fillStyle='rgba(243,237,228,.42)';c.textAlign='left';c.textBaseline='bottom';
+    c.strokeStyle=`rgba(${FG4},.22)`;c.beginPath();c.moveTo(1*u,y(0));c.lineTo(W-1*u,y(0));c.stroke();
+    c.font=`600 ${2.4*u}px SimplerPro`;c.fillStyle=PAL?`rgba(${FG4},.5)`:'rgba(243,237,228,.42)';c.textAlign='left';c.textBaseline='bottom';
     for(const v of [50,100,150,200])if(v<=MX)c.fillText(String(v),1*u,y(v)-.6*u);
     if(!STATIC&&T<T4.t0-300)return;
     RS.forEach((s,k)=>{const col=RCOL[k];
@@ -475,7 +582,7 @@ function raceScene(sec){
       c.restore();
       // נקודות החודשים שכבר עברו
       c.fillStyle=col;for(let m=0;m<=Math.floor(p);m++){c.beginPath();c.arc(x(m),y(s[m]),.55*u,0,7);c.fill()}
-      const hx=x(p), hy=y(at(s,p)), hs=HEAD[k].width/dpr*(1+beat*.25);c.globalCompositeOperation='lighter';c.drawImage(HEAD[k],hx-hs/2,hy-hs/2,hs,hs);c.globalCompositeOperation='source-over';
+      const hx=x(p), hy=y(at(s,p)), hs=HEAD[k].width/dpr*(1+beat*.25);c.globalCompositeOperation=ADD4;c.drawImage(HEAD[k],hx-hs/2,hy-hs/2,hs,hs);c.globalCompositeOperation='source-over';
       const v=Math.round(cum(s,p));if(v!==shown[k]){shown[k]=v;tv[k].textContent=fN(v)}
       // הערך של החודש ליד הראש: של הגבוה מעל, של הנמוך מתחת
       const other=at(RS[1-k],p), me=at(s,p), above=me>other||(me===other&&k===0), vl=vls[k];
@@ -527,37 +634,44 @@ function mapScene(sec){
   // בארץ: רק הצ'יפים שנכנסים בשתי שורות
   {const ich=sec.querySelector('.ich'), cs=[...ich.children], t0=cs[0].offsetTop;cs.forEach(e=>{if(e.offsetTop>t0+cs[0].offsetHeight*1.5+2*u)e.remove()})}
   window.__map={labels:lab.querySelectorAll('.ml').length,tried:order.length};
-  const CORE=sprite(1.2*u,dpr,[[0,'#fff'],[.5,'#ffe3d1'],[1,'rgba(255,170,120,0)']]);
-  const HALO=sprite(6*u,dpr,[[0,'rgba(255,110,50,.55)'],[.4,'rgba(255,60,20,.18)'],[1,'rgba(255,51,0,0)']]);
+  // בפלטות: הטבעות והנקודות בצבעי המסך; ירושלים בכתום (ההדגשה היחידה); על רקע בהיר בלי חיבור אור (lighter)
+  const MT=PAL?TH('map'):null, MR=MT?MT.radar.ring:[255,200,170], MD=MT?MT.radar.dot:[255,170,120], MLT=!!(MT&&MT.light), ADD=MLT?'source-over':'lighter', FG5=MT?hexRGB(MT.fg):[255,214,190];
+  const CORE=sprite(1.2*u,dpr,MT?(MLT?[[0,`rgba(${MD},1)`],[.6,`rgba(${MD},.9)`],[1,`rgba(${MD},0)`]]:[[0,'#fff'],[.5,`rgba(${MD},1)`],[1,`rgba(${MD},0)`]]):[[0,'#fff'],[.5,'#ffe3d1'],[1,'rgba(255,170,120,0)']]);
+  const HALO=sprite(6*u,dpr,MT?[[0,`rgba(${MD},${MLT?.3:.5})`],[.4,`rgba(${MD},${MLT?.1:.16})`],[1,`rgba(${MD},0)`]]:[[0,'rgba(255,110,50,.55)'],[.4,'rgba(255,60,20,.18)'],[1,'rgba(255,51,0,0)']]);
+  const JH=MT?sprite(6*u,dpr,[[0,'rgba(255,51,0,.55)'],[.4,'rgba(255,51,0,.18)'],[1,'rgba(255,51,0,0)']]):HALO;
   function frame(T,now,beat){
     c.clearRect(0,0,W,H);
     const k=STATIC?1:C01((T-T5.t0+600)/600);
     // רקע המכ"ם: עיגול כהה, טבעות, צירים, "צפון"
     c.globalAlpha=k;
-    const bg=c.createRadialGradient(cx,cy,0,cx,cy,RR);bg.addColorStop(0,'rgba(255,80,30,.16)');bg.addColorStop(.7,'rgba(40,6,14,.35)');bg.addColorStop(1,'rgba(20,4,10,.5)');
+    const bg=c.createRadialGradient(cx,cy,0,cx,cy,RR);
+    if(!MT){bg.addColorStop(0,'rgba(255,80,30,.16)');bg.addColorStop(.7,'rgba(40,6,14,.35)');bg.addColorStop(1,'rgba(20,4,10,.5)')}
+    else if(MLT){bg.addColorStop(0,'rgba(255,255,255,.7)');bg.addColorStop(1,'rgba(255,255,255,.35)')}
+    else{bg.addColorStop(0,`rgba(${MR},.14)`);bg.addColorStop(.7,'rgba(0,0,0,.12)');bg.addColorStop(1,'rgba(0,0,0,.22)')}
     c.fillStyle=bg;c.beginPath();c.arc(cx,cy,RR,0,7);c.fill();
-    c.strokeStyle='rgba(255,200,170,.28)';c.lineWidth=Math.max(1,.2*u);c.beginPath();c.arc(cx,cy,RR,0,7);c.stroke();
-    c.strokeStyle='rgba(255,200,170,.13)';c.lineWidth=Math.max(1,.15*u);
+    c.strokeStyle=`rgba(${MR},${MLT?.3:.32})`;c.lineWidth=Math.max(1,.2*u);c.beginPath();c.arc(cx,cy,RR,0,7);c.stroke();
+    c.strokeStyle=`rgba(${MR},${MLT?.12:.15})`;c.lineWidth=Math.max(1,.15*u);
     for(const d of RINGS){c.beginPath();c.arc(cx,cy,rs(d),0,7);c.stroke()}
     c.beginPath();c.moveTo(cx-RR,cy);c.lineTo(cx+RR,cy);c.moveTo(cx,cy-RR);c.lineTo(cx,cy+RR);c.stroke();
-    c.font=`700 ${2.5*u}px SimplerPro`;c.fillStyle='rgba(255,214,190,.7)';c.textAlign='center';c.textBaseline='bottom';c.fillText('צפון',cx,cy-RR-.8*u);
+    c.font=`700 ${2.5*u}px SimplerPro`;c.fillStyle=`rgba(${FG5},.7)`;c.textAlign='center';c.textBaseline='bottom';c.fillText('צפון',cx,cy-RR-.8*u);
     // הקרן: מסתובבת מהצפון עם כיוון השעון. בסיבוב הראשון כל נקודה נדלקת כשהקרן עוברת עליה.
     const sw=STATIC?null:(T-T5.t0)/T5.sweep*2*Math.PI;
     if(sw!=null&&T>T5.t0-50){const a=sw-Math.PI/2;
       const cg=c.createConicGradient?c.createConicGradient(a-1.1,cx,cy):null;
-      if(cg){cg.addColorStop(0,'rgba(255,90,40,0)');cg.addColorStop(1.1/(2*Math.PI),'rgba(255,110,60,.32)');cg.addColorStop(1.1/(2*Math.PI)+.001,'rgba(255,90,40,0)');cg.addColorStop(1,'rgba(255,90,40,0)');
+      const SWC=MT?MR:[255,110,60];
+      if(cg){cg.addColorStop(0,`rgba(${SWC},0)`);cg.addColorStop(1.1/(2*Math.PI),`rgba(${SWC},${MLT?.16:.3})`);cg.addColorStop(1.1/(2*Math.PI)+.001,`rgba(${SWC},0)`);cg.addColorStop(1,`rgba(${SWC},0)`);
         c.fillStyle=cg;c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,RR,a-1.1,a+.002);c.closePath();c.fill()}
-      c.strokeStyle='rgba(255,220,200,.75)';c.lineWidth=Math.max(1,.25*u);c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+RR*Math.cos(a),cy+RR*Math.sin(a));c.stroke()}
+      c.strokeStyle=MT?`rgba(${MR},.7)`:'rgba(255,220,200,.75)';c.lineWidth=Math.max(1,.25*u);c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+RR*Math.cos(a),cy+RR*Math.sin(a));c.stroke()}
     c.globalAlpha=1;
     // ירושלים במרכז
-    const pc=1+.25*Math.sin(now/300);c.globalCompositeOperation='lighter';c.drawImage(HALO,cx-3*u*pc,cy-3*u*pc,6*u*pc,6*u*pc);c.globalCompositeOperation='source-over';
-    c.fillStyle='#fff';c.beginPath();c.arc(cx,cy,.8*u,0,7);c.fill();
+    const pc=1+.25*Math.sin(now/300);c.globalCompositeOperation=ADD;c.drawImage(JH,cx-3*u*pc,cy-3*u*pc,6*u*pc,6*u*pc);c.globalCompositeOperation='source-over';
+    c.fillStyle=MT?KANO:'#fff';c.beginPath();c.arc(cx,cy,.8*u,0,7);c.fill();if(MT){c.strokeStyle=MLT?'#fff':'rgba(255,255,255,.9)';c.lineWidth=Math.max(1,.25*u);c.stroke()}
     // קווים מנקודה לתווית רחוקה
-    c.strokeStyle='rgba(255,214,190,.45)';c.lineWidth=Math.max(1,.15*u);
+    c.strokeStyle=`rgba(${FG5},${MLT?.4:.45})`;c.lineWidth=Math.max(1,.15*u);
     for(const m of mine){if(!STATIC&&T<m.p.t)continue;c.beginPath();c.moveTo(m.p.x,m.p.y);c.lineTo(m.x,m.y);c.stroke()}
     for(const p of pts){const e=STATIC?1:(T-p.t)/500;if(e<=0)continue;const f=STATIC?0:Math.max(0,1-(T-p.t)/900), s=(1+f*.8+beat*.12)*Math.min(1,e*1.5);
-      c.globalCompositeOperation='lighter';const hs=p.r*3.2*s;c.globalAlpha=.8;c.drawImage(HALO,p.x-hs/2,p.y-hs/2,hs,hs);c.globalCompositeOperation='source-over';c.globalAlpha=1;
-      c.fillStyle=`rgba(255,${200+40*f|0},${170+60*f|0},.95)`;c.beginPath();c.arc(p.x,p.y,p.r*.55*Math.min(1,e*1.5),0,7);c.fill();
+      c.globalCompositeOperation=ADD;const hs=p.r*3.2*s;c.globalAlpha=.8;c.drawImage(HALO,p.x-hs/2,p.y-hs/2,hs,hs);c.globalCompositeOperation='source-over';c.globalAlpha=1;
+      c.fillStyle=MT?(MLT?`rgba(${MD},.92)`:`rgba(${MD.map(v=>v+(255-v)*f|0)},.95)`):`rgba(255,${200+40*f|0},${170+60*f|0},.95)`;c.beginPath();c.arc(p.x,p.y,p.r*.55*Math.min(1,e*1.5),0,7);c.fill();
       c.drawImage(CORE,p.x-p.r*.4,p.y-p.r*.4,p.r*.8,p.r*.8)}
   }
   return {frame,end:tEnd+400}}
@@ -583,8 +697,8 @@ const T6={t0:1200,step:BEATMS*1.5};
 const achHtml=()=>`${mesh('ach')}<div class="grainC"></div><div class="hw">
   <div class="kick e" style="${A_('up',.2,.6)}">נפתחו השנה</div>
   <div class="q e" style="${A_('up',.45,.6)}">${L(ACH.length)} הישגים שהדסק פתח ב־${L(YEAR)}.</div>
-  <div class="al">${ACH.map((x,i)=>`<div class="ach${STATIC?'':' lock'}" data-i="${i}"><div class="bd"><svg class="ic" viewBox="0 0 24 24">${ICON[x.ic]}</svg><svg class="lk" viewBox="0 0 24 24">${ICON.lock}</svg></div>
-    <div class="at"><div class="ak">${x.k}</div><div class="am">${x.m}</div><div class="as">${x.s||''}</div></div></div>`).join('')}</div></div>`;
+  <div class="al">${ACH.map((x,i)=>`<div class="ach${STATIC?'':' lock'}" data-i="${i}"${PAL?` style="--bdg:${TH('ach').badges[i%6][0]};--bdf:${TH('ach').badges[i%6][1]}"`:''}><div class="bd"><svg class="ic" viewBox="0 0 24 24">${ICON[x.ic]}</svg><svg class="lk" viewBox="0 0 24 24">${ICON.lock}</svg></div>
+    <div class="at"><div class="ak">${x.k}</div><div class="am">${x.m}</div><div class="as">${x.s||''}</div></div></div>`).join('')}</div></div>${PAL&&!STATIC?'<canvas class="cf"></canvas>':''}`;
 function achScene(sec){
   const rows=[...sec.querySelectorAll('.ach')];
   rows.forEach((r,i)=>{const x=ACH[i], as=r.querySelector('.as');
@@ -593,7 +707,14 @@ function achScene(sec){
       if(/…$/.test(qq.textContent))qq.textContent=qq.textContent.replace(/…$/,'…"')}
     else fitOne(as,.78);fitOne(r.querySelector('.am'),.7)});
   const tUn=i=>T6.t0+i*T6.step, opened=rows.map(()=>STATIC);
-  function frame(T){if(STATIC)return;rows.forEach((r,i)=>{if(!opened[i]&&T>=tUn(i)){opened[i]=true;r.classList.remove('lock');r.classList.add('un');chime(i)}})}
+  // קונפטי כשהישג נפתח (רק בפלטות, רק בתנועה)
+  const cfv=sec.querySelector('.cf'), CF=cfv?canv(cfv):null, parts=[], u6=stage.clientWidth/100, COLS=PAL?TH('ach').conf:[];let last6=0;
+  const burst=r=>{const b=r.querySelector('.bd').getBoundingClientRect(), o=sec.getBoundingClientRect(), x=b.left+b.width/2-o.left, y=b.top+b.height/2-o.top;
+    for(let k=0;k<30;k++){const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.7, v=(.18+Math.random()*.42)*u6;parts.push({x,y,vx:Math.cos(a)*v*1.6,vy:Math.sin(a)*v,r:Math.random()*6,vr:(Math.random()-.5)*.3,w:(.7+Math.random()*.8)*u6,h:(.35+Math.random()*.4)*u6,c:COLS[k%COLS.length],t:0})}};
+  function frame(T,now){if(STATIC)return;rows.forEach((r,i)=>{if(!opened[i]&&T>=tUn(i)){opened[i]=true;r.classList.remove('lock');r.classList.add('un');chime(i);if(CF)burst(r)}});
+    if(!CF)return;const dt=last6?Math.min(50,now-last6)/16.7:1;last6=now;const c=CF.c;c.clearRect(0,0,CF.W,CF.H);
+    for(let k=parts.length-1;k>=0;k--){const p=parts[k];p.t+=dt*16.7;if(p.t>1300){parts.splice(k,1);continue}p.vy+=.018*u6*dt;p.vx*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+      c.save();c.globalAlpha=Math.min(1,(1300-p.t)/400);c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()}}
   return {frame,end:tUn(rows.length-1)+900}}
 function chime(k){if(!SND.ctx||!SND.on||SND.ctx.state!=='running')return;const t=SND.ctx.currentTime;
   [0,.08].forEach((d,j)=>{const o=SND.ctx.createOscillator(),g=SND.ctx.createGain();o.type='sine';o.frequency.value=[988,1480][j]*Math.pow(2,(k%3)/12);
@@ -617,7 +738,7 @@ function cityScene(sec){
   const grow=i=>STATIC?1:EB(C01((TT-T7.t0-i*T7.step)/T7.rise));
   let TT=0, last=0;
   const labs={peak:cbox.querySelector('[data-k=peak]'),week:cbox.querySelector('[data-k=week]')};
-  const showInfo=()=>{if(st.sel<0){info.innerHTML=`<div class="h1">${L(fN(CITY.items.length))} בניינים, ${L(FROM+'–'+TO)}</div><div class="key"><span>פחות צפיות</span><i></i><span>יותר</span></div><div class="h2">גררו כדי לסובב, געו בבניין כדי לראות את היום.</div>`;return}
+  const showInfo=()=>{if(st.sel<0){info.innerHTML=`<div class="h1">${L(fN(CITY.items.length))} בניינים, ${L(FROM+'–'+TO)}</div><div class="key"><span>פחות צפיות</span><i${PAL?` style="background:${rampCss(TH('city').city.ramp)}"`:''}></i><span>יותר</span></div><div class="h2">גררו כדי לסובב, געו בבניין כדי לראות את היום.</div>`;return}
     const b=CITY.items[st.sel], v=bigV(b.v);info.innerHTML=`<div class="h1">${dayName(b.d)}, ${L(dm(b.d))}</div><div class="h2">${L(fN(b.n))} פוסטים · ${L(v.n)} ${v.u} צפיות</div>`};
   showInfo();
   // התוויות: במקומות קבועים, וקו דק מכל אחת לבניין שלה (הקו זז עם הסיבוב)
@@ -633,10 +754,10 @@ function cityScene(sec){
   function frame(T,now,beat){TT=T;const dt=last?Math.min(60,now-last):0;last=now;
     if(!STATIC&&!REDUCED&&!st.drag)st.sway+=dt;
     const yaw=st.yaw+(STATIC||REDUCED?0:.42*Math.sin(st.sway/5200));
-    R.draw({yaw,pitch:st.pitch,grow,sel:st.sel,beat});
+    R.draw({yaw,pitch:st.pitch,grow,sel:st.sel,beat,tw:PAL&&!STATIC&&!REDUCED?now:null});
     // קווים לתוויות
     const c=R.ctx(), k=STATIC?1:C01((T-T7.end+100)/600);if(k<=0)return;
-    c.save();c.globalAlpha=k;c.strokeStyle='rgba(255,226,206,.75)';c.lineWidth=Math.max(1,.22*u);c.fillStyle='#fff';
+    c.save();c.globalAlpha=k;c.strokeStyle=PAL?TH('city').city.line:'rgba(255,226,206,.75)';c.lineWidth=Math.max(1,.22*u);c.fillStyle='#fff';
     for(const [el,i] of [[labs.peak,PK.i],[labs.week,wMid.i]]){const a=R.top(i), x0=el.offsetLeft, x1=x0+el.offsetWidth, yb=el.offsetTop+el.offsetHeight;
       const lx=Math.max(x0+2*u,Math.min(x1-2*u,a[0]));c.beginPath();c.moveTo(lx,yb);c.lineTo(a[0],a[1]-.6*u);c.stroke();c.beginPath();c.arc(a[0],a[1]-.6*u,.6*u,0,7);c.fill()}
     c.restore()}
@@ -665,7 +786,7 @@ function cardScene(sec){
   return {frame(){},end:0}}
 function drawCard(cv){
   const Wc=1080,Hc=1920,u=Wc/100, c=cv.getContext('2d');cv.width=Wc;cv.height=Hc;
-  const PL={bg:'#1d0e40',fg:'#ffffff',sub:.8,yr:'#ff3300',num:'#ffc3d6',tone:'#29175a',rule:'rgba(255,255,255,.2)',
+  const PL=PAL?PALS[PAL].card.pl:{bg:'#1d0e40',fg:'#ffffff',sub:.8,yr:'#ff3300',num:'#ffc3d6',tone:'#29175a',rule:'rgba(255,255,255,.2)',
     hero:{bg:'#ff3300',fg:'#141110'},f1:{bg:'#ffc3d6',fg:'#141110'},f2:{bg:'#4a2bb3',fg:'#ffffff'},hi:'#ff3300'};
   const H100=Hc/u, SAFE_T=H100*.12, SAFE_B=H100*.86, LM=6, RM=94, CW=RM-LM;
   const font=(w,s)=>`${w} ${s*u}px SimplerPro, Heebo, sans-serif`, LS='letterSpacing' in c;
@@ -730,7 +851,7 @@ function drawCard(cv){
     // העיר: עמודה לכל יום, הגובה לפי הפוסטים; הימים הכי נצפים בצבע ההדגשה
     y+=4+sl*.25;
     {const h=10, pitch=CW/CITY.items.length, bw=pitch*.72, base=y+h;
-      CITY.items.forEach((b,i)=>{const bh=Math.max(.4,b.n/CITY.NMAX*h), xr=RM-i*pitch;c.fillStyle=b.t>=.9?PL.hi:PL.num;c.globalAlpha=b.t>=.9?1:.85;c.fillRect((xr-bw)*u,(base-bh)*u,bw*u,bh*u)});
+      CITY.items.forEach((b,i)=>{const bh=Math.max(.4,b.n/CITY.NMAX*h), xr=RM-i*pitch;c.fillStyle=b.t>=.9?PL.hi:(PL.lo||PL.num);c.globalAlpha=b.t>=.9?1:.85;c.fillRect((xr-bw)*u,(base-bh)*u,bw*u,bh*u)});
       c.globalAlpha=1;BOX.push({n:'skyline',x0:LM,x1:RM,y0:y,y1:base});
       const lb=base+1.6+asc(3.1,600);
       line(`העיר שבנינו: עמודה לכל יום, ${FROM}–${TO}`,{s:3.1,w:600,...SUB},RM,lb,{n:'skl'});y=lb+.8}
@@ -767,7 +888,8 @@ box.innerHTML=S.map(s=>`<section class="scr" data-id="${s.id}"></section>`).join
 const secs=[...box.children];
 let cur=-1, T=0, last=performance.now(), paused=false, BEAT=0;
 async function go(i,dir=1){i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;const prev=cur;cur=i;T=0;
-  const s=S[i], sec=secs[i];sec.className=`scr ${s.cls}`;stage.classList.toggle('on-card',s.id==='card');sec.innerHTML=s.html();sec.scene=null;s.scene=null;
+  const s=S[i], sec=secs[i];sec.className=`scr ${s.cls}`;stage.classList.toggle('on-card',s.id==='card');
+  if(PAL){const t=TH(s.id);sec.style.cssText=thVars(t);document.querySelector('.chrome').style.color=t.fg}sec.innerHTML=s.html();sec.scene=null;s.scene=null;
   secs.forEach((e,j)=>{e.classList.toggle('on',j===i);e.classList.toggle('out',j===prev);if(j!==i&&j!==prev&&e.innerHTML)e.innerHTML=''});
   if(!STATIC&&prev>=0){void sec.offsetWidth;sec.classList.add(dir>0?'fwd':'back')}
   if(STATIC)sec.classList.add('done');
