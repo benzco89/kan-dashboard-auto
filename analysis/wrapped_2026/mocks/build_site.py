@@ -4,6 +4,7 @@
     python build_site.py --all
     python build_site.py --desk               # רק הסיכום של דסק הסושיאל (desk-<קוד>/), מ-desk.html, share-desk.html ו-desk/
     python build_site.py --programs --all     # הסיכומים של התוכניות (people/programs.js, make_people.py --programs); אותו story.html
+    python build_site.py --hub                # רק דף אחד, לבן, עם כל מה שנבנה (hub-<קוד>/): הדסק, התוכניות והכתבים
 
 כותב ל-out/site/ (לא בגיט):
   _s/                  מה שמשותף לכולם: פונטים, רקעים, מוזיקה, data.js מצומצם (facts בלבד), ערים ומקומות
@@ -84,7 +85,38 @@ def build_shared():
     (OUT / 'index.html').write_text('<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>כאן חדשות</title>', encoding='utf-8')
 
 
+def hub(slugs):
+    """דף אחד עם כל מה שנבנה עד עכשיו. כתובת עם קוד משלה, כמו כל השאר; מי שמחזיק אותה רואה את כל הקישורים."""
+    built = {k: v for k, v in slugs.items() if k != '__hub__' and (OUT / v).is_dir()}
+    if '__hub__' not in slugs:
+        slugs['__hub__'] = f'hub-{code(8)}'
+    groups = [('דסק הסושיאל', [(k, v) for k, v in built.items() if k == DESK_KEY]),
+              ('התוכניות', [(k.split(': ', 1)[1], v) for k, v in built.items() if k.startswith('תוכנית: ')]),
+              ('כתבים (דוגמאות)', [(k, v) for k, v in built.items() if k != DESK_KEY and not k.startswith('תוכנית: ')])]
+    esc = lambda t: t.replace('&', '&amp;').replace('<', '&lt;')
+    li = ''.join(f'<h2>{g} <span>{len(xs)}</span></h2><ul>' + ''.join(
+        f'<li><a href="../{v}/">{esc(k)}</a></li>' for k, v in xs) + '</ul>' for g, xs in groups if xs)
+    d = OUT / slugs['__hub__']
+    d.mkdir(parents=True, exist_ok=True)
+    (d / 'index.html').write_text(f'''<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8">{HEAD_EXTRA}
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>סיכום 2026 · כל הקישורים</title>
+<style>@font-face{{font-family:SimplerPro;src:url(../_s/fonts/SimplerPro_HLAR-Bold.otf);font-weight:700}}
+@font-face{{font-family:SimplerPro;src:url(../_s/fonts/SimplerPro_HLAR-Black.otf);font-weight:900}}
+body{{margin:0;background:#0e0608;color:#fff;font:700 18px/1.4 SimplerPro,sans-serif;padding:28px 20px 60px;max-width:560px;margin-inline:auto}}
+h1{{font-weight:900;font-size:34px;margin:0 0 4px}}p{{opacity:.7;margin:0 0 22px;font-size:15px}}
+h2{{font-weight:900;font-size:22px;margin:26px 0 10px;color:#ff6a3d}}h2 span{{opacity:.6;font-size:15px}}
+ul{{list-style:none;margin:0;padding:0;display:grid;gap:8px}}a{{display:block;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none}}
+a:active{{background:rgba(255,106,61,.35)}}</style>
+<h1>סיכום 2026</h1><p>כל מה שנבנה עד עכשיו. הדף לא מקושר מאף מקום; כל קישור כאן הוא הכתובת שנשלחת.</p>{li}</html>''', encoding='utf-8')
+    print('hub', slugs['__hub__'], sum(len(x) for _, x in groups), 'links')
+
+
 def main(args):
+    if args == ['--hub']:
+        slugs = json.loads(SLUGS.read_text(encoding='utf-8'))
+        hub(slugs)
+        SLUGS.write_text(json.dumps(slugs, ensure_ascii=False, indent=1), encoding='utf-8')
+        return
     desk = '--desk' in args
     prog = '--programs' in args
     args = [a for a in args if a not in ('--desk', '--programs')]
@@ -154,4 +186,4 @@ def main(args):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    main(a if [x for x in a if x not in ('--desk', '--programs')] else a + (['--all'] if '--programs' in a else ['0', '60', '35', '43', '7', '41']))
+    main(a if a == ['--hub'] or [x for x in a if x not in ('--desk', '--programs')] else a + (['--all'] if '--programs' in a else ['0', '60', '35', '43', '7', '41']))
