@@ -379,7 +379,8 @@ const PALS={
        win:[200,255,230],base:[16,18,50],edge:'rgba(190,255,230,.14)',glow:[142,240,196],top:[190,255,230],line:'rgba(200,255,232,.75)'}},
      card:{bg:'#0b0a14',fg:'#fff',a1:MINT,pl:{bg:'#0d1330',fg:'#ffffff',sub:.8,yr:KANO,num:MINT,tone:'#17204a',rule:'rgba(255,255,255,.2)',
        hero:{bg:MINT,fg:INK},f1:{bg:PINK,fg:INK},f2:{bg:VIOLET,fg:'#ffffff'},hi:CORAL,lo:LILAC}}}};
-const PALQ=QS.get('pal'), PAL=PALQ&&PALS[PALQ]?PALQ:null, TH=id=>PAL?PALS[PAL][id]:null;
+// בן (8.12) בחר את א' (עולם צבע לכל מסך): היא ברירת המחדל. ?pal=orig מחזיר את המראה הכתום הראשון, ?pal=b|c את החלופות
+const PALQ=QS.get('pal')||'a', PAL=PALS[PALQ]?PALQ:null, TH=id=>PAL?PALS[PAL][id]:null;
 if(PAL)document.body.classList.add('pal','pal-'+PAL);
 const hexRGB=h=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
 const thVars=t=>{const Lt=!!t.light, v={'--bg':t.bg,'--fg':t.fg,'--a1':t.a1,'--a2':t.a2||t.a1,'--hi':t.hi||KANO,'--bar':t.bar||t.a1,
