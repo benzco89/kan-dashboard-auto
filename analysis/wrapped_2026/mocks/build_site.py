@@ -3,6 +3,7 @@
     python build_site.py 0 60 35 43 7 41      # לפי המיקום ב-people.js
     python build_site.py --all
     python build_site.py --desk               # רק הסיכום של דסק הסושיאל (desk-<קוד>/), מ-desk.html, share-desk.html ו-desk/
+    python build_site.py --programs --all     # הסיכומים של התוכניות (people/programs.js, make_people.py --programs); אותו story.html
 
 כותב ל-out/site/ (לא בגיט):
   _s/                  מה שמשותף לכולם: פונטים, רקעים, מוזיקה, data.js מצומצם (facts בלבד), ערים ומקומות
@@ -85,13 +86,19 @@ def build_shared():
 
 def main(args):
     desk = '--desk' in args
-    args = [a for a in args if a != '--desk']
-    P = load_js(HERE / 'people' / 'people.js', 'P')
+    prog = '--programs' in args
+    args = [a for a in args if a not in ('--desk', '--programs')]
+    P = load_js(HERE / 'people' / ('programs.js' if prog else 'people.js'), 'P')
     people = P['people']
     idx = list(range(len(people))) if args == ['--all'] else [int(a) for a in args]
     aliases = json.loads((HERE / 'people' / 'aliases.json').read_text(encoding='utf-8'))
     imgs = load_js(HERE / 'img' / 'available.js', 'IMG_OK')
-    names = sorted({q['name'] for q in people if q.get('name')}, key=len, reverse=True)
+    names = {q['name'] for q in people if q.get('name')}
+    if prog:   # בתוכנית: גם שמות הכתבים, כדי להוריד קרדיטים מסוף כותרות
+        names |= {q['name'] for q in load_js(HERE / 'people' / 'people.js', 'P')['people'] if q.get('name')}
+        sys.path.insert(0, str(HERE.parent))
+        from programs import SLUG
+    names = sorted(names, key=len, reverse=True)
     slugs = json.loads(SLUGS.read_text(encoding='utf-8')) if SLUGS.exists() else {}
 
     story = rewrite((HERE / 'story.html').read_text(encoding='utf-8'))
@@ -101,9 +108,10 @@ def main(args):
     links = []
     for i in idx:
         p = {k: v for k, v in people[i].items() if k != 'rank_views'}
-        if p['key'] not in slugs:
-            slugs[p['key']] = f"{latin_slug(p['name'], aliases)}-{code()}"
-        slug = slugs[p['key']]
+        sk = ('תוכנית: ' + p['key']) if prog else p['key']
+        if sk not in slugs:
+            slugs[sk] = f"{SLUG.get(p['key']) or latin_slug(p['name'], aliases)}-{code()}" if prog else f"{latin_slug(p['name'], aliases)}-{code()}"
+        slug = slugs[sk]
         d = OUT / slug
         if d.exists():
             shutil.rmtree(d)
@@ -111,7 +119,7 @@ def main(args):
         (d / 'img').mkdir()
         blob = json.dumps(p, ensure_ascii=False)
         others = [n for n in names if n != p['name'] and n in blob]
-        data = {'people': [p], 'n': P['n'], 'base': P['base'], 'qnames': others}
+        data = {'kind': P.get('kind', 'person'), 'people': [p], 'n': P['n'], 'base': P['base'], 'qnames': others}
         (d / 'people' / 'people.js').write_text('window.P=' + json.dumps(data, ensure_ascii=False) + ';', encoding='utf-8')
         mine = {k: 1 for k in imgs if k.split('_', 1)[1] in blob}
         for k in mine:
@@ -146,4 +154,4 @@ def main(args):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    main(a if [x for x in a if x != '--desk'] else a + ['0', '60', '35', '43', '7', '41'])
+    main(a if [x for x in a if x not in ('--desk', '--programs')] else a + (['--all'] if '--programs' in a else ['0', '60', '35', '43', '7', '41']))

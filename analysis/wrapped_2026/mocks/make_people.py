@@ -8,6 +8,10 @@
 הפלט, `mocks/people/people.js`, וטבלת הכתיבים `people/aliases.json` **לא נכנסים לגיט** (הריפו ציבורי, וזה דירוג של אנשים בשמם).
 
     python analysis/wrapped_2026/mocks/make_people.py
+    python analysis/wrapped_2026/mocks/make_people.py --programs   # אותו דבר לכל תוכנית (programs.py) → people/programs.js
+
+עם --programs "אדם" הוא תוכנית: פוסט שייך לה כשהכיתוב מסמן אותה (תגית, שם במירכאות וכו', ראו programs.py),
+ותוכנית נכנסת מ-30 פוסטים. התגים נמדדים מול התוכנית הטיפוסית ברשימה, באותה דרך.
 """
 import json
 import os
@@ -24,6 +28,9 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 from credits import credits, split_runs, yt_credits  # noqa: E402
+from programs import programs, spellings  # noqa: E402
+
+PROG = '--programs' in sys.argv
 
 NETS = ['facebook', 'instagram', 'tiktok', 'youtube']
 
@@ -45,6 +52,10 @@ yt = a['network'] == 'youtube'
 raw[yt] = [r | _ytc.get(i, set()) for r, i in zip(raw[yt], a.loc[yt, 'id'])]
 known = {k for s in raw for k in s if not k.startswith('RUN:')}
 a['who'] = raw.map(lambda s: {CANON.get(k, k) for k in split_runs(s, known)})
+if PROG:
+    # ביוטיוב שם התוכנית בתיאור, לא בכותרת
+    _ytd = dict(zip(_desc['video_id'], _desc['description']))
+    a['who'] = [programs(t + ' ' + (_ytd.get(i, '') if n == 'youtube' else '')) for t, i, n in zip(a['text'], a['id'], a['network'])]
 
 v = a['views'].clip(lower=1)
 for c in ('comments', 'shares', 'likes', 'follows'):
@@ -96,7 +107,7 @@ def credit_line(d, k):
     """כיתוב אמיתי שבו רואים את הקרדיט: הפריט הכי נצפה שהשם מופיע בכיתוב שלו כמו שהוא.
     בשביל מסך "ככה מצאנו אותך" (person.html), שמדגיש את השם בתוך הכיתוב. יוטיוב לא, כי שם
     הקרדיט בתיאור ולא בכותרת."""
-    spell = sorted({s.lstrip('@') for s in ALIASES.get(k, []) + [k]}, key=len, reverse=True)
+    spell = sorted(spellings(k) if PROG else {s.lstrip('@') for s in ALIASES.get(k, []) + [k]}, key=len, reverse=True)
     for _, r in d[d['network'] != 'youtube'].sort_values('views', ascending=False).head(40).iterrows():
         t = r['text']
         for s in spell:
@@ -126,10 +137,10 @@ def first_post(d):
 
 people = {}
 counts = pd.Series([k for s in a['who'] for k in s]).value_counts()
-for k in counts[counts >= 50].index:
+for k in counts[counts >= (30 if PROG else 50)].index:
     d = a[a['who'].map(lambda s: k in s)]
     weeks = pd.to_datetime(d['date']).dt.isocalendar().week.nunique()
-    top = d.nlargest(8, 'views')   # 8 כדי שיישארו 3 סיפורים גם כשאותו סיפור עלה בכמה רשתות
+    top = d.nlargest(20 if PROG else 8, 'views')   # 8 כדי שיישארו 3 סיפורים גם כשאותו סיפור עלה בכמה רשתות; לתוכניות 20, בשביל טופ 5
     ig = d[d['network'] == 'instagram']
     people[k] = {
         'key': k, 'name': k if not k.startswith('@') and re.search('[א-ת]', k) else '',
@@ -174,15 +185,15 @@ for p in sorted(people.values(), key=lambda p: (len(elig(p)), -max(elig(p).value
 ranked = sorted(people.values(), key=lambda p: -p['views'])
 for i, p in enumerate(ranked):
     p['rank_views'] = i + 1
-out = {'people': ranked, 'n': len(ranked),
+out = {'kind': 'program' if PROG else 'person', 'people': ranked, 'n': len(ranked),
        'base': {'median_views': int(a['views'].median()),
                 # כמה שבועות (ISO, כמו active_weeks) יש בתקופת הנתונים, מהיום הראשון עד האחרון: "הופעת ב־X מתוך Y השבועות"
                 'period_weeks': int(pd.Series(pd.date_range(a['date'].min(), a['date'].max())).dt.isocalendar().week.nunique()),
                 'credited_pct': round(float((a['who'].map(len) > 0).mean()) * 100),
                 'credited_views_pct': round(float(a.loc[a['who'].map(len) > 0, 'views'].sum() / a['views'].sum()) * 100)}}
 os.makedirs(os.path.join(HERE, 'people'), exist_ok=True)
-with open(os.path.join(HERE, 'people', 'people.js'), 'w', encoding='utf-8', newline='\n') as f:
+with open(os.path.join(HERE, 'people', 'programs.js' if PROG else 'people.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write('window.P=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
-print(len(ranked), 'people with 50+ credited items;', out['base']['credited_pct'], '% of items carry a credit;', sum(1 for p in ranked if p['accolade']), 'with a tag', used)
+print(len(ranked), 'programs with 30+ items;' if PROG else 'people with 50+ credited items;', out['base']['credited_pct'], '% of items carry a credit;', sum(1 for p in ranked if p['accolade']), 'with a tag', used)
 for p in ranked[:12]:
     print(p['rank_views'], p['key'], p['items'], p['views'], p['accolade'], p['top'][0]['views'])

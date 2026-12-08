@@ -214,6 +214,19 @@
   .Q .verdict.sm{font-size:10cqw}
   .Q .fx{position:absolute;inset:0;z-index:20;pointer-events:none;width:100%;height:100%}
 
+  /* ═════ 4 · טופ 5 (תוכניות): כרטיסי החידה, קטנים יותר, עם מספר מקום ═════ */
+  .T5 .opts{gap:2.2cqw;margin-top:4.2cqw}
+  .T5 .qq{font-size:7.6cqw}
+  .T5 .opt{height:21.6cqw;padding:1.9cqw;gap:2.4cqw;cursor:default}
+  .T5 .opt:active{transform:none}
+  .T5 .rk{flex:none;width:7cqw;align-self:center;text-align:center;font-size:9cqw;font-weight:900;line-height:1;color:#ffc2a3;text-shadow:0 0 3cqw rgba(255,90,40,.6)}
+  .T5 .opt.one .rk{font-size:11cqw;color:#fff}
+  .T5 .cap{font-size:3.6cqw;-webkit-line-clamp:2}
+  .T5 .meta{font-size:2.7cqw}
+  .T5 .vrow{height:5.4cqw;margin-top:1.1cqw}
+  .T5 .vn{font-size:5.2cqw}.T5 .vu{font-size:2.9cqw}
+  .T5 .fnote5{margin-top:auto;text-align:center;font-size:3cqw;font-weight:600;line-height:1.3;opacity:.7}
+
   /* ═════ 5 · הקהל ═════ */
   .A{background:#0e0610}
   .A .aud{position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none}
@@ -413,7 +426,7 @@
       </button></div></div>
 </div>
 <script src="data.js"></script>
-<script src="people/people.js" onerror="window.P=null"></script>
+<script>document.write('<script src="people/'+(new URLSearchParams(location.search).get('set')==='programs'?'programs':'people')+'.js" onerror="window.P=null"><\/script>')</script>
 <script src="img/available.js" onerror="window.IMG_OK={}"></script>
 <script src="sound.js"></script>
 <script>
@@ -429,6 +442,9 @@ document.documentElement.style.setProperty('--grain',`url("data:image/svg+xml,${
 
 // ── נתונים (אותה לוגיקה כמו directions.html / person.html) ─────────────────────
 const F=W.facts, OK=window.IMG_OK||{}, YEAR=F.period_to.slice(0,4);
+// סיכום לתוכנית (make_people.py --programs, בן 8.12): אותו מנוע, פנייה ברבים לצוות, ומסך טופ 5 במקום החידה
+const PG=P.kind==='program', Y=(a,b)=>PG?b:a;
+if(PG)document.title='השנה שלכם ברשתות · כאן חדשות';
 const NETS=['facebook','instagram','tiktok','youtube'];
 const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'};
 const NETC={facebook:'#1877F2',instagram:'#E4405F',tiktok:'#00c2c7',youtube:'#FF0000'};
@@ -503,7 +519,7 @@ function deckC(F3){
 const openHtml=()=>`${mesh('open')}<div class="bgimg" style="background-image:url(gen/shapes.png)"></div><div class="grainC"></div>
   <div class="ttl e" style="${A_('up',.2,.6)}"><span>סיכום</span><b>${YEAR}</b></div>
   <div class="deck o2">${deckC(d.FAN)}</div>
-  <div class="nb o2"><div class="nm e fitw" style="${A_('up',.7,.8)}">${esc(d.name)}</div><div class="lead e" style="${A_('up',.9,.6)}">השנה שלך ברשתות של כאן</div>
+  <div class="nb o2"><div class="nm e fitw" style="${A_('up',.7,.8)}">${esc(d.name)}</div><div class="lead e" style="${A_('up',.9,.6)}">${Y('השנה שלך ברשתות של כאן','השנה שלכם ברשתות של כאן')}</div>
   <div class="go glass e" style="${A_('up',1.3,.6)}"><i></i>הקישו להתחלה</div></div>`;
 // שם עד שתי שורות ובלי מילה שחורגת (מ-directions.html)
 function fitAll(st){
@@ -534,14 +550,14 @@ const GV=({cal:1,rows:1,cols:1})[QS.get('g')]?QS.get('g'):'cal';
 // לשאר אין שורה בכלל. &x=weeks|none לבדיקה.
 const WK=P.base.period_weeks, XQ=QS.get('x'), XV=['auto','weeks','none'].includes(XQ)?XQ:'auto';
 const XK=XV==='auto'?(p.active_weeks/WK>=.6?'weeks':'none'):XV;
-const xtraHtml=()=>`<i></i><span>הופעת ב־<b>${p.active_weeks}</b> מתוך ${WK} השבועות</span>`;
+const xtraHtml=()=>`<i></i><span>${Y('הופעת','הייתם ברשתות')} ב־<b>${p.active_weeks}</b> מתוך ${WK} השבועות</span>`;
 const countHtml=()=>`${mesh('count')}${BG2!=='code'?`<div class="bgimg" style="background-image:url(gen/${BG2}.png)"></div>`:''}<div class="grainC"></div>
   <div class="cw">
-    <div class="l1 e" style="${A_('up',T2.l1/1000,.6)}">השם שלך הופיע</div>
-    <div class="big e" style="${A_('up',T2.big/1000,.6)}"><span class="pre">ב־</span><b class="num">${fN(p.items)}</b></div>
+    <div class="l1 e" style="${A_('up',T2.l1/1000,.6)}">${Y('השם שלך הופיע','מהתוכנית עלו')}</div>
+    <div class="big e" style="${A_('up',T2.big/1000,.6)}">${PG?'':'<span class="pre">ב־</span>'}<b class="num">${fN(p.items)}</b></div>
     <div class="l3 e" style="${A_('up',T2.l3/1000,.6)}"><b>פוסטים</b> בסושיאל של&nbsp;כאן&nbsp;חדשות השנה.</div>
     ${XK!=='none'?`<div class="xtra glass e" style="--a:up;--d:99s">${xtraHtml()}</div>`:''}
-    <div class="sky ${GV}"><canvas></canvas><div class="lab"></div><div class="key e" style="--a:fade;--d:99s">${GV==='cal'?`<span><i></i>כל נקודה מאירה היא יום שהופעת בו</span><span class="tiers"><i class="t1"></i>${L('1')}<i class="t2"></i>${L('2–3')}<i class="t3"></i>${L('4+')} פוסטים ביום</span>`:'<span><i></i>כל נקודה היא פוסט אחד</span>'}</div></div>
+    <div class="sky ${GV}"><canvas></canvas><div class="lab"></div><div class="key e" style="--a:fade;--d:99s">${GV==='cal'?`<span><i></i>כל נקודה מאירה היא ${Y('יום שהופעת בו','יום שעלה בו פוסט מהתוכנית')}</span><span class="tiers"><i class="t1"></i>${L('1')}<i class="t2"></i>${L('2–3')}<i class="t3"></i>${L('4+')} פוסטים ביום</span>`:'<span><i></i>כל נקודה היא פוסט אחד</span>'}</div></div>
   </div>`;
 
 // ── הגרף. כל פריסה מחזירה נקודות (x,y בפיקסלים, ביחס ל-.sky), תוויות, וגודל נקודה (pitch) ──
@@ -767,7 +783,7 @@ const viewsHtml=()=>`${mesh('views')}<div class="leak"></div><div class="amb">${
     <div class="q e" style="${A_('up',T3.q/1000,.6)}">וכמה פעמים צפו בהם?</div>
     <div class="vnum e" style="${A_('pop',T3.num/1000,.9)}">${fmtV(VIEWS)}</div>
     <div class="unit e" style="${A_('up',T3.unit/1000,.6)}">${vUnit}</div>
-    <div class="typ e" style="${A_('up',T3.typ/1000,.6)}">פוסט טיפוסי שלך נצפה בערך <b>${thousands(p.median_post)}</b> פעמים.</div>
+    <div class="typ e" style="${A_('up',T3.typ/1000,.6)}">פוסט טיפוסי ${Y('שלך','שלכם')} נצפה בערך <b>${thousands(p.median_post)}</b> פעמים.</div>
     ${SHOW==='city'?`<div class="bowls city"><canvas></canvas></div>
     <div class="fill e" style="${A_('up',T3.bowl/1000,.6)}">מספיק צפיות כדי שכל תושבי</div>
     <div class="ven e" style="${A_('up',(T3.bowl+150)/1000,.6)}">${esc(CN.name)}</div>
@@ -1028,12 +1044,13 @@ const QZ=await (async()=>{
     const tk=g=>g.items.every(i=>i.network==='tiktok');m.oldLabel=(m.gs.find(g=>g.story&&!tk(g))||m.gs.find(g=>!tk(g))||m.gs.find(g=>g.story)||m.gs[0]).label});
   const sumWin=[...gs].sort((a,b)=>b.total-a.total)[0];
   gs.sort((a,b)=>b.rep.views-a.rep.views);
-  const g3=gs.slice(0,3);if(g3.length<2)return null;
+  const g3=gs.slice(0,PG?5:3);if(g3.length<(PG?3:2))return null;
   // הכריכה של הפוסט עצמו; אם אין, של גרסה אחרת של אותו סיפור (הכי נצפית קודם), ואז מהעובדות
   const cover=m=>{const c=m.items.map(i=>i.network+'_'+i.id);m.gs.forEach(g=>{if(g.story)c.push(...(g.story.img||[]))});return c.find(k=>OK[k])||null};
   const opts=await Promise.all(g3.map(async(m,i)=>{const k=cover(m), im=k?await loadImg(`img/${k}.jpg`):null;
     return {i,k,ar:im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:9/16,label:m.title,date:m.rep.date,net:m.rep.network,id:m.rep.id,total:m.rep.views,
       own:k===m.rep.network+'_'+m.rep.id,multi:m.nets.size>1,merged:m.merged,titleFrom:m.titleFrom,oldLabel:m.oldLabel}}));
+  if(PG)return {opts,order:opts.map(o=>o.i),pos:0,max:opts[0].total,changed:false,merges:gs.filter(m=>m.merged).map(m=>m.gs.map(g=>g.label))};
   const pos=qHash(p.key,3)%opts.length, order=opts.slice(1).map(o=>o.i);if(order.length===2&&qHash(p.key,7)%2)order.reverse();
   order.splice(pos,0,0);
   return {opts,order,pos,max:opts[0].total,changed:sumWin!==gs[0],merges:gs.filter(m=>m.merged).map(m=>m.gs.map(g=>g.label))}})();
@@ -1100,6 +1117,38 @@ function quizScene(sec){
     titles:Z.opts.map(o=>({old:o.oldLabel,now:o.label,from:o.titleFrom}))};
   return {frame,answer,get open(){return pick===null},get end(){return st.end},get dur(){return st.dur}}}
 
+// ═════ 4 · טופ 5 (רק לתוכניות, בן 8.12: "מנוע הכתבים + טופ 5") ═════
+// אותן קבוצות כמו בחידה (סיפור שעלה בכמה רשתות = אחד, בפוסט הכי נצפה שלו), חמש במקום שלוש, בלי שאלה:
+// ספירה לאחור מ-5 (למטה) עד 1 (למעלה). כל כרטיס נוחת ומתמלא באור עד הצפיות שלו, והראשון מקבל את הזוהר.
+const T5T={c0:1000,gap:560,run:900};
+const top5Html=()=>{const Z=QZ, n=Z.opts.length, H0=17.6;return `${mesh('quiz')}<div class="grainC"></div>
+  <div class="qw">
+    <div class="kick e" style="${A_('up',.2,.6)}"><i></i>הטופ ${L(n)}</div>
+    <div class="qh"><div class="qq e" style="${A_('up',.42,.7)}">הפוסטים הכי נצפים מהתוכנית השנה</div></div>
+    <div class="opts">${Z.opts.map((o,j)=>{const dl=(T5T.c0+(n-1-j)*T5T.gap)/1000;
+      let w=H0*o.ar, h=H0;if(w>26){w=26;h=26/o.ar}if(w<10)w=10;
+      const cv=o.k?`<div class="cvg" style="background-image:url(img/${o.k}.jpg)"></div><div class="cv" style="width:${w.toFixed(2)}cqw;height:${h.toFixed(2)}cqw;background-image:url(img/${o.k}.jpg)"></div>`
+        :`<div class="cv tx" style="width:${w.toFixed(2)}cqw;height:${h.toFixed(2)}cqw"><b>${L(+o.date.slice(8))}</b><span>${MSHORT[+o.date.slice(5,7)-1]}</span></div>`;
+      return `<div class="ow e" style="${A_('rise',dl,.7)}"><div class="opt glass go${j?'':' one'}" data-i="${o.i}">
+        <div class="fl"><b></b><s></s><i></i></div>
+        <b class="rk ltr">${j+1}</b>
+        <div class="cvw" style="width:${w.toFixed(2)}cqw">${cv}</div>
+        <div class="tx"><div class="cap">${esc(o.label)}</div><div class="meta"><span class="dt">${long(o.date)}</span>${chip(o.net)}</div>
+          <div class="vrow"><span class="vn ltr">${heV(o.total).n}</span><span class="vu">${heV(o.total).u}</span></div></div></div></div>`}).join('')}</div>
+    <div class="fnote5 e" style="--a:fade;--d:99s">${Z.opts.some(o=>o.multi)?'סיפור שעלה בכמה רשתות מופיע כאן בפוסט הכי נצפה שלו.':'הצפיות של כל פוסט ברשת שבה עלה.'}</div>
+  </div>`};
+function top5Scene(sec){
+  const Z=QZ, n=Z.opts.length, cards=[...sec.querySelectorAll('.opt')];
+  const el=cards.map((c,j)=>({c,o:Z.opts[j],b:c.querySelector('.fl b'),s:c.querySelector('.fl s'),e:c.querySelector('.fl i'),n:c.querySelector('.vn'),u:c.querySelector('.vu'),shown:'',t0:T5T.c0+(n-1-j)*T5T.gap+250}));
+  const end=T5T.c0+(n-1)*T5T.gap+250+T5T.run+500, note=sec.querySelector('.fnote5');let won=false;
+  function frame(T){
+    for(const E of el){const k=STATIC?1:Math.max(0,Math.min(1,(T-E.t0)/T5T.run)), e=1-Math.pow(1-k,2.4), v=E.o.total*e, X=((1-v/Z.max)*100).toFixed(2);
+      E.b.style.clipPath=E.s.style.clipPath=`inset(0 0 0 ${X}%)`;E.e.style.left=X+'%';E.e.style.opacity=k>0&&k<1?1:0;
+      const f=heV(v), s=f.n+'|'+f.u;if(s!==E.shown){E.shown=s;E.n.textContent=f.n;E.u.textContent=f.u}}
+    if(!won&&(STATIC||T>=el[0].t0+T5T.run)){won=true;sec.classList.add('verd');cards[0].classList.add('win');note.style.setProperty('--d','0s')}}
+  window.__top5={covers:Z.opts.map(o=>o.k),posts:Z.opts.map(o=>o.net+'_'+o.id),views:Z.opts.map(o=>o.total),titles:Z.opts.map(o=>o.label),merged:Z.opts.map(o=>!!o.merged)};
+  return {frame,end}}
+
 
 // ═════ 5 · הקהל ═════
 // בן (7.12): במרכז מה שחזק אצלך. אחד מארבעה: תגובות, לייקים, שיתופים, עוקבים חדשים לכאן באינסטגרם (רק מ-50).
@@ -1115,10 +1164,10 @@ const HERO0=heroOf(p), HERO=AK.includes(QS.get('hero'))&&AV[QS.get('hero')]>0?QS
 const HL=p.lift[HERO], HCMP=HL!=null&&HL>=1.4, HV=Math.max(0,AV[HERO]||0), HMIL=HV>=1e6;
 const AX=`פי ${L((HL||0).toFixed(1))}`;
 const AT={
-  talk:{u:'תגובות',chip:'תגובות',c:`על כל צפייה בפוסט שלך מגיבים <b>${AX}</b> יותר מאשר אצל כתב טיפוסי, באותה רשת.`,m:'כל אחת מהן: מישהו שעצר וכתב משהו על פוסט שלך.'},
-  like:{u:'לייקים',chip:'לייקים',c:`על כל צפייה בפוסט שלך עושים לייק <b>${AX}</b> יותר מאשר אצל כתב טיפוסי, באותה רשת.`,m:'כל אחד מהם: מישהו שסימן לייק על פוסט שלך.'},
-  share:{u:'שיתופים',chip:'שיתופים',c:`על כל צפייה בפוסט שלך משתפים <b>${AX}</b> יותר מאשר אצל כתב טיפוסי, באותה רשת.`,m:'כל אחד מהם: מישהו שלקח פוסט שלך ושלח אותו הלאה.'},
-  follow:{u:'עוקבים חדשים',chip:'עוקבים חדשים באינסטגרם',c:`על כל צפייה בפוסט שלך מצטרפים לכאן באינסטגרם <b>${AX}</b> יותר עוקבים מאשר אצל כתב טיפוסי.`,m:'אנשים שהתחילו לעקוב אחרי כאן באינסטגרם, מפוסט שלך.'}};
+  talk:{u:'תגובות',chip:'תגובות',c:`על כל צפייה בפוסט שלך מגיבים <b>${AX}</b> יותר מאשר אצל כתב טיפוסי, באותה רשת.`,m:`כל אחת מהן: מישהו שעצר וכתב משהו על פוסט ${Y('שלך','שלכם')}.`},
+  like:{u:'לייקים',chip:'לייקים',c:`על כל צפייה בפוסט שלך עושים לייק <b>${AX}</b> יותר מאשר אצל כתב טיפוסי, באותה רשת.`,m:`כל אחד מהם: מישהו שסימן לייק על פוסט ${Y('שלך','שלכם')}.`},
+  share:{u:'שיתופים',chip:'שיתופים',c:`על כל צפייה בפוסט שלך משתפים <b>${AX}</b> יותר מאשר אצל כתב טיפוסי, באותה רשת.`,m:`כל אחד מהם: מישהו שלקח פוסט ${Y('שלך','שלכם')} ושלח אותו הלאה.`},
+  follow:{u:'עוקבים חדשים',chip:'עוקבים חדשים באינסטגרם',c:`על כל צפייה בפוסט שלך מצטרפים לכאן באינסטגרם <b>${AX}</b> יותר עוקבים מאשר אצל כתב טיפוסי.`,m:`אנשים שהתחילו לעקוב אחרי כאן באינסטגרם, מפוסט ${Y('שלך','שלכם')}.`}};
 // שלושת האחרים, קטנים יותר, בתוך הסצנה (עוקבים רק מ-50, כמו ב-person.html)
 const ASEC=AK.filter(t=>t!==HERO&&(t!=='follow'||p.ig_follows>=50)).sort((a,b)=>AV[b]-AV[a]);
 const aFmt=(v,fin)=>HMIL?(fin?(v/1e6).toFixed(1).replace(/\.0$/,''):(v/1e6).toFixed(1)):fN(v);
@@ -1145,7 +1194,7 @@ const T5={lead:200,num:550,unit:950,line:1350,scene:700};
 const audHtml=()=>{const fsz=v=>(3.1+1.2*Math.max(0,Math.min(1,(Math.log10(Math.max(v,1))-1.7)/4.7))).toFixed(2);
   return `${mesh('a_'+HERO)}<div class="grainC"></div><canvas class="aud"></canvas>
   <div class="aw">
-    <div class="lead e" style="${A_('up',T5.lead/1000,.6)}">והקהל ענה לך.</div>
+    <div class="lead e" style="${A_('up',T5.lead/1000,.6)}">והקהל ענה ${Y('לך','לכם')}.</div>
     <div class="hnum e" style="${A_('pop',T5.num/1000,.9)}">${aFmt(HV,1)}</div>
     <div class="hunit e" style="${A_('up',T5.unit/1000,.6)}">${HMIL?'מיליון ':''}${AT[HERO].u}</div>
     <div class="hline e" style="${A_('up',T5.line/1000,.6)}">${AT[HERO].m}</div></div>
@@ -1370,8 +1419,8 @@ const pcT=v=>v>0&&v<.5?'<1%':Math.round(v)+'%', pc=v=>L(pcT(v));
 const NME=MSH[NET], NK=KSH[NET];
 // הכותרת, בשורה אחת כדי שיהיה קל להחליף. בן עוד לא אישר אותה ("הרשת שלך" מבטיח יותר מדי כשהרשת היא 15% מהצפיות שלך).
 // בלי רשת בולטת (3 מ-72) "איפה בלטת" מבטיח תשובה שאין, אז שם הכותרת ניטרלית.
-const N_HEAD='איפה בלטת';
-const N_HEAD_FALL='הרשתות שלך';
+const N_HEAD=Y('איפה בלטת','איפה בלטתם');
+const N_HEAD_FALL=Y('הרשתות שלך','הרשתות שלכם');
 
 // המסך (בן, 7.12): מסך בית של טלפון, עם האייקונים האמיתיים של ארבע הרשתות. הרשת הבולטת שלך מתרוממת מהמסך, גדלה,
 // ומקבלת תג התראה אדום עם החלק שלה בצפיות שלך; מתחתיה "בכאן כולה: X%". שלוש האחרות מתעמעמות, והחלק של כל אחת מתחת לשם שלה.
@@ -1421,7 +1470,7 @@ const NCLK=(+YEAR.slice(0,2))*3600+(+YEAR.slice(2))*60+38;
 const netHtml=()=>{
   // החלק האחרון של המשפט לא נשבר באמצע: גם בדפדפן שלא מאזן שורות (text-wrap:balance), המספר לא נשאר לבד בשורה
   // בן (8.12): בלי השוואות, גם לא לכאן כולה. הבחירה ברשת עדיין לפי הפער מכאן (netOf), אבל המספר של כאן לא מוצג.
-  const line=`<b>${pc(NME)}</b> מהצפיות שלך באו ${NFROM[NET]}.`;
+  const line=`<b>${pc(NME)}</b> מהצפיות ${Y('שלך','שלכם')} באו ${NFROM[NET]}.`;
   const SQ=sqd(100,100,22.4), SCR=sqd(NP.sw,NP.sh,NP.r), cx=i=>NP.mx+(3-i)*NP.px, n2=v=>v.toFixed(2);
   const svgT=(art,edge)=>`<svg viewBox="0 0 100 100"><g clip-path="url(#nSq)">${art}<path d="${SQ}" fill="none" stroke="url(#${edge})" stroke-width="2.6"/></g></svg>`;
   const use=(k,fill,tr)=>`<use href="#nG${k}" fill="${fill}"${tr?` transform="${tr}"`:''}/>`;
@@ -1606,7 +1655,7 @@ const FF=FP?await (async()=>{const seen=new Set([FK]), st=[], out=[];
     ...out.map(async f=>{f.im=await loadImg(`img/${f.k}.jpg`);f.ar=f.im&&f.im.naturalWidth?f.im.naturalWidth/f.im.naturalHeight:0})]);
   return {frames:out.filter(f=>f.ar),ar:fim&&fim.naturalWidth?fim.naturalWidth/fim.naturalHeight:0}})():null;
 const FHAS=!!(FF&&FF.ar);
-const F_L1=!FV?'':FV.sw?'מהפוסטים הראשונים שלך השנה,':FV.late?'הפוסט הראשון שלך השנה עלה רק':'הפוסט הראשון שלך השנה עלה';
+const F_YOU=Y('שלך','שלכם'), F_L1=!FV?'':FV.sw?`מהפוסטים הראשונים ${F_YOU} השנה,`:FV.late?`הפוסט הראשון ${F_YOU} השנה עלה רק`:`הפוסט הראשון ${F_YOU} השנה עלה`;
 const F_PRE=FV&&!FV.sw?'ב־':'', F_END=FV&&FV.late&&!FV.sw?'.':':';
 // הכותרת המלאה של הפוסט. אותו ניקוי כמו בחידה (qTitle: קישורים, @, #, קרדיטים, אמוג'י כגבול, אזהרת צפייה), עם שני הבדלים, כי כאן
 // יש מקום לשלוש שורות: פתיח קצר לפני נקודתיים נשאר ("בלב פתח תקווה:", "נתניהו:" לפני ציטוט, "הניו יורק טיימס:"), והאורך עד ~100
@@ -1901,7 +1950,8 @@ const S=[
   {id:'count',cls:'K',html:countHtml,after:sec=>{sec.scene=(GV==='cal'?calScene:skyScene)(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3200}},
   {id:'views',cls:'V',html:viewsHtml,after:sec=>{fitVenue(sec);sec.scene=(SHOW==='city'?cityScene:viewsScene)(sec)},get revealEnd(){return this.scene?this.scene.end:7000},get dur(){return this.revealEnd+3500}}];
 // 4 · החידה מחכה להקשה (או לתשובה האוטומטית); אחרי התשובה, המרוץ ופסק הדין, ואז הלאה
-if(QZ)S.push({id:'quiz',cls:'Q',html:quizHtml,after:sec=>{sec.scene=quizScene(sec)},get revealEnd(){return this.scene?this.scene.end:2400},get dur(){return this.scene?this.scene.dur:Infinity}});
+if(QZ&&PG)S.push({id:'top5',cls:'Q T5',html:top5Html,after:sec=>{sec.scene=top5Scene(sec)},get revealEnd(){return this.scene?this.scene.end:5000},get dur(){return this.revealEnd+4000}});
+else if(QZ)S.push({id:'quiz',cls:'Q',html:quizHtml,after:sec=>{sec.scene=quizScene(sec)},get revealEnd(){return this.scene?this.scene.end:2400},get dur(){return this.scene?this.scene.dur:Infinity}});
 // 5 · הקהל: אחרי החידה (מסך הפוסט הגדול ירד, TARGET.md)
 S.push({id:'aud',cls:'A h-'+HERO,html:audHtml,after:sec=>{fitAud(sec);sec.scene=audScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+3500}});
 // 6 · איפה בלטת: אחרי הקהל (מסך התגים ירד, TARGET.md)
@@ -1909,7 +1959,7 @@ S.push({id:'net',cls:'N n-'+NET+(NFALL?' fall':''),html:netHtml,after:sec=>{sec.
 // 7 · ונחזור להתחלה: אחרי "איפה בלטת"
 if(FP)S.push({id:'first',cls:'F'+(FV.late?' late':'')+(FV.sw?' swp':'')+(FHAS?'':' nocv'),html:firstHtml,after:sec=>{sec.scene=firstScene(sec)},get revealEnd(){return this.scene?this.scene.end:7500},get dur(){return this.revealEnd+3500}});
 // 8 · כרטיס השיתוף (share-d.html, נעול 8.12): הדף עצמו בתוך המסך, עם הבורר שלו. לא מתקדם לבד.
-S.push({id:'share',cls:'SH',wait:true,html:()=>`<iframe class="shf" title="הכרטיס שלי לשיתוף" src="share-d.html?embed&i=${P.people.indexOf(p)}"></iframe>`,revealEnd:0});
+S.push({id:'share',cls:'SH',wait:true,html:()=>`<iframe class="shf" title="${Y('הכרטיס שלי לשיתוף','הכרטיס שלנו לשיתוף')}" src="share-d.html?embed&i=${P.people.indexOf(p)}${PG&&QS.get('set')==='programs'?'&set=programs':''}"></iframe>`,revealEnd:0});
 addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.wrapped==='back'&&cur>0)go(cur-1,-1)});
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');

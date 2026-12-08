@@ -40,6 +40,7 @@ ap.add_argument('--idx', default='', help='people by index, e.g. 0,60,49,1 (no n
 ap.add_argument('--screens', default='1,2,3')
 ap.add_argument('--extra', default='', help='more query, e.g. "copy=1" or "bg=horizon"')
 ap.add_argument('--motion', action='store_true')
+ap.add_argument('--programs', action='store_true', help='the programme summaries (people/programs.js); screen 4 is the top 5')
 args = ap.parse_args()
 os.makedirs(OUT, exist_ok=True)
 errors, problems = [], []
@@ -77,7 +78,7 @@ CHECK3 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRec
 # שורת התאריך והרשתות נכנסת ברוחב, המספר נכנס, ופסק הדין נכנס בשורה שלו. כרטיס בלי כריכה מדווח (לא נכשל).
 CHECK4 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRect(), sec=document.querySelector('.scr.on'), out=[];
   if(!sec||!sec.classList.contains('Q'))return ['not the quiz screen'];
-  const parts=['.kick','.qh','.opts','.foot'].map(s=>[s,sec.querySelector(s)]).filter(x=>x[1]).map(([s,e])=>[s,e.getBoundingClientRect()]);
+  const parts=['.kick','.qh','.opts','.foot','.fnote5'].map(s=>[s,sec.querySelector(s)]).filter(x=>x[1]).map(([s,e])=>[s,e.getBoundingClientRect()]);
   for(const [s,b] of parts){if(b.left<st.left-1||b.right>st.right+1||b.top<st.top||b.bottom>st.bottom+1)out.push(s+' outside the screen')}
   for(let i=1;i<parts.length;i++){if(parts[i][1].top<parts[i-1][1].bottom-1)out.push(parts[i][0]+' overlaps '+parts[i-1][0])}
   const cards=[...sec.querySelectorAll('.opt')];if(cards.length<2)out.push('only '+cards.length+' options');
@@ -184,7 +185,7 @@ CHECK7 = r'''(async()=>{const st=document.getElementById('stage').getBoundingCli
     sw=!!f.swapped, late=f.date.slice(5)>='03-01', rate=span?since/span:0, pace=!late?'':rate>=1.1?'יותר מפוסט ביום':rate>=1?'פוסט ביום, בממוצע':rate>=.9?'כמעט פוסט ביום':'';
   if(!sw&&since!==pp.items)out.push('the first post is not on the first day ('+since+' of '+pp.items+')');
   // הנוסח
-  const want1=sw?'מהפוסטים הראשונים שלך השנה,':late?'הפוסט הראשון שלך השנה עלה רק':'הפוסט הראשון שלך השנה עלה';
+  const you=P.kind==='program'?'שלכם':'שלך', want1=sw?`מהפוסטים הראשונים ${you} השנה,`:late?`הפוסט הראשון ${you} השנה עלה רק`:`הפוסט הראשון ${you} השנה עלה`;
   if(tx($('.fl1'))!==want1)out.push('line 1 says "'+tx($('.fl1'))+'"');
   const own=['.fh','.fl1','.fd','.fb'].map(s=>tx($(s))||'').join(' | ');
   if(sw&&/הפוסט הראשון/.test(own))out.push('swapped, but the screen says "the first post"');
@@ -240,14 +241,15 @@ with sync_playwright() as pw:
     pg = ctx.new_page()
     pg.on('console', lambda m: m.type == 'error' and errors.append(f'{pg.url}: {m.text}'))
     pg.on('pageerror', lambda e: errors.append(f'{pg.url}: {e}'))
-    pg.goto(BASE + '?static')
+    SET = '&set=programs' if args.programs else ''
+    pg.goto(BASE + '?static' + SET)
     pg.wait_for_selector('body[data-ready]')
     keys = pg.evaluate('P.people.map(p=>p.key)')
     people = keys if args.all else [keys[int(i)] for i in args.idx.split(',')] if args.idx else ([w.strip() for w in args.people.split(',') if w.strip()] or pg.evaluate(PICK))
-    slug = {k: f'p{keys.index(k):02d}' for k in people}
+    slug = {k: f'{"g" if args.programs else "p"}{keys.index(k):02d}' for k in people}
     with open(os.path.join(OUT, 'index.txt'), 'a', encoding='utf-8') as f:
         f.writelines(f'{slug[k]}\t{k}\n' for k in people)
-    extra = ('&' + args.extra) if args.extra else ''
+    extra = (('&' + args.extra) if args.extra else '') + SET
     tag = ('-' + args.extra.replace('=', '_').replace('&', '-')) if args.extra else ''
     for who in people:
         for c in args.screens.split(','):
