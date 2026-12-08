@@ -207,16 +207,23 @@ ranked = sorted(people.values(), key=lambda p: -p['views'])
 if PROG:   # אחרי חלוקת התגים, כדי שהתגים של התוכניות שנשארו לא ישתנו
     ranked = [p for p in ranked if p['key'] not in NO_SUMMARY]
     # X (בן, 8.12): כמה ציוצים בחשבון של כאן זוהו כמהתוכנית, באותו זיהוי כמו הכיתובים. בלי ריטוויטים.
-    # ינואר עד 20.6 מהחיפוש של GetXAPI (raw/x_search, TARGET_DESK.md), מ-21.6 מהגיליון. רק מספר, כי הצפיות לא שוות בהגדרה לאורך השנה.
+    # ינואר עד 20.6 מהחיפוש של GetXAPI (raw/x_search, TARGET_DESK.md), מ-21.6 מהגיליון.
+    # הצפיות (בן, 8.12: "גם לתוכניות... המטרה להרים"): נכנסות לסך הצפיות ו-X רשת חמישית, כמו בדסקים. בקירוב:
+    # החיפוש נמשך בדצמבר, הגיליון נמדד כשבוע אחרי הציוץ. הפוסטים, הטופ 5 והקהל: בלי X.
     W_ = os.path.dirname(HERE)
     xs = pd.concat([pd.read_csv(os.path.join(W_, 'raw', 'x_search', 'x_search_2026-01-01_2026-06-20.csv'), dtype=str),
                     pd.read_csv(os.path.join(W_, 'x_2026_sheet_period.csv'), dtype=str)], ignore_index=True)
     xs = xs[(xs['is_retweet'].fillna('') != 'True') & ~xs['text'].fillna('').str.startswith('RT @')].drop_duplicates('tweet_id')
-    xw = xs.loc[xs['date'].str.startswith('2026'), 'text'].fillna('').map(programs)
+    xs = xs[xs['date'].str.startswith('2026')]
+    xw, xv = xs['text'].fillna('').map(programs), pd.to_numeric(xs['views'], errors='coerce').fillna(0)
     for p in ranked:
-        n = int(xw.map(lambda s: p['key'] in s).sum())
+        hit = xw.map(lambda s: p['key'] in s)
+        n = int(hit.sum())
         if n:
-            p['x'] = {'tweets': n}
+            p['x'] = {'tweets': n, 'views': int(xv[hit].sum())}
+            p['views'] += p['x']['views']
+            p['views_by_net']['x'] = p['x']['views']
+            p['by_net']['x'] = n
 if DESKS:
     W_ = os.path.dirname(HERE)
     xs = pd.concat([pd.read_csv(os.path.join(W_, 'raw', 'x_search', 'x_search_2026-01-01_2026-06-20.csv'), dtype=str),
