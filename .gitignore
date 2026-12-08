@@ -80,5 +80,6 @@ analysis/wrapped_2026/mocks/people/
 analysis/wrapped_2026/mocks/audio/
 analysis/wrapped_2026/mocks/out/
 analysis/wrapped_2026/mocks/desk/
+analysis/wrapped_2026/mocks/desk_*/
 # Textures generated with Codex for the design directions (directions.html); re-generate, never commit.
 analysis/wrapped_2026/mocks/gen/
