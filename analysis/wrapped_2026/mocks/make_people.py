@@ -28,7 +28,7 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 from credits import credits, split_runs, yt_credits  # noqa: E402
-from programs import programs, spellings  # noqa: E402
+from programs import NO_SUMMARY, programs, spellings  # noqa: E402
 
 PROG = '--programs' in sys.argv
 
@@ -183,6 +183,8 @@ for p in sorted(people.values(), key=lambda p: (len(elig(p)), -max(elig(p).value
             break
 
 ranked = sorted(people.values(), key=lambda p: -p['views'])
+if PROG:   # אחרי חלוקת התגים, כדי שהתגים של התוכניות שנשארו לא ישתנו
+    ranked = [p for p in ranked if p['key'] not in NO_SUMMARY]
 for i, p in enumerate(ranked):
     p['rank_views'] = i + 1
 out = {'kind': 'program' if PROG else 'person', 'people': ranked, 'n': len(ranked),
