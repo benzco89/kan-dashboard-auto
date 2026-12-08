@@ -99,12 +99,17 @@
   .Wd .wl{list-style:none;flex:1;display:flex;flex-direction:column;margin-top:4cqw;min-height:0}
   .Wd .wr{position:relative;flex:1;display:flex;align-items:center;gap:2.6cqw;border-bottom:.2cqw solid rgba(255,226,210,.1);min-height:0}
   .Wd .wr:first-child{border-top:.2cqw solid rgba(255,226,210,.1)}
-  .Wd .mo{flex:none;width:15.6cqw;font-size:3.3cqw;font-weight:700;line-height:1.05;opacity:.72}
+  .Wd .mo{flex:none;width:11cqw;font-size:3cqw;font-weight:700;line-height:1.05;opacity:.72}
+  /* הפלייליסט (בן, 8.12): עטיפה מרובעת לכל מילה, מהפוסט הכי נצפה שבו היא מופיעה (desk/words.jpg, make_desk.py), ומתחת למילה שורה מהכיתוב שלו */
+  .Wd .cvr{flex:none;width:9.6cqw;height:9.6cqw;border-radius:1.6cqw;background:#2a1420 url(desk/words.jpg) var(--bx) 0/1200% 100% no-repeat;box-shadow:0 .8cqw 2.4cqw rgba(0,0,0,.45),0 0 0 .2cqw rgba(255,255,255,.14)}
+  .Wd .cvr.no{background:linear-gradient(150deg,#ff5a2a,#b0103a)}
+  .Wd .wt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.6cqw}
+  .Wd .ln{font-size:2.75cqw;font-weight:600;line-height:1.15;opacity:.74;white-space:nowrap;overflow:hidden}
   .Wd .mo small{display:block;font-size:2.5cqw;font-weight:600;color:#ffc2a3;margin-top:.5cqw;opacity:1}
-  .Wd .wd{flex:1;min-width:0;font-size:6.6cqw;font-weight:900;line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
-  .Wd .wn{flex:none;font-size:3.2cqw;font-weight:600;line-height:1;opacity:.8;white-space:nowrap}
+  .Wd .wd{display:block;min-width:0;font-size:5.4cqw;font-weight:900;line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
+  .Wd .wn{flex:none;font-size:2.9cqw;font-weight:600;line-height:1;opacity:.8;white-space:nowrap}
   .Wd .wn b{font-weight:800}
-  .Wd .wr>i{position:absolute;bottom:-.2cqw;right:18.2cqw;height:.55cqw;width:calc(var(--w)*44cqw);border-radius:1cqw;transform-origin:right;
+  .Wd .wr>i{position:absolute;bottom:-.2cqw;right:25.8cqw;height:.5cqw;width:calc(var(--w)*38cqw);border-radius:1cqw;transform-origin:right;
     background:linear-gradient(to left,#fff1e6,#ffb08a 30%,#ff3300);box-shadow:0 0 2.2cqw rgba(255,80,30,.75)}
   .Wd .wr::before{content:"";position:absolute;inset:0 -6cqw;background:linear-gradient(to left,rgba(255,120,60,.0),rgba(255,120,60,.34) 30%,rgba(255,120,60,0));opacity:0;pointer-events:none}
   .Wd .wr.rv{animation:wIn .55s cubic-bezier(.2,.8,.2,1) var(--d) both}
@@ -541,10 +546,11 @@ const wordsHtml=()=>`${mesh('words')}<div class="grainC"></div><div class="hw">
   <div class="kick e" style="${A_('up',.2,.6)}">השנה ב־${L(D.words.length)} מילים</div>
   <div class="q e" style="${A_('up',.45,.6)}">המילה של כל חודש, בכיתובים שכתבתם.</div>
   <ol class="wl">${D.words.map((w,i)=>`<li class="wr rv${w.n===WMAX?' top':''}" style="--d:${((T2.rows+i*T2.step)/1000).toFixed(2)}s;--w:${(w.n/WMAX).toFixed(3)}">
-    <span class="mo">${w.month}${w.partial?`<small>עד ${L(TO)}</small>`:''}</span><b class="wd">${esc(w.word)}</b>
+    <span class="mo">${w.month}${w.partial?`<small>עד ${L(TO)}</small>`:''}</span><span class="cvr${w.img?'':' no'}" style="--bx:${(i/(D.words.length-1)*100).toFixed(3)}%"></span>
+    <span class="wt"><b class="wd">${esc(w.word)}</b><span class="ln" data-t="${esc(w.post?w.post.line:'')}"></span></span>
     <span class="wn">ב־<b>${L(fN(w.n))}</b> פוסטים</span><i></i></li>`).join('')}</ol>
-  <div class="fnote e" style="${A_('fade',((T2.rows+12*T2.step+300)/1000).toFixed(2),.6)}">המילה שבלטה בכיתובים של אותו חודש לעומת שאר השנה, ובכמה פוסטים של החודש היא הופיעה.</div></div>`;
-function wordsScene(sec){sec.querySelectorAll('.wd').forEach(el=>fitOne(el,.7));return {frame(){},end:T2.rows+D.words.length*T2.step+900}}
+  <div class="fnote e" style="${A_('fade',((T2.rows+12*T2.step+300)/1000).toFixed(2),.6)}">המילה שבלטה בכיתובים של אותו חודש לעומת שאר השנה, ובכמה פוסטים היא הופיעה. התמונה והשורה: הפוסט הכי נצפה שבו היא מופיעה.</div></div>`;
+function wordsScene(sec){sec.querySelectorAll('.wd').forEach(el=>fitOne(el,.7));sec.querySelectorAll('.ln').forEach(el=>clampWords(el,el.dataset.t));return {frame(){},end:T2.rows+D.words.length*T2.step+900}}
 
 // ═════ 3 · מהלך הפתיחה ═════
 // המילה הראשונה של הכיתוב (בלי סימני פיסוק). הפתיחות עם נקודתיים: בלי שמות של אנשים (ציטוט, לא תווית).

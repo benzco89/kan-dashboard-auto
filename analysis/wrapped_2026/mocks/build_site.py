@@ -171,7 +171,7 @@ def main(args):
             shutil.rmtree(d)
         (d / 'desk').mkdir(parents=True)
         shutil.copy2(HERE / 'desk' / 'desk.js', d / 'desk' / 'desk.js')
-        for f in ('mosaic.jpg', 'top.jpg'):   # מסך 9, הפסיפס (make_desk.py)
+        for f in ('mosaic.jpg', 'top.jpg', 'words.jpg'):   # מסך 9, הפסיפס, ומסך 2, הפלייליסט (make_desk.py)
             if (HERE / 'desk' / f).exists():
                 shutil.copy2(HERE / 'desk' / f, d / 'desk' / f)
         (d / 'index.html').write_text(rewrite((HERE / 'desk.html').read_text(encoding='utf-8')), encoding='utf-8')

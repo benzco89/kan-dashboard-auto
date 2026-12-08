@@ -40,6 +40,17 @@ def has(words):
     return a['text'].str.contains(rf'(?<![א-ת])(?:[ובלמהש]{{0,2}})(?:{alt})(?![א-ת])', regex=True)
 
 
+EMO = re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]')
+
+
+def headline(t):
+    """שורה אחת מהכיתוב: בלי קישורים, תיוגים, אימוג'י וקרדיטים, עד סוף המשפט הראשון."""
+    t = re.split(r'👇|📷|📸|@|\n|\s\|\s|(?<=[א-ת"״][.?])\s', t)[0]   # עד החץ/הקרדיט/התיוג/סוף המשפט הראשון
+    t = EMO.sub(' ', re.sub(r'https?://\S+|#\S+', ' ', t))
+    t = re.sub(r'(\s+[A-Za-z][\w.\'-]*)+\s*$', '', ' '.join(t.split()))   # קרדיט באנגלית בסוף (שם הצלם)
+    return t.strip(' :-–—')[:120]
+
+
 def item(r):
     return {'network': r['network'], 'date': r['date'], 'time': str(r['time'])[:5], 'views': int(r['views']),
             'text': ' '.join(r['text'].split())[:220], 'permalink': r.get('permalink', '')}
@@ -78,7 +89,15 @@ for m, (show, forms) in PICK.items():
     sel = a['m'] == m
     alt = '|'.join(re.escape(f) for f in forms)
     hit = a.loc[sel, 'text'].str.contains(rf'(?<![א-ת])(?:[ובלמהש]{{0,2}})(?:{alt})(?![א-ת])', regex=True)
-    words.append({'month': MONTHS[int(m) - 1], 'm': m, 'word': show, 'n': int(hit.sum()), 'partial': m == '12'})
+    # הפלייליסט (בן, 8.12, כיוון 1): לכל מילה הפוסט הכי נצפה שבו היא מופיעה, עם תמונת שער (מגרסה אחרת של אותו סיפור אם צריך)
+    h = a.loc[sel][hit].sort_values('views', ascending=False)
+    top = next((r for _, r in h.iterrows() if len(headline(r['text']).split()) >= 4), h.iloc[0])   # שורה שאומרת משהו
+    ws = lambda t: set(re.findall(r'[א-ת]{3,}', t[:90]))
+    t0 = ws(top['text'])
+    same = h[(h['date'] == top['date']) & h['text'].map(lambda t: len(ws(t) & t0) >= max(2, .4 * min(len(t0), len(ws(t)))))]
+    keys = [top['network'] + '_' + str(top['id'])] + [n + '_' + str(i) for n, i in zip(same['network'], same['id'])]
+    words.append({'month': MONTHS[int(m) - 1], 'm': m, 'word': show, 'n': int(hit.sum()), 'partial': m == '12',
+                  'post': {**item(top), 'id': str(top['id']), 'line': headline(top['text'])}, 'versions': list(dict.fromkeys(keys))})
 out['words'] = words
 out['word_candidates'] = cands
 
@@ -173,6 +192,23 @@ if len(cov):
     Image.open(os.path.join(IMG, cov['k'].iloc[0] + '.jpg')).convert('RGB').resize((720, 1280), Image.LANCZOS).save(
         os.path.join(HERE, 'desk', 'top.jpg'), quality=80, optimize=True)
     out['mosaic'] = {'n': len(cov), 'tw': TW, 'th': TH, 'cols': TC, 'top': item(cov.iloc[0])}
+
+# הפלייליסט: עטיפה מרובעת לכל מילה, רצועה אחת desk/words.jpg (12 של 200x200, חיתוך מרכזי)
+WS = 200
+strip = Image.new('RGB', (WS * len(words), WS), (20, 16, 24))
+for k, w in enumerate(words):
+    w['img'] = next((v for v in w['versions'] if v in have), None)
+    if w['img']:
+        im = Image.open(os.path.join(IMG, w['img'] + '.jpg')).convert('RGB')
+        s_ = min(im.size)
+        im = im.crop(((im.width - s_) // 2, (im.height - s_) // 2 if im.height <= im.width else int((im.height - s_) * .3),
+                      (im.width - s_) // 2 + s_, ((im.height - s_) // 2 if im.height <= im.width else int((im.height - s_) * .3)) + s_))
+        strip.paste(im.resize((WS, WS), Image.LANCZOS), (k * WS, 0))
+os.makedirs(os.path.join(HERE, 'desk'), exist_ok=True)
+strip.save(os.path.join(HERE, 'desk', 'words.jpg'), quality=82, optimize=True)
+missing = [w['versions'] for w in words if not w['img']]
+if missing:
+    print('words without a cover:', missing)
 
 os.makedirs(os.path.join(HERE, 'desk'), exist_ok=True)
 with open(os.path.join(HERE, 'desk', 'desk.js'), 'w', encoding='utf-8', newline='\n') as f:
