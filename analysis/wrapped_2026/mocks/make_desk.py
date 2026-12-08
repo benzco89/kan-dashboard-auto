@@ -149,7 +149,8 @@ under = a[a['views'] < 1_000_000].nlargest(1, 'views').iloc[0]
 out['ach'] = {
     'streak': {'days': out['days_with_posts'], 'of': out['days']},
     'night': {'n': len(night), 'over_1m': int((night['views'] >= 1_000_000).sum()), 'top': item(night.nlargest(1, 'views').iloc[0])},
-    'million': {'n': len(over)},
+    # לכל חודש: כמה פוסטים עברו מיליון (המדף במסך ההישגים)
+    'million': {'n': len(over), 'by_month': [int((pd.to_datetime(over['date']).dt.month == m).sum()) for m in range(1, 13)]},
     'almost': {**item(under), 'missing': 1_000_000 - int(under['views'])},
     # הקרדיט בסוף ("(שם)" או @handle) לא חלק מהכיתוב שהעורך כתב
     'shortest_million': {**item(short), 'len': int(short['L']), 'bare': re.sub(r'\s*(\([^()]*\)|@\S+)\s*$', '', short['text'].strip())},

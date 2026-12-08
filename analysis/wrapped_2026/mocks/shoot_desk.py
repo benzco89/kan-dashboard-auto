@@ -120,7 +120,8 @@ with sync_playwright() as pw:
             return [fn(D['world_count']), fn(D['israel_count']), D['israel'][0]['name']]
         if c == '6':
             a = D['ach']
-            return [fn(a['streak']['days']), fn(a['night']['n']), fn(a['million']['n']), fn(a['almost']['missing'])]
+            bm = a['million'].get('by_month') or [0]
+            return [fn(a['streak']['days']), fn(a['night']['n']), fn(a['million']['n']), fn(a['almost']['missing']), fn(max(bm))]
         if c == '7':
             p = D['city_peak']
             return [fn(p['n']), f"{int(p['date'][8:10])}.{int(p['date'][5:7])}"]
