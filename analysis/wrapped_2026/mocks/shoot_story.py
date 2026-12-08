@@ -184,7 +184,7 @@ CHECK7 = r'''(async()=>{const st=document.getElementById('stage').getBoundingCli
     MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'], NET={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'},
     mmdd=f.date.slice(5,7)+f.date.slice(8,10), since=Object.entries(pp.by_day).reduce((s,[k,v])=>s+(k>=mmdd?v:0),0), span=day(W.facts.period_to)-day(f.date),
     sw=!!f.swapped, late=f.date.slice(5)>='03-01', rate=span?since/span:0, pace=!late?'':rate>=1.1?'יותר מפוסט ביום':rate>=1?'פוסט ביום, בממוצע':rate>=.9?'כמעט פוסט ביום':'';
-  if(!sw&&since!==pp.items)out.push('the first post is not on the first day ('+since+' of '+pp.items+')');
+  if(!sw&&(pp.x?since>pp.items||pp.items-since>pp.x.tweets:since!==pp.items))out.push('the first post is not on the first day ('+since+' of '+pp.items+')');
   // הנוסח
   const you=P.kind==='program'||P.kind==='desk'?'שלכם':'שלך', want1=sw?`מהפוסטים הראשונים ${you} השנה,`:late?`הפוסט הראשון ${you} השנה עלה רק`:`הפוסט הראשון ${you} השנה עלה`;
   if(tx($('.fl1'))!==want1)out.push('line 1 says "'+tx($('.fl1'))+'"');

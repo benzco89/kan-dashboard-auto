@@ -582,7 +582,7 @@ const countHtml=()=>`${mesh('count')}${BG2!=='code'?`<div class="bgimg" style="b
   <div class="cw">
     <div class="l1 e" style="${A_('up',T2.l1/1000,.6)}">${Y('השם שלך הופיע',`מ${UNIT} שלכם עלו`)}</div>
     <div class="big e" style="${A_('up',T2.big/1000,.6)}">${PG?'':'<span class="pre">ב־</span>'}<b class="num">${fN(p.items)}</b></div>
-    <div class="l3 e" style="${A_('up',T2.l3/1000,.6)}"><b>פוסטים</b> בסושיאל של&nbsp;כאן&nbsp;חדשות השנה${p.x?`, ועוד <b>${fN(p.x.tweets)}</b>&nbsp;ציוצים ב־X`:''}.</div>
+    <div class="l3 e" style="${A_('up',T2.l3/1000,.6)}"><b>פוסטים</b> בסושיאל של&nbsp;כאן&nbsp;חדשות השנה${p.x?`, כולל X`:''}.</div>
     ${XK!=='none'?`<div class="xtra glass e" style="--a:up;--d:99s">${xtraHtml()}</div>`:''}
     <div class="sky ${GV}"><canvas></canvas><div class="lab"></div><div class="key e" style="--a:fade;--d:99s">${GV==='cal'?`<span><i></i>כל נקודה מאירה היא ${Y('יום שהופעת בו','יום שעלה בו פוסט')}</span><span class="tiers"><i class="t1"></i>${L('1')}<i class="t2"></i>${L('2–3')}<i class="t3"></i>${L('4+')} פוסטים ביום</span>`:'<span><i></i>כל נקודה היא פוסט אחד</span>'}</div></div>
   </div>`;
@@ -1195,7 +1195,7 @@ const wordsHtml=()=>{const WM=Math.max(...WDS.map(w=>w.n));return `${mesh('quiz'
       <span class="mo">${w.month}${w.partial?`<small>עד ${L(TO)}</small>`:''}</span><span class="cvr${w.img&&OK[w.img]?'':' no'}"${w.img&&OK[w.img]?` style="background-image:url(img/${w.img}.jpg)"`:''}></span>
       <span class="wt"><b class="wd">${esc(w.word)}</b><span class="ln" data-t="${esc(w.line||'')}"></span></span>
       <span class="wn">ב־<b>${L(fN(w.n))}</b> פוסטים</span><i></i></li>`).join('')}</ol>
-    <div class="fnoteW e" style="${A_('fade',((TWD.rows+WDS.length*TWD.step+300)/1000).toFixed(2),.6)}">המילה שבלטה בפוסטים מהדסק באותו חודש, ובכמה מהם היא הופיעה. התמונה והשורה: הפוסט הכי נצפה מהדסק שבו היא מופיעה.</div></div>`};
+    <div class="fnoteW e" style="${A_('fade',((TWD.rows+WDS.length*TWD.step+300)/1000).toFixed(2),.6)}">המילה שהכי בלטה באותו חודש בפוסטים מהדסק, כולל X, לעומת שאר השנה, ובכמה מהם היא הופיעה. התמונה והשורה: הפוסט הכי נצפה שבו היא מופיעה.</div></div>`};
 function wordsScene(sec){sec.querySelectorAll('.wd').forEach(el=>fitOne(el,.7));sec.querySelectorAll('.ln').forEach(el=>clampWords(el,el.dataset.t));return {frame(){},end:TWD.rows+WDS.length*TWD.step+900}}
 
 // ═════ 5 · הקהל ═════

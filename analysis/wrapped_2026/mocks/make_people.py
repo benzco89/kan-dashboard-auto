@@ -204,6 +204,29 @@ for p in ([] if DESKS else sorted(people.values(), key=lambda p: (len(elig(p)), 
             break
 
 ranked = sorted(people.values(), key=lambda p: -p['views'])
+
+
+def merge_x(p, tw, views):
+    """הציוצים של הצוות (תוכנית/דסק) נכנסים לסיכום (בן, 8.12): הצפיות לסך הצפיות ו-X רשת חמישית,
+    ו"מספר מוחלט": הציוצים נספרים בפוסטים, בלוח השנה (by_day, by_month) ובשבועות. הטופ 5, הפוסט הראשון,
+    הפוסט הטיפוסי והקהל נשארים מהסושיאל (לציוצים אין כריכות, והצפיות שלהם לא באותה מדידה לאורך השנה)."""
+    import datetime as _dt
+    n = len(tw)
+    p['x'] = {'tweets': n, 'views': int(views.sum()), 'social_items': p['items']}
+    p['views'] += p['x']['views']
+    p['views_by_net']['x'] = p['x']['views']
+    p['by_net']['x'] = n
+    p['items'] += n
+    for m, c in tw['date'].str[5:7].value_counts().items():
+        p['by_month'][int(m) - 1] += int(c)
+    bd = dict(p['by_day'])
+    for k, c in tw['date'].str[5:10].str.replace('-', '').value_counts().items():
+        bd[k] = bd.get(k, 0) + int(c)
+    p['by_day'] = dict(sorted(bd.items()))
+    p['busiest_month'] = f"{max(range(12), key=lambda i: p['by_month'][i]) + 1:02d}"
+    p['active_weeks'] = len({_dt.date(2026, int(k[:2]), int(k[2:])).isocalendar()[1] for k in p['by_day']})
+
+
 if PROG:   # אחרי חלוקת התגים, כדי שהתגים של התוכניות שנשארו לא ישתנו
     ranked = [p for p in ranked if p['key'] not in NO_SUMMARY]
     # X (בן, 8.12): כמה ציוצים בחשבון של כאן זוהו כמהתוכנית, באותו זיהוי כמו הכיתובים. בלי ריטוויטים.
@@ -220,10 +243,7 @@ if PROG:   # אחרי חלוקת התגים, כדי שהתגים של התוכנ
         hit = xw.map(lambda s: p['key'] in s)
         n = int(hit.sum())
         if n:
-            p['x'] = {'tweets': n, 'views': int(xv[hit].sum())}
-            p['views'] += p['x']['views']
-            p['views_by_net']['x'] = p['x']['views']
-            p['by_net']['x'] = n
+            merge_x(p, xs[hit], xv[hit])
 if DESKS:
     W_ = os.path.dirname(HERE)
     xs = pd.concat([pd.read_csv(os.path.join(W_, 'raw', 'x_search', 'x_search_2026-01-01_2026-06-20.csv'), dtype=str),
@@ -239,10 +259,7 @@ if DESKS:
         if n:
             # בן (8.12): בדסקים הצפיות ב-X נכנסות לסך הצפיות, ו-X היא רשת ב"מאיפה הגיעו הצפיות". ינואר עד 20.6 מהחיפוש
             # (נמשך בדצמבר), מ-21.6 מהגיליון (נמדד כשבוע אחרי הציוץ): לא אותה מדידה, אז הסכום בקירוב. הפוסטים, הטופ 5 והקהל: בלי X.
-            p['x'] = {'tweets': n, 'views': int(xv[hit].sum())}
-            p['views'] += p['x']['views']
-            p['views_by_net']['x'] = p['x']['views']
-            p['by_net']['x'] = n
+            merge_x(p, xs[hit], xv[hit])
         # המילה של כל חודש: מהסיכום של make_desk.py --desk <id> (נבחרה ביד ב-desks.json). בלי מילים: בלי המסך
         dj = os.path.join(HERE, 'desk_' + p['id'], 'desk.js')
         if os.path.exists(dj):

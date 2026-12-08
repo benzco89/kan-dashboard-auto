@@ -99,30 +99,55 @@ PICK = {'01': ('גואילי', ['גואילי']), '02': ('אפשטיין', ['א�
         '06': ('החרדים', ['החרדים', 'חרדים']), '07': ('המונדיאל', ['מונדיאל', 'המונדיאל']),
         '08': ('מלי וליאל', ['מלי וליאל']), '09': ('האו"ם', ['האו"ם', 'או"ם']),
         '10': ('פליי דובאי', ['פליי דובאי']), '11': ('אחדות', ['אחדות']), '12': ('איזנקוט', ['איזנקוט'])}
-if DESK:   # בחירה ביד לכל דסק (people/desks.json); בלי words המסך יורד
-    PICK = {m: (v[0], v[1]) for m, v in CFG.get('words', {}).items()}
+XT = None
+if DESK:   # בלי words ב-people/desks.json המסך יורד
+    # הציוצים של הדסק (בן, 8.12): גם הם "שלנו", אז המילה נבחרת ונספרת על פוסטים + ציוצים
+    W_ = os.path.dirname(HERE)
+    XT = pd.concat([pd.read_csv(os.path.join(W_, 'raw', 'x_search', 'x_search_2026-01-01_2026-06-20.csv'), dtype=str),
+                    pd.read_csv(os.path.join(W_, 'x_2026_sheet_period.csv'), dtype=str)], ignore_index=True)
+    XT = XT[(XT['is_retweet'].fillna('') != 'True') & ~XT['text'].fillna('').str.startswith('RT @')].drop_duplicates('tweet_id')
+    XT = XT[XT['date'].str.startswith('2026')].copy()
+    XT['text'] = XT['text'].fillna('')
+    XT = XT[XT['text'].str.contains('|'.join(re.escape(x) for x in SPELL), case=False)]
+    XT['m'] = XT['date'].str[5:7]
+    if CFG.get('words') == 'auto':
+        # בן (8.12): "המילה ששלטה יחסית בפוסטים ובציוצים שלנו". מהנתונים, לא ביד: month_words.py
+        # (גם נפוצה וגם מיוחדת לחודש: n·ln(lift), lift מ-3). words_fix: {חודש: [מילה, [כתיבים], מזהה פוסט]} אם צריך לתקן חודש.
+        from month_words import pick as _pick
+        _skip = {w for x in SPELL for w in re.findall('[א-ת]+', x)}
+        _r = _pick(list(a['text']) + list(XT['text']), list(a['m']) + list(XT['m']), _skip)
+        # חודש עם פחות מ-100 פוסטים וציוצים (דצמבר, 6 ימים) בלי מילה: אין בו מספיק כדי שמילה "תשלוט"
+        PICK = {m: (v['show'], [v['form']]) for m, v in _r.items() if v['n_month'] >= 100}
+        out['word_candidates'] = {m: v['cands'] for m, v in _r.items()}
+    else:
+        PICK = {m: (v[0], v[1]) for m, v in CFG.get('words', {}).items()}
+    PICK.update({m: (v[0], v[1]) for m, v in CFG.get('words_fix', {}).items()})
 words = []
 for m, (show, forms) in PICK.items():
     sel = a['m'] == m
     alt = '|'.join(re.escape(f) for f in forms)
-    hit = a.loc[sel, 'text'].str.contains(rf'(?<![א-ת])(?:[ובלמהש]{{0,2}})(?:{alt})(?![א-ת])', regex=True)
+    WRX = rf'(?<![א-ת])(?:[ובלמהשכ]{{0,3}})(?:{alt})(?![א-ת])'
+    hit = a.loc[sel, 'text'].str.contains(WRX, regex=True)
+    nx = int(XT.loc[XT['m'] == m, 'text'].str.contains(WRX, regex=True).sum()) if XT is not None else 0
+    if not hit.any():
+        continue
     # הפלייליסט (בן, 8.12, כיוון 1): לכל מילה הפוסט הכי נצפה שבו היא מופיעה, עם תמונת שער (מגרסה אחרת של אותו סיפור אם צריך)
     h = a.loc[sel][hit].sort_values('views', ascending=False)
     top = next((r for _, r in h.iterrows() if len(headline(r['text']).split()) >= 4), h.iloc[0])   # שורה שאומרת משהו
     if DESK:   # בדסק קטן הפוסט הכי נצפה עם המילה יכול להיות על משהו אחר ("ראינו מה קרה בוונצואלה"): קודם פוסט שהמילה בתחילת השורה שלו
         top = next((r for _, r in h.iterrows() if len(headline(r['text']).split()) >= 4
                     and re.search(rf'(?<![א-ת])(?:[ובלמהש]{{0,2}})(?:{alt})(?![א-ת])', headline(r['text'])[:30])), top)
-        pin = (CFG['words'][m] + [None])[2]   # פוסט שנבחר ביד (מזהה), כשהשורה האוטומטית לא מתאימה לסיכום
+        pin = ((CFG.get('words_fix') or (CFG['words'] if isinstance(CFG.get('words'), dict) else {})).get(m, []) + [None, None, None])[2]   # פוסט שנבחר ביד
         if pin:
             top = h[h['id'].astype(str) == pin].iloc[0]
     ws = lambda t: set(re.findall(r'[א-ת]{3,}', t[:90]))
     t0 = ws(top['text'])
     same = h[(h['date'] == top['date']) & h['text'].map(lambda t: len(ws(t) & t0) >= max(2, .4 * min(len(t0), len(ws(t)))))]
     keys = [top['network'] + '_' + str(top['id'])] + [n + '_' + str(i) for n, i in zip(same['network'], same['id'])]
-    words.append({'month': MONTHS[int(m) - 1], 'm': m, 'word': show, 'n': int(hit.sum()), 'partial': m == '12',
+    words.append({'month': MONTHS[int(m) - 1], 'm': m, 'word': show, 'n': int(hit.sum()) + nx, 'n_posts': int(hit.sum()), 'n_tweets': nx, 'partial': m == '12',
                   'post': {**item(top), 'id': str(top['id']), 'line': headline(top['text'])}, 'versions': list(dict.fromkeys(keys))})
 out['words'] = words
-out['word_candidates'] = cands
+out.setdefault('word_candidates', cands)
 
 # ── 2 · מהלך הפתיחה: המילה הראשונה של הכיתוב ─────────────────────────────────────
 first = a['text'].str.strip().str.split().str[0].fillna('').str.strip('"״׳\'.:,;-–—!?()[]')
