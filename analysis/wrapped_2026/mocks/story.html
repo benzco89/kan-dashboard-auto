@@ -84,7 +84,7 @@
   .C{background:var(--kan);color:var(--paper)}
   .C .deck{position:absolute;inset:15cqw 0 auto;height:104cqw;z-index:5}
   .C .deck.o2{inset:31cqw 0 auto;height:92cqw}
-  .C .ttl{position:absolute;inset:13cqw 6cqw auto;z-index:10;display:flex;align-items:baseline;gap:2.4cqw;direction:ltr;justify-content:flex-end;font-weight:900;line-height:1}
+  .C .ttl{position:absolute;inset:13cqw 6cqw auto;z-index:10;display:flex;align-items:baseline;gap:2.4cqw;direction:rtl;justify-content:flex-start;font-weight:900;line-height:1}
   .C .ttl b{font-size:11cqw;letter-spacing:-.03em}
   .C .ttl span{font-size:11cqw;font-weight:300;letter-spacing:-.01em;opacity:.92}
   .C .nb.o2 .lead{margin-top:2.6cqw}
@@ -501,7 +501,7 @@ function deckC(F3){
       :`<div class="gl tx"><div>${esc(c.g.label)}</div></div>`;
     return `<div class="gc e" style="${box_({x:c.x,y:c.y,w:c.w,h})};${A_('rise',.2+i*.18,1)}"><div class="gi" style="--ry:${c.ry}deg;--tz:${c.tz}cqw;--fd:${-i*1.7}s">${inner}</div></div>`}).join('')}
 const openHtml=()=>`${mesh('open')}<div class="bgimg" style="background-image:url(gen/shapes.png)"></div><div class="grainC"></div>
-  <div class="ttl e" style="${A_('up',.2,.6)}"><b>${YEAR}</b><span>wrapped</span></div>
+  <div class="ttl e" style="${A_('up',.2,.6)}"><span>סיכום</span><b>${YEAR}</b></div>
   <div class="deck o2">${deckC(d.FAN)}</div>
   <div class="nb o2"><div class="nm e fitw" style="${A_('up',.7,.8)}">${esc(d.name)}</div><div class="lead e" style="${A_('up',.9,.6)}">השנה שלך ברשתות של כאן</div>
   <div class="go glass e" style="${A_('up',1.3,.6)}"><i></i>הקישו להתחלה</div></div>`;
@@ -1009,7 +1009,8 @@ const qTitle=t=>{const wc=x=>x.split(' ').length;
   // קרדיט בסוף בלי סוגריים: שם של כתב/ת מהרשימה (אחד או כמה, עם פסיקים) בסוף הכותרת
   for(let k=1;k;){k=0;for(const n of QNAMES)if(r.endsWith(n)&&r.length>n.length+12&&/[\s,(–-]$/.test(r.slice(0,-n.length))){r=r.slice(0,-n.length).replace(/[\s,(–-]+$/,'');k=1;break}}
   return r.replace(/\s+([,.:;!?])/g,'$1').replace(/[\s\-–,:]+$/,'').trim()};
-const QNAMES=[...new Set(P.people.map(x=>x.name).filter(Boolean))].sort((a,b)=>b.length-a.length);
+// באתר לכל כתב (build_site.py) יש רק אדם אחד בקובץ; השמות של אחרים שמופיעים בכיתובים שלו באים ב-P.qnames
+const QNAMES=[...new Set((P.qnames||P.people.map(x=>x.name)).filter(Boolean))].sort((a,b)=>b.length-a.length);
 // מאיזה פוסט הכותרת: מהפוסט עצמו. אם יש בו מילים מצונזרות בכוונה ("Xזעקה", "הצ*תו") או שהוא קצר מדי ("אז מה דעתכם?"),
 // ויש לאותו סיפור גרסה ברשת אחרת עם כיתוב נקי וארוך יותר, ממנה. אחרת כמו שהוא.
 const qPickTitle=m=>{const cens=i=>qCens.test((i.text||'').replace(/\*[^*]{1,30}\*/g,' ')), alt=m.items.filter(i=>i!==m.rep&&!cens(i));
