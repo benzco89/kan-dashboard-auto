@@ -15,7 +15,9 @@
      בלי חיתוך, במסגרת נייר), ומתחת שורה של שלוש עובדות: פוסטים, איפה בלטתי (האייקון של מסך 6), והמדד של מסך 5.
      התג, למי שיש, נכנס כחותמת בקצה שורת העובדות; בלי תג השורה תופסת את כל הרוחב.
      הכול מצויר על canvas אחד בגודל 1080×1920: מה שרואים על המסך הוא בדיוק מה שנשמר.
-     ?i=<מקום ב-people.js>  ?nocv=1 (המצב שבלי כריכה)  ?acc=million|reach|talk|like|share|follow|none (לראות כל תג על כל אדם) */
+     ?i=<מקום ב-people.js>  ?nocv=1 (המצב שבלי כריכה)  ?acc=million|reach|talk|like|share|follow|none (לראות כל תג על כל אדם)
+     המראה (בן 8.12, "הכתום כתום מדי"): ברירת המחדל היא הכריכה המטושטשת כרקע, טקסט לבן, שפת פויל להדפסה, והחותמת היא הכתום היחיד.
+     ?pal=orig המראה הקודם (שדה כתום) להשוואה · ?stamp=white חותמת לבנה במקום כתומה · ?lc=<0–1> בדיקה בלבד (רקע בהיר, להפעלת ההצללה המקומית) */
   :root{--ink:#141110;--paper:#f3ede4;--kan:#ff3300}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#0b0807}
@@ -38,7 +40,10 @@
 <script>
 (async()=>{
 const QS=new URLSearchParams(location.search), cv=document.getElementById('card'), saveBtn=document.getElementById('save');
-const PAL=['ink','cover'].includes(QS.get('pal'))?QS.get('pal'):'', PEACH=PAL?'#d8d2cc':'#ffc2a3';
+// הצבע (בן 8.12, "הכתום כתום מדי"; בחר בניסוי cover): ברירת המחדל היא הכריכה המטושטשת כרקע, טקסט לבן ונייטרלי, והחותמת
+// היא נקודת הכתום היחידה. ?pal=orig הוא המראה הקודם (שדה כתום), להשוואה. ?stamp=white חותמת לבנה במקום הכתומה.
+const PAL=QS.get('pal')==='orig'?'orig':'cover', NEW=PAL!=='orig', PEACH=NEW?'#ffffff':'#ffc2a3', INK0=NEW?'#ffffff':'#f3ede4';
+const STAMPW=NEW&&QS.get('stamp')==='white';
 if(!window.P){document.body.innerHTML='<p class="err">חסר people/people.js. הריצו את make_people.py (הקובץ לא בגיט בכוונה).</p>';return}
 
 // ── נתונים: אותה לוגיקה כמו story.html (מועתקת משם כמו שהיא, בלי לשנות מספר) ──────────────────────
@@ -160,12 +165,65 @@ const ACCL={million:['מועדון','המיליון'],reach:['טווח','ארו�
 const NOCV=QS.get('nocv')==='1';
 const COVER=TOP&&TOP.k&&!NOCV?await loadImg(`img/${TOP.k}.jpg`):null;
 const CAR=COVER&&COVER.naturalWidth?COVER.naturalWidth/COVER.naturalHeight:0;
-// ── ניסוי צבע (בן 8.12, "הכתום כתום מדי"): ?pal=ink בסיס דיו והצבע בא מהכריכה, ?pal=cover הכריכה עצמה מטושטשת כרקע ──
-const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
-const TONES=(()=>{if(!COVER)return['#3b2a78','#173c4c'];const k=document.createElement('canvas');k.width=k.height=24;const g=k.getContext('2d');g.drawImage(COVER,0,0,24,24);
-  const d=g.getImageData(0,0,24,24).data,px=[];for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);px.push({r,g:gg,b,w:(mx?(mx-mn)/mx:0)*mx})}
-  px.sort((a,b)=>b.w-a.w);const avg=a=>{const t=a.reduce((o,q)=>({r:o.r+q.r,g:o.g+q.g,b:o.b+q.b}),{r:0,g:0,b:0});return hex(t.r/a.length,t.g/a.length,t.b/a.length)};
-  return[avg(px.slice(0,30)),avg(px.slice(30,160))]})();
+// ── צבע מהכריכה: הכריכה מוקטנת לרשת קטנה, מטושטשת ומכוילת ב-OKLab, ורק אז נמתחת על כל הכרטיס ──
+// 1. האדום של התבנית של כאן (המסגרת והפס של הכיתוב, שנצרבו בכריכה) כמעט לא נספר: הרקע בא מהתמונה, לא מהגרפיקה שלנו.
+//    איפה שאין כמעט כלום חוץ ממנו (מסגרת), הצבע בא מהממוצע של התמונה כולה.
+// 2. טשטוש מנורמל (רק הפיקסלים שנספרים), כמו blur(~100px) על הכרטיס.
+// 3. בהירות: כל כריכה נדחסת לאותה רצועה כהה (L 0.2–0.42), עם המבנה שלה (שמיים בהירים למעלה וכו'): לבן קריא על כל כריכה.
+// 4. כרומה: כריכה עמומה מקבלת הגברה (עד ×2.6) ותוספת מהגוון של הפיקסלים הכי רוויים שלה; כריכה כמעט שחור-לבן: צפחה כחלחלה עמוקה.
+// 5. גוונים חמים (כתום, צהוב, זית; 10°–135° ב-OKLCh) לא מוגברים, מאבדים שליש מהרוויה ויורדים מעט בבהירות:
+//    כהים הם נעשים חום-זית עכור; כך הם נעשים דיו חם ושקט, והכרטיס לא חוזר להיות כתום דרך הכריכה.
+const LUT=Float32Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
+const s8=x=>{x=Math.max(0,Math.min(1,x));return Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055))};
+const toLab=(r,g,b)=>{const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]};
+const toLin=(L,a,b)=>{const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
+  return[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s]};
+const inG=v=>v.every(x=>x>=-1e-4&&x<=1.0001);
+const GW=36, GH=64;
+const CVA=(()=>{if(!NEW||!COVER)return null;
+  // הזיהוי של האדום נעשה ברזולוציה פי 4 (144×256), עם הרחבה של פיקסל, כדי לתפוס גם את שולי הפס; ורק אז מצטברים לרשת
+  const SS=4, HW=GW*SS, HH=GH*SS, k=document.createElement('canvas');k.width=HW;k.height=HH;const g=k.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';
+  const s=1.12*Math.max(HW/COVER.naturalWidth,HH/COVER.naturalHeight), w=COVER.naturalWidth*s, h=COVER.naturalHeight*s;g.drawImage(COVER,(HW-w)/2,(HH-h)/2,w,h);
+  const d=g.getImageData(0,0,HW,HH).data, NH=HW*HH, kan=new Uint8Array(NH);
+  for(let i=0;i<NH;i++){const r=d[4*i],gg=d[4*i+1],b=d[4*i+2], mx=Math.max(r,gg,b), mn=Math.min(r,gg,b), sat=mx?(mx-mn)/mx:0;
+    let hue=0;if(mx>mn){hue=mx===r?((gg-b)/(mx-mn))%6:mx===gg?(b-r)/(mx-mn)+2:(r-gg)/(mx-mn)+4;hue=(hue*60+360)%360}
+    kan[i]=(hue<20||hue>345)&&sat>.62&&mx>95?1:0}
+  const kd=Uint8Array.from(kan);for(let y=1;y<HH-1;y++)for(let x=1;x<HW-1;x++){const i=y*HW+x;if(!kan[i]&&(kan[i-1]||kan[i+1]||kan[i-HW]||kan[i+HW]))kd[i]=1}
+  const N=GW*GH, L=new Float32Array(N), A=new Float32Array(N), B=new Float32Array(N), Wt=new Float32Array(N), tp=[];let red=0;
+  for(let i=0;i<NH;i++){const x=i%HW, y=(i/HW)|0, j=((y/SS)|0)*GW+((x/SS)|0), o=toLab(LUT[d[4*i]],LUT[d[4*i+1]],LUT[d[4*i+2]]), wt=kd[i]?.002:1;
+    if(kd[i])red++;else if(!(x%2)&&!(y%2))tp.push(o);
+    L[j]+=o[0]*wt;A[j]+=o[1]*wt;B[j]+=o[2]*wt;Wt[j]+=wt}
+  // הגוון של הפיקסלים הכי רוויים (בלי האדום של התבנית): 10% העליונים
+  tp.sort((p,q)=>Math.hypot(q[1],q[2])-Math.hypot(p[1],p[2]));const top=tp.slice(0,Math.max(8,Math.round(tp.length*.1)));
+  let ta=0,tb=0;top.forEach(o=>{ta+=o[1];tb+=o[2]});ta/=top.length||1;tb/=top.length||1;const tC=Math.hypot(ta,tb);
+  // טשטוש מנורמל: שלושה מעברי קופסה נפרדים, על (ערך×משקל) ועל המשקל
+  const blur=(src,R=3)=>{let a=Float32Array.from(src), t=new Float32Array(N);
+    for(let pass=0;pass<3;pass++){for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let sm=0;for(let q=-R;q<=R;q++)sm+=a[y*GW+Math.max(0,Math.min(GW-1,x+q))];t[y*GW+x]=sm/(2*R+1)}
+      for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let sm=0;for(let q=-R;q<=R;q++)sm+=t[Math.max(0,Math.min(GH-1,y+q))*GW+x];a[y*GW+x]=sm/(2*R+1)}}return a};
+  const bW=blur(Wt), bL=blur(L), bA=blur(A), bB=blur(B);   // L/A/B כבר מוכפלים במשקל
+  // איפה שכמעט הכול אדום של התבנית (המסגרת בכריכות של כאן), הצבע בא מהממוצע של התמונה כולה במקום מהשכנים
+  let gS=0,gL=0,gA=0,gB=0;for(let i=0;i<N;i++){gS+=Wt[i];gL+=L[i];gA+=A[i];gB+=B[i]}const LAM=1;
+  for(let i=0;i<N;i++){bL[i]=(bL[i]+LAM*gL/gS)/(bW[i]+LAM);bA[i]=(bA[i]+LAM*gA/gS)/(bW[i]+LAM);bB[i]=(bB[i]+LAM*gB/gS)/(bW[i]+LAM)}
+  const sortd=[...bL].sort((x,y)=>x-y), q=f=>sortd[Math.floor(f*(N-1))], Lm=bL.reduce((x,y)=>x+y,0)/N, spread=q(.9)-q(.1);
+  let Cm=0;for(let i=0;i<N;i++)Cm+=Math.hypot(bA[i],bB[i]);Cm/=N;
+  // הכיול
+  const LC=+(QS.get('lc')||.31), K=Math.max(.3,Math.min(1,.13/Math.max(spread,.01))), gain=Math.max(1,Math.min(2.6,.07/Math.max(Cm,.008))), tmix=Math.max(0,Math.min(1,(.05-Cm)/.05))*.6;
+  const th=tC>.03?Math.atan2(tb,ta):Math.atan2(-.045,-.012), tone=[Math.cos(th)*.06,Math.sin(th)*.06];
+  k.width=GW;k.height=GH;const out=g.createImageData(GW,GH);
+  const hue=(a,b)=>(Math.atan2(b,a)*180/Math.PI+360)%360, wwOf=h=>h<10||h>135?0:h<30?(h-10)/20:h<=105?1:(135-h)/30;
+  let warmSum=0;
+  const LMAX=QS.get('lc')?.95:.42;   // ?lc=… (בדיקה בלבד) מבטל גם את התקרה, כדי לראות שההצללה המקומית עובדת
+  for(let i=0;i<N;i++){let Lo=Math.max(.2,Math.min(LMAX,LC+K*(bL[i]-Lm)));
+    const w0=wwOf(hue(bA[i],bB[i])), gi=1+(gain-1)*(1-w0);
+    let a=bA[i]*gi, b=bB[i]*gi;a=a*(1-tmix)+tone[0]*tmix;b=b*(1-tmix)+tone[1]*tmix;
+    const ww=Math.max(w0,wwOf(hue(a,b)))*Math.min(1,Math.hypot(a,b)/.02);warmSum+=ww;
+    a*=1-.35*ww;b*=1-.35*ww;Lo=Math.max(.17,Lo-.05*ww);
+    let C=Math.hypot(a,b);const cap=(.5-.16*ww)*Lo;if(C>cap){a*=cap/C;b*=cap/C;C=cap}
+    let rgb=toLin(Lo,a,b);for(let t=0;t<12&&!inG(rgb);t++){a*=.85;b*=.85;rgb=toLin(Lo,a,b)}
+    out.data[4*i]=s8(rgb[0]);out.data[4*i+1]=s8(rgb[1]);out.data[4*i+2]=s8(rgb[2]);out.data[4*i+3]=255}
+  g.putImageData(out,0,0);
+  return {cv:k,stats:{red:+(red/NH).toFixed(3),Cm:+Cm.toFixed(3),gain:+gain.toFixed(2),tmix:+tmix.toFixed(2),tC:+tC.toFixed(3),Lm:+Lm.toFixed(3),spread:+spread.toFixed(3),K:+K.toFixed(2),warm:+(warmSum/N).toFixed(2)}}})();
 
 // ── אמצעים לציור ─────────────────────────────────────────────────────────────────────────
 const svgImg=s=>loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s));
@@ -185,22 +243,46 @@ const GRAIN=`<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><f
 
 await Promise.all(['300','400','600','700','900'].map(w=>document.fonts.load(`${w} 40px SimplerPro`)));
 const [NETIMG,AUDIMG,GRIMG,LEAK]=await Promise.all([svgImg(tileSvg(NET)),
-  svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="160" height="160" fill="none" stroke="#ffd2bd" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${AICON[HERO]}</svg>`),
+  svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="160" height="160" fill="none" stroke="${NEW?'#ffffff':'#ffd2bd'}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${AICON[HERO]}</svg>`),
   svgImg(GRAIN),loadImg('gen/light-leak.png')]);
 
-const WD=1080, HT=1920, u=WD/100, U=x=>x*u, c=cv.getContext('2d');
+const WD=1080, HT=1920, u=WD/100, U=x=>x*u, c=cv.getContext('2d',{willReadFrequently:true});
 const font=(w,s)=>`${w} ${U(s)}px SimplerPro, Heebo, sans-serif`;
-const BOX=[], TXT=[];   // לבדיקה (window.__share): כל רכיב והמלבן שלו, וכל טקסט ומקום שהיה לו
+const BOX=[], TXT=[], CON=[];   // לבדיקה (window.__share): כל רכיב והמלבן שלו, כל טקסט ומקום שהיה לו, והניגודיות מאחורי כל טקסט
 const reg=(n,x,y,w,h,extra)=>{BOX.push({n,x,y,w,h,...extra});return {x,y,w,h}};
 const meas=(s,f,ls=0,dir='rtl',al='right')=>{c.save();c.font=f;c.letterSpacing=ls+'px';c.direction=dir;c.textAlign=al;const m=c.measureText(s);c.restore();return m};
+// ── ניגודיות (WCAG): מה שכבר צויר מתחת לטקסט נדגם לפני שהטקסט נכתב. הציון הוא האחוזון ה-5 של הניגודיות בתוך מלבן הדיו
+//    (כלומר 95% מהרקע מתחת לטקסט עומדים בו). טקסט גדול (6cqw ומעלה, ≈ 23pt בטלפון) צריך 3:1, כל השאר 4.5:1.
+//    במראה החדש טקסט משני מתחיל שקוף למחצה (ניגודיות נמוכה יותר, שקט), ונעשה אטום רק כמה שצריך כדי לעבור את הסף ─
+const hx=s=>{s=s.replace('#','');if(s.length===3)s=[...s].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(s.slice(i,i+2),16))};
+const lum=(r,g,b)=>.2126*LUT[Math.round(r)]+.7152*LUT[Math.round(g)]+.0722*LUT[Math.round(b)];
+function sampleBox(x,y,w,h){x=Math.max(0,Math.floor(x));y=Math.max(0,Math.floor(y));w=Math.min(WD-x,Math.ceil(w));h=Math.min(HT-y,Math.ceil(h));if(w<2||h<2)return null;
+  const d=c.getImageData(x,y,w,h).data, st=Math.max(1,Math.round(Math.sqrt(w*h/2500))), out=[];
+  for(let j=0;j<h;j+=st)for(let i=0;i<w;i+=st){const k=(j*w+i)*4;out.push([d[k],d[k+1],d[k+2]])}return out}
+function crOf(px,col,a){const v=px.map(([r,g,b])=>{const L2=lum(r,g,b), L1=lum(a*col[0]+(1-a)*r,a*col[1]+(1-a)*g,a*col[2]+(1-a)*b);return (Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05)}).sort((p,q)=>p-q);
+  return v[Math.floor(v.length*.05)]}
+const NEEDS=[];   // טקסטים שלא עברו את הסף גם באטימות מלאה: מקבלים הצללה מקומית בסבב הבא
+function contrast(name,r,col,alpha,size,adapt){
+  const big=size>=6, need=big?3:4.5, aim=need+.25, px=sampleBox(r.x,r.y,r.w,r.h);if(!px)return alpha;
+  const rgb=hx(col);let a=alpha;
+  if(adapt&&crOf(px,rgb,a)<aim){if(crOf(px,rgb,1)<aim)a=1;else{let lo=a,hi=1;for(let k=0;k<9;k++){const mid=(lo+hi)/2;if(crOf(px,rgb,mid)>=aim)hi=mid;else lo=mid}a=hi}}
+  const cr=crOf(px,rgb,a);
+  if(adapt&&cr<aim&&rgb[0]>128){const L95=px.map(p=>lum(...p)).sort((p,q)=>p-q)[Math.floor(px.length*.95)], Lt=(lum(...rgb)+.05)/aim-.05;
+    NEEDS.push({n:name,x:r.x,y:r.y,w:r.w,h:r.h,k:Math.min(.85,1-Math.pow(Math.max(.001,Lt)/L95,1/2.2)+.06)})}
+  CON.push({n:name,big,need,a:+a.toFixed(3),cr:+cr.toFixed(2)});return a}
 // טקסט: x הוא הקצה הימני (rtl) או השמאלי (ltr), y קו הבסיס. מחזיר את המלבן (לפי גובה האותיות בפועל)
-function tx(s,x,y,{w=600,s:size=4,col='#f3ede4',dir='rtl',align,alpha=1,glow=null,ls=0,name=null,max=null}={}){
-  const f=font(w,size);c.save();c.font=f;c.direction=dir;c.textAlign=align||(dir==='rtl'?'right':'left');c.letterSpacing=ls+'px';c.globalAlpha=alpha;c.fillStyle=col;
+// sec: טקסט משני (אטימות ההתחלה במראה החדש; עולה רק אם צריך בשביל הניגודיות)
+function tx(s,x,y,{w=600,s:size=4,col=INK0,dir='rtl',align,alpha=1,sec=null,glow=null,ls=0,name=null,max=null,shadow=null}={}){
+  const f=font(w,size);c.save();c.font=f;c.direction=dir;c.textAlign=align||(dir==='rtl'?'right':'left');c.letterSpacing=ls+'px';
   const m=c.measureText(s);
-  if(glow){c.shadowColor=glow[0];c.shadowBlur=U(glow[1]);c.fillText(s,x,y);c.shadowColor='transparent'}
-  c.fillText(s,x,y);c.restore();
   // המלבן לפי הדיו בפועל (לא לפי רוחב ההתקדמות): כך גם אות שבולטת מעבר לרוחב שלה נבדקת
   const r={x:x-m.actualBoundingBoxLeft,y:y-m.actualBoundingBoxAscent,w:m.actualBoundingBoxLeft+m.actualBoundingBoxRight,h:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent};
+  if(NEW&&sec!=null)alpha=sec;
+  if(name)alpha=contrast(name,r,col,alpha,size,NEW);
+  c.globalAlpha=alpha;c.fillStyle=col;
+  if(glow){c.shadowColor=glow[0];c.shadowBlur=U(glow[1]);c.fillText(s,x,y);c.shadowColor='transparent'}
+  if(shadow){c.shadowColor=shadow[0];c.shadowBlur=U(shadow[1]);c.shadowOffsetY=U(shadow[2]||0)}
+  c.fillText(s,x,y);c.restore();
   if(name){reg(name,r.x,r.y,r.w,r.h);TXT.push({n:name,w:Math.max(m.width,r.w),max:max==null?null:max})}
   return r}
 // שבירת שורות במילים שלמות, מאוזנת (כמו text-wrap:balance); מעבר למספר השורות: "…" בסוף מילה
@@ -222,28 +304,36 @@ const BG=document.createElement('canvas');BG.width=WD;BG.height=HT;
 {const g=BG.getContext('2d');g.fillStyle='#120807';g.fillRect(0,0,WD,HT);
   const blob=(col,x,y,r,o=1,sy=1)=>{g.save();g.translate(U(x),U(y));g.scale(1,sy);const gr=g.createRadialGradient(0,0,0,0,0,U(r));
     gr.addColorStop(0,col);gr.addColorStop(.55,col+'88');gr.addColorStop(1,col+'00');g.globalAlpha=o;g.fillStyle=gr;g.fillRect(-U(r),-U(r),U(2*r),U(2*r));g.restore()};
-  if(PAL==='cover'&&COVER){g.fillStyle='#0b0b0d';g.fillRect(0,0,WD,HT);g.save();g.filter='blur(90px) saturate(1.25)';const s=1.35*Math.max(WD/COVER.naturalWidth,HT/COVER.naturalHeight);
-    g.drawImage(COVER,(WD-COVER.naturalWidth*s)/2,(HT-COVER.naturalHeight*s)/2,COVER.naturalWidth*s,COVER.naturalHeight*s);g.restore();g.fillStyle='rgba(8,8,11,.52)';g.fillRect(0,0,WD,HT)}
-  else if(PAL){g.fillStyle='#0c0b0f';g.fillRect(0,0,WD,HT);
-    blob(TONES[0],78,72,70,.55,1.1);blob(TONES[1],12,128,62,.5);blob('#2a1d5e',96,6,56,.55);blob(TONES[0],34,182,52,.28,.8)}
+  if(CVA){g.fillStyle='#101014';g.fillRect(0,0,WD,HT);
+    // הרשת הקטנה נמתחת על כל הכרטיס (קצת מעבר לשוליים, כדי שהטשטוש לא יכהה את הקצוות), וטשטוש נוסף מעלים את התאים
+    const ex=U(12);g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.filter=`blur(${U(2.6)}px)`;g.drawImage(CVA.cv,-ex,-ex,WD+2*ex,HT+2*ex);g.restore()}
+  else if(NEW){ // בלי כריכה: דיו שקט עם נגיעה של צפחה כחולה וטורקיז עמוק, בלי כתום
+    g.fillStyle='#0f1014';g.fillRect(0,0,WD,HT);
+    blob('#2c3552',88,18,72,.75,1.1);blob('#173238',10,120,66,.6);blob('#262038',60,78,60,.45,1.2);blob('#1d2a40',70,176,56,.5,.8)}
   else{blob('#5a0a14',96,8,62,.95);blob('#ff3300',58,62,66,.95,1.15);blob('#ff7a3c',66,52,30,.7);blob('#c8001e',4,96,58,.9);
   blob('#7a0b1a',98,118,50,.85);blob('#2a0608',30,30,46,.75);blob('#ff3300',36,170,50,.5,.8);blob('#140707',60,158,48,.55,.7)}
-  if(LEAK&&!PAL){g.save();g.globalCompositeOperation='screen';g.globalAlpha=.42;const s=Math.max(WD/LEAK.width,HT/LEAK.height);g.drawImage(LEAK,(WD-LEAK.width*s)/2,(HT-LEAK.height*s)/2,LEAK.width*s,LEAK.height*s);g.restore()}
-  // שוליים כהים מעט, כדי שהשם למעלה והעובדות למטה יישבו על דיו
-  const vg=g.createLinearGradient(0,0,0,HT);vg.addColorStop(0,'rgba(14,6,6,.55)');vg.addColorStop(.17,'rgba(14,6,6,0)');vg.addColorStop(.8,'rgba(14,6,6,0)');vg.addColorStop(1,'rgba(14,6,6,.5)');
+  if(LEAK&&!NEW){g.save();g.globalCompositeOperation='screen';g.globalAlpha=.42;const s=Math.max(WD/LEAK.width,HT/LEAK.height);g.drawImage(LEAK,(WD-LEAK.width*s)/2,(HT-LEAK.height*s)/2,LEAK.width*s,LEAK.height*s);g.restore()}
+  // שוליים כהים מעט, כדי שהשם למעלה והעובדות למטה יישבו על דיו (במראה החדש: דיו נייטרלי, לא חום-אדום)
+  const VC=NEW?'8,8,11':'14,6,6', vg=g.createLinearGradient(0,0,0,HT);vg.addColorStop(0,`rgba(${VC},${NEW?.5:.55})`);vg.addColorStop(.17,`rgba(${VC},0)`);vg.addColorStop(.8,`rgba(${VC},0)`);vg.addColorStop(1,`rgba(${VC},${NEW?.55:.5})`);
   g.fillStyle=vg;g.fillRect(0,0,WD,HT);
-  if(GRIMG){g.save();g.globalCompositeOperation='overlay';g.globalAlpha=.55;const pat=g.createPattern(GRIMG,'repeat');pat.setTransform(new DOMMatrix().scale(U(26)/240));g.fillStyle=pat;g.fillRect(0,0,WD,HT);g.restore()}}
+  if(GRIMG){g.save();g.globalCompositeOperation='overlay';g.globalAlpha=NEW?.4:.55;const pat=g.createPattern(GRIMG,'repeat');pat.setTransform(new DOMMatrix().scale(U(26)/240));g.fillStyle=pat;g.fillRect(0,0,WD,HT);g.restore()}}
+// הצללה מקומית: רק מאחורי טקסט שלא עבר את סף הניגודיות (נמדד בציור הקודם). מלבן מעוגל כהה ומטושטש, קצת גדול מהבלוק,
+// בעוצמה שמספיקה לסף. בנתונים האמיתיים זה לא קורה (הרצועה הכהה של הרקע מספיקה); ?lc=0.7 מראה אותו בפעולה
+const SHADES=[];
+function shadeBG(list){const g=BG.getContext('2d');list.forEach(o=>{g.save();g.filter=`blur(${U(3)}px)`;g.fillStyle=`rgba(6,6,9,${o.k})`;
+  g.beginPath();g.roundRect(o.x-U(3.5),o.y-U(3),o.w+U(7),o.h+U(6),U(3));g.fill();g.restore();SHADES.push(o)})}
 
 function draw(){
+BOX.length=0;TXT.length=0;CON.length=0;NEEDS.length=0;
 c.clearRect(0,0,WD,HT);c.drawImage(BG,0,0);
 const M=6, R=100-M;
 
 // ── 2 · הכרום: הסימן של כאן ו"חדשות" מימין (כמו בסיפור), "2026 wrapped" משמאל (כמו בפתיחה) ──
-{const s=U(5.4), x=U(R)-s, y=U(4.6);c.save();c.translate(x,y);c.scale(s/572,s/572);c.fillStyle='#f3ede4';c.fill(new Path2D(KAN),'evenodd');c.restore();
+{const s=U(5.4), x=U(R)-s, y=U(4.6);c.save();c.translate(x,y);c.scale(s/572,s/572);c.fillStyle=NEW?'#ffffff':'#f3ede4';c.fill(new Path2D(KAN),'evenodd');c.restore();   // במראה החדש: הסימן הלבן הנקי (ריבוע לבן, הסימן חלול)
   reg('logo',x,y,s,s);
   tx('חדשות',x-U(1.5),y+s*.76,{w:700,s:3.5,name:'logo-text'});
   const yr=tx(YEAR,U(M),y+s*.8,{w:900,s:4.4,dir:'ltr',ls:-U(.04),name:'year'});
-  tx('wrapped',yr.x+yr.w+U(1.3),y+s*.8,{w:300,s:4.4,dir:'ltr',alpha:.92,name:'wrapped'})}
+  tx('wrapped',yr.x+yr.w+U(1.3),y+s*.8,{w:300,s:4.4,dir:'ltr',alpha:.92,sec:.74,name:'wrapped'})}
 
 // ── 3 · השם, ומתחתיו "השנה שלי ברשתות של כאן". למי שיש תג: החותמת משמאל לשם (התג שייך לאדם), והשם מתכווץ למקום שנשאר ──
 let y=0, stampBot=0;
@@ -251,30 +341,48 @@ let y=0, stampBot=0;
   while(meas(NAME,font(900,fs)).width>MAXW&&fs>9)fs-=.25;
   if(meas(NAME,font(900,fs)).width>MAXW){fs=10.5;let wr;do{wr=wrap(NAME,MAXW,font(900,fs),2);fs-=.25}while((wr.w>MAXW||wr.trunc)&&fs>6);fs+=.25;lines=wr.lines}
   const asc=meas('א',font(900,fs)).actualBoundingBoxAscent;let b=U(16.6)+asc;
-  lines.forEach((l,i)=>{tx(l,U(R),b,{w:900,s:fs,glow:PAL?null:['rgba(255,120,60,.55)',4],ls:-U(fs)*.02,name:'name'+(i+1),max:MAXW});if(i<lines.length-1)b+=U(fs*.98)});
-  const k=tx('השנה שלי ברשתות של כאן',U(R),b+U(6.4),{w:600,s:4.5,alpha:.92,name:'kicker',max:MAXW});
+  lines.forEach((l,i)=>{tx(l,U(R),b,{w:900,s:fs,glow:NEW?null:['rgba(255,120,60,.55)',4],ls:-U(fs)*.02,name:'name'+(i+1),max:MAXW});if(i<lines.length-1)b+=U(fs*.98)});
+  const k=tx('השנה שלי ברשתות של כאן',U(R),b+U(6.4),{w:600,s:4.5,alpha:.92,sec:.72,name:'kicker',max:MAXW});
   y=k.y+k.h;
   if(ACC){const rad=U(SD/2), cy=Math.max(U(15)+rad,(U(16.6)+y)/2);stamp(U(M)+rad+U(.4),cy,rad);stampBot=cy+rad}}
 
-// ── החותמת: התג. עיגול מדבקה כתום עם שוליים לבנים, טבעת כיתוב ("התג שלי · 2026") ושם התג באמצע, מוטה מעט ──
-function stamp(cx,cy,rad){const rot=-9*Math.PI/180;
+// ── החותמת: התג. עיגול מדבקה עם שוליים לבנים, טבעת כיתוב ("התג שלי · 2026") ושם התג באמצע, מוטה מעט.
+//    במראה החדש זו נקודת הכתום היחידה בכרטיס (הצללים נייטרליים). ?stamp=white: אותה חותמת בלבן ודיו, להשוואה ──
+function stamp(cx,cy,rad){const rot=-9*Math.PI/180, W_=STAMPW;
+  const T_=W_?{rim:'#ffffff',g:['#ffffff','#f4f4f6','#dcdde2'],line:'rgba(18,18,24,.32)',ring:'#1b1c22',ringA:.78,name:'#111216',nsh:'rgba(0,0,0,0)'}
+    :{rim:NEW?'#ffffff':'#fff6ee',g:NEW?['#dc3f18','#cc2c00','#a01700']:['#ff7a45','#ff3300','#c41a00'],line:'rgba(255,240,228,.6)',ring:NEW?'#ffffff':'#fff3ea',ringA:1,name:'#ffffff',nsh:NEW?'rgba(0,0,0,.28)':'rgba(90,10,0,.45)'};
+  // הניגודיות של הטקסט בחותמת: נדגם הדיסק עצמו (בלי הטקסט), בטבעת הכיתוב ובאמצע
+  const probe=[];
   c.save();c.translate(cx,cy);c.rotate(rot);
-  c.save();c.shadowColor='rgba(40,0,0,.55)';c.shadowBlur=U(3);c.shadowOffsetY=U(1.2);c.fillStyle='#fff6ee';c.beginPath();c.arc(0,0,rad,0,7);c.fill();c.restore();
-  const ir=rad-U(.9), dg=c.createRadialGradient(-ir*.4,-ir*.5,0,0,0,ir*1.15);dg.addColorStop(0,'#ff7a45');dg.addColorStop(.5,'#ff3300');dg.addColorStop(1,'#c41a00');
+  c.save();c.shadowColor=NEW?'rgba(0,0,0,.5)':'rgba(40,0,0,.55)';c.shadowBlur=U(3);c.shadowOffsetY=U(1.2);c.fillStyle=T_.rim;c.beginPath();c.arc(0,0,rad,0,7);c.fill();c.restore();
+  const ir=rad-U(.9), dg=c.createRadialGradient(-ir*.4,-ir*.5,0,0,0,ir*1.15);dg.addColorStop(0,T_.g[0]);dg.addColorStop(.5,T_.g[1]);dg.addColorStop(1,T_.g[2]);
   c.fillStyle=dg;c.beginPath();c.arc(0,0,ir,0,7);c.fill();
-  const ring=ir-U(3.5);c.strokeStyle='rgba(255,240,228,.6)';c.lineWidth=U(.22);c.beginPath();c.arc(0,0,ring,0,7);c.stroke();
+  const ring=ir-U(3.5);c.strokeStyle=T_.line;c.lineWidth=U(.22);c.beginPath();c.arc(0,0,ring,0,7);c.stroke();
+  const tr=ir-U(2.6);
+  const gloss=()=>{const gl=c.createLinearGradient(-rad,-rad,rad*.2,rad*.2);gl.addColorStop(0,`rgba(255,255,255,${W_?.5:NEW?.16:.28})`);gl.addColorStop(.5,'rgba(255,255,255,0)');c.fillStyle=gl;c.beginPath();c.arc(0,0,ir,0,7);c.fill()};
+  if(NEW)gloss();   // במראה החדש הברק מתחת לטקסט, כך שהניגודיות שנמדדת היא זו שרואים
+  // טבעת הכיתוב: האותיות יושבות על הרדיוס tr ועולות החוצה (עד ~1.7cqw), בין קו הטבעת לשפה
+  {const px=sampleBox(cx-ir,cy-ir,2*ir,2*ir);if(px){const W2=Math.ceil(2*ir), st=Math.max(1,Math.round(Math.sqrt(W2*W2/2500))), nx=Math.ceil(W2/st), ring_=[];
+    px.forEach((p,k)=>{const x=(k%nx)*st-ir, y=Math.floor(k/nx)*st-ir, d=Math.hypot(x,y);if(d>tr+U(.1)&&d<tr+U(1.6))ring_.push(p)});probe.push(ring_)}}
   // טבעת כיתוב: מימין לשמאל לאורך העיגול (נגד כיוון השעון); ספרות בסדר שלהן
-  {const txt=`התג שלי • ${YEAR} • התג שלי • ${YEAR} • `, rf=font(700,2.3), tr=ir-U(2.6);c.font=rf;c.fillStyle='#fff3ea';c.textAlign='center';c.textBaseline='alphabetic';c.direction='ltr';
+  {const txt=`התג שלי • ${YEAR} • התג שלי • ${YEAR} • `, rf=font(700,2.3);c.font=rf;c.fillStyle=T_.ring;c.globalAlpha=T_.ringA;c.textAlign='center';c.textBaseline='alphabetic';c.direction='ltr';
     const runs=txt.match(/[0-9]+|[^0-9]+/g).map(s=>/^[0-9]/.test(s)?[...s].reverse():[...s]).flat(), ws=runs.map(ch=>c.measureText(ch).width+U(.3));
     const k=(2*Math.PI)/(ws.reduce((a,b)=>a+b,0)/tr);let a=-Math.PI/2;
-    runs.forEach((ch,i)=>{const da=ws[i]/tr*k;a-=da/2;c.save();c.rotate(a+Math.PI/2);c.translate(0,-tr);c.fillText(ch,0,0);c.restore();a-=da/2})}
+    runs.forEach((ch,i)=>{const da=ws[i]/tr*k;a-=da/2;c.save();c.rotate(a+Math.PI/2);c.translate(0,-tr);c.fillText(ch,0,0);c.restore();a-=da/2});c.globalAlpha=1}
   // באמצע: שם התג, בשתיים או שלוש שורות, הכי גדול שנכנס בתוך הטבעת
   const L2=ACCL[ACC], n=L2.length, ri=ring-U(1);let fs=5.4, ok=false;
   for(;fs>2.6&&!ok;fs-=.1){const lh=U(fs*1.04), H_=n*lh;ok=L2.every((l,i)=>{const t=-H_/2+i*lh, yy=Math.max(Math.abs(t),Math.abs(t+lh*.8));return meas(l,font(900,fs)).width<=2*Math.sqrt(Math.max(0,ri*ri-yy*yy))})}
-  fs+=.1;const lh=U(fs*1.04);c.font=font(900,fs);c.textAlign='center';c.direction='rtl';c.fillStyle='#fff';c.shadowColor='rgba(90,10,0,.45)';c.shadowBlur=U(.8);
+  fs+=.1;const lh=U(fs*1.04);
+  // שם התג: כל שורה נדגמת בנפרד (המלבן שלה אחרי ההטיה, מוקטן מעט)
+  {const T=c.getTransform(), mid=[];L2.forEach((l,i)=>{const wl=meas(l,font(900,fs)).width, y0=-n*lh/2+i*lh+lh*.8-U(fs*.72), y1=y0+U(fs*.72);
+      const P_=[[-wl/2,y0],[wl/2,y0],[-wl/2,y1],[wl/2,y1]].map(([px,py])=>T.transformPoint(new DOMPoint(px,py))), X=P_.map(q=>q.x), Y=P_.map(q=>q.y);
+      const bx=Math.min(...X), by=Math.min(...Y), bw=Math.max(...X)-bx, bh=Math.max(...Y)-by, px=sampleBox(bx+bw*.1,by+bh*.15,bw*.8,bh*.7);if(px)mid.push(...px)});probe.push(mid)}
+  c.font=font(900,fs);c.textAlign='center';c.direction='rtl';c.fillStyle=T_.name;c.shadowColor=T_.nsh;c.shadowBlur=U(.8);
   L2.forEach((l,i)=>c.fillText(l,0,-n*lh/2+i*lh+lh*.8));c.shadowColor='transparent';
   TXT.push({n:'stamp-name',w:0,max:null,fits:ok,fs});
-  const gl=c.createLinearGradient(-rad,-rad,rad*.2,rad*.2);gl.addColorStop(0,'rgba(255,255,255,.28)');gl.addColorStop(.5,'rgba(255,255,255,0)');c.fillStyle=gl;c.beginPath();c.arc(0,0,ir,0,7);c.fill();
+  if(probe.length){const cr=(px,col,a)=>px.length?crOf(px,hx(col),a):null, c1=cr(probe[0],T_.ring,T_.ringA), c2=cr(probe[1],T_.name,1);
+    if(c1!=null)CON.push({n:'stamp-ring',big:false,need:4.5,a:T_.ringA,cr:+c1.toFixed(2)});if(c2!=null)CON.push({n:'stamp-name',big:fs>=6,need:fs>=6?3:4.5,a:1,cr:+c2.toFixed(2),fs:+fs.toFixed(1)})}
+  if(!NEW)gloss();
   c.restore();reg('stamp',cx-rad,cy-rad,2*rad,2*rad,{circle:1})}
 
 // ── 4 · המספר: סך הצפיות, הדבר הכי גדול בכרטיס, באותו טיפול כמו במסך 3 (לבן אל אפרסק, זוהר כתום);
@@ -287,19 +395,21 @@ const NUM=fmtV(VIEWS);
   const asc=m.actualBoundingBoxAscent, base=top+asc, nx=U(R)-m.actualBoundingBoxRight, nl=nx-m.actualBoundingBoxLeft;   // הדיו של הספרה האחרונה בדיוק על השוליים
   c.save();c.font=font(900,F_);c.letterSpacing=lsF(F_)+'px';c.direction='ltr';c.textAlign='left';
   const gr=c.createLinearGradient(0,top,0,base);gr.addColorStop(.18,'#ffffff');gr.addColorStop(1,PEACH);
-  if(PAL==='ink'){c.fillStyle='#ff3300';c.fillText(NUM,nx,base)}else if(PAL){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=U(3);c.fillStyle='#fff';c.fillText(NUM,nx,base)}else{c.shadowColor='rgba(255,90,40,.7)';c.shadowBlur=U(4.4);c.fillStyle=gr;c.fillText(NUM,nx,base);}c.shadowColor='transparent';c.fillText(NUM,nx,base);c.restore();
+  {const ib={x:nl,y:top,w:inkW(m),h:asc+m.actualBoundingBoxDescent};c.restore();contrast('number',ib,'#ffffff',1,F_,NEW);c.save();c.font=font(900,F_);c.letterSpacing=lsF(F_)+'px';c.direction='ltr';c.textAlign='left'}
+  if(NEW){c.shadowColor='rgba(0,0,0,.22)';c.shadowBlur=U(2.4);c.fillStyle='#fff';c.fillText(NUM,nx,base)}else{c.shadowColor='rgba(255,90,40,.7)';c.shadowBlur=U(4.4);c.fillStyle=gr;c.fillText(NUM,nx,base);}c.shadowColor='transparent';c.fillText(NUM,nx,base);c.restore();
   reg('number',nl,top,inkW(m),asc+m.actualBoundingBoxDescent);TXT.push({n:'number',w:inkW(m),max:U(R-M)-gap-uw});
   const ux=nl-gap, lh=U(US*1.02);
   tx(VUNIT[0],ux,base-lh,{w:900,s:US,name:'unit1'});tx(VUNIT[1],ux,base,{w:900,s:US,name:'unit2'});
   y=base+m.actualBoundingBoxDescent}
 
 // ── 5 · שורת העובדות (מלמטה למעלה: קודם המקום שלה, ואז מה שנשאר להדפסה) ──
-const FT=134.6, FH=21.4;
+// במראה החדש: שורה נמוכה מעט יותר, ויותר אוויר מעל ומתחת להדפסה (אותו סדר, אותם רכיבים)
+const FT=NEW?135.4:134.6, FH=NEW?19.6:21.4;
 // ── 6 · ההדפסה: הפוסט הכי נצפה. כריכה ביחס האמיתי שלה, בלי חיתוך, במסגרת נייר, מוטה מעט, בגודל של תמונה מודפסת (לא רקע).
 //    כריכה צרה או ריבועית: ההדפסה משמאל והכיתוב מימין. כריכה רחבה: הכיתוב מתחת. בלי כריכה: כרטיס טקסט באותה מסגרת. ──
-const rowT=y+U(6.2), rowB=U(FT-5.4), BRD=U(1.5);
+const rowT=y+U(NEW?7.2:6.2), rowB=U(FT-(NEW?6.6:5.4)), BRD=U(NEW?.7:1.5), RAD=U(NEW?1.7:.7);   // במראה החדש: שפת פויל דקה במקום מסגרת נייר
 const hasCv=!!CAR, AR=hasCv?CAR:.8, wide=AR>=1.25;
-const TS=4.3, capF={lab:font(700,3.3),tt:font(700,TS),ttW:font(700,4.4)};
+const TS=NEW?4.2:4.3, TW=NEW?600:700, capF={lab:font(700,3.3),tt:font(TW,TS),ttW:font(TW,4.4)};
 let PR;   // מלבן ההדפסה (לפני ההטיה)
 const VW=heV(TOP.views), DT=long(TOP.date);
 if(!wide){
@@ -318,27 +428,41 @@ if(!wide){
 // ההדפסה עצמה
 {const {x,y:py,w,h,pw,ph,rot}=PR, cx=x+w/2, cy=py+h/2;
   c.save();c.translate(cx,cy);c.rotate(rot*Math.PI/180);c.translate(-w/2,-h/2);
-  // צל רך ועמוק, ועוד צל קרוב: הנייר מונח מעל האור
-  c.save();c.shadowColor='rgba(28,2,0,.55)';c.shadowBlur=U(6);c.shadowOffsetY=U(2.4);c.fillStyle='#f3ede4';rr(0,0,w,h,U(.7));c.fill();c.restore();
-  c.save();c.shadowColor='rgba(28,2,0,.35)';c.shadowBlur=U(1.2);c.shadowOffsetY=U(.4);c.fillStyle='#f3ede4';rr(0,0,w,h,U(.7));c.fill();c.restore();
-  const pg=c.createLinearGradient(0,0,w,h);pg.addColorStop(0,'#fbf7f1');pg.addColorStop(.6,'#f1e9de');pg.addColorStop(1,'#e8dccd');c.fillStyle=pg;rr(0,0,w,h,U(.7));c.fill();
+  // צל רך ועמוק, ועוד צל קרוב: ההדפסה מונחת מעל האור (במראה החדש: צל נייטרלי)
+  const SC=NEW?'0,0,0':'28,2,0', base0=NEW?'#202026':'#f3ede4';
+  c.save();c.shadowColor=`rgba(${SC},${NEW?.5:.55})`;c.shadowBlur=U(6);c.shadowOffsetY=U(2.4);c.fillStyle=base0;rr(0,0,w,h,RAD);c.fill();c.restore();
+  c.save();c.shadowColor=`rgba(${SC},.35)`;c.shadowBlur=U(1.2);c.shadowOffsetY=U(.4);c.fillStyle=base0;rr(0,0,w,h,RAD);c.fill();c.restore();
+  if(NEW){ // שפת פויל: פס דק בצבעי קשת חיוורים (קרח, לילך, ורוד, זהב חיוור, מנטה) עם ברק מתכתי, כמו הכרטיסים של ספוטיפיי
+    const fg=c.createLinearGradient(0,0,w,h);[['#addcf2',0],['#cdbaf5',.2],['#f2bcd8',.38],['#ede0ae',.55],['#b2e8d0',.72],['#bccaf6',.88],['#dfe3ef',1]].forEach(([k,o])=>fg.addColorStop(o,k));
+    c.fillStyle=fg;rr(0,0,w,h,RAD);c.fill();
+    const fm=c.createLinearGradient(w,0,0,h);[[.42,0],[0,.22],[.3,.47],[0,.7],[.35,1]].forEach(([a,o])=>fm.addColorStop(o,`rgba(255,255,255,${a})`));c.fillStyle=fm;rr(0,0,w,h,RAD);c.fill();
+    c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=U(.08);rr(U(.04),U(.04),w-U(.08),h-U(.08),RAD);c.stroke()}
+  else{const pg=c.createLinearGradient(0,0,w,h);pg.addColorStop(0,'#fbf7f1');pg.addColorStop(.6,'#f1e9de');pg.addColorStop(1,'#e8dccd');c.fillStyle=pg;rr(0,0,w,h,RAD);c.fill()}
+  const IR=NEW?Math.max(U(.3),RAD-BRD):0;
+  if(NEW){c.save();rr(BRD,BRD,pw,ph,IR);c.clip()}
   if(hasCv){c.drawImage(COVER,BRD,BRD,pw,ph)}
   else{ // בלי כריכה: כרטיס טקסט באותה מסגרת (כמו במסך 7), הכותרת בפנים והסימן של כאן כסימן מים
     c.save();c.beginPath();c.rect(BRD,BRD,pw,ph);c.clip();
-    const g1=c.createLinearGradient(BRD,BRD,BRD+pw*.4,BRD+ph);g1.addColorStop(0,'#7c3b1c');g1.addColorStop(.6,'#44190f');g1.addColorStop(1,'#250d0a');c.fillStyle=g1;c.fillRect(BRD,BRD,pw,ph);
-    const g2=c.createRadialGradient(BRD+pw*.9,BRD-ph*.08,0,BRD+pw*.9,BRD-ph*.08,pw*1.05);g2.addColorStop(0,'rgba(226,120,50,.78)');g2.addColorStop(1,'rgba(226,120,50,0)');c.fillStyle=g2;c.fillRect(BRD,BRD,pw,ph);
+    const K1=NEW?['#2c303b','#1c1e25','#121318']:['#7c3b1c','#44190f','#250d0a'], K2=NEW?'150,170,215':'226,120,50';
+    const g1=c.createLinearGradient(BRD,BRD,BRD+pw*.4,BRD+ph);g1.addColorStop(0,K1[0]);g1.addColorStop(.6,K1[1]);g1.addColorStop(1,K1[2]);c.fillStyle=g1;c.fillRect(BRD,BRD,pw,ph);
+    const g2=c.createRadialGradient(BRD+pw*.9,BRD-ph*.08,0,BRD+pw*.9,BRD-ph*.08,pw*1.05);g2.addColorStop(0,`rgba(${K2},${NEW?.32:.78})`);g2.addColorStop(1,`rgba(${K2},0)`);c.fillStyle=g2;c.fillRect(BRD,BRD,pw,ph);
     c.save();c.translate(BRD+pw*.02,BRD+ph*.62);c.rotate(-9*Math.PI/180);const ws=pw*.62;c.scale(ws/572,ws/572);c.globalAlpha=.08;c.fillStyle='#fff';c.fill(new Path2D(KAN),'evenodd');c.restore();
     // הכותרת בתוך הכרטיס: הכי גדולה שנכנסת בשבע שורות (מ-5.2 עד 3.6); מעבר לזה "…" בסוף מילה
     const iw=pw-U(8);let fs=5.2, wr;for(;fs>3.6;fs-=.1){wr=wrap(TOP.title,iw,font(900,fs),7);if(!wr.trunc&&wr.w<=iw)break}
     if(wr.trunc||wr.w>iw){fs=3.6;wr=wrap(TOP.title,iw,font(900,fs),7)}
     const tf=font(900,fs), lh=U(fs*1.16), ty=BRD+ph/2-(wr.lines.length*lh)/2+U(fs*.8)-U(fs*.08);
-    wr.lines.forEach((l,i)=>{c.font=tf;c.direction='rtl';c.textAlign='right';c.fillStyle='#f3ede4';c.shadowColor='rgba(30,6,0,.5)';c.shadowBlur=U(1.4);c.fillText(l,BRD+pw-U(4),ty+i*lh)});
+    // הניגודיות בתוך הכרטיס: המלבן של בלוק הכותרת, אחרי ההטיה, מוקטן קצת כדי להישאר בתוכו
+    {const T=c.getTransform(), x0=BRD+pw-U(4)-wr.w, x1=BRD+pw-U(4), y0=ty-U(fs*.8), y1=ty+(wr.lines.length-1)*lh+U(fs*.2);
+      const P_=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([px,py])=>T.transformPoint(new DOMPoint(px,py))), X=P_.map(q=>q.x), Y=P_.map(q=>q.y);
+      const bx=Math.min(...X), by=Math.min(...Y), bw=Math.max(...X)-bx, bh=Math.max(...Y)-by, px=sampleBox(bx+bw*.08,by+bh*.08,bw*.84,bh*.84);
+      if(px){const cr=crOf(px,hx(NEW?'#f4f4f6':'#f3ede4'),1);CON.push({n:'card-title',big:fs>=6,need:fs>=6?3:4.5,a:1,cr:+cr.toFixed(2)})}}
+    wr.lines.forEach((l,i)=>{c.font=tf;c.direction='rtl';c.textAlign='right';c.fillStyle=NEW?'#f4f4f6':'#f3ede4';c.shadowColor=NEW?'rgba(0,0,0,.45)':'rgba(30,6,0,.5)';c.shadowBlur=U(1.4);c.fillText(l,BRD+pw-U(4),ty+i*lh)});
     TXT.push({n:'card-title',w:wr.w,max:iw,trunc:wr.trunc,lines:wr.lines.length});
     c.restore()}
   // קו דק סביב התמונה, וברק עדין של נייר צילום
-  c.strokeStyle='rgba(40,20,10,.22)';c.lineWidth=U(.12);c.strokeRect(BRD,BRD,pw,ph);
-  const sh=c.createLinearGradient(0,0,w,h*.7);sh.addColorStop(0,'rgba(255,255,255,.16)');sh.addColorStop(.38,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(255,255,255,0)');
-  c.fillStyle=sh;c.fillRect(BRD,BRD,pw,ph);
+  const sh=c.createLinearGradient(0,0,w,h*.7);sh.addColorStop(0,`rgba(255,255,255,${NEW?.12:.16})`);sh.addColorStop(.38,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(255,255,255,0)');
+  if(NEW){c.fillStyle=sh;c.fillRect(BRD,BRD,pw,ph);c.restore();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=U(.1);rr(BRD,BRD,pw,ph,IR);c.stroke()}
+  else{c.strokeStyle='rgba(40,20,10,.22)';c.lineWidth=U(.12);c.strokeRect(BRD,BRD,pw,ph);c.fillStyle=sh;c.fillRect(BRD,BRD,pw,ph)}
   c.restore();
   // המלבן אחרי ההטיה (לבדיקה)
   const a=Math.abs(rot*Math.PI/180), bw=w*Math.cos(a)+h*Math.sin(a), bh=w*Math.sin(a)+h*Math.cos(a);
@@ -355,64 +479,73 @@ if(!wide){
   yTop=wide?PR.y+PR.h+U(3.4):PR.y+PR.h/2-H_/2;
   let b=yTop+U(3.3*.78);
   // תווית עם חץ קטן אל ההדפסה (בצרה: שמאלה; ברחבה: למעלה)
-  const L1=tx(lab,xr,b,{w:700,s:3.3,col:PEACH,name:'cap-label',max:cw});
-  {const ax=L1.x-U(1.6), ay=b-U(1.05);c.save();c.strokeStyle=PEACH;c.lineWidth=U(.32);c.lineCap='round';c.lineJoin='round';c.beginPath();
+  const L1=tx(lab,xr,b,{w:700,s:3.3,col:PEACH,sec:.66,name:'cap-label',max:cw}), LA=NEW?CON.find(o=>o.n==='cap-label').a:1;
+  {const ax=L1.x-U(1.6), ay=b-U(1.05);c.save();c.globalAlpha=LA;c.strokeStyle=PEACH;c.lineWidth=U(.32);c.lineCap='round';c.lineJoin='round';c.beginPath();
     if(!wide){c.moveTo(ax,ay);c.lineTo(ax-U(3.4),ay);c.moveTo(ax-U(2.2),ay-U(1.1));c.lineTo(ax-U(3.4),ay);c.lineTo(ax-U(2.2),ay+U(1.1))}
     else{c.moveTo(ax-U(1.1),ay+U(1.2));c.lineTo(ax-U(1.1),ay-U(1.8));c.moveTo(ax-U(2.2),ay-U(.7));c.lineTo(ax-U(1.1),ay-U(1.8));c.lineTo(ax,ay-U(.7))}
     c.stroke();c.restore();reg('cap-arrow',ax-U(3.6),ay-U(2),U(3.8),U(3.4))}
-  if(wr.lines.length){b+=U(2.6)+U(sz*.8);wr.lines.forEach((l,i)=>{tx(l,xr,b,{w:700,s:sz,name:'title'+(i+1),max:cw});if(i<wr.lines.length-1)b+=lh});
+  if(wr.lines.length){b+=U(2.6)+U(sz*.8);wr.lines.forEach((l,i)=>{tx(l,xr,b,{w:TW,s:sz,name:'title'+(i+1),max:cw});if(i<wr.lines.length-1)b+=lh});
     TXT.push({n:'title',w:wr.w,max:cw,trunc:wr.trunc,lines:wr.lines.length})}
   b+=U(2.8)+U(4.2*.8);
   // הצפיות של הפוסט: המספר בשחור, היחידה רגילה
   const vn=tx(VW.n,xr,b,{w:900,s:4.4,dir:'ltr',align:'right',name:'cap-views-n'});
-  const vu=tx(VW.u,vn.x-U(1.2),b,{w:600,s:3.5,alpha:.9,name:'cap-views-u'});
+  const vu=tx(VW.u,vn.x-U(1.2),b,{w:600,s:3.5,alpha:.9,sec:.74,name:'cap-views-u'});
   let mx=xr, mb=b;if(wide){mx=vu.x-U(2.4)}else{mb=b+U(4.8)}
   // הרשת (נקודה בצבע שלה) והתאריך
   {const dr=U(.95);c.save();c.fillStyle=NETC[TOP.net];c.beginPath();c.arc(mx-dr,mb-U(1.15),dr,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=U(.25);c.stroke();c.restore();
-    const nt=tx(NETN[TOP.net]+' · '+DT,mx-2*dr-U(1.2),mb,{w:600,s:3.3,alpha:.86,name:'cap-net',max:cw});
+    const nt=tx(NETN[TOP.net]+' · '+DT,mx-2*dr-U(1.2),mb,{w:600,s:3.3,alpha:.86,sec:.64,name:'cap-net',max:cw});
     reg('cap-dot',mx-2*dr,mb-U(1.15)-dr,2*dr,2*dr)}}
 
 // ── 7 · שורת העובדות: פוסטים · איפה בלטתי (האייקון של מסך 6 עם התג האדום) · המדד של מסך 5. בזכוכית, על הרקע המטושטש ──
 {const px0=U(M), pw=U(R)-px0, py=U(FT), ph=U(FH), r=U(4);
   // זכוכית: הרקע עצמו מטושטש בתוך הצורה, ושכבת לבן שקופה, וקו בהיר
-  c.save();rr(px0,py,pw,ph,r);c.clip();c.filter=`blur(${U(3)}px) saturate(1.3)`;c.drawImage(BG,0,0);c.filter='none';
-  const gg=c.createLinearGradient(px0,py,px0+pw*.4,py+ph);gg.addColorStop(0,'rgba(255,255,255,.22)');gg.addColorStop(1,'rgba(255,255,255,.07)');c.fillStyle=gg;c.fillRect(px0,py,pw,ph);c.restore();
-  c.save();rr(px0+U(.15),py+U(.15),pw-U(.3),ph-U(.3),r);c.strokeStyle='rgba(255,255,255,.36)';c.lineWidth=U(.3);c.stroke();c.restore();
+  // במראה החדש: זכוכית כהה ושקטה (כהה מעט את מה שמאחוריה, ברק עליון חלש, קו שיער), כך שהטקסט הלבן קריא על כל כריכה
+  c.save();rr(px0,py,pw,ph,r);c.clip();c.filter=NEW?`blur(${U(3)}px)`:`blur(${U(3)}px) saturate(1.3)`;c.drawImage(BG,0,0);c.filter='none';
+  if(NEW){c.fillStyle='rgba(8,8,12,.3)';c.fillRect(px0,py,pw,ph)}
+  const gg=c.createLinearGradient(px0,py,NEW?px0:px0+pw*.4,py+ph);gg.addColorStop(0,`rgba(255,255,255,${NEW?.1:.22})`);gg.addColorStop(1,`rgba(255,255,255,${NEW?.03:.07})`);c.fillStyle=gg;c.fillRect(px0,py,pw,ph);c.restore();
+  c.save();rr(px0+U(.15),py+U(.15),pw-U(.3),ph-U(.3),r);c.strokeStyle=`rgba(255,255,255,${NEW?.17:.36})`;c.lineWidth=U(NEW?.18:.3);c.stroke();c.restore();
   reg('facts',px0,py,pw,ph);
   const cw=pw/3, cells=[0,1,2].map(i=>({xr:px0+pw-i*cw,xc:px0+pw-(i+.5)*cw}));
   // מפרידים
-  c.save();c.fillStyle='rgba(255,255,255,.2)';[1,2].forEach(i=>c.fillRect(px0+pw-i*cw-U(.12),py+U(4.4),U(.24),ph-U(8.8)));c.restore();
-  const vb=py+U(10.6), lb=py+U(15.8), capW=cw-U(3.4), VS=7.6;
+  c.save();c.fillStyle=`rgba(255,255,255,${NEW?.14:.2})`;[1,2].forEach(i=>c.fillRect(px0+pw-i*cw-U(NEW?.1:.12),py+U(4.4),U(NEW?.2:.24),ph-U(8.8)));c.restore();
+  const vb=py+U(NEW?10.2:10.6), lb=py+U(NEW?14.9:15.8), capW=cw-U(3.4), VS=7.6;
   const capW2=capW;
   const capLines=(s,xc,name,mw=capW)=>{const wr=wrap(s,mw,font(600,3.2),2), l2=wr.lines.length>1;
-    wr.lines.forEach((l,i)=>tx(l,xc,lb+i*U(3.75)-(l2?U(.6):0),{w:600,s:3.2,align:'center',alpha:.9,name:name+(i+1),max:mw}));
+    wr.lines.forEach((l,i)=>tx(l,xc,lb+i*U(3.75)-(l2?U(.6):0),{w:600,s:3.2,align:'center',alpha:.9,sec:.66,name:name+(i+1),max:mw}));
     TXT.push({n:name,w:wr.w,max:mw,trunc:wr.trunc,lines:wr.lines.length})};
   // פוסטים
   tx(fN(p.items),cells[0].xc,vb,{w:900,s:VS,dir:'ltr',align:'center',ls:-U(.2),name:'f-posts',max:capW});
   capLines('פוסטים',cells[0].xc,'f-posts-cap');
   // איפה בלטתי: אייקון האפליקציה האמיתי, ועליו התג האדום עם החלק שלי מהצפיות (כמו במסך 6). בלי רשת בולטת: בלי תג.
   {const s=U(8.6), ix=cells[1].xc-s/2, iy=vb-s+U(.7);
-    c.save();c.shadowColor='rgba(20,0,10,.45)';c.shadowBlur=U(1.6);c.shadowOffsetY=U(.5);if(NETIMG)c.drawImage(NETIMG,ix,iy,s,s);c.restore();reg('f-net-icon',ix,iy,s,s);
+    c.save();c.shadowColor=NEW?'rgba(0,0,0,.45)':'rgba(20,0,10,.45)';c.shadowBlur=U(1.6);c.shadowOffsetY=U(.5);if(NETIMG)c.drawImage(NETIMG,ix,iy,s,s);c.restore();reg('f-net-icon',ix,iy,s,s);
     if(!NFALL){const t=pcT(MSH[NET]), bf=font(700,2.9), bw=Math.max(U(4.8),meas(t,bf).width+U(2.2)), bh=U(4.8), bx=ix+s-bw*.62, by=iy-bh*.42;
-      c.save();c.shadowColor='rgba(40,0,0,.5)';c.shadowBlur=U(.9);c.shadowOffsetY=U(.3);const bg=c.createLinearGradient(0,by,0,by+bh);bg.addColorStop(0,'#ff4d2e');bg.addColorStop(1,'#f02000');
+      // במראה החדש התג לבן עם דיו (בלי אדום-כתום): החותמת נשארת הכתום היחיד
+      c.save();c.shadowColor=NEW?'rgba(0,0,0,.4)':'rgba(40,0,0,.5)';c.shadowBlur=U(.9);c.shadowOffsetY=U(.3);const bg=c.createLinearGradient(0,by,0,by+bh);bg.addColorStop(0,NEW?'#ffffff':'#ff4d2e');bg.addColorStop(1,NEW?'#eceef2':'#f02000');
         c.fillStyle=bg;rr(bx,by,bw,bh,bh/2);c.fill();c.restore();
-      tx(t,bx+bw/2,by+bh*.73,{w:700,s:2.9,dir:'ltr',align:'center',col:'#fff',name:'f-net-badge'});reg('f-net-badge-bg',bx,by,bw,bh)}
+      tx(t,bx+bw/2,by+bh*.73,{w:700,s:2.9,dir:'ltr',align:'center',col:NEW?'#15161a':'#ffffff',name:'f-net-badge'});reg('f-net-badge-bg',bx,by,bw,bh)}
     capLines(NFALL?`הכי הרבה צפיות ${NFROM[NET]}`:`בלטתי ב${NETN[NET]}`,cells[1].xc,'f-net-cap')}
   // המדד של מסך 5: אייקון קטן והמספר, ומתחת היחידה והמדד
   {const [n,unit]=aParts(HV), nf=font(900,VS), nw=meas(n,nf,-U(.2)).width, is=U(4.6), gap=U(1.4), tot=nw+gap+is, x0=cells[2].xc-tot/2;
     tx(n,x0,vb,{w:900,s:VS,dir:'ltr',ls:-U(.2),name:'f-aud',max:capW2-gap-is});
-    if(AUDIMG){c.save();c.shadowColor='rgba(255,170,130,.8)';c.shadowBlur=U(1.2);c.drawImage(AUDIMG,x0+nw+gap,vb-is*.98,is,is);c.restore()}reg('f-aud-icon',x0+nw+gap,vb-is*.98,is,is);
+    if(AUDIMG){c.save();if(NEW)c.globalAlpha=.9;else{c.shadowColor='rgba(255,170,130,.8)';c.shadowBlur=U(1.2)}c.drawImage(AUDIMG,x0+nw+gap,vb-is*.98,is,is);c.restore()}reg('f-aud-icon',x0+nw+gap,vb-is*.98,is,is);
     capLines(unit+ACHIP[HERO],cells[2].xc,'f-aud-cap',capW2)}
 }
 
 // ── 9 · הערה קטנה בתחתית: מה נספר ──
-tx(`פוסטים שבכיתוב שלהם מופיע השם שלי · פייסבוק, אינסטגרם, טיקטוק ויוטיוב · ${L_(`1.1–${TO}.${YEAR}`)}`,U(50),U(165),{w:400,s:2.2,align:'center',alpha:.58,name:'footer',max:U(R-M)});
+tx(`פוסטים שבכיתוב שלהם מופיע השם שלי · פייסבוק, אינסטגרם, טיקטוק ויוטיוב · ${L_(`1.1–${TO}.${YEAR}`)}`,U(50),U(165),{w:400,s:2.2,align:'center',alpha:.58,sec:.46,name:'footer',max:U(R-M)});
 }
 function L_(s){return '⁦'+s+'⁩'}
 draw();
+// טקסט שלא עבר את הסף גם באטימות מלאה: הצללה מקומית מאחוריו, וציור מחדש (עד שלושה סבבים)
+// שורות של אותו בלוק (שם, כותרת, הכיתוב של ההדפסה) מתאחדות לאליפסה אחת, כדי שההצללה תהיה כתם רך אחד ולא פסים
+const blk=n=>/^(cap-|title)/.test(n)?'cap':n.replace(/\d+$/,'');
+for(let pass=0;NEW&&NEEDS.length&&pass<3;pass++){const G={};NEEDS.forEach(o=>{const k=blk(o.n), g=G[k];
+    if(!g)G[k]={...o,n:k};else{const x1=Math.max(g.x+g.w,o.x+o.w), y1=Math.max(g.y+g.h,o.y+o.h);g.x=Math.min(g.x,o.x);g.y=Math.min(g.y,o.y);g.w=x1-g.x;g.h=y1-g.y;g.k=Math.max(g.k,o.k)}});
+  shadeBG(Object.values(G));draw()}
 
 // ── לבדיקה ולצילום ──
-window.__share={i:IDX,boxes:BOX,texts:TXT,wide:!!(CAR>=1.25),cover:CAR?TOP.k:null,ar:CAR,acc:ACC,net:NET,fall:NFALL,hero:HERO,
+window.__share={i:IDX,boxes:BOX,texts:TXT,con:CON,shades:SHADES.map(o=>({n:o.n,k:+o.k.toFixed(2)})),pal:PAL,cva:CVA?CVA.stats:null,wide:!!(CAR>=1.25),cover:CAR?TOP.k:null,ar:CAR,acc:ACC,net:NET,fall:NFALL,hero:HERO,
   data:{views:VIEWS,num:fmtV(VIEWS),items:p.items,topViews:TOP.views,topNet:TOP.net,title:TOP.title,share:MSH[NET],aud:HV}};
 
 // ── שמירה: הקנבס עצמו, כמו ב-person.html (שיתוף עם קובץ, ואם אין: הורדה) ──
