@@ -2,7 +2,8 @@
 
     python build_site.py 0 60 35 43 7 41      # לפי המיקום ב-people.js
     python build_site.py --all
-    python build_site.py --desk               # רק הסיכום של דסק הסושיאל (desk-<קוד>/), מ-desk.html, share-desk.html ו-desk/
+    python build_site.py --desk               # רק הסיכומים מ-desk.html: דסק הסושיאל (desk-<קוד>/), דסק החדשות באתר (site-desk-<קוד>/)
+                                              # והגרסה המשולבת של שניהם (all-desk-<קוד>/), עם share-desk.html ו-desk/, desk_site/
     python build_site.py --desks              # דסק החוץ ודסק הערבים (people/desks.js, make_people.py --desks): <id>-desk-<קוד>/, אותו story.html
     python build_site.py --programs --all     # הסיכומים של התוכניות (people/programs.js, make_people.py --programs); אותו story.html
     python build_site.py --hub                # רק דף אחד, לבן, עם כל מה שנבנה (hub-<קוד>/): הדסק, התוכניות והכתבים
@@ -168,20 +169,28 @@ def main(args):
         print(f'{i:>3} {slug:<40} {len(mine):>3} covers, {len(others)} other names')
 
     if desk:
-        # הסיכום של דסק הסושיאל (desk.html, make_desk.py): אותו אתר, תיקייה עם קוד משלה
-        if DESK_KEY not in slugs:
-            slugs[DESK_KEY] = f'desk-{code()}'
-        d = OUT / slugs[DESK_KEY]
-        if d.exists():
-            shutil.rmtree(d)
-        (d / 'desk').mkdir(parents=True)
-        shutil.copy2(HERE / 'desk' / 'desk.js', d / 'desk' / 'desk.js')
-        for f in ('mosaic.jpg', 'top.jpg', 'words.jpg'):   # מסך 9, הפסיפס, ומסך 2, הפלייליסט (make_desk.py)
-            if (HERE / 'desk' / f).exists():
-                shutil.copy2(HERE / 'desk' / f, d / 'desk' / f)
-        (d / 'index.html').write_text(rewrite((HERE / 'desk.html').read_text(encoding='utf-8')), encoding='utf-8')
-        (d / 'share-desk.html').write_text(rewrite((HERE / 'share-desk.html').read_text(encoding='utf-8')), encoding='utf-8')   # מסך 10
-        print(f"desk {slugs[DESK_KEY]}")
+        # הסיכומים מ-desk.html (make_desk.py): כל אחד בתיקייה עם קוד משלה. אותו desk.html; מה שמשנה הוא ?d=,
+        # ובאתר הוא קבוע בתוך הקבצים (ברירת המחדל של d), כי הקישור הוא בלי פרמטרים
+        for key, dd, pre, dirs in ((DESK_KEY, '', 'desk-', ['desk']),
+                                   ('דסק החדשות', 'site', 'site-desk-', ['desk_site']),                 # make_desk.py --site
+                                   ('כאן חדשות: הסושיאל והאתר', 'all', 'all-desk-', ['desk', 'desk_site'])):   # ?d=all
+            if key not in slugs:
+                slugs[key] = f'{pre}{code()}'
+            d = OUT / slugs[key]
+            if d.exists():
+                shutil.rmtree(d)
+            for sub in dirs:
+                (d / sub).mkdir(parents=True)
+                for f in ('desk.js', 'mosaic.jpg', 'top.jpg', 'words.jpg'):   # הנתונים, הפסיפס, תמונת השער והפלייליסט
+                    if (HERE / sub / f).exists():
+                        shutil.copy2(HERE / sub / f, d / sub / f)
+            for src, dst in (('desk.html', 'index.html'), ('share-desk.html', 'share-desk.html')):
+                html = rewrite((HERE / src).read_text(encoding='utf-8'))
+                if dd:
+                    assert html.count(".get('d')||''") == 1, src
+                    html = html.replace(".get('d')||''", f".get('d')||'{dd}'")
+                (d / dst).write_text(html, encoding='utf-8')
+            print(f"desk {slugs[key]}")
 
     SLUGS.write_text(json.dumps(slugs, ensure_ascii=False, indent=1), encoding='utf-8')
     # כל מה שנבנה עד עכשיו (לא רק בריצה הזו), כדי שבנייה חלקית לא תמחק קישורים מהרשימה
@@ -191,4 +200,4 @@ def main(args):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    main(a if a == ['--hub'] or '--desks' in a or [x for x in a if x not in ('--desk', '--desks', '--programs')] else a + (['--all'] if '--programs' in a else ['0', '60', '35', '43', '7', '41']))
+    main(a if a == ['--hub'] or '--desks' in a or '--desk' in a or [x for x in a if x not in ('--desk', '--desks', '--programs')] else a + (['--all'] if '--programs' in a else ['0', '60', '35', '43', '7', '41']))
