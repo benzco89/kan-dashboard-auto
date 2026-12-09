@@ -262,6 +262,11 @@ out['city'] = [[d, int(per_day.loc[d, 'n']) if d in per_day.index else 0, int(pe
 busiest = per_day['n'].idxmax()
 out['city_peak'] = {'date': busiest, 'n': int(per_day.loc[busiest, 'n']),
                     'top': item(a[a['date'] == busiest].nlargest(1, 'views').iloc[0])}
+# היום שבו מה שעלה נצפה הכי הרבה, ביחס ליום רגיל (החציון), ומה הוביל אותו. לגרסה המשולבת (desk.html?d=all), שם רואים את שני הדסקים יחד
+_dv = per_day['v'].reindex(days_all, fill_value=0)
+_pk = _dv.idxmax()
+out['peak'] = {'date': _pk, 'views': int(_dv.max()), 'x': round(float(_dv.max() / _dv.median()), 1),
+               'top': item(a[a['date'] == _pk].nlargest(1, 'views').iloc[0])}
 
 # ── 8 · הענן: כל פוסט נקודה, על שעון השנה (יום = זווית, שעה = מרחק מהמרכז) ──────────
 # שטוח, ארבעה מספרים לפוסט: יום מתחילת התקופה, דקה ביום, רשת (0-3), ו-round(2*log10(צפיות+1)) לגודל הנקודה.

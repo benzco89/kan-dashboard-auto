@@ -59,6 +59,7 @@
     <button class="fm" data-form="mosaic"><canvas width="135" height="240"></canvas><span>הפסיפס</span></button>
     <button class="fm" data-form="full"><canvas width="135" height="240"></canvas><span>הסיכום</span></button>
     <button class="fm" data-form="big"><canvas width="135" height="240"></canvas><span>המספר</span></button>
+    <button class="fm" data-form="duo"><canvas width="135" height="240"></canvas><span>הסיכום</span></button>
     <button class="fm" data-form="nets"><canvas width="135" height="240"></canvas><span>הרשתות</span></button>
   </div>
   <div class="row" role="group" aria-label="צבע">
@@ -71,7 +72,8 @@
   </div>
 </div>
 <script>// ?d=site: דסק החדשות באתר (desk_site/), כמו desk.html
-window.DDIR=(d=>/^[a-z]+$/.test(d)?'desk_'+d:'desk')(new URLSearchParams(location.search).get('d')||'');document.write('<script src="'+DDIR+'/desk.js" onerror="window.DESK=null"><\/script>')</script>
+window.DDIR=(d=>/^[a-z]+$/.test(d)?'desk_'+d:'desk')(new URLSearchParams(location.search).get('d')||'');window.ALL=DDIR==='desk_all';if(ALL){DDIR='desk_site';document.write('<script src="desk/desk.js"><\/script><script>window.DESK_SOC=window.DESK<\/script>')}
+document.write('<script src="'+DDIR+'/desk.js" onerror="window.DESK=null"><\/script>')</script>
 <script>
 (async()=>{
 const QS=new URLSearchParams(location.search), cv=document.getElementById('card');
@@ -82,6 +84,7 @@ if(QS.has('embed')){document.documentElement.classList.add('embed');
   document.addEventListener('pointerup',e=>{if(e.target.closest('button'))return;if(e.clientX/innerWidth>.74)parent.postMessage({wrapped:'back'},location.origin)})}
 if(!window.DESK){document.body.innerHTML='<p class="msg">חסר desk/desk.js. הריצו את make_desk.py (הקובץ לא בגיט בכוונה).</p>';return}
 const D=window.DESK, I=0, fN0=v=>Math.round(v).toLocaleString('en-US');
+const ALL=!!window.ALL, SOC=window.DESK_SOC||null;   // ?d=all: הכרטיס המשולב. D הוא האתר, SOC הסושיאל
 if(D.name)document.title=document.title.replace('דסק הסושיאל',D.name);
 ['prev','next'].forEach(k=>document.getElementById(k).disabled=true);
 
@@ -104,7 +107,7 @@ const NGLYPH={
   youtube:'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'};
 
 // 3 · צפיות (fmtV / vUnit של מסך 3), ועיר לפוסט טיפוסי (cityOf של מסך 3, עם הזוגות)
-const p={key:'desk',name:D.name||'דסק הסושיאל',items:D.items,views:D.views,views_by_net:{},posts_by_net:{},by_month:Array(12).fill(0)};
+const p={key:'desk',name:ALL?'כאן חדשות':D.name||'דסק הסושיאל',items:D.items,views:D.views,views_by_net:{},posts_by_net:{},by_month:Array(12).fill(0)};
 NETS.forEach((n,i)=>{p.views_by_net[n]=D.nets[i].views;p.posts_by_net[n]=D.nets[i].n});
 D.city.forEach(([d,n])=>p.by_month[+d.slice(5,7)-1]+=n);
 const VIEWS=p.views;
@@ -121,7 +124,9 @@ const BYM=p.by_month, BYMAX=Math.max(...BYM), STRIP=BYM.filter(v=>v>0).length>=1
 const PEAK=BYM.indexOf(BYMAX), PEAKN=BYMAX;
 const POSTSUB=[`הכי הרבה ב${MONTHS[PEAK]}: ${fN(PEAKN)}`];
 // שלוש השורות: פוסטים מעל מיליון, הרצף (אם לא היה יום בלי פוסט), והפוסט הכי נצפה (רשת ותאריך, בלי כותרת)
-const ROWS=[{k:'million',n:fN(D.ach.million.n),u:'',l:`${IT} שעברו ${MILH} ${VW}`},
+const SNET={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב'};
+const ROWS=ALL?[{k:'tops',l:'צפיות לפוסט הכי נצפה',sub:`${SNET[SOC.top.network]} · ${long(SOC.top.date)}`,...heV(SOC.top.views)},
+  {k:'topw',l:'קריאות לכתבה הכי נקראת',sub:`${NETN[D.top.network]} · ${long(D.top.date)}`,...heV(D.top.views)}]:[{k:'million',n:fN(D.ach.million.n),u:'',l:`${IT} שעברו ${MILH} ${VW}`},
   D.days_with_posts===D.days?{k:'days',n:fN(D.days),u:'',l:'ימים ברצף',sub:`ואף יום אחד בלי ${IT1}`}:{k:'days',n:fN(D.days_with_posts),u:'',l:`ימים עם ${IT}, מתוך ${fN(D.days)}`},
   (()=>{const h=heV(TOP.views);return {k:'top',n:h.n,u:h.u,l:Y('צפיות לפוסט הכי נצפה','קריאות לכתבה הכי נקראת'),sub:`${NETN[TOP.network]} · ${long(TOP.date)}`}})()];
 // הפסיפס: הלוח של תמונות השער (מהנצפית ביותר), נטען לפני הציור
@@ -140,7 +145,7 @@ const PALS={
   mint:{he:'מנטה',bg:'#0d2c24',fg:'#ffffff',sub:.8,yr:'#8ef0c4',num:'#8ef0c4',rule:'rgba(255,255,255,.2)',tone:'#143a30',
     hero:{bg:'#8ef0c4',fg:'#141110'},f1:{bg:'#ff3300',fg:'#141110'},f2:{bg:'#f3ede4',fg:'#141110'},f3:{bg:'#1d5c49',fg:'#ffffff'},
     big:{bg:'#8ef0c4',fg:'#141110',num:'#141110'},hi:'#f3ede4',tag:{bg:'#ff3300',fg:'#141110'}}};
-const PKEYS=['night','paper','mint'], FKEYS=(MOS?['mosaic','full','big','nets']:['full','big','nets']).filter(k=>!(SITE&&k==='nets'));
+const PKEYS=['night','paper','mint'], FKEYS=ALL?['duo']:(MOS?['mosaic','full','big','nets']:['full','big','nets']).filter(k=>!(SITE&&k==='nets'));
 const PHASH=[...p.key].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%3;
 let PL=PALS[PKEYS[PHASH]];
 
@@ -240,7 +245,7 @@ function head(o){
   lines.forEach((l,i)=>runs([{t:l,s,w:900,col:PL.fg,ls:-.012}],R,nb+i*lh,{n:'name'+i}));
   nb+=(lines.length-1)*lh;
   const ts=4.3, tb=nb+mRun({t:lines[lines.length-1],s,w:900}).desc/u+o.g2+asc(ts,600);
-  const lead=runs([{t:Y('השנה שלנו ברשתות של כאן','השנה שלנו באתר של כאן'),s:ts,w:600,...SUB()}],R,tb,{n:'lead'});
+  const lead=runs([{t:ALL?'השנה שלנו ברשתות ובאתר של כאן':Y('השנה שלנו ברשתות של כאן','השנה שלנו באתר של כאן'),s:ts,w:600,...SUB()}],R,tb,{n:'lead'});
   y=tb+1.3;
   if(TAG){const gs=3.3, gw=mRun({t:TAG,s:gs,w:800}).w/u, ph=6.2, pw=gw+3.2+4.2;
     let px=L, py=tb-asc(ts,600)/2-ph/2;
@@ -250,7 +255,7 @@ function head(o){
     runs([{t:TAG,s:gs,w:800,col:PL.tag.fg}],px+pw-4.6,py+ph/2+asc(gs,800)/2,{n:'tag',fld:{n:'tagpill',bg:PL.tag.bg}});
     BOX.push({n:'tagpill',fld:null,key:true,x0:px,x1:px+pw,y0:py,y1:py+ph})}
   return y}
-function foot(){runs([{t:Y('פייסבוק, אינסטגרם, טיקטוק ויוטיוב ·','האתר של כאן חדשות, לפי Chartbeat ·'),s:2.8,w:600,...SUB()},{t:`${FROM}–${TO}.${YEAR}`,s:2.8,w:600,dir:'ltr',...SUB(),gap:1}],50,FOOT,{align:'center',n:'foot',key:false})}
+function foot(){runs([{t:ALL?'ארבע הרשתות, והאתר לפי Chartbeat ·':Y('פייסבוק, אינסטגרם, טיקטוק ויוטיוב ·','האתר של כאן חדשות, לפי Chartbeat ·'),s:2.8,w:600,...SUB()},{t:`${FROM}–${TO}.${YEAR}`,s:2.8,w:600,dir:'ltr',...SUB(),gap:1}],50,FOOT,{align:'center',n:'foot',key:false})}
 // השנה חודש אחרי חודש: 12 עמודות שטוחות, ינואר מימין, גובה יחסי לחודש הכי מלא של האדם; החודש הכי מלא בצבע ההדגשה. חודש בלי פוסטים: קו דק.
 function strip(x0,x1,top,h,{col,hi,fld=null,n='strip',lab=null}){const pitch=(x1-x0)/12, bw=pitch*.78;
   BYM.forEach((v,m)=>{const bh=v?Math.max(.7,v/BYMAX*h):.3, xr=x1-m*pitch;
@@ -299,7 +304,10 @@ function renderFull(o){
     runs([{t:pcT(NME),s:NS,w:900,col:fN_.fg,dir:'ltr',ls:-.04}],rN,nb2,{n:'netpc',fld:fN_});
     subN.forEach((l,i)=>line(l,{s:ss,w:600,col:fN_.fg},rN,sb+i*slh,{n:'nsub'+i,fld:fN_}));
     y=top+fh}
-  // הרשימה: שלוש שורות על הרקע, מספר מימין ותווית משמאל לו, קו דק ביניהן
+  y=rowList(o,y,sl);
+  foot();return y}
+// הרשימה: שורות על הרקע, מספר מימין ותווית משמאל לו, קו דק ביניהן
+function rowList(o,y,sl){
   {y+=o.g4+sl*.3;const NS=o.ls, us=4.2, ls=4.3, ss=3.3, rp=o.rp+sl*.03;
     const rule=()=>{c.fillStyle=PL.rule;c.fillRect(L*u,y*u,CW*u,Math.max(1.5,.16*u))};
     const nw=r=>mRun({t:r.n,s:NS,w:900,dir:'ltr'}).w/u+(r.u?2+mRun({t:r.u,s:us,w:900}).w/u:0);
@@ -317,6 +325,25 @@ function renderFull(o){
       if(lsz<ls-.01)o.notes.push('row'+i+' label shrunk');
       y=bot+rp});
     rule()}
+  return y}
+
+// ════ צורה 5 · המשולבת (?d=all): שדה לרשתות ושדה לאתר, כל אחד עם המספרים שלו. צפיות וקריאות לא מחוברות ═══════
+function renderDuo(o){
+  const sl=o.slack||0;
+  let y=head({...o,off:sl*.18})+o.g3+sl*.22;
+  const B=[{f:'soc',X:SOC,k:'ברשתות',it:'פוסטים',vw:'צפיות',col:PL.hero},{f:'web',X:D,k:'באתר',it:'כתבות',vw:'קריאות',col:PL.f2}];
+  for(const b of B){const v=b.X.views, num=v>=1e9?(v/1e9).toFixed(2):v>=1e8?fN(v/1e6):(v/1e6).toFixed(1), unit=v>=1e9?'מיליארד':'מיליון';
+    const top=y, pad=o.hp*.8, ks=4.4, kb=top+pad+asc(ks,800), us=5.6, IS=o.ss*.62;
+    const uw=Math.max(mRun({t:unit,s:us,w:900}).w,mRun({t:b.vw,s:us,w:900}).w)/u, NS=fit(num,o.hs*.78,900,CW-uw-3.4,14,'ltr'), a=ascN(NS);
+    const base=kb+o.sg+a, ib=base+mRun({t:num,s:NS,w:900,dir:'ltr'}).desc/u+o.sg2+ascN(IS), fh=ib+mRun({t:'0',s:IS,w:900,dir:'ltr'}).desc/u+pad-top;
+    const f=field(b.f,0,top,100,fh,b.col);
+    runs([{t:b.k,s:ks,w:800,col:f.fg}],R,kb,{n:b.f+'k',fld:f});
+    const nr=runs([{t:num,s:NS,w:900,col:f.fg,dir:'ltr',ls:-.045}],R,base,{n:b.f+'v',fld:f});
+    runs([{t:unit,s:us,w:900,col:f.fg}],nr.x0-2.6,base-us*1.04,{n:b.f+'u0',fld:f});
+    runs([{t:b.vw,s:us,w:900,col:f.fg}],nr.x0-2.6,base,{n:b.f+'u1',fld:f});
+    runs([{t:fN(b.X.items),s:IS,w:900,col:f.fg,dir:'ltr',ls:-.03},{t:b.it,s:4.4,w:800,col:f.fg,gap:1.8}],R,ib,{n:b.f+'i',fld:f});
+    y=top+fh}
+  y=rowList(o,y,sl);
   foot();return y}
 
 // ════ צורה 2 · "המספר": עובדה אחת, ענקית. הצפיות, ומתחתן הפוסטים והשנה חודש אחרי חודש ═══════════════
@@ -401,7 +428,7 @@ const LOOSE={g1:4.6,g2:2.6,g3:5.4,hs:34,hp:4.8,sp:4.6,ss:13.4,sg:2.4,sg2:2.4,g4:
       TIGHT={g1:3.2,g2:1.9,g3:3.4,hs:27,hp:3.6,sp:3.2,ss:11.4,sg:1.7,sg2:1.7,g4:3,ls:7,rp:1.8,bh:4,bs:50,bu:9.5,bg:2.4,bp:4,bn:8,ns:13,nm:9.2};
 const lay=t=>Object.fromEntries(Object.keys(LOOSE).map(k=>[k,LOOSE[k]+(TIGHT[k]-LOOSE[k])*t]));
 function lum(h){const [r,g,b]=hex(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b}
-const FORMS={mosaic:{he:'הפסיפס',fn:renderMosaic,t0:-3},full:{he:'הסיכום',fn:renderFull,t0:-5},big:{he:'המספר',fn:renderBig,t0:-3},nets:{he:'הרשתות',fn:renderNets,t0:0}};
+const FORMS={duo:{he:'הסיכום',fn:renderDuo,t0:-5},mosaic:{he:'הפסיפס',fn:renderMosaic,t0:-3},full:{he:'הסיכום',fn:renderFull,t0:-5},big:{he:'המספר',fn:renderBig,t0:-3},nets:{he:'הרשתות',fn:renderNets,t0:0}};
 const blend=(fg,a,bg)=>{const F_=hex(fg), B_=hex(bg);return '#'+F_.map((v,i)=>Math.round(v*a+B_[i]*(1-a)).toString(16).padStart(2,'0')).join('')};
 const cr=(x,y)=>{const a=lum(x),b=lum(y);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
 const large=t=>(t.w>=700&&t.s>=4.8)||t.s>=6.2;   // בטלפון ברוחב 390: 4.8u מודגש ≈ 18.7px, 6.2u ≈ 24px

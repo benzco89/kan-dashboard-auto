@@ -103,6 +103,7 @@ with sync_playwright() as pw:
     pg.goto(BASE + '?static' + extra)   # --extra d=site: דסק החדשות באתר (desk_site/)
     pg.wait_for_selector('body[data-ready]')
     D = pg.evaluate('window.DESK')
+    SOC = pg.evaluate('window.DESK_SOC||null')   # --extra d=all: הגרסה המשולבת, D הוא האתר
     if not D:
         print('desk/desk.js is missing (run make_desk.py)')
         sys.exit(1)
@@ -115,6 +116,20 @@ with sync_playwright() as pw:
 
     def expected(c):
         """מספרים שחייבים להופיע במסך, ישר מ-DESK"""
+        if c == 'open' and SOC:
+            return [fn(SOC['items']), fn(D['items']), f"{SOC['views'] / 1e9:.2f}"]
+        if c == 'wx':
+            return [w['word'] for w in SOC['words']] + [w['word'] for w in D['words']]
+        if c == 'ck':
+            return [fn(max(D['hours']['pub'])), '21:00', '20:00']
+        if c == 'pu':
+            return [str(SOC['peak']['x']), str(D['peak']['x'])]
+        if c == 'tp':
+            return [f"{SOC['top']['views'] / 1e6:.1f}"]
+        if c == 'rx':
+            return [fn(v) for v in SOC['race_total'].values()] + [fn(v) for v in D['race_total'].values()]
+        if c == 'share' and SOC:
+            return [fn(SOC['items']), fn(D['items'])]
         if c == 'open':
             v = D['views']
             return [fn(D['items']), f'{v / 1e9:.2f}' if v >= 1e9 else None]
