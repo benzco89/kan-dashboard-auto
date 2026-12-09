@@ -252,7 +252,7 @@
   @keyframes wFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
   @keyframes wBar{from{transform:scaleX(0)}}
 
-  /* ═════ אתר (make_site.py): עדכונים שוטפים, מקורות, סיום ═════ */
+  /* ═════ אתר (make_site.py): עדכונים שוטפים, והיום הכי עמוס במסך הצפיות ═════ */
   .Lv .lvbig{margin-top:6cqw;padding-inline:1cqw;font-size:24cqw;font-weight:900;line-height:.9;letter-spacing:-.02em;
     background:linear-gradient(180deg,#fff 30%,#ffc2a3);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 4cqw rgba(255,90,40,.45))}
   .Lv .lvsub{padding-inline:1cqw;margin-top:2cqw;font-size:4.8cqw;font-weight:700;line-height:1.25;text-wrap:balance}
@@ -266,30 +266,13 @@
   .Lv .lvt{flex:1;min-width:0;font-size:3.6cqw;font-weight:600;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .Lv .lvv{flex:none;text-align:center;font-size:2.9cqw;font-weight:600;line-height:1.1;opacity:.85}
   .Lv .lvv b{display:block;font-size:5cqw;font-weight:900}
-  .Lv .fnL,.Sr .fnS{margin-top:auto;text-align:center;font-size:3cqw;font-weight:600;line-height:1.3;opacity:.7;text-wrap:balance}
-  .Sr .srl{list-style:none;margin-top:5.4cqw;display:flex;flex-direction:column;gap:3.2cqw;padding-inline:1cqw}
-  .Sr .srr{display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:1.3cqw}
-  .Sr .srn{font-size:4.2cqw;font-weight:700;opacity:.9}
-  .Sr .srp{font-size:5.2cqw;font-weight:900}
-  .Sr .srr.top .srn{opacity:1}.Sr .srr.top .srp{font-size:7cqw;color:#fff}
-  .Sr .srb{grid-column:1/-1;height:2.2cqw;border-radius:2cqw;background:rgba(255,226,210,.1);overflow:hidden}
-  .Sr .srb i{display:block;height:100%;width:calc(var(--w)*100%);border-radius:inherit;transform-origin:right;
-    background:linear-gradient(to left,#fff1e6,#ffb08a 30%,#ff3300);box-shadow:0 0 2.2cqw rgba(255,80,30,.75);animation:wBar 1s cubic-bezier(.2,.8,.2,1) var(--d) both}
-  .Sr .srh{margin-top:6cqw;display:flex;align-items:center;gap:3.4cqw;padding:3.2cqw 3.8cqw;border-radius:3.4cqw}
-  .Sr .srh b{flex:none;font-size:8.4cqw;font-weight:900;color:#fff}
-  .Sr .srh span{font-size:3.6cqw;font-weight:600;line-height:1.25}
-  .En .enw{position:absolute;inset:22cqw 7cqw 12cqw;display:flex;flex-direction:column;z-index:10}
-  .En .enk{font-size:4.4cqw;font-weight:700;color:#ffc2a3}
-  .En .enl{margin-top:4.6cqw;font-size:6.4cqw;font-weight:700;line-height:1.15}
-  .En .enl b{font-size:11cqw;font-weight:900;display:block;line-height:1;text-align:right}
+  .Lv .fnL{margin-top:auto;text-align:center;font-size:3cqw;font-weight:600;line-height:1.3;opacity:.7;text-wrap:balance}
   .V .tday{margin-top:9cqw;width:84cqw;padding:4.4cqw 5cqw;border-radius:4cqw;text-align:center}
   .V .tdk{font-size:3.4cqw;font-weight:700;color:#ffc2a3}
   .V .tdd{margin-top:1.2cqw;font-size:8.4cqw;font-weight:900;line-height:1.05}
   .V .tdn{margin-top:1.4cqw;font-size:4.2cqw;font-weight:600}
   .V .tdn b{font-weight:900}
   .V .tdt{margin-top:2.4cqw;font-size:3.5cqw;font-weight:600;line-height:1.25;opacity:.8;text-wrap:balance}
-  .En .ent{margin-top:auto;font-size:8cqw;font-weight:900;line-height:1.08;text-wrap:balance}
-  .En .ens{margin-top:3cqw;font-size:3cqw;font-weight:600;opacity:.7}
   .Wd .fnoteW{margin-top:3cqw;font-size:3cqw;font-weight:600;line-height:1.3;opacity:.66;text-align:center;text-wrap:balance}
 
   /* ═════ 5 · הקהל ═════ */
@@ -1260,30 +1243,6 @@ const liveHtml=()=>{const L_=SD.live;return `${mesh('views')}<div class="grainC"
       <div class="lvv"><b class="ltr">${heV(x.views).n}</b>${heV(x.views).u}</div></li>`).join('')}</ol>
     <div class="fnL e" style="${A_('fade',3.4,.6)}">שלושת עמודי העדכונים הכי נקראים, לפי היום שבו נקראו הכי הרבה. השורה: הכתבה הכי נקראת באותו יום.</div></div>`};
 
-// ═════ אתר · מאיפה הגיעו הקוראים ═════
-// Chartbeat (canonical_referrer, רק עמודי חדשות). "הודעות ואפליקציות" הוא סל אחד אצלם: פושים, וואטסאפ ושאר האפליקציות.
-const HOURS=SITE?SD.by_hour:null, PEAKH=SITE?HOURS.indexOf(Math.max(...HOURS)):0;
-const NIGHT=SITE?Math.round(HOURS[3]/Object.keys(p.by_day).length/100)*100:0;
-const shareHe=s=>s>=.47&&s<.5?'כמעט חצי':s>=.5&&s<.53?'חצי':s>=.3&&s<.34?'כשליש':s>=.23&&s<.27?'רבע':Math.round(s*100)+'%';
-const srcHtml=()=>{const R=SD.src.filter(s=>s.k!=='other'), M=Math.max(...R.map(s=>s.share));return `${mesh('quiz')}<div class="grainC"></div>
-  <div class="qw">
-    <div class="kick e" style="${A_('up',.2,.6)}"><i></i>מאיפה הגיעו הקוראים</div>
-    <div class="qh"><div class="qq e" style="${A_('up',.42,.7)}">${shareHe(R[0].share)} הגיעו ${R[0].frm}</div></div>
-    <ol class="srl">${R.map((s,i)=>`<li class="srr${i?'':' top'} e" style="${A_('up',(1+i*.28).toFixed(2),.5)}">
-      <span class="srn">${s.he}</span><span class="srp ltr">${(s.share*100).toFixed(s.share<.1?1:0)}%</span>
-      <span class="srb"><i style="--w:${(s.share/M).toFixed(3)};--d:${(1.15+i*.28).toFixed(2)}s"></i></span></li>`).join('')}</ol>
-    <div class="srh glass e" style="${A_('up',(1.4+R.length*.28).toFixed(2),.6)}"><b class="ltr">${String(PEAKH).padStart(2,'0')}:00</b><span>השעה הכי עמוסה. וגם בשלוש בלילה: כ־${L(fN(NIGHT))} צפיות, בכל לילה.</span></div>
-    <div class="fnS e" style="${A_('fade',(1.9+R.length*.28).toFixed(2),.6)}">לפי Chartbeat. "הודעות ואפליקציות" הוא סל אחד: פושים, וואטסאפ ושאר האפליקציות.</div></div>`};
-
-// ═════ אתר · סיום (בטיוטה: עוד אין כרטיס שיתוף לאתר) ═════
-const endHtml=()=>`${mesh('open')}<div class="grainC"></div>
-  <div class="enw">
-    <div class="enk e" style="${A_('up',.2,.6)}">${esc(d.name)} · ${YEAR}</div>
-    <div class="enl e" style="${A_('up',.5,.7)}"><b class="ltr">${fN(p.items)}</b> כתבות ועדכונים.</div>
-    <div class="enl e" style="${A_('up',.8,.7)}"><b class="ltr">${fmtV(VIEWS)}</b> ${vUnit}.</div>
-    <div class="enl e" style="${A_('up',1.1,.7)}"><b class="ltr">${fN(SD.live.pages)}</b> עמודי עדכונים שוטפים.</div>
-    <div class="ent e" style="${A_('up',1.6,.7)}">וזו הייתה השנה שלכם באתר.</div>
-    <div class="ens e" style="${A_('fade',2.1,.6)}">הנתונים מ-Chartbeat, עד ${long(F.period_to)}</div></div>`;
 
 function wordsScene(sec){sec.querySelectorAll('.wd').forEach(el=>fitOne(el,.7));sec.querySelectorAll('.ln').forEach(el=>clampWords(el,el.dataset.t));return {frame(){},end:TWD.rows+WDS.length*TWD.step+900}}
 
@@ -2100,17 +2059,15 @@ if(QZ&&PG)S.push({id:'top5',cls:'Q T5',html:top5Html,after:sec=>{sec.scene=top5S
 else if(QZ)S.push({id:'quiz',cls:'Q',html:quizHtml,after:sec=>{sec.scene=quizScene(sec)},get revealEnd(){return this.scene?this.scene.end:2400},get dur(){return this.scene?this.scene.dur:Infinity}});
 if(WDS)S.push({id:'words',cls:'Q Wd',html:wordsHtml,after:sec=>{sec.scene=wordsScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+4000}});
 // 5 · הקהל: אחרי החידה (מסך הפוסט הגדול ירד, TARGET.md)
-if(SITE){   // אתר: במקום הקהל והרשתות, עדכונים שוטפים ומקורות; במקום כרטיס השיתוף, סיום
-  S.push({id:'live',cls:'Q Lv',html:liveHtml,revealEnd:3600,dur:9000});
-  S.push({id:'end',cls:'C En',wait:true,html:endHtml,revealEnd:0});
-}
+// אתר: במקום הקהל והרשתות, עמודי העדכונים השוטפים (מסך המקורות ירד, בן 9.12: מיותר ולא בטוח שמדויק)
+if(SITE)S.push({id:'live',cls:'Q Lv',html:liveHtml,revealEnd:3600,dur:9000});
 if(!SITE)S.push({id:'aud',cls:'A h-'+HERO,html:audHtml,after:sec=>{fitAud(sec);sec.scene=audScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+3500}});
 // 6 · איפה בלטת: אחרי הקהל (מסך התגים ירד, TARGET.md)
 if(!SITE)S.push({id:'net',cls:'N n-'+NET+(NFALL?' fall':''),html:netHtml,after:sec=>{sec.scene=netScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+3500}});
 // 7 · ונחזור להתחלה: אחרי "איפה בלטת"
 if(FP)S.push({id:'first',cls:'F'+(FV.late?' late':'')+(FV.sw?' swp':'')+(FHAS?'':' nocv'),html:firstHtml,after:sec=>{sec.scene=firstScene(sec)},get revealEnd(){return this.scene?this.scene.end:7500},get dur(){return this.revealEnd+3500}});
 // 8 · כרטיס השיתוף (share-d.html, נעול 8.12): הדף עצמו בתוך המסך, עם הבורר שלו. לא מתקדם לבד.
-if(!SITE)S.push({id:'share',cls:'SH',wait:true,html:()=>`<iframe class="shf" title="${Y('הכרטיס שלי לשיתוף','הכרטיס שלנו לשיתוף')}" src="share-d.html?embed&i=${P.people.indexOf(p)}${PG&&['programs','desks'].includes(QS.get('set'))?'&set='+QS.get('set'):''}"></iframe>`,revealEnd:0});
+S.push({id:'share',cls:'SH',wait:true,html:()=>`<iframe class="shf" title="${Y('הכרטיס שלי לשיתוף','הכרטיס שלנו לשיתוף')}" src="share-d.html?embed&i=${P.people.indexOf(p)}${PG&&['programs','desks','site'].includes(QS.get('set'))?'&set='+QS.get('set'):''}"></iframe>`,revealEnd:0});
 addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.wrapped==='back'&&cur>0)go(cur-1,-1)});
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');

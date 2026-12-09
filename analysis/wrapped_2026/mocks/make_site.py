@@ -140,7 +140,7 @@ p = {'key': 'news-site-desk', 'name': 'דסק החדשות', 'kind': 'site', 'it
      'top': top, 'covers': [], 'early': [], 'first': None, 'accolade': None,
      'views_by_net': {'facebook': 0, 'instagram': 0, 'tiktok': 0, 'youtube': 0}, 'by_net': {},
      'likes': 0, 'comments': 0, 'shares': 0, 'ig_follows': 0, 'lift': {'talk': None, 'like': None, 'share': None, 'follow': None},
-     'words': words, 'site': {'live': live, 'by_hour': by_hour, 'top_day': top_day, 'articles': int(len(arts)),
+     'words': words, 'site': {'live': live, 'art_by_month': [int(arts['date'].str[5:7].eq(f'{m:02d}').sum()) for m in range(1, 13)],'by_hour': by_hour, 'top_day': top_day, 'articles': int(len(arts)),
                               'threshold': THR, 'source': 'Chartbeat'}}
 P = {'kind': 'site', 'base': {'period_weeks': 49}, 'people': [p]}
 (HERE / 'people' / 'site.js').write_text('window.P=' + json.dumps(P, ensure_ascii=False) + ';\n', encoding='utf-8')

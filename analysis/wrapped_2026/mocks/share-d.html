@@ -73,7 +73,7 @@
   </div>
 </div>
 <script src="data.js"></script>
-<script>document.write('<script src="people/'+(new URLSearchParams(location.search).get('set')==='programs'?'programs':new URLSearchParams(location.search).get('set')==='desks'?'desks':'people')+'.js" onerror="window.P=null"><\/script>')</script>
+<script>document.write('<script src="people/'+(new URLSearchParams(location.search).get('set')==='programs'?'programs':new URLSearchParams(location.search).get('set')==='desks'?'desks':new URLSearchParams(location.search).get('set')==='site'?'site':'people')+'.js" onerror="window.P=null"><\/script>')</script>
 <script>
 (async()=>{
 const QS=new URLSearchParams(location.search), cv=document.getElementById('card');
@@ -91,8 +91,11 @@ document.getElementById('prev').onclick=()=>go(I-1);document.getElementById('nex
 // ── נתונים: אותה לוגיקה כמו story.html (מועתקת כמו שהיא, כדי שהמספרים והנוסחים יהיו אותם מספרים) ──────────────
 const F=W.facts, YEAR=F.period_to.slice(0,4);
 // סיכום לתוכנית (make_people.py --programs): הכרטיס מדבר בשם הצוות, ברבים
-const DK=P.kind==='desk', PG=P.kind==='program'||DK, Y=(a,b)=>PG?b:a, UNIT=DK?'הדסק':'התוכנית';   // דסק (make_people.py --desks): כמו תוכנית
+// דסק (make_people.py --desks): כמו תוכנית. דסק החדשות באתר (make_site.py, Chartbeat): צוות כמו דסק, אבל בלי רשתות ובלי קהל;
+// הכרטיס שלו מדבר על כתבות, עדכונים שוטפים וקריאות, ואין לו את צורת "הרשתות"
+const SITE=P.kind==='site', DK=P.kind==='desk', PG=P.kind==='program'||DK||SITE, Y=(a,b)=>PG?b:a, UNIT=DK||SITE?'הדסק':'התוכנית';
 if(PG)document.title='הכרטיס שלנו לשיתוף · כאן חדשות';
+if(SITE)document.querySelector('.fm[data-form="nets"]').remove();
 const NETS=['facebook','instagram','tiktok','youtube'];
 const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב',x:'X'};
 const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
@@ -135,10 +138,13 @@ const seeTimes=r=>r<1.8?'':' '+timesHe(r);
 //    הופיע ב-60% מהשבועות ומעלה → "ב־X מתוך Y השבועות" (הכלל של מסך 2)
 //    התחיל ממרץ ואילך          → "מאז <היום הראשון>" (היום הראשון עם פוסט ב-by_day; לא first.date, שמוחלף לפעמים בפוסט קל יותר)
 //    אחרת                       → החודש הכי עמוס (by_month, כמו peak ב-person.html)
-const WK=P.base.period_weeks, WEEKS=p.active_weeks/WK>=.6;
-const PEAK=p.by_month.indexOf(Math.max(...p.by_month)), PEAKN=p.by_month[PEAK];
+const WK=P.base.period_weeks, WEEKS=!SITE&&p.active_weeks/WK>=.6;   // באתר מפרסמים כל יום: "ב־49 מתוך 49 השבועות" לא אומר כלום
+const UNITW=SITE?'כתבות':'פוסטים';
+// באתר החודשים סופרים כתבות בלבד: ב"הסיכום" השדה שלהן אומר "7,755 כתבות", ועמודי העדכונים בשדה שלידו
+const MBY=SITE&&p.site&&p.site.art_by_month?p.site.art_by_month:p.by_month;
+const PEAK=MBY.indexOf(Math.max(...MBY)), PEAKN=MBY[PEAK];
 const DAY1=Object.keys(p.by_day||{}).filter(k=>p.by_day[k]>0).sort()[0]||null, LATE=!!DAY1&&DAY1>='0301';
-const POSTSUB=WEEKS?[`ב־${p.active_weeks} מתוך ${WK} השבועות`]:LATE?[`מאז ${+DAY1.slice(2)} ב${MONTHS[+DAY1.slice(0,2)-1]}`]:[`הכי הרבה ב${MONTHS[PEAK]}:`,`${fN(PEAKN)} פוסטים`];
+const POSTSUB=WEEKS?[`ב־${p.active_weeks} מתוך ${WK} השבועות`]:LATE?[`מאז ${+DAY1.slice(2)} ב${MONTHS[+DAY1.slice(0,2)-1]}`]:[`הכי הרבה ב${MONTHS[PEAK]}:`,`${fN(PEAKN)} ${UNITW}`];
 
 // 4 · הפוסט הכי נצפה (התשובה של החידה היא הפוסט הבודד עם הכי הרבה צפיות; heV של החידה)
 const TOP=p.top.reduce((a,b)=>b.views>a.views?b:a);
@@ -189,9 +195,15 @@ const second=(()=>{
   const nx=AK.filter(t=>t!==HERO&&aOK(p,t)).sort((a,b)=>p.lift[b]-p.lift[a])[0]||AK.filter(t=>t!==HERO&&t!=='follow').sort((a,b)=>AV[b]-AV[a])[0];
   return audRow(nx)})();
 const topRow=(()=>{const h=heV(TOP.views);return {k:'top',n:h.n,u:h.u,l:Y('צפיות לפוסט הכי נצפה שלי','צפיות לפוסט הכי נצפה שלנו'),sub:`${NETN[TOP.network]} · ${long(TOP.date)}`}})();
-const ROWS=[audRow(HERO),second,topRow];
+// באתר (בלי קהל ובלי רשתות): היום הכי עמוס, הכתבה הכי נקראת, וכתבה טיפוסית. "פי X מיום רגיל" משווה את הדסק רק לעצמו
+const SD=p.site||null;
+const siteRows=()=>{const d=heV(SD.top_day.views), t=heV(TOP.views), m=thousands(p.median_post), x=Math.round(SD.top_day.x);
+  return [{k:'day',n:d.n,u:d.u,l:'קריאות ביום הכי עמוס',sub:`${long(SD.top_day.date)}${x>=2?`, פי ${x} מיום רגיל`:''}`},
+    {k:'top',n:t.n,u:t.u,l:'קריאות לכתבה הכי נקראת שלנו',sub:long(TOP.date)},
+    {k:'typical',n:m.n,u:m.u,l:'קריאות לכתבה טיפוסית שלנו'}]};
+const ROWS=SITE?siteRows():[audRow(HERO),second,topRow];
 // השנה חודש אחרי חודש (by_month): 12 עמודות, ינואר מימין. מוצג רק למי שפרסם ב-10 חודשים ומעלה, כדי שהרצועה תרים ולא תיראה ריקה.
-const BYM=p.by_month, BYMAX=Math.max(...BYM), STRIP=BYM.filter(v=>v>0).length>=10;
+const BYM=MBY, BYMAX=Math.max(...BYM), STRIP=BYM.filter(v=>v>0).length>=10;
 
 // ── פלטות ─────────────────────────────────────────────────────────────────────
 // כל שדה: רקע + צבע טקסט. על כתום תמיד דיו (לבן על #ff3300 הוא 3.7:1 בלבד). הניגודיות נבדקת לכל טקסט (WCAG: 4.5 לקטן, 3 לגדול).
@@ -206,7 +218,7 @@ const PALS={
   mint:{he:'מנטה',bg:'#0d2c24',fg:'#ffffff',sub:.8,yr:'#8ef0c4',num:'#8ef0c4',rule:'rgba(255,255,255,.2)',tone:'#143a30',
     hero:{bg:'#8ef0c4',fg:'#141110'},f1:{bg:'#ff3300',fg:'#141110'},f2:{bg:'#f3ede4',fg:'#141110'},f3:{bg:'#1d5c49',fg:'#ffffff'},
     big:{bg:'#8ef0c4',fg:'#141110',num:'#141110'},hi:'#f3ede4',tag:{bg:'#ff3300',fg:'#141110'}}};
-const PKEYS=['night','paper','mint'], FKEYS=['full','big','nets'];
+const PKEYS=['night','paper','mint'], FKEYS=SITE?['full','big']:['full','big','nets'];
 const PHASH=[...p.key].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%3;
 let PL=PALS[PKEYS[PHASH]];
 
@@ -307,7 +319,7 @@ function head(o){
   lines.forEach((l,i)=>runs([{t:l,s,w:900,col:PL.fg,ls:-.012}],R,nb+i*lh,{n:'name'+i}));
   nb+=(lines.length-1)*lh;
   const ts=4.3, tb=nb+mRun({t:lines[lines.length-1],s,w:900}).desc/u+o.g2+asc(ts,600);
-  const lead=runs([{t:Y('השנה שלי ברשתות של כאן',UNIT+' שלנו ברשתות של כאן'),s:ts,w:600,...SUB()}],R,tb,{n:'lead'});
+  const lead=runs([{t:SITE?'השנה שלנו באתר של כאן':Y('השנה שלי ברשתות של כאן',UNIT+' שלנו ברשתות של כאן'),s:ts,w:600,...SUB()}],R,tb,{n:'lead'});
   y=tb+1.3;
   // התג (ביקורות 8.12: הכוכב נקרא כמו "+", כפתור): "התג שלי: <שם>", בלי סמל
   if(TAG){const gs=3.3, TT=Y('התג שלי: ','התג שלנו: ')+TAG, gw=mRun({t:TT,s:gs,w:800}).w/u, ph=6.2, pw=gw+4.6;
@@ -317,7 +329,7 @@ function head(o){
     runs([{t:TT,s:gs,w:800,col:PL.tag.fg}],px+pw-2.3,py+ph/2+asc(gs,800)/2,{n:'tag',fld:{n:'tagpill',bg:PL.tag.bg}});
     BOX.push({n:'tagpill',fld:null,key:true,x0:px,x1:px+pw,y0:py,y1:py+ph})}
   return y}
-function foot(){runs([{t:'פייסבוק, אינסטגרם, טיקטוק ויוטיוב ·',s:2.8,w:600,...SUB()},{t:`${FROM}–${TO}.${YEAR}`,s:2.8,w:600,dir:'ltr',...SUB(),gap:1}],50,FOOT,{align:'center',n:'foot',key:false})}
+function foot(){runs([{t:SITE?'האתר של כאן חדשות, לפי Chartbeat ·':'פייסבוק, אינסטגרם, טיקטוק ויוטיוב ·',s:2.8,w:600,...SUB()},{t:`${FROM}–${TO}.${YEAR}`,s:2.8,w:600,dir:'ltr',...SUB(),gap:1}],50,FOOT,{align:'center',n:'foot',key:false})}
 // השנה חודש אחרי חודש: 12 עמודות שטוחות, ינואר מימין, גובה יחסי לחודש הכי מלא של האדם; החודש הכי מלא בצבע ההדגשה. חודש בלי פוסטים: קו דק.
 function strip(x0,x1,top,h,{col,hi,fld=null,n='strip',lab=null}){const pitch=(x1-x0)/12, bw=pitch*.78;
   BYM.forEach((v,m)=>{const bh=v?Math.max(.7,v/BYMAX*h):.3, xr=x1-m*pitch;
@@ -346,7 +358,9 @@ function renderFull(o){
   // שדה 2: פוסטים | איפה בלטתי. שני שדות צמודים, באותו גובה, המספרים על אותו קו
   {const top=y, pad=o.sp, KH=5.6, ks=4.1, NS=o.ss, ss=3.4, half=50;
     const kb=top+pad+KH/2+asc(ks,800)/2, nb2=top+pad+KH+o.sg+ascN(NS);
-    const subN=[Y('מהצפיות שלי','מהצפיות שלנו')];   // בלי "בכאן כולה" (בן 8.12: לא משווים החוצה, גם לא לכאן כולה)
+    // באתר: מימין הכתבות (בלי עמודי העדכונים), משמאל עמודי העדכונים השוטפים וכמה קראו בהם
+    const LV=SITE?SD.live:null, LVV=SITE?thousands(LV.views):null;
+    const subN=SITE?['עמודי עדכונים,',`${LVV.n} ${LVV.u} צפיות בהם`]:[Y('מהצפיות שלי','מהצפיות שלנו')];   // בלי "בכאן כולה" (בן 8.12: לא משווים החוצה, גם לא לכאן כולה)
     // כשיש רצועת חודשים, השורה שמתחת קצרה (שורה אחת), והעמודות עצמן מראות את החודש הכי מלא
     const PS=STRIP&&POSTSUB.length>1?[`הכי הרבה ב${MONTHS[PEAK]}: ${fN(PEAKN)}`]:POSTSUB, bh=STRIP?o.bh:0;
     for(const l of [...PS,...subN])if(mRun({t:l,s:ss,w:600}).w/u>half-L-4)o.fails.push('sub line too wide');
@@ -355,15 +369,19 @@ function renderFull(o){
     const fh=Math.max(sbP+(PS.length-1)*slh,sb+(subN.length-1)*slh)+1.2+pad-top;
     const fP=field('posts',half,top,100-half,fh,PL.f1), fN_=field('net',0,top,half,fh,PL.f2);
     runs([{t:Y('השם שלי הופיע ב־','מ'+UNIT+' שלנו עלו'),s:ks,w:800,col:fP.fg}],R,kb,{n:'pk',fld:fP});
-    const ps=fit(fN(p.items),NS,900,half-L-4-16,NS*.7,'ltr');
-    runs([{t:fN(p.items),s:ps,w:900,col:fP.fg,dir:'ltr',ls:-.04},{t:'פוסטים',s:5,w:900,col:fP.fg,gap:2}],R,nb2,{n:'posts',fld:fP});
+    const NI=SITE?SD.articles:p.items, ps=fit(fN(NI),NS,900,half-L-4-16,NS*.7,'ltr');
+    runs([{t:fN(NI),s:ps,w:900,col:fP.fg,dir:'ltr',ls:-.04},{t:UNITW,s:5,w:900,col:fP.fg,gap:2}],R,nb2,{n:'posts',fld:fP});
     if(STRIP)strip(half+4,R,sb-asc(ss,600)+.7,bh,{col:fP.fg,hi:PL.hi,fld:fP});
     PS.forEach((l,i)=>line(l,{s:ss,w:600,col:fP.fg},R,sbP+i*slh,{n:'psub'+i,fld:fP}));
     const rN=half-4;
+    if(SITE){const nkT='עדכונים שוטפים', nks=fit(nkT,ks,800,rN-L,3.4);
+      runs([{t:nkT,s:nks,w:800,col:fN_.fg}],rN,kb,{n:'nk',fld:fN_});
+      runs([{t:fN(LV.pages),s:NS,w:900,col:fN_.fg,dir:'ltr',ls:-.04}],rN,nb2,{n:'netpc',fld:fN_})}
+    else{
     netIcon(NET,rN-KH,top+pad,KH,lum(fN_.bg)>.4);iconEdge(rN-KH,top+pad,KH,fN_.bg);BOX.push({n:'neticon',fld:'net',key:true,x0:rN-KH,x1:rN,y0:top+pad,y1:top+pad+KH});
     const nkT=NFALL||NBM?'הכי הרבה '+NFROM[NET]:Y('בלטתי ב','בלטנו ב')+NETN[NET], nks=fit(nkT,ks,800,rN-KH-1.8-L,3.4);
     runs([{t:nkT,s:nks,w:800,col:fN_.fg}],rN-KH-1.8,top+pad+KH/2+asc(nks,800)/2,{n:'nk',fld:fN_});
-    runs([{t:pcT(NME),s:NS,w:900,col:fN_.fg,dir:'ltr',ls:-.04}],rN,nb2,{n:'netpc',fld:fN_});
+    runs([{t:pcT(NME),s:NS,w:900,col:fN_.fg,dir:'ltr',ls:-.04}],rN,nb2,{n:'netpc',fld:fN_})}
     subN.forEach((l,i)=>line(l,{s:ss,w:600,col:fN_.fg},rN,sb+i*slh,{n:'nsub'+i,fld:fN_}));
     y=top+fh}
   // הרשימה: שלוש שורות על הרקע, מספר מימין ותווית משמאל לו, קו דק ביניהן
@@ -399,7 +417,7 @@ function renderBig(o){
   {const top=y, pad=o.sp+sl*.2, ks=5, f0={n:'bigB'};
     const kb=top+pad+ascN(o.bn);
     let yy=kb+mRun({t:'0',s:o.bn,w:900,dir:'ltr'}).desc/u;
-    const body=()=>{runs([{t:Y('השם שלי הופיע ב־','מ'+UNIT+' שלנו עלו'),s:ks,w:800,col:PL.f1.fg},{t:fN(p.items),s:o.bn,w:900,col:PL.f1.fg,dir:'ltr',ls:-.04,gap:1.4},{t:'פוסטים',s:ks,w:900,col:PL.f1.fg,gap:1.8}],R,kb,{n:'posts',fld:fB});
+    const body=()=>{runs([{t:SITE?'פרסמנו':Y('השם שלי הופיע ב־','מ'+UNIT+' שלנו עלו'),s:ks,w:800,col:PL.f1.fg},{t:fN(p.items),s:o.bn,w:900,col:PL.f1.fg,dir:'ltr',ls:-.04,gap:1.4},{t:SITE?'כתבות ועדכונים':'פוסטים',s:ks,w:900,col:PL.f1.fg,gap:1.8}],R,kb,{n:'posts',fld:fB});
       if(STRIP)return strip(L,R,yy+o.sg+1.6,o.bh*2,{col:PL.f1.fg,hi:PL.hi,fld:fB,lab:{col:PL.f1.fg}});
       let e=yy;POSTSUB.forEach((l,i)=>{e=yy+o.sg+asc(4,600)+i*5.2;line(l,{s:4,w:600,col:PL.f1.fg},R,e,{n:'psub'+i,fld:fB})});return e+1};
     // גובה השדה נקבע לפי התוכן: מודדים בלי לצייר, ואז מציירים שדה ותוכן
