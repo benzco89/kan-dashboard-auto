@@ -30,18 +30,4 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PROBE_MODELS: ${{ inputs.models }}
-        run: |
-          if [ "$PROBE_MODELS" = "music" ]; then
-            MUSIC_SET=open python analysis/wrapped_2026/mocks/make_music.py
-          else
-            python gemini_model_probe.py
-          fi
-
-      # TEMP (wrapped 2026 soundtrack, branch only, reverted after the run)
-      - name: Upload music
-        if: always() && inputs.models == 'music'
-        uses: actions/upload-artifact@v4
-        with:
-          name: wrapped-music
-          path: music_out/
-          if-no-files-found: ignore
+        run: python gemini_model_probe.py
