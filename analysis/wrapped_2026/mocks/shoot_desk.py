@@ -100,7 +100,7 @@ with sync_playwright() as pw:
         pages[k] = pg
 
     pg = pages['1080']
-    pg.goto(BASE + '?static')
+    pg.goto(BASE + '?static' + extra)   # --extra d=site: דסק החדשות באתר (desk_site/)
     pg.wait_for_selector('body[data-ready]')
     D = pg.evaluate('window.DESK')
     if not D:

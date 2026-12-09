@@ -102,7 +102,7 @@
   .Wd .wr:first-child{border-top:.2cqw solid rgba(255,226,210,.1)}
   .Wd .mo{flex:none;width:11cqw;font-size:3cqw;font-weight:700;line-height:1.05;opacity:.72}
   /* הפלייליסט (בן, 8.12): עטיפה מרובעת לכל מילה, מהפוסט הכי נצפה שבו היא מופיעה (desk/words.jpg, make_desk.py), ומתחת למילה שורה מהכיתוב שלו */
-  .Wd .cvr{flex:none;width:9.6cqw;height:9.6cqw;border-radius:1.6cqw;background:#2a1420 url(desk/words.jpg) var(--bx) 0/calc(var(--wn,12)*100%) 100% no-repeat;box-shadow:0 .8cqw 2.4cqw rgba(0,0,0,.45),0 0 0 .2cqw rgba(255,255,255,.14)}
+  .Wd .cvr{flex:none;width:9.6cqw;height:9.6cqw;border-radius:1.6cqw;background:#2a1420 var(--wimg,url(desk/words.jpg)) var(--bx) 0/calc(var(--wn,12)*100%) 100% no-repeat;box-shadow:0 .8cqw 2.4cqw rgba(0,0,0,.45),0 0 0 .2cqw rgba(255,255,255,.14)}
   .Wd .cvr.no{background:linear-gradient(150deg,#ff5a2a,#b0103a)}
   .Wd .wt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.6cqw}
   .Wd .ln{font-size:3cqw;font-weight:600;line-height:1.15;opacity:.74;white-space:nowrap;overflow:hidden}
@@ -334,7 +334,8 @@
         <svg class="off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg>
       </button></div></div>
 </div>
-<script src="desk/desk.js" onerror="window.DESK=null"></script>
+<script>// ?d=site: דסק החדשות באתר (make_desk.py --site -> desk_site/). בלי d: desk/ כמו קודם, וגם באתר המפורסם
+window.DDIR=(d=>/^[a-z]+$/.test(d)?'desk_'+d:'desk')(new URLSearchParams(location.search).get('d')||'');document.write('<script src="'+DDIR+'/desk.js" onerror="window.DESK=null"><\/script>')</script>
 <script src="sound.js"></script>
 <script>
 (async()=>{
@@ -348,6 +349,9 @@ document.documentElement.style.setProperty('--grain',`url("data:image/svg+xml,${
 
 // ── נתונים ומעצבים ─────────────────────────────────────────────────────────────
 const D=window.DESK, YEAR=D.period.to.slice(0,4);
+document.documentElement.style.setProperty('--wimg',`url(${DDIR}/words.jpg)`);
+// דסק החדשות באתר (D.kind==='site'): כתבות במקום פוסטים, כותרות במקום כיתובים, קריאות במקום צפיות, וסף נמוך יותר במקום מיליון (D.ach.mil)
+const SITE=D.kind==='site', Y=(a,b)=>SITE?b:a, IT=Y('פוסטים','כתבות'), IT1=Y('פוסט','כתבה'), TXS=Y('כיתובים','כותרות'), VW=Y('צפיות','קריאות'), MILH=SITE?Math.round(D.ach.mil/1e3)+' אלף':'מיליון';
 if(D.name)document.title=document.title.replace('דסק הסושיאל',D.name);   // דסק אחר (make_desk.py --desk)
 const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const MSHORT=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
@@ -557,9 +561,9 @@ const VV=bigV(D.views);
 const openHtml=()=>`${mesh('open')}<canvas class="tease"></canvas><div class="grainC"></div>
   <div class="ttl e" style="${A_('up',.2,.6)}"><span>סיכום</span><b>${YEAR}</b></div>
   <div class="nb"><div class="nm e" style="${A_('up',.6,.8)}">${esc(D.name||'דסק הסושיאל')}</div>
-    <div class="lead e" style="${A_('up',.85,.6)}">השנה שלכם ברשתות של כאן<small>הנתונים עד ${+D.period.to.slice(8)} ב${MONTHS[+D.period.to.slice(5,7)-1]}</small></div>
-    <div class="nums e" style="${A_('up',1.1,.6)}"><div class="st"><b class="gnum">${fN(D.items)}</b><span>פוסטים</span></div>
-      <div class="st"><b class="gnum">${VV.n}</b><span>${VV.u} צפיות</span></div></div>
+    <div class="lead e" style="${A_('up',.85,.6)}">השנה שלכם ${Y('ברשתות','באתר')} של כאן<small>הנתונים עד ${+D.period.to.slice(8)} ב${MONTHS[+D.period.to.slice(5,7)-1]}</small></div>
+    <div class="nums e" style="${A_('up',1.1,.6)}"><div class="st"><b class="gnum">${fN(D.items)}</b><span>${IT}</span></div>
+      <div class="st"><b class="gnum">${VV.n}</b><span>${VV.u} ${VW}</span></div></div>
     <div class="go glass e" style="${A_('up',1.45,.6)}"><i></i>הקישו להתחלה</div></div>`;
 function fitNm(sec){const el=sec.querySelector('.nm'), W0=sec.clientWidth;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);
   const r=()=>{const g=document.createRange();g.selectNodeContents(el);return Math.max(...[...g.getClientRects()].map(x=>x.width))};
@@ -575,12 +579,12 @@ const T2={rows:900,step:BEATMS*.75};
 const WMAX=Math.max(...D.words.map(w=>w.n));
 const wordsHtml=()=>`${mesh('words')}<div class="grainC"></div><div class="hw">
   <div class="kick e" style="${A_('up',.2,.6)}">השנה ב־${L(D.words.length)} מילים</div>
-  <div class="q e" style="${A_('up',.45,.6)}">המילה של כל חודש, בכיתובים שכתבתם.</div>
+  <div class="q e" style="${A_('up',.45,.6)}">המילה של כל חודש, ב${TXS} שכתבתם.</div>
   <ol class="wl" style="--wn:${D.words.length}">${D.words.map((w,i)=>`<li class="wr rv${w.n===WMAX?' top':''}" style="--d:${((T2.rows+i*T2.step)/1000).toFixed(2)}s;--w:${(w.n/WMAX).toFixed(3)}">
     <span class="mo">${w.month}${w.partial?`<small>עד ${L(TO)}</small>`:''}</span><span class="cvr${w.img?'':' no'}" style="--bx:${(i/(D.words.length-1)*100).toFixed(3)}%"></span>
     <span class="wt"><b class="wd">${esc(w.word)}</b><span class="ln" data-t="${esc(w.post?w.post.line:'')}"></span></span>
-    <span class="wn">ב־<b>${L(fN(w.n))}</b> פוסטים</span><i></i></li>`).join('')}</ol>
-  <div class="fnote e" style="${A_('fade',((T2.rows+12*T2.step+300)/1000).toFixed(2),.6)}">המילה שבלטה בכיתובים של אותו חודש לעומת שאר השנה, ובכמה פוסטים היא הופיעה. התמונה והשורה: הפוסט הכי נצפה שבו היא מופיעה.</div></div>`;
+    <span class="wn">ב־<b>${L(fN(w.n))}</b> ${IT}</span><i></i></li>`).join('')}</ol>
+  <div class="fnote e" style="${A_('fade',((T2.rows+12*T2.step+300)/1000).toFixed(2),.6)}">המילה שבלטה ב${TXS} של אותו חודש לעומת שאר השנה, ובכמה ${IT} היא הופיעה. התמונה והשורה: ${Y('הפוסט הכי נצפה שבו','הכתבה הכי נקראת שבה')} היא מופיעה.</div></div>`;
 function wordsScene(sec){sec.querySelectorAll('.wd').forEach(el=>fitOne(el,.7));sec.querySelectorAll('.ln').forEach(el=>clampWords(el,el.dataset.t));return {frame(){},end:T2.rows+D.words.length*T2.step+900}}
 
 // ═════ 3 · מהלך הפתיחה ═════
@@ -589,13 +593,15 @@ const OP=D.openers, OPN=OP[0][1], COLON=D.colon_openers.filter(([w])=>!(w in D.r
 const T3={big:700,bn:1300,rows:1900,k2:3300,chips:3700};
 const opHtml=()=>`${mesh('open3')}<div class="board"></div><div class="grainC"></div><div class="hw">
   <div class="kick e" style="${A_('up',.2,.6)}">מהלך הפתיחה</div>
-  <div class="q e" style="${A_('up',.45,.6)}">כך נפתחו הכיתובים השנה. המילה הראשונה שחזרה הכי הרבה:</div>
+  <div class="q e" style="${A_('up',.45,.6)}">כך נפתחו ה${TXS} השנה. המילה הראשונה שחזרה הכי הרבה:</div>
   <div class="big gnum e" style="${A_('pop',T3.big/1000,.9)}">${esc(OP[0][0])}</div>
-  <div class="bn e" style="${A_('up',T3.bn/1000,.6)}"><b>${L(fN(OPN))}</b> כיתובים נפתחו ב״${esc(OP[0][0])}״. אחד מכל ${L(fN(Math.round(D.openers_base/OPN)))}.</div>
+  <div class="bn e" style="${A_('up',T3.bn/1000,.6)}"><b>${L(fN(OPN))}</b> ${TXS} נפתחו ב״${esc(OP[0][0])}״. ${Y('אחד','אחת')} מכל ${L(fN(Math.round(D.openers_base/OPN)))}.</div>
   <div class="rest">${OP.slice(1,5).map(([w,n],i)=>`<div class="orow e" style="${A_('up',((T3.rows+i*180)/1000).toFixed(2),.5)};--w:${(n/OPN).toFixed(3)}"><b>${esc(w)}</b><i></i><span class="ltr">${fN(n)}</span></div>`).join('')}</div>
-  <div class="k2 e" style="${A_('up',T3.k2/1000,.6)}">וכמה כיתובים נפתחו במילה ונקודתיים:</div>
+  <div class="k2 e" style="${A_('up',T3.k2/1000,.6)}">וכמה ${TXS} נפתחו במילה ונקודתיים:</div>
   <div class="chips">${COLON.map(([w,n],i)=>`<span class="chip glass e" style="${A_('pop',((T3.chips+i*160)/1000).toFixed(2),.5)}">${esc(w)}:<span class="ltr">${fN(n)}</span></span>`).join('')}</div></div>`;
-function opScene(sec){return {frame(){},end:T3.chips+COLON.length*160+600}}
+// רק הצ'יפים שנכנסים בשתי שורות (באתר יש הרבה פתיחות ארוכות: "סקר כאן חדשות:", "גורמים בישראל:")
+function opScene(sec){const cs=[...sec.querySelectorAll('.chips .chip')], tops=[...new Set(cs.map(e=>e.offsetTop))].sort((a,b)=>a-b);
+  if(tops.length>2)cs.forEach(e=>{if(e.offsetTop>tops[1]+1)e.remove()});return {frame(){},end:T3.chips+Math.min(cs.length,sec.querySelectorAll('.chips .chip').length)*160+600}}
 
 // ═════ 4 · המירוץ ═════
 // שני צבעים ניטרליים (לא של מפלגה ולא הכתום של כאן). חודש כל פעמה; הקו האחרון (דצמבר, חלקי) מקווקו.
@@ -613,11 +619,11 @@ const raceSay=(()=>{const A=RS[0],B=RS[1],lead=m=>A[m]>B[m]?0:B[m]>A[m]?1:-1, ru
     return `מ${MONTHS[r.from]} עד ${MONTHS[r.to]}, ${nm}.`}).join(' ')})();
 const raceHtml=()=>`${mesh('race')}<div class="grainC"></div><div class="hw">
   <div class="kick e" style="${A_('up',.2,.6)}">המירוץ</div>
-  <div class="q e" style="${A_('up',.45,.6)}">כמה כיתובים הזכירו כל אחד, חודש אחרי חודש.</div>
-  <div class="tot e" style="${A_('up',.75,.6)}">${RN.map((n,i)=>`<div class="tc glass" style="--rc:${RCOL[i]}"><span class="tn"><i></i>${esc(n)}</span><b class="tv ltr">0</b><div class="tu">כיתובים השנה</div></div>`).join('')}</div>
+  <div class="q e" style="${A_('up',.45,.6)}">כמה ${TXS} הזכירו כל אחד, חודש אחרי חודש.</div>
+  <div class="tot e" style="${A_('up',.75,.6)}">${RN.map((n,i)=>`<div class="tc glass" style="--rc:${RCOL[i]}"><span class="tn"><i></i>${esc(n)}</span><b class="tv ltr">0</b><div class="tu">${TXS} השנה</div></div>`).join('')}</div>
   <div class="chart"><canvas></canvas><div class="lab"></div></div>
   <div class="say e" style="--a:up;--d:99s">${raceSay}</div>
-  <div class="fnote e" style="--a:fade;--d:99s">כיתוב שהזכיר את שניהם נספר אצל שניהם. דצמבר: עד ${L(TO)}.</div></div>`;
+  <div class="fnote e" style="--a:fade;--d:99s">${Y('כיתוב שהזכיר את שניהם נספר','כותרת שהזכירה את שניהם נספרה')} אצל שניהם. דצמבר: עד ${L(TO)}.</div></div>`;
 function raceScene(sec){
   const box=sec.querySelector('.chart'), cv=box.querySelector('canvas'), lab=box.querySelector('.lab'), tv=[...sec.querySelectorAll('.tv')];
   const u=stage.clientWidth/100, {c,W,H,dpr}=canv(cv), MX=Math.max(...RS.flat());
@@ -671,10 +677,10 @@ const WP=D.world.filter(p=>p.n>0).map(p=>({...p,...geo(p)})), WMX=Math.max(...WP
 const T5={t0:1300,sweep:3600};
 const mapHtml=()=>`${mesh('map')}<div class="grainC"></div><div class="hw">
   <div class="kick e" style="${A_('up',.2,.6)}">המפה</div>
-  <div class="q e" style="${A_('up',.45,.6)}"><b>${L(fN(D.world_count))}</b> מקומות בעולם ו־<b>${L(fN(D.israel_count))}</b> יישובים בארץ הופיעו בכיתובים שלכם.</div>
+  <div class="q e" style="${A_('up',.45,.6)}"><b>${L(fN(D.world_count))}</b> מקומות בעולם ו־<b>${L(fN(D.israel_count))}</b> יישובים בארץ הופיעו ב${TXS} שלכם.</div>
   <div class="radar"><canvas></canvas><div class="lab"></div></div>
-  <div class="fnote e" style="${A_('fade',((T5.t0+T5.sweep)/1000).toFixed(2),.6)}">הכיוון מירושלים אמיתי; המרחק מכווץ. גודל הנקודה: בכמה פוסטים.</div>
-  <div class="il e" style="${A_('up',((T5.t0+T5.sweep+300)/1000).toFixed(2),.6)}"><div class="ilh">ובארץ<span>הכי הרבה פוסטים</span></div>
+  <div class="fnote e" style="${A_('fade',((T5.t0+T5.sweep)/1000).toFixed(2),.6)}">הכיוון מירושלים אמיתי; המרחק מכווץ. גודל הנקודה: בכמה ${IT}.</div>
+  <div class="il e" style="${A_('up',((T5.t0+T5.sweep+300)/1000).toFixed(2),.6)}"><div class="ilh">ובארץ<span>הכי הרבה ${IT}</span></div>
     <div class="ich">${D.israel.slice(0,8).map(x=>`<span class="ic glass">${esc(x.name)}<span class="ltr">${fN(x.n)}</span></span>`).join('')}</div></div></div>`;
 function mapScene(sec){
   const rb=sec.querySelector('.radar'), cv=rb.querySelector('canvas'), lab=rb.querySelector('.lab');
@@ -758,14 +764,14 @@ const ICON={flame:'<path d="M12 2.8c.9 3.3 4.9 5.2 4.9 10.1a4.9 4.9 0 0 1-9.8 0c
   lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>'};
 const ACH=(()=>{const a=D.ach, o=[];
   // הראשון הוא הגדול (hero): מועדון המיליון, עם מדף של נקודה לכל פוסט שעבר מיליון, לפי חודש. הרצף כבר נאמר במסך 9
-  const mi=a.million;o.push({ic:'trophy',k:'מועדון המיליון',hero:1,n:mi.n,bm:mi.by_month||[]});
-  const s=a.streak;o.push({ic:'flame',k:'רצף',m:`<b>${L(fN(s.days))}</b><span>ימים</span>`,s:s.days===s.of?`מתוך ${L(fN(s.of))}. אף יום בלי פוסט`:`עם פוסט, מתוך ${L(fN(s.of))}`});
-  const n=a.night;o.push({ic:'moon',k:'משמרת לילה',m:`<b>${L(fN(n.n))}</b><span>פוסטים</span>`,s:`בין ${L('01:00')} ל־${L('04:59')}`+(n.over_1m===1?', ואחד מהם עבר מיליון':n.over_1m>1?`, ו־${L(fN(n.over_1m))} מהם עברו מיליון`:'')});
-  const al=a.almost;o.push({ic:'gauge',k:'כמעט',m:`<b>${L(fN(al.missing))}</b><span>צפיות חסרו למיליון</span>`,q:head(al.text),qp:`${L(dm(al.date))} · `});
+  const mi=a.million;o.push({ic:'trophy',k:Y('מועדון המיליון','מועדון ה־'+MILH),hero:1,n:mi.n,bm:mi.by_month||[]});
+  const s=a.streak;o.push({ic:'flame',k:'רצף',m:`<b>${L(fN(s.days))}</b><span>ימים</span>`,s:s.days===s.of?`מתוך ${L(fN(s.of))}. אף יום בלי ${IT1}`:`עם ${IT1}, מתוך ${L(fN(s.of))}`});
+  const n=a.night;o.push({ic:'moon',k:'משמרת לילה',m:`<b>${L(fN(n.n))}</b><span>${IT}</span>`,s:`בין ${L('01:00')} ל־${L('04:59')}`+(n.over_1m===1?Y(', ואחד מהם עבר מיליון',', ואחת מהן עברה '+MILH):n.over_1m>1?`, ו־${L(fN(n.over_1m))} ${Y('מהם','מהן')} עברו ${MILH}`:'')});
+  const al=a.almost;o.push({ic:'gauge',k:'כמעט',m:`<b>${L(fN(al.missing))}</b><span>${VW} חסרו ל${MILH}</span>`,q:head(al.text),qp:`${L(dm(al.date))} · `});
   const sm=a.shortest_million, bare=(sm.bare||'').trim(), allEmo=bare&&!bare.replace(EMO,'').trim(), sv=bigV(sm.views);
   // רק כשהכיתוב באמת קצר: בדסק קטן "הכי קצר שעבר מיליון" יכול להיות משפט שלם, וזה כבר לא הישג (ולא נכנס למסך)
-  if((sm.len||0)<=30)o.push({ic:'rocket',k:'הכי קצר, הכי רחוק',m:`<b class="${allEmo?'emo':''}">${esc(bare)}</b><span>${L(sv.n)} ${sv.u} צפיות</span>`,s:`הכיתוב הכי קצר שעבר מיליון${allEmo?'. בלי אף מילה':`: ${L(sm.len)} תווים`}`});
-  const p=a.post_10000;if(p)o.push({ic:'flag',k:`הפוסט ה־${L(fN(p.k))}`,m:`<b>${L(dm(p.date))}</b><span>בשעה ${L(p.time)}</span>`,q:head(p.text),qp:''});
+  if((sm.len||0)<=30)o.push({ic:'rocket',k:'הכי קצר, הכי רחוק',m:`<b class="${allEmo?'emo':''}">${esc(bare)}</b><span>${L(sv.n)} ${sv.u} ${VW}</span>`,s:`${Y('הכיתוב הכי קצר שעבר מיליון','הכותרת הכי קצרה שעברה '+MILH)}${allEmo?'. בלי אף מילה':`: ${L(sm.len)} תווים`}`});
+  const p=a.post_10000;if(p)o.push({ic:'flag',k:`${Y('הפוסט','הכתבה')} ה־${L(fN(p.k))}`,m:`<b>${L(dm(p.date))}</b><span>בשעה ${L(p.time)}</span>`,q:head(p.text),qp:''});
   // דסק אחר (make_desk.py --desk): כמה ציוצים בחשבון X של כאן תייגו את האנשים שלו. רק מספר ציוצים, כי הצפיות ב-X לא שוות בהגדרה לאורך השנה
   if(D.x)o.push({ic:'at',k:'גם ב־X',m:`<b>${L(fN(D.x.tweets))}</b><span>ציוצים</span>`,s:'בחשבון של כאן הזכירו אתכם'});
   return o})();
@@ -776,7 +782,7 @@ const achBd=x=>`<div class="bd"><svg class="ic" viewBox="0 0 24 24">${ICON[x.ic]
 const heroHtml=(x,i)=>{const bm=x.bm, mx=Math.max(1,...bm), pk=bm.indexOf(mx), rows=Math.ceil(mx/5);
   const em=pk<=1?'right:0':pk>=10?'left:0':'right:50%;transform:translateX(50%)';
   return `<div class="ach hero${STATIC?'':' lock'}" data-i="${i}"${achSt(i)}><div class="htop">${achBd(x)}
-    <div class="at"><div class="ak">${x.k}</div><div class="hn"><b>${L(fN(STATIC?x.n:0))}</b><span>פוסטים עברו<br>מיליון צפיות</span></div></div></div>
+    <div class="at"><div class="ak">${x.k}</div><div class="hn"><b>${L(fN(STATIC?x.n:0))}</b><span>${IT} עברו<br>${MILH} ${VW}</span></div></div></div>
     <div class="at hs"><div class="shelf" style="height:${(rows*1.17+4.2).toFixed(1)}cqw">${bm.map((n,m)=>`<div class="mc${m===pk?' pk':''}">${m===pk?`<em style="${em}">${MONTHS[m]}: ${L(fN(n))}</em>`:''}${(STATIC?'<i class="on"></i>':'<i></i>').repeat(n)}</div>`).join('')}</div>
     <div class="hx"><span>${MONTHS[0]}</span><span>${MONTHS[11]}</span></div></div></div>`};
 const achHtml=()=>`${mesh('ach')}<div class="grainC"></div><div class="hw">
@@ -817,10 +823,10 @@ const PK=CITY.peak, W1=CITY.W1, W1a=W1.days[0].d, W1b=W1.days[W1.days.length-1].
 const T7={t0:900,rise:650};T7.step=Math.min(10,3400/CITY.items.length);T7.end=T7.t0+CITY.items.length*T7.step+T7.rise;
 const cityHtml=()=>`${mesh('city')}<div class="grainC"></div><div class="hw">
   <div class="kick e" style="${A_('up',.2,.6)}">העיר שבניתם</div>
-  <div class="q e" style="${A_('up',.45,.6)}">בניין לכל יום. הגובה: כמה פוסטים עלו בו. האור: כמה צפו בהם.</div></div>
+  <div class="q e" style="${A_('up',.45,.6)}">בניין לכל יום. הגובה: כמה ${IT} עלו בו. האור: ${Y('כמה צפו בהם','כמה קראו אותן')}.</div></div>
   <div class="cbox"><canvas></canvas><div class="clab">
-    <div class="cl" data-k="peak"><b>${L(dm(PK.d))} · היום הכי עמוס</b><span>${L(fN(PK.n))} פוסטים</span></div>
-    <div class="cl" data-k="week"><b>${L(dm(W1a)+'–'+dm(W1b))} · השבוע הכי עמוס</b><span>${L(fN(W1.n))} פוסטים, ${L(bigV(W1.v).n)} ${bigV(W1.v).u} צפיות</span></div></div></div>
+    <div class="cl" data-k="peak"><b>${L(dm(PK.d))} · היום הכי עמוס</b><span>${L(fN(PK.n))} ${IT}</span></div>
+    <div class="cl" data-k="week"><b>${L(dm(W1a)+'–'+dm(W1b))} · השבוע הכי עמוס</b><span>${L(fN(W1.n))} ${IT}, ${L(bigV(W1.v).n)} ${bigV(W1.v).u} ${VW}</span></div></div></div>
   <div class="cinfo glass e" style="${A_('up',(T7.end/1000).toFixed(2),.6)}"></div>`;
 function cityScene(sec){
   const cbox=sec.querySelector('.cbox'), cv=cbox.querySelector('canvas'), info=sec.querySelector('.cinfo'), u=stage.clientWidth/100;
@@ -830,8 +836,8 @@ function cityScene(sec){
   const grow=i=>STATIC?1:EB(C01((TT-T7.t0-i*T7.step)/T7.rise));
   let TT=0, last=0;
   const labs={peak:cbox.querySelector('[data-k=peak]'),week:cbox.querySelector('[data-k=week]')};
-  const showInfo=()=>{if(st.sel<0){info.innerHTML=`<div class="h1">${L(fN(CITY.items.length))} בניינים, ${L(FROM+'–'+TO)}</div><div class="key"><span>פחות צפיות</span><i${PAL?` style="background:${rampCss(TH('city').city.ramp)}"`:''}></i><span>יותר</span></div><div class="h2">גררו כדי לסובב, געו בבניין כדי לראות את היום.</div>`;return}
-    const b=CITY.items[st.sel], v=bigV(b.v);info.innerHTML=`<div class="h1">${dayName(b.d)}, ${L(dm(b.d))}</div><div class="h2">${L(fN(b.n))} פוסטים · ${L(v.n)} ${v.u} צפיות</div>`};
+  const showInfo=()=>{if(st.sel<0){info.innerHTML=`<div class="h1">${L(fN(CITY.items.length))} בניינים, ${L(FROM+'–'+TO)}</div><div class="key"><span>פחות ${VW}</span><i${PAL?` style="background:${rampCss(TH('city').city.ramp)}"`:''}></i><span>יותר</span></div><div class="h2">גררו כדי לסובב, געו בבניין כדי לראות את היום.</div>`;return}
+    const b=CITY.items[st.sel], v=bigV(b.v);info.innerHTML=`<div class="h1">${dayName(b.d)}, ${L(dm(b.d))}</div><div class="h2">${L(fN(b.n))} ${IT} · ${L(v.n)} ${v.u} ${VW}</div>`};
   showInfo();
   // התוויות: במקומות קבועים, וקו דק מכל אחת לבניין שלה (הקו זז עם הסיבוב)
   R.draw({yaw:st.yaw,pitch:st.pitch});
@@ -870,15 +876,15 @@ function cityScene(sec){
 const E3io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const seeded=n=>{let s=n;return ()=>(s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0,((s^s>>>14)>>>0)/4294967296)};
 const logoPath=(L,cx,cy)=>{const p=new Path2D();p.addPath(new Path2D(KAN),new DOMMatrix().translateSelf(cx-L/2,cy-L/2).scaleSelf(L/572));return p};
-const NC=['#6f8cff','#ff6fae','#3ee8dc','#ff5a4a'], NN=['פייסבוק','אינסטגרם','טיקטוק','יוטיוב'];
+const NC=SITE?['#6f8cff','#ff6fae','#3ee8dc','#ffb347','#b9a7ff']:['#6f8cff','#ff6fae','#3ee8dc','#ff5a4a'], NN=SITE?D.secs:['פייסבוק','אינסטגרם','טיקטוק','יוטיוב'];
 const T8={sweep0:300,sweep:4200,m0:5000,m:2200,txt:7000};T8.end=T8.txt+800;
 const DAYS8=D.days;
 const swarmHtml=()=>`${PAL?mesh('swarm'):''}<canvas class="sw"></canvas><div class="hw">
-  <div class="kick e" style="${A_('up',.2,.6)}">כל פוסט, נקודה אחת</div>
+  <div class="kick e" style="${A_('up',.2,.6)}">${Y('כל פוסט, נקודה אחת','כל כתבה, נקודה אחת')}</div>
   <div class="q e" style="${A_('up',.45,.6)}">כל השנה, על שעון אחד.</div></div>
   <div class="swc"><b class="ltr">0</b><span class="ltr"></span></div>
-  <div class="swt"><div class="msub">כל נקודה היא פוסט אחד. הגודל: כמה צפו בו.</div>
-  <div class="nets">${D.nets.map((x,i)=>`<div class="nt"><i style="background:${NC[i]}"></i><b>${NN[i]}</b><span>${L(Math.round(100*x.n/D.items)+'%')} מהפוסטים</span><span class="nv">${L(Math.round(100*x.views/D.views)+'%')} מהצפיות</span></div>`).join('')}</div></div>`;
+  <div class="swt"><div class="msub">${Y('כל נקודה היא פוסט אחד. הגודל: כמה צפו בו.','כל נקודה היא כתבה אחת. הגודל: כמה קראו אותה.')}</div>
+  <div class="nets" style="grid-template-columns:repeat(${D.nets.length},1fr)">${D.nets.map((x,i)=>`<div class="nt"><i style="background:${NC[i]}"></i><b>${NN[i]}</b><span>${L(Math.round(100*x.n/D.items)+'%')} מה${IT}</span><span class="nv">${L(Math.round(100*x.views/D.views)+'%')} מה${VW}</span></div>`).join('')}</div></div>`;
 function swarmScene(sec){
   const cv=sec.querySelector('canvas.sw'), K=canv(cv), c=K.c, W=K.W, H=K.H, u=W/100;
   const CX=W/2, CY=H*.52, R0=9*u, R1=40*u, LG=74*u, LP=logoPath(LG,CX,CY);
@@ -901,7 +907,7 @@ function swarmScene(sec){
     const sw=C01((T-T8.sweep0)/T8.sweep), dH=sw*DAYS8, m=E3io(C01((T-T8.m0)/T8.m)), big=C01(1-(T-T8.sweep0-T8.sweep)/500);
     if(m<1){c.save();c.globalAlpha=(1-m)*.6*C01(T/500);c.fillStyle=fg;c.font=`600 ${3*u}px SimplerPro`;c.textAlign='center';c.textBaseline='middle';
       for(const [t,a] of MLAB)c.fillText(t,CX+Math.cos(a)*(R1+4.4*u),CY+Math.sin(a)*(R1+4.4*u));c.restore()}
-    for(let n=0;n<4;n++){c.fillStyle=NC[n];c.beginPath();
+    for(let n=0;n<NC.length;n++){c.fillStyle=NC[n];c.beginPath();
       for(const p of P){if(p.n!==n||p.di>dH)continue;const k=m<=0?0:E3io(C01((m*(T8.m+500)-p.dl)/T8.m)), x=p.ax+(p.bx-p.ax)*k, y=p.ay+(p.by-p.ay)*k;
         const r=p.sz*(1+(1-C01((dH-p.di)/6))*1.8*big)*(1-.25*k);c.moveTo(x+r,y);c.arc(x,y,r,0,7)}
       c.globalAlpha=.86;c.fill();c.globalAlpha=1}
@@ -915,13 +921,13 @@ function swarmScene(sec){
 
 // ═════ 9 · הסיום: זום-אאוט מהפוסט הכי נצפה אל הלוגו של כאן, בנוי מתמונות השער של השנה ═════
 const MOSI=new Image(), TOPI=new Image();
-const loadMos=()=>{if(D.mosaic&&!MOSI.src){MOSI.src='desk/mosaic.jpg';TOPI.src='desk/top.jpg'}};
+const loadMos=()=>{if(D.mosaic&&!MOSI.src){MOSI.src=DDIR+'/mosaic.jpg';TOPI.src=DDIR+'/top.jpg'}};
 const T9={hold:1500,zoom:3400,gray:5300,red:5800,txt:6400};T9.end=T9.txt+1000;
 const MT=D.mosaic&&D.mosaic.top, MV=MT&&bigV(MT.views);
 const mosaicHtml=()=>`<canvas class="ms"></canvas>
-  <div class="mt0"><div class="mk">הפוסט הכי נצפה של השנה · ${NETN[MT.network]}</div><div class="mbig">${L(MV.n)}<small>${MV.u} צפיות</small></div><div class="msub cl2">${esc(head(MT.text))}</div></div>
-  <div class="mt1"><div class="mk">כאן חדשות · ${L(YEAR)}</div><div class="mbig"><span class="ltr">${fN(D.items)}</span><small>פוסטים</small></div>
-  <div class="msub"><b>${L(bigV(D.views).n)} ${bigV(D.views).u} צפיות.</b> ${D.days_with_posts===D.days?`${L(D.days)} ימים, ואף יום לא עבר בלי פוסט.`:`פוסטים ב־${L(D.days_with_posts)} מתוך ${L(D.days)} ימים.`}</div>
+  <div class="mt0"><div class="mk">${Y('הפוסט הכי נצפה של השנה · '+NETN[MT.network],'הכתבה הכי נקראת של השנה · '+L(dm(MT.date)))}</div><div class="mbig">${L(MV.n)}<small>${MV.u} ${VW}</small></div><div class="msub cl2">${esc(head(MT.text))}</div></div>
+  <div class="mt1"><div class="mk">כאן חדשות · ${L(YEAR)}</div><div class="mbig"><span class="ltr">${fN(D.items)}</span><small>${IT}</small></div>
+  <div class="msub"><b>${L(bigV(D.views).n)} ${bigV(D.views).u} ${VW}.</b> ${D.days_with_posts===D.days?`${L(D.days)} ימים, ואף יום לא עבר בלי ${IT1}.`:`${IT} ב־${L(D.days_with_posts)} מתוך ${L(D.days)} ימים.`}</div>
   <div class="bye">נתראה ב־${L(+YEAR+1)}</div></div>`;
 function mosaicScene(sec){
   loadMos();
@@ -974,7 +980,7 @@ const S=[
   {id:'swarm',cls:'Sw',html:swarmHtml,after:sec=>{sec.scene=swarmScene(sec)},get revealEnd(){return this.scene?this.scene.end:T8.end},get dur(){return DUR(this)}},
   ...(D.mosaic?[{id:'mosaic',cls:'Ms',html:mosaicHtml,after:sec=>{sec.scene=mosaicScene(sec)},get revealEnd(){return this.scene?this.scene.end:T9.end},get dur(){return DUR(this)+1500}}]:[]),
   // 10 · התמונה לשיתוף (share-desk.html, כמו המסך האחרון של הכתבים): הדף עצמו בתוך המסך, עם הבורר שלו. לא מתקדם לבד.
-  {id:'share',cls:'SH',wait:true,html:()=>`<iframe class="shf" title="תמונה לשיתוף" src="share-desk.html?embed"></iframe>`,revealEnd:0}];
+  {id:'share',cls:'SH',wait:true,html:()=>`<iframe class="shf" title="תמונה לשיתוף" src="share-desk.html?embed${DDIR!=='desk'?'&d='+DDIR.slice(5):''}"></iframe>`,revealEnd:0}];
 addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.wrapped==='back'&&cur>0)go(cur-1,-1)});
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');

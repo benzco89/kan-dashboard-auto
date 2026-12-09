@@ -28,16 +28,51 @@ NETS = ['facebook', 'instagram', 'tiktok', 'youtube']
 BIDI = '[⁦-⁩‎‏‪-‮]'
 MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר']
 
-a = pd.concat([F.norm(n) for n in NETS], ignore_index=True)
-a = a[~a['removed']].copy()
+# ── דסק החדשות באתר (בן, 9.12: "שהדסק חדשות יהיה דומה בכל מיני דברים לזה של הדסק סושיאל"): --site ──
+# אותה טבלה, מהאתר: כתבה = שורה, הכותרת = הכיתוב, השעה והתאריך מהעמוד עצמו (site/fetch_articles.py, datePublished),
+# הצפיות = הקריאות ב-Chartbeat עד period_to. רק כתבות: בעמודי העדכונים השוטפים datePublished הוא לפעמים היום שבו העמוד נפתח
+# (עמוד "היום הראשון למלחמה" של 28.2 רשום ב-9.2). "רשת" = המדור, כדי שמסך הנקודות ידבר על משהו של האתר.
+SITE = '--site' in sys.argv
+SECS = [('defense', 'ביטחון'), ('politic', 'פוליטי'), ('local', 'בארץ'), ('global', 'בעולם'), ('other', 'עוד')]
+if SITE:
+    NETS = [k for k, _ in SECS]
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'site'))
+    import news as CB  # noqa: E402
+    _W = json.loads(re.search(r'=\s*(\{.*\})\s*;?\s*$', open(os.path.join(HERE, 'data.js'), encoding='utf-8').read(), re.S).group(1))
+    _TO = _W['facts']['period_to']
+    _py, _dp = CB.load('paths_year'), CB.load('day_path')
+    _py = _py[_py.art & ~_py['path'].str.contains('/live-')].copy()
+    _py['id'] = _py['path'].str.extract(CB.IDRE)[0].astype(int)
+    _dp = _dp[_dp.art].copy()
+    _dp['id'] = _dp['path'].str.extract(CB.IDRE)[0].astype(int)
+    _late = _dp[_dp['tz_time'].str[:10] > _TO].groupby('id')['page_views'].sum()
+    _v = _py.groupby('id')['page_views'].sum().sub(_late, fill_value=0).clip(lower=0)
+    _t = _py.sort_values('page_views', ascending=False).drop_duplicates('id').set_index('id')['title']
+    _m = pd.read_csv(CB.R / 'articles.csv', dtype=str, keep_default_na=False)
+    _m = _m[(_m['status'] == '200') & (_m['published'] != '') & ~_m['path'].str.contains('/live-')].drop_duplicates('id')
+    _m['id'] = _m['id'].astype(int)
+    _ts = pd.to_datetime(_m['published'].str[:19])            # השעה המקומית כמו שהיא רשומה בעמוד (+02:00/+03:00)
+    _sec = _m['path'].str.split('/').str[3]
+    a = pd.DataFrame({'id': _m['id'].values, 'date': _ts.dt.strftime('%Y-%m-%d').values, 'time': _ts.dt.strftime('%H:%M').values,
+                      'network': _sec.where(_sec.isin(NETS), 'other').values,
+                      'text': [(_t.get(i) or o) for i, o in zip(_m['id'], _m['og_title'])],
+                      'views': _m['id'].map(_v).fillna(0).astype(int).values, 'permalink': ('https://' + _m['path']).values,
+                      'og_image': _m['og_image'].values})
+    a = a[(a['date'] >= _TO[:4] + '-01-01') & (a['date'] <= _TO) & (a['text'].str.strip() != '')].copy()
+else:
+    a = pd.concat([F.norm(n) for n in NETS], ignore_index=True)
+    a = a[~a['removed']].copy()
 a['text'] = a['text'].fillna('').astype(str).str.replace(BIDI, '', regex=True)
 a = a.sort_values(['date', 'time']).reset_index(drop=True)
 a['m'] = a['date'].str[5:7]
+MIL = 20_000 if SITE else 1_000_000             # "מועדון המיליון" באתר: 20 אלף קריאות, 82 כתבות (כ-1%, כמו המיליון ברשתות). מעל 100 אלף: כתבה אחת
+KTH = 5_000 if SITE else 10_000                 # "הפוסט ה-10,000" / "הכתבה ה-5,000"
+KEY = (lambda r: f"site_{r['id']}") if SITE else (lambda r: f"{r['network']}_{r['id']}")   # שם קובץ התמונה
 
 # ── דסק אחר (בן, 8.12): רק פוסטים שבכיתוב שלהם אחד האנשים שלו, בכל כתיב (people/aliases.json, ומקף במקום רווח) ──
-DESK = sys.argv[sys.argv.index('--desk') + 1] if '--desk' in sys.argv else None
-CFG = {}
-if DESK:
+DESK = sys.argv[sys.argv.index('--desk') + 1] if '--desk' in sys.argv else ('site' if SITE else None)
+CFG = {'name': 'דסק החדשות', 'words': 'auto'} if SITE else {}
+if DESK and not SITE:
     CFG = json.load(open(os.path.join(HERE, 'people', 'desks.json'), encoding='utf-8'))[DESK]
     _al = json.load(open(os.path.join(HERE, 'people', 'aliases.json'), encoding='utf-8'))
 
@@ -77,6 +112,8 @@ per_day = a.groupby('date').agg(n=('id', 'size'), v=('views', 'sum'))
 out = {'name': CFG.get('name', 'דסק הסושיאל'), 'period': {'from': a['date'].min(), 'to': a['date'].max()},
        'items': len(a), 'views': int(a['views'].sum()),
        'days': len(days_all), 'days_with_posts': int(per_day.shape[0])}
+if SITE:   # desk.html קורא את זה: כתבות/כותרות/קריאות, ושמות המדורים במקום הרשתות
+    out.update(kind='site', secs=[h for _, h in SECS], sec_codes=[k for k, _ in SECS])
 
 # ── 1 · השנה ב-12 מילים ─────────────────────────────────────────────────────────
 # המועמדים: מילים (3+ אותיות) שמופיעות בחודש בלפחות 25 כיתובים, לפי כמה הן נפוצות בחודש לעומת שאר השנה.
@@ -100,7 +137,18 @@ PICK = {'01': ('גואילי', ['גואילי']), '02': ('אפשטיין', ['א�
         '08': ('מלי וליאל', ['מלי וליאל']), '09': ('האו"ם', ['האו"ם', 'או"ם']),
         '10': ('פליי דובאי', ['פליי דובאי']), '11': ('אחדות', ['אחדות']), '12': ('איזנקוט', ['איזנקוט'])}
 XT = None
-if DESK:   # בלי words ב-people/desks.json המסך יורד
+if SITE:
+    # באתר: המילה מהנתונים (month_words.py, אותו כלל כמו דסק החוץ), על הכותרות. חודש עם פחות מ-100 כתבות בלי מילה
+    from month_words import pick as _pick
+    _r = _pick(list(a['text']), list(a['m']), set())
+    PICK = {m: (v['show'], [v['form']]) for m, v in _r.items() if v['n_month'] >= 100}
+    out['word_candidates'] = {m: v['cands'] for m, v in _r.items()}
+    # תיקונים ביד מתוך המועמדים (9.12), כמו בדסק הסושיאל: "ילד" (פברואר) ו"חוק" (יולי) כלליים מדי, וספטמבר יצא שבור ('נז"א"').
+    # ספירות בכותרות: ברוורמן 10, הפריימריז 14, החות'ים 12. דצמבר (6 ימים) נותן שוב "איזנקוט" של נובמבר: בלי מילה
+    PICK.update({'02': ('ברוורמן', ['ברוורמן']), '07': ('הפריימריז', ['הפריימריז', 'פריימריז']), '09': ("החות'ים", ["החות'ים", "חות'ים"])})
+    if '12' in PICK and '11' in PICK and PICK['12'][0] == PICK['11'][0]:
+        del PICK['12']
+elif DESK:   # בלי words ב-people/desks.json המסך יורד
     # הציוצים של הדסק (בן, 8.12): גם הם "שלנו", אז המילה נבחרת ונספרת על פוסטים + ציוצים
     W_ = os.path.dirname(HERE)
     XT = pd.concat([pd.read_csv(os.path.join(W_, 'raw', 'x_search', 'x_search_2026-01-01_2026-06-20.csv'), dtype=str),
@@ -134,7 +182,7 @@ for m, (show, forms) in PICK.items():
     # הפלייליסט (בן, 8.12, כיוון 1): לכל מילה הפוסט הכי נצפה שבו היא מופיעה, עם תמונת שער (מגרסה אחרת של אותו סיפור אם צריך)
     h = a.loc[sel][hit].sort_values('views', ascending=False)
     top = next((r for _, r in h.iterrows() if len(headline(r['text']).split()) >= 4), h.iloc[0])   # שורה שאומרת משהו
-    if DESK:   # בדסק קטן הפוסט הכי נצפה עם המילה יכול להיות על משהו אחר ("ראינו מה קרה בוונצואלה"): קודם פוסט שהמילה בתחילת השורה שלו
+    if DESK and not SITE:   # בדסק קטן הפוסט הכי נצפה עם המילה יכול להיות על משהו אחר ("ראינו מה קרה בוונצואלה"): קודם פוסט שהמילה בתחילת השורה שלו
         top = next((r for _, r in h.iterrows() if len(headline(r['text']).split()) >= 4
                     and re.search(rf'(?<![א-ת])(?:[ובלמהש]{{0,2}})(?:{alt})(?![א-ת])', headline(r['text'])[:30])), top)
         pin = ((CFG.get('words_fix') or (CFG['words'] if isinstance(CFG.get('words'), dict) else {})).get(m, []) + [None, None, None])[2]   # פוסט שנבחר ביד
@@ -143,7 +191,7 @@ for m, (show, forms) in PICK.items():
     ws = lambda t: set(re.findall(r'[א-ת]{3,}', t[:90]))
     t0 = ws(top['text'])
     same = h[(h['date'] == top['date']) & h['text'].map(lambda t: len(ws(t) & t0) >= max(2, .4 * min(len(t0), len(ws(t)))))]
-    keys = [top['network'] + '_' + str(top['id'])] + [n + '_' + str(i) for n, i in zip(same['network'], same['id'])]
+    keys = [KEY(top)] + [KEY(r) for _, r in same.iterrows()]
     words.append({'month': MONTHS[int(m) - 1], 'm': m, 'word': show, 'n': int(hit.sum()) + nx, 'n_posts': int(hit.sum()), 'n_tweets': nx, 'partial': m == '12',
                   'post': {**item(top), 'id': str(top['id']), 'line': headline(top['text'])}, 'versions': list(dict.fromkeys(keys))})
 out['words'] = words
@@ -191,19 +239,20 @@ out['world_count'] = sum(1 for x in out['world'] if x['n'] > 0)
 # ── 5 · נפתחו השנה ──────────────────────────────────────────────────────────────
 hour = a['time'].astype(str).str[:2]
 night = a[hour.isin(['01', '02', '03', '04'])]   # 01:00 עד 04:59
-over = a[a['views'] >= 1_000_000]
+over = a[a['views'] >= MIL]
 L = a['text'].str.strip().str.replace(r'\s*(\([^()]*\)|@\S+)\s*$', '', regex=True).str.len()
-short = a[(a['views'] >= 1_000_000) & (L > 0)].assign(L=L).nsmallest(1, 'L').iloc[0]
-under = a[a['views'] < 1_000_000].nlargest(1, 'views').iloc[0]
+short = a[(a['views'] >= MIL) & (L > 0)].assign(L=L).nsmallest(1, 'L').iloc[0]
+under = a[a['views'] < MIL].nlargest(1, 'views').iloc[0]
 out['ach'] = {
     'streak': {'days': out['days_with_posts'], 'of': out['days']},
-    'night': {'n': len(night), 'over_1m': int((night['views'] >= 1_000_000).sum()), 'top': item(night.nlargest(1, 'views').iloc[0]) if len(night) else None},
+    'night': {'n': len(night), 'over_1m': int((night['views'] >= MIL).sum()), 'top': item(night.nlargest(1, 'views').iloc[0]) if len(night) else None},
     # לכל חודש: כמה פוסטים עברו מיליון (המדף במסך ההישגים)
     'million': {'n': len(over), 'by_month': [int((pd.to_datetime(over['date']).dt.month == m).sum()) for m in range(1, 13)]},
-    'almost': {**item(under), 'missing': 1_000_000 - int(under['views'])},
+    'almost': {**item(under), 'missing': MIL - int(under['views'])},
     # הקרדיט בסוף ("(שם)" או @handle) לא חלק מהכיתוב שהעורך כתב
     'shortest_million': {**item(short), 'len': int(short['L']), 'bare': re.sub(r'\s*(\([^()]*\)|@\S+)\s*$', '', short['text'].strip())},
-    'post_10000': {**item(a.iloc[9999]), 'k': 10000} if len(a) >= 10000 else None,
+    'post_10000': {**item(a.iloc[KTH - 1]), 'k': KTH} if len(a) >= KTH else None,
+    'mil': MIL,
     'first': item(a.iloc[0]), 'last': item(a.iloc[-1]),
 }
 
@@ -226,7 +275,7 @@ out['swarm'] = [int(x) for row in zip(di, mi, a['network'].map({n: i for i, n in
 
 # ── דסק אחר: כמה ציוצים בחשבון X של כאן תייגו את האנשים שלו (בשם או ב-handle). בלי ריטוויטים.
 # ינואר עד 20.6 מהחיפוש של GetXAPI (raw/x_search, TARGET_DESK.md), מ-21.6 מהגיליון. הצפיות לא שוות בהגדרה, אז רק מספר ציוצים.
-if DESK:
+if DESK and not SITE:
     W_ = os.path.dirname(HERE)
     xs = pd.concat([pd.read_csv(os.path.join(W_, 'raw', 'x_search', 'x_search_2026-01-01_2026-06-20.csv'), dtype=str),
                     pd.read_csv(os.path.join(W_, 'x_2026_sheet_period.csv'), dtype=str)], ignore_index=True)
@@ -239,19 +288,32 @@ if DESK:
 # ── 9 · הפסיפס: תמונות השער שיש לנו (img/), מהנצפית ביותר. לוח אחד (desk/mosaic.jpg) ועוד הראשונה בגודל מלא (desk/top.jpg) ──
 from PIL import Image  # noqa: E402
 IMG = os.path.join(HERE, 'img')
-a['k'] = a['network'] + '_' + a['id'].astype(str)
+a['k'] = a.apply(KEY, axis=1)
 have = {f[:-4] for f in os.listdir(IMG) if f.endswith('.jpg')} if os.path.isdir(IMG) else set()
 cov = a[a['k'].isin(have)].sort_values('views', ascending=False)
 TW, TH, TC = 80, 142, 25
+
+
+def tile(im, w, h):
+    """תמונה לאריח w x h. באתר התמונות רוחביות (1200x630): חותכים את המרכז במקום למעוך. ברשתות: כמו קודם."""
+    if not SITE:
+        return im.resize((w, h), Image.LANCZOS)
+    r = w / h
+    if im.width / im.height > r:
+        cw = int(im.height * r)
+        im = im.crop(((im.width - cw) // 2, 0, (im.width - cw) // 2 + cw, im.height))
+    else:
+        im = im.crop((0, 0, im.width, int(im.width / r)))
+    return im.resize((w, h), Image.LANCZOS)
 if len(cov):
     os.makedirs(OUTD, exist_ok=True)
     rows_ = -(-len(cov) // TC)
     atlas = Image.new('RGB', (TW * TC, TH * rows_), (20, 16, 24))
     for k, key in enumerate(cov['k']):
-        im = Image.open(os.path.join(IMG, key + '.jpg')).convert('RGB').resize((TW, TH), Image.LANCZOS)
+        im = tile(Image.open(os.path.join(IMG, key + '.jpg')).convert('RGB'), TW, TH)
         atlas.paste(im, ((k % TC) * TW, (k // TC) * TH))
     atlas.save(os.path.join(OUTD, 'mosaic.jpg'), quality=72, optimize=True, progressive=True)
-    Image.open(os.path.join(IMG, cov['k'].iloc[0] + '.jpg')).convert('RGB').resize((720, 1280), Image.LANCZOS).save(
+    tile(Image.open(os.path.join(IMG, cov['k'].iloc[0] + '.jpg')).convert('RGB'), 720, 1280).save(
         os.path.join(OUTD, 'top.jpg'), quality=80, optimize=True)
     out['mosaic'] = {'n': len(cov), 'tw': TW, 'th': TH, 'cols': TC, 'top': item(cov.iloc[0])}
 
