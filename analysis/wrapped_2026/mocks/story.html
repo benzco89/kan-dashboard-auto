@@ -40,6 +40,10 @@
   .static .stage *,.static .stage *::before,.static .stage *::after{animation:none!important;transition:none!important}
   .done .e{animation:none!important}
   .paused .scr *{animation-play-state:paused!important}
+  /* הפתיח של כאן: הכדור, ואז המסך האדום עולה וחושף את הסיפור */
+  .kanintro{position:absolute;inset:0;z-index:60;background:#eb2003;overflow:hidden;transition:transform .42s cubic-bezier(.55,0,.85,.35)}
+  .kanintro video{width:100%;height:100%;object-fit:cover;display:block}
+  .kanintro.out{transform:translateY(-100%)}
   @keyframes up{from{transform:translateY(8cqw);opacity:0}}
   @keyframes fade{from{opacity:0}}
   @keyframes pop{from{transform:scale(.4);opacity:0}}
@@ -2118,12 +2122,24 @@ function loop(now){const dt=now-last;last=now;
 const SND={on:localStorage.getItem('wrapped-sound')!==null?localStorage.getItem('wrapped-sound')==='1':!REDUCED&&!QS.has('mute'),ctx:null,buf:null,src:null,g:null,t0:0};
 const sndBtn=document.getElementById('snd');
 // המוזיקה (2MB) יורדת רק אחרי שהעמוד מוכן, כדי לא להאט את המסך הראשון (בן, 9.12); מי שכבר הקיש, היא מתחילה לו מעצמה
-const sndLoad=()=>{if(!STATIC&&SND0)fetch(SND0.src).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>{const AC=window.AudioContext||window.webkitAudioContext;
+const sndLoad=()=>{introLoad();if(!STATIC&&SND0)fetch(SND0.src).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>{const AC=window.AudioContext||window.webkitAudioContext;
   try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
   SND.ctx=new AC();SND.g=SND.ctx.createGain();SND.g.gain.value=0;SND.g.connect(SND.ctx.destination);return SND.ctx.decodeAudioData(a)})
  .then(b=>{SND.buf=b;sndBtn.hidden=false;sndBtn.classList.toggle('playing',SND.on);if(SND.want)sndStart()}).catch(()=>{})};
-function sndStart(){SND.want=1;if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;
-  if(SND0.loopEnd){SND.src.loopStart=SND0.loopStart||0;SND.src.loopEnd=SND0.loopEnd}SND.src.connect(SND.g);SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setValueAtTime(.8,SND.ctx.currentTime);SND.src.start();SND.t0=SND.ctx.currentTime}sndLevel()}
+// הפתיח של כאן (בן, 9.12): הכדור של פתיח המהדורה, חתוך לגובה, שתי שניות עד שהמסך האדום מכסה הכול, ואז המסך האדום
+// ממשיך לעלות וחושף את הסיפור. רק כשהמוזיקה מתחילה בהקשה הראשונה (הוא יושב על המכות של הפתיח), רק אם הסרטון כבר
+// ירד, ורק אם המוזיקה התחילה עד שנייה וחצי אחרי ההקשה; אחרת ישר לסיפור. בזמן הפתיח הסיפור עומד (paused) והקשות לא נספרות.
+const INTRO={v:null,done:false,t:0};
+const introLoad=()=>{if(STATIC||REDUCED||!SND0||!SND0.intro)return;const v=document.createElement('video');
+  v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=SND0.intro;v.load();INTRO.v=v};
+const introOn=()=>stage.classList.contains('intro');
+function introPlay(){const v=INTRO.v;if(INTRO.done||!v)return;INTRO.done=true;if(v.readyState<3||performance.now()-INTRO.t>1500)return;
+  const o=document.createElement('div');o.className='kanintro';o.appendChild(v);stage.appendChild(o);
+  paused=true;stage.classList.add('paused','intro');
+  const end=()=>{if(o.classList.contains('out'))return;o.classList.add('out');paused=false;stage.classList.remove('paused','intro');setTimeout(()=>o.remove(),700)};
+  v.addEventListener('ended',end);setTimeout(end,2700);v.currentTime=0;v.play().catch(end)}
+function sndStart(){SND.want=1;if(!INTRO.t)INTRO.t=performance.now();if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;
+  if(SND0.loopEnd){SND.src.loopStart=SND0.loopStart||0;SND.src.loopEnd=SND0.loopEnd}SND.src.connect(SND.g);SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setValueAtTime(.8,SND.ctx.currentTime);SND.src.start();SND.t0=SND.ctx.currentTime;introPlay()}sndLevel()}
 function sndLevel(){if(!SND.g)return;const v=SND.on?.8:0;SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setTargetAtTime(v,SND.ctx.currentTime,.35)}
 function beatNow(){if(!SND.src||!SND.on||SND.ctx.state!=='running'||!SND0.loopEnd)return 0;
   const a=SND0.loopStart, b=SND0.loopEnd;let t=SND.ctx.currentTime-SND.t0;if(t>b)t=a+(t-a)%(b-a);
@@ -2134,8 +2150,8 @@ document.addEventListener('visibilitychange',()=>{if(!SND.ctx)return;document.hi
 
 // ── קלט: הקשה = הבא (רבע ימני = חזרה), החזקה = עצירה, רווח/חצים ──
 let hold=null,held=false;
-stage.addEventListener('pointerdown',()=>{held=false;hold=setTimeout(()=>{held=true;paused=true;stage.classList.add('paused')},230)});
-stage.addEventListener('pointerup',e=>{clearTimeout(hold);if(held){paused=false;stage.classList.remove('paused');return}
+stage.addEventListener('pointerdown',()=>{if(introOn())return;held=false;hold=setTimeout(()=>{held=true;paused=true;stage.classList.add('paused')},230)});
+stage.addEventListener('pointerup',e=>{if(introOn())return;clearTimeout(hold);if(held){paused=false;stage.classList.remove('paused');return}
   sndStart();const r=stage.getBoundingClientRect(), sc=S[cur]&&S[cur].scene;
   // החידה פתוחה: הקשה על כרטיס = תשובה (גם ברבע הימני); הקשה במקום אחר = "הנה התשובה:"
   if(sc&&sc.open){const o=e.target.closest('.opt');if(o){if(revealing())finish();return sc.answer(+o.dataset.i)}
@@ -2144,7 +2160,7 @@ stage.addEventListener('pointerup',e=>{clearTimeout(hold);if(held){paused=false;
   if((e.clientX-r.left)/r.width>.74&&cur>0)return go(cur-1,-1);
   if(revealing())return finish();
   if(cur<S.length-1)go(cur+1)});
-addEventListener('keydown',e=>{const sc=S[cur]&&S[cur].scene;
+addEventListener('keydown',e=>{if(introOn())return;const sc=S[cur]&&S[cur].scene;
   if(sc&&sc.open&&/^[1-3]$/.test(e.key)){const c=secs[cur].querySelectorAll('.opt')[+e.key-1];if(c){if(revealing())finish();sc.answer(+c.dataset.i)}return}   // 1/2/3: תשובה בחידה
   if(e.key===' '||e.key==='ArrowLeft'){e.preventDefault();sndStart();if(sc&&sc.open){if(revealing())finish();else sc.answer(-1);return}if(revealing())finish();else go(cur+1)}if(e.key==='ArrowRight')go(cur-1,-1)});
 

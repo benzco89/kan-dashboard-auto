@@ -9,7 +9,8 @@ window.SOUNDS = {
   marimba: {src: 'audio/marimba.mp3', loopStart: 6.664, loopEnd: 80.527},  // מרימבה/האוס רגוע, ~112 BPM
   // הפתיח של כאן חדשות ואחריו המשך שלו (Stable Audio 2.5 inpaint + מיקס ב-mix_kan_open.py). דו מז'ור, 120 BPM.
   // הפתיח מתנגן פעם אחת; הלופ: 20 תיבות על גבול תיבה (התיבות מתחילות ב-0.5 + 2k שניות).
-  kan:     {src: 'audio/kan_open.mp3', loopStart: 26.5, loopEnd: 66.5008, bpm: 120},
+  // intro: הכדור של הפתיח, חתוך לגובה (0-2 שניות, 720x1280, בלי קול), מתנגן עם ההתחלה של המוזיקה
+  kan:     {src: 'audio/kan_open.mp3', loopStart: 26.5, loopEnd: 66.5008, bpm: 120, intro: 'audio/kan_ball.mp4'},
 };
 const TRACK = 'kan';     // נבחר ע"י בן, 2026-12-09 (calm12). קודם: indie, 2026-12-07
 window.SOUND = SOUNDS[new URLSearchParams(location.search).get('snd')] || SOUNDS[TRACK] || null;

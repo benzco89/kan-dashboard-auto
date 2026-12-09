@@ -14,6 +14,7 @@ Inputs (none of them in git; the audio is Kan's and generated):
 
     python mix_kan_open.py prep WORK      # makes inpaint_in.wav
     python mix_kan_open.py mix WORK       # writes audio/kan_open.mp3 (then set loop points in sound.js)
+    python mix_kan_open.py ball OPENING.mp4   # writes audio/kan_ball.mp4, the 2 s vertical ball clip
 
 What the mix does, and why (each step answers something Ben heard):
   - The continuation is C major / 120 BPM on every layer (beats lock to 0.5 s), like the opening.
@@ -108,5 +109,16 @@ def mix(work):
     print('->', dst)
 
 
+def ball(src):
+    """The picture that goes with the sting (Ben, 2026-12-09): Kan's opening ball, 0-2.0 s of the broadcast opening,
+    cropped to 9:16 around the centre (x 464-817 of 1280) and below the channel bug (y 92-720), 720x1280, no sound.
+    It ends as Kan's red panel rises; the page then slides it up to reveal the story (story/desk: introPlay).
+    A sharper source than the 1280x720 WhatsApp clip only needs the crop scaled to its size."""
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-t', '2.0', '-an', '-vf',
+                    'crop=353:628:464:92,scale=720:1280:flags=lanczos,format=yuv420p', '-c:v', 'libx264',
+                    '-profile:v', 'high', '-crf', '20', '-preset', 'slow', '-movflags', '+faststart',
+                    str(HERE / 'audio' / 'kan_ball.mp4')], check=True)
+
+
 if __name__ == '__main__':
-    {'prep': prep, 'mix': mix}[sys.argv[1]](Path(sys.argv[2]))
+    {'prep': prep, 'mix': mix, 'ball': ball}[sys.argv[1]](Path(sys.argv[2]))
