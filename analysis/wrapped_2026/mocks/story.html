@@ -42,7 +42,10 @@
   .paused .scr *{animation-play-state:paused!important}
   /* הפתיח של כאן: הכדור, ואז המסך האדום עולה וחושף את הסיפור */
   .kanintro{position:absolute;inset:0;z-index:60;background:#eb2003;overflow:hidden;transition:transform .42s cubic-bezier(.55,0,.85,.35)}
-  .kanintro video{width:100%;height:100%;object-fit:cover;display:block}
+  .kanintro img,.kanintro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .kanintro .tap{position:absolute;left:0;right:0;bottom:14%;text-align:center;color:#fff;font-weight:700;font-size:4.6cqw;letter-spacing:.02em;animation:kanpulse 1.6s ease-in-out infinite}
+  .kanintro.go .tap{opacity:0;transition:opacity .2s;animation:none}
+  @keyframes kanpulse{50%{opacity:.55}}
   .kanintro.out{transform:translateY(-100%)}
   @keyframes up{from{transform:translateY(8cqw);opacity:0}}
   @keyframes fade{from{opacity:0}}
@@ -468,7 +471,7 @@
 </style>
 </head>
 <body>
-<div class="stage" id="stage">
+<div class="stage" id="stage"><div class="kanintro gate" id="kangate"><img src="audio/kan_ball.jpg" alt=""><div class="tap">הקישו להתחלה</div></div>
   <div id="screens"></div>
   <div class="chrome"><div class="prog" id="prog"></div>
     <div class="bar"><div class="bug" id="bug"></div>
@@ -481,6 +484,10 @@
 <script>document.write('<script src="people/'+(new URLSearchParams(location.search).get('set')==='programs'?'programs':new URLSearchParams(location.search).get('set')==='desks'?'desks':new URLSearchParams(location.search).get('set')==='site'?'site':'people')+'.js" onerror="window.P=null"><\/script>')</script>
 <script src="img/available.js" onerror="window.IMG_OK={}"></script>
 <script src="sound.js"></script>
+<script>// השער של הפתיח: רק כשהמוזיקה תתנגן (אותם תנאים כמו SND.on בהמשך); אחרת העמוד נפתח ישר על השער של הסיפור
+{const q=new URLSearchParams(location.search),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,ls=localStorage.getItem('wrapped-sound'),
+  on=ls!==null?ls==='1':!rm&&!q.has('mute'),g=document.getElementById('kangate');
+  if(window.SOUND&&SOUND.intro&&on&&!rm&&!q.has('static'))document.getElementById('stage').classList.add('intro','paused');else g.remove()}</script>
 <script>
 (async()=>{
 const QS=new URLSearchParams(location.search), stage=document.getElementById('stage'), box=document.getElementById('screens');
@@ -2096,7 +2103,7 @@ prog.innerHTML=Array.from({length:S.length},   // nScr היה מהמבנה הי�
   ()=>'<i><b></b></i>').join('');
 box.innerHTML=S.map(s=>`<section class="scr" data-id="${s.id}"></section>`).join('');
 const secs=[...box.children];
-let cur=-1, T=0, last=performance.now(), paused=false, BEAT=0;
+let cur=-1, T=0, last=performance.now(), paused=!!document.getElementById('kangate'), BEAT=0;   // השער של הפתיח: הסיפור עומד עד שהוא נגמר
 let BSEC=null, BEL=[], BV='';   // הפעימה: המסך שהאלמנטים שלו ברשימה, האלמנטים, והערך האחרון שנכתב
 async function go(i,dir=1){i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;const prev=cur;cur=i;T=0;
   const s=S[i], sec=secs[i];sec.className=`scr ${s.cls}`;stage.classList.toggle('on-share',s.id==='share');sec.innerHTML=s.html();sec.scene=null;s.scene=null;
@@ -2114,7 +2121,7 @@ function loop(now){const dt=now-last;last=now;
   // הדף, הדפדפן חישב מחדש את הסגנון של כל הדף בכל פריים, וזה מה שריצד כשהמוזיקה פועלת (בן, 9.12; עד 76% מהזמן)
   BEAT=beatNow();{const on=document.querySelector('.scr.on');if(on!==BSEC){BSEC=on;BEL=on?[...on.querySelectorAll('.mesh,.opt')]:[]}
     const v=BEAT.toFixed(3);if(v!==BV){BV=v;for(const e of BEL)e.style.setProperty('--beat',v)}}
-    if(s.scene)s.scene.frame(T,now,BEAT);
+    if(s.scene&&!stage.classList.contains('intro'))s.scene.frame(T,now,BEAT);   // מתחת לפתיח לא מציירים: הקנבס של השער בדסק עצר את הסרטון
     if(!STATIC&&!s.wait){const bar=prog.children[cur].firstChild;bar.style.transform=`scaleX(${Math.min(1,T/s.dur)})`;if(T>=s.dur&&cur<S.length-1)go(cur+1)}}
   if(!STATIC||!document.body.dataset.drawn){if(STATIC&&S[cur]&&S[cur].scene)document.body.dataset.drawn=1;requestAnimationFrame(loop)}}
 
@@ -2122,23 +2129,33 @@ function loop(now){const dt=now-last;last=now;
 const SND={on:localStorage.getItem('wrapped-sound')!==null?localStorage.getItem('wrapped-sound')==='1':!REDUCED&&!QS.has('mute'),ctx:null,buf:null,src:null,g:null,t0:0};
 const sndBtn=document.getElementById('snd');
 // המוזיקה (2MB) יורדת רק אחרי שהעמוד מוכן, כדי לא להאט את המסך הראשון (בן, 9.12); מי שכבר הקיש, היא מתחילה לו מעצמה
-const sndLoad=()=>{introLoad();if(!STATIC&&SND0)fetch(SND0.src).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>{const AC=window.AudioContext||window.webkitAudioContext;
+const sndLoad=()=>{if(SND.loading)return;SND.loading=1;if(!STATIC&&SND0)fetch(SND0.src).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>{const AC=window.AudioContext||window.webkitAudioContext;
   try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
-  SND.ctx=new AC();SND.g=SND.ctx.createGain();SND.g.gain.value=0;SND.g.connect(SND.ctx.destination);return SND.ctx.decodeAudioData(a)})
+  if(!SND.ctx){SND.ctx=new AC();SND.g=SND.ctx.createGain();SND.g.gain.value=0;SND.g.connect(SND.ctx.destination)}return SND.ctx.decodeAudioData(a)})
  .then(b=>{SND.buf=b;sndBtn.hidden=false;sndBtn.classList.toggle('playing',SND.on);if(SND.want)sndStart()}).catch(()=>{})};
-// הפתיח של כאן (בן, 9.12): הכדור של פתיח המהדורה, חתוך לגובה, שתי שניות עד שהמסך האדום מכסה הכול, ואז המסך האדום
-// ממשיך לעלות וחושף את הסיפור. רק כשהמוזיקה מתחילה בהקשה הראשונה (הוא יושב על המכות של הפתיח), רק אם הסרטון כבר
-// ירד, ורק אם המוזיקה התחילה עד שנייה וחצי אחרי ההקשה; אחרת ישר לסיפור. בזמן הפתיח הסיפור עומד (paused) והקשות לא נספרות.
-const INTRO={v:null,done:false,t:0};
-const introLoad=()=>{if(STATIC||REDUCED||!SND0||!SND0.intro)return;const v=document.createElement('video');
+// הפתיח של כאן (בן, 9.12): לפני השער של הסיפור. העמוד נפתח על הפריים הראשון של פתיח המהדורה (המסך האדום עם הסמל),
+// ההקשה מתחילה יחד את המכה של הפתיח ואת הכדור (חתוך לגובה, שתי שניות), ואז המסך האדום עולה וחושף את השער.
+// טלפונים מנגנים קול רק אחרי נגיעה, ולכן ההקשה. אם המוזיקה או הסרטון עוד לא ירדו, מחכים להם עד 4 שניות ואז חושפים בכל
+// מקרה. השער קיים רק כשהמוזיקה תתנגן (הסקריפט שאחרי sound.js); בזמנו הסיפור עומד והקשות לא נספרות.
+const GATE=document.getElementById('kangate');
+const INTRO={v:null,done:false};
+const introLoad=()=>{if(!GATE||INTRO.v)return;const v=document.createElement('video');
   v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=SND0.intro;v.load();INTRO.v=v};
 const introOn=()=>stage.classList.contains('intro');
-function introPlay(){const v=INTRO.v;if(INTRO.done||!v)return;INTRO.done=true;if(v.readyState<3||performance.now()-INTRO.t>1500)return;
-  const o=document.createElement('div');o.className='kanintro';o.appendChild(v);stage.appendChild(o);
-  paused=true;stage.classList.add('paused','intro');
-  const end=()=>{if(o.classList.contains('out'))return;o.classList.add('out');paused=false;stage.classList.remove('paused','intro');setTimeout(()=>o.remove(),700)};
-  v.addEventListener('ended',end);setTimeout(end,2700);v.currentTime=0;v.play().catch(end)}
-function sndStart(){SND.want=1;if(!INTRO.t)INTRO.t=performance.now();if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;
+// כל הסרטון כבר בזיכרון, כדי שלא ייעצר באמצע (בדסק הוא נתקע ב-1.0 כשחיכינו רק לתחילתו)
+const introReady=()=>{const v=INTRO.v;return !!v&&v.readyState>=4&&v.buffered.length>0&&v.buffered.end(v.buffered.length-1)>=v.duration-.05};
+function introEnd(){INTRO.done=true;if(!GATE||GATE.classList.contains('out'))return;GATE.classList.add('out');paused=false;stage.classList.remove('paused','intro');setTimeout(()=>GATE.remove(),700)}
+function introPlay(){const v=INTRO.v;if(!GATE||INTRO.done||!v||!introReady())return introEnd();INTRO.done=true;
+  GATE.appendChild(v);v.addEventListener('ended',introEnd);setTimeout(introEnd,2700);v.currentTime=0;v.play().catch(introEnd)}
+if(GATE){introLoad();
+  GATE.addEventListener('pointerdown',e=>e.stopPropagation());
+  GATE.addEventListener('pointerup',e=>{e.stopPropagation();if(GATE.classList.contains('go'))return;GATE.classList.add('go');
+    // ה-AudioContext נפתח בתוך הנגיעה עצמה (ב-iOS אחרת אין קול), גם אם המוזיקה עוד יורדת
+    if(!SND.ctx){const AC=window.AudioContext||window.webkitAudioContext;SND.ctx=new AC();SND.g=SND.ctx.createGain();SND.g.gain.value=0;SND.g.connect(SND.ctx.destination)}
+    SND.ctx.resume();sndLoad();const t0=performance.now();
+    (function wait(){if(SND.buf&&introReady())return sndStart();if(performance.now()-t0>4000){introEnd();return sndStart()}setTimeout(wait,60)})()});
+}
+function sndStart(){SND.want=1;if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;
   if(SND0.loopEnd){SND.src.loopStart=SND0.loopStart||0;SND.src.loopEnd=SND0.loopEnd}SND.src.connect(SND.g);SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setValueAtTime(.8,SND.ctx.currentTime);SND.src.start();SND.t0=SND.ctx.currentTime;introPlay()}sndLevel()}
 function sndLevel(){if(!SND.g)return;const v=SND.on?.8:0;SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setTargetAtTime(v,SND.ctx.currentTime,.35)}
 function beatNow(){if(!SND.src||!SND.on||SND.ctx.state!=='running'||!SND0.loopEnd)return 0;
@@ -2160,7 +2177,7 @@ stage.addEventListener('pointerup',e=>{if(introOn())return;clearTimeout(hold);if
   if((e.clientX-r.left)/r.width>.74&&cur>0)return go(cur-1,-1);
   if(revealing())return finish();
   if(cur<S.length-1)go(cur+1)});
-addEventListener('keydown',e=>{if(introOn())return;const sc=S[cur]&&S[cur].scene;
+addEventListener('keydown',e=>{if(introOn()){if((e.key===' '||e.key==='Enter')&&GATE&&!GATE.classList.contains('go')){e.preventDefault();GATE.dispatchEvent(new Event('pointerup'))}return}const sc=S[cur]&&S[cur].scene;
   if(sc&&sc.open&&/^[1-3]$/.test(e.key)){const c=secs[cur].querySelectorAll('.opt')[+e.key-1];if(c){if(revealing())finish();sc.answer(+c.dataset.i)}return}   // 1/2/3: תשובה בחידה
   if(e.key===' '||e.key==='ArrowLeft'){e.preventDefault();sndStart();if(sc&&sc.open){if(revealing())finish();else sc.answer(-1);return}if(revealing())finish();else go(cur+1)}if(e.key==='ArrowRight')go(cur-1,-1)});
 
