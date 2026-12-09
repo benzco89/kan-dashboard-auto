@@ -14,7 +14,7 @@ Inputs (none of them in git; the audio is Kan's and generated):
 
     python mix_kan_open.py prep WORK      # makes inpaint_in.wav
     python mix_kan_open.py mix WORK       # writes audio/kan_open.mp3 (then set loop points in sound.js)
-    python mix_kan_open.py ball OPENING.mp4   # writes audio/kan_ball.mp4, the 2 s vertical ball clip
+    python mix_kan_open.py ball OPENING.mp4 [START]   # audio/kan_ball.mp4 (2 s vertical ball) + kan_ball.jpg (gate)
 
 What the mix does, and why (each step answers something Ben heard):
   - The continuation is C major / 120 BPM on every layer (beats lock to 0.5 s), like the opening.
@@ -109,13 +109,19 @@ def mix(work):
     print('->', dst)
 
 
-def ball(src):
-    """The picture that goes with the sting (Ben, 2026-12-09): Kan's opening ball, 0-2.0 s of the broadcast opening,
-    cropped to 9:16 around the centre (x 464-817 of 1280) and below the channel bug (y 92-720), 720x1280, no sound.
-    It ends as Kan's red panel rises; the page then slides it up to reveal the story (story/desk: introPlay).
-    A sharper source than the 1280x720 WhatsApp clip only needs the crop scaled to its size."""
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-t', '2.0', '-an', '-vf',
-                    'crop=353:628:464:92,scale=720:1280:flags=lanczos,format=yuv420p', '-c:v', 'libx264',
+def ball(src, start='0'):
+    """The picture that goes with the sting (Ben, 2026-12-09): Kan's opening ball, 2.0 s of the broadcast opening from
+    `start` (seconds into the file where the opening begins), cropped to 9:16 around the centre and below the channel
+    bug: x 464-817, y 92-720 of a 1280x720 frame, scaled for other sizes; 720x1280, no sound. It ends as Kan's red panel
+    rises; the page then slides it up to reveal the cover (story/desk: introPlay).
+    Sources: the WhatsApp clip (1280x720, start 0) and, since 2026-12-09, Ben's SDI recording
+    "CH_11 SDI 12-09-2026 08-59-00-000.mp4" (1920x1080, start 1.92: a Kan BOX card comes first)."""
+    w, h = map(int, subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height',
+                                    '-of', 'csv=p=0', str(src)], capture_output=True, text=True, check=True).stdout.split(','))
+    k = w / 1280
+    cw, ch, cx, cy = round(353 * k), round(628 * k), round(464 * k), round(92 * k)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(start), '-i', str(src), '-t', '2.0', '-an', '-vf',
+                    f'crop={cw}:{ch}:{cx}:{cy},scale=720:1280:flags=lanczos,format=yuv420p', '-c:v', 'libx264',
                     '-profile:v', 'high', '-crf', '20', '-preset', 'slow', '-movflags', '+faststart',
                     str(HERE / 'audio' / 'kan_ball.mp4')], check=True)
     # the tap-to-start gate shows the clip at 0.24 s (full red with the mark; at 0 a white band is still at the top).
@@ -123,6 +129,5 @@ def ball(src):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '0.24', '-i', str(HERE / 'audio' / 'kan_ball.mp4'), '-frames:v', '1',
                     '-q:v', '3', str(HERE / 'audio' / 'kan_ball.jpg')], check=True)
 
-
 if __name__ == '__main__':
-    {'prep': prep, 'mix': mix, 'ball': ball}[sys.argv[1]](Path(sys.argv[2]))
+    {'prep': prep, 'mix': mix, 'ball': ball}[sys.argv[1]](Path(sys.argv[2]), *sys.argv[3:])
