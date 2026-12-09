@@ -285,6 +285,68 @@ if DESK and not SITE:
     out['x'] = {'tweets': int(hx.sum()), 'of': len(xs), 'to': xs['date'].max(),
                 'by_month': [int((hx & (xs['date'].str[5:7] == f'{m:02d}')).sum()) for m in range(1, 13)]}
 
+# ── האתר (בן, 9.12: "הדברים של הדסק צריכים להיות פחות סושיאליים"): ארבעה דברים שיש רק לאתר ──
+if SITE:
+    ids = set(a['id'])
+    dd = _dp[_dp['id'].isin(ids) & (_dp['tz_time'].str[:10] <= _TO)].copy()
+    dd['day'] = dd['tz_time'].str[:10]
+    pub = a.set_index('id')['date']
+    # שמונה בערב: באיזו שעה עלו הכתבות, ומתי קראו כתבות של השנה (hour_path: סך הכול לפי שעה ביום, כל השנה)
+    _hp = CB.load('hour_path')
+    _hp = _hp[_hp.art & ~_hp['path'].str.contains('/live-')].copy()
+    _hp['id'] = _hp['path'].str.extract(CB.IDRE)[0].astype(int)
+    _hr = _hp[_hp['id'].isin(ids)].groupby(_hp['tz_time'].str[:2])['page_views'].sum().reindex([f'{h:02d}' for h in range(24)], fill_value=0)
+    _ph = a['time'].str[:2].value_counts().reindex([f'{h:02d}' for h in range(24)], fill_value=0)
+    eve = a[a['time'].str[:2] == '20']
+    out['hours'] = {'pub': [int(x) for x in _ph], 'read': [round(float(x) / float(_hr.sum()), 4) for x in _hr],
+                    'eve': len(eve), 'eve_share': round(len(eve) / len(a), 3), 'second': int(_ph.drop('20').max()),
+                    'eve_top': item(eve.nlargest(1, 'views').iloc[0])}
+    # חיי כתבה: איזה חלק מהקריאות הגיע ביום הפרסום, למחרת, ... (יום 0 = יום הפרסום, לפי datePublished)
+    dd['age'] = (pd.to_datetime(dd['day']) - pd.to_datetime(dd['id'].map(pub))).dt.days
+    dd = dd[dd['age'] >= 0]
+    tot_r = dd['page_views'].sum()
+    byage = dd.groupby('age')['page_views'].sum()
+    late = dd[dd['age'] >= 30].groupby('id')['page_views'].sum()
+    alive = dd[(dd['age'] >= 90) & (dd['page_views'] >= 50)]['id'].nunique()   # עוד 50 קריאות ביום, 3 חודשים אחרי
+    tail = []
+    for i, v in late.sort_values(ascending=False).items():
+        r = a[a['id'] == i].iloc[0]
+        if len(tail) < 3 and len(headline(r['text']).split()) >= 4:
+            tail.append({**item(r), 'late': int(v), 'late_share': round(float(v) / max(1, int(r['views'])), 2)})
+    out['life'] = {'curve': [round(float(byage.get(k, 0)) / tot_r, 4) for k in range(15)],
+                   'first2': round(float(byage[byage.index <= 1].sum()) / tot_r, 3), 'after30': round(float(byage[byage.index >= 30].sum()) / tot_r, 3),
+                   'alive90': int(alive), 'tail': tail}
+    # העדכונים השוטפים: כל עמוד live של השנה, ביום שבו קראו אותו הכי הרבה (datePublished שלהם לא אמין, ראו למעלה)
+    _lp = CB.load('paths_year')
+    _lp = _lp[_lp.art & _lp['path'].str.contains('/live-')].copy()
+    _lp['id'] = _lp['path'].str.extract(CB.IDRE)[0].astype(int)
+    _lp = _lp[_lp['id'] >= 985_386]
+    ld = CB.load('day_path')
+    ld = ld[ld.art & ld['path'].str.contains('/live-')].copy()
+    ld['id'] = ld['path'].str.extract(CB.IDRE)[0].astype(int)
+    ld = ld[ld['id'].isin(set(_lp['id'])) & (ld['tz_time'].str[:10] <= _TO)]
+    ld['day'] = ld['tz_time'].str[:10]
+    lday = ld.groupby(['id', 'day'])['page_views'].sum().reset_index()
+    lv = lday.groupby('id')['page_views'].sum()
+    lpk = lday.sort_values('page_views').drop_duplicates('id', keep='last').set_index('id')['day']
+    # הכותרת מהעמוד עצמו (og:title). ב-Chartbeat לעמוד יש גם תת-נתיבים (liveid-...), והנקרא שבהם הוא לפעמים "שידור ישיר | כאן 11"
+    _og = pd.read_csv(CB.R / 'articles.csv', dtype=str, keep_default_na=False)
+    _og = _og[(_og['status'] == '200') & (_og['og_title'] != '')].drop_duplicates('id')
+    # הנתיב של העמוד עצמו (בלי liveid) קודם; og:title רק כשאין אותו (גם fetch_articles קרא לפעמים תת-נתיב)
+    lt = pd.concat([_og.set_index(_og['id'].astype(int))['og_title'],
+                    _lp[~_lp['path'].str.contains('/liveid-')].sort_values('page_views', ascending=False).drop_duplicates('id').set_index('id')['title']])
+    lt = lt[~lt.index.duplicated(keep='last')]
+    act = lday[lday['page_views'] >= 500].groupby('id')['day'].agg(['min', 'max', 'nunique'])
+    lg = act.sort_values(['nunique', 'max'], ascending=False).iloc[0]
+    d0_ = pd.Timestamp(a['date'].min())
+    out['live'] = {'pages': int(len(lv)), 'views': int(lv.sum()),
+                   'dots': [[int((pd.Timestamp(lpk[i]) - d0_).days), int(v)] for i, v in lv.items()],
+                   'top': [{'id': str(i), 'date': lpk[i], 'views': int(v), 'text': lt.get(i, '')} for i, v in lv.sort_values(ascending=False).head(3).items()],
+                   'longest': {'id': str(lg.name), 'days': int(lg['nunique']), 'from': lg['min'], 'to': lg['max'], 'text': lt.get(lg.name, '')}}
+    # השיאים (במקום ההישגים): היום שבו קראו הכי הרבה כתבות של השנה, ביחס ליום רגיל
+    rday = dd.groupby('day')['page_views'].sum()
+    out['records'] = {'day': {'date': rday.idxmax(), 'views': int(rday.max()), 'x': round(float(rday.max() / rday.median()), 1)}}
+
 # ── 9 · הפסיפס: תמונות השער שיש לנו (img/), מהנצפית ביותר. לוח אחד (desk/mosaic.jpg) ועוד הראשונה בגודל מלא (desk/top.jpg) ──
 from PIL import Image  # noqa: E402
 IMG = os.path.join(HERE, 'img')

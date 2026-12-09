@@ -34,7 +34,7 @@ BASE = 'http://localhost:8437/desk.html'
 BANNED = re.compile(r'שלך|השם שלך|פריט|בכאן כולה|כתב טיפוסי|מקום \d|דירוג')
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--screens', default='1,2,3,4,5,6,7,8,9,10')
+ap.add_argument('--screens', default='all')
 ap.add_argument('--no-motion', action='store_true')
 ap.add_argument('--motion-ms', type=int, default=5000)
 ap.add_argument('--extra', default='')
@@ -107,38 +107,46 @@ with sync_playwright() as pw:
         print('desk/desk.js is missing (run make_desk.py)')
         sys.exit(1)
     fn = lambda n: f'{n:,}'
-    # דסק בלי מילים או בלי פסיפס מדלג על המסך: c הוא המספר בפועל, הבדיקות לפי המסך הלוגי (1 עד 10 של דסק הסושיאל)
-    IDS = ['open', 'words', 'open3', 'race', 'map', 'ach', 'city', 'swarm', 'mosaic', 'share']
-    ACT = [i for i in IDS if not (i == 'words' and not D['words']) and not (i == 'mosaic' and not D.get('mosaic'))]
-    LOG = {str(k + 1): str(IDS.index(i) + 1) for k, i in enumerate(ACT)}
-    screens = [s.strip() for s in args.screens.split(',') if s.strip() and s.strip() in LOG]
+    # המסכים של הדסק הזה, מהדף עצמו (window.__ids): לדסק בלי מילים או בלי פסיפס אין את המסך, ובאתר יש מסכים משלו.
+    # c הוא המספר בפועל; הבדיקות לפי שם המסך
+    ACT = pg.evaluate('window.__ids')
+    LOG = {str(k + 1): i for k, i in enumerate(ACT)}
+    screens = list(LOG) if args.screens == 'all' else [s.strip() for s in args.screens.split(',') if s.strip() in LOG]
 
     def expected(c):
         """מספרים שחייבים להופיע במסך, ישר מ-DESK"""
-        if c == '1':
+        if c == 'open':
             v = D['views']
             return [fn(D['items']), f'{v / 1e9:.2f}' if v >= 1e9 else None]
-        if c == '2':
+        if c == 'words':
             return [w['word'] for w in D['words']] + [fn(w['n']) for w in D['words']]
-        if c == '3':
+        if c == 'open3':
             return [D['openers'][0][0], fn(D['openers'][0][1])]
-        if c == '4':
+        if c == 'race':
             return [fn(v) for v in D['race_total'].values()] + list(D['race_total'].keys())
-        if c == '5':
+        if c == 'map':
             return [fn(D['world_count']), fn(D['israel_count']), D['israel'][0]['name']]
-        if c == '6':
+        if c == 'ach' and D.get('kind') == 'site':
+            return [fn(D['ach']['night']['n']), str(D['live']['longest']['days']), str(D['records']['day']['x'])]
+        if c == 'eve':
+            return [fn(D['hours']['eve']), fn(D['hours']['pub'][20])]
+        if c == 'live':
+            return [fn(D['live']['pages'])]
+        if c == 'life':
+            return [f"{round(100 * D['life']['first2'])}%", fn(D['life']['alive90'])] + [fn(t['late']) for t in D['life']['tail']]
+        if c == 'ach':
             a = D['ach']
             bm = a['million'].get('by_month') or [0]
             return [fn(a['streak']['days']), fn(a['night']['n']), fn(a['million']['n']), fn(a['almost']['missing']), fn(max(bm))] + (
                 [fn(D['x']['tweets'])] if D.get('x') else [])
-        if c == '7':
+        if c == 'city':
             p = D['city_peak']
             return [fn(p['n']), f"{int(p['date'][8:10])}.{int(p['date'][5:7])}"]
-        if c == '8':
+        if c == 'swarm':
             return [f"{round(100 * x['views'] / D['views'])}%" for x in D['nets']]
-        if c == '9':
+        if c == 'mosaic':
             return [fn(D['items'])]
-        if c == '10':
+        if c == 'share':
             return [fn(D['items']), f"{D['views'] / 1e9:.2f}" if D['views'] >= 1e9 else None]
         return []
 
@@ -161,7 +169,7 @@ with sync_playwright() as pw:
             bad = list(res['out'])
             text = res['text']
             lc = LOG[c]
-            if lc == '10':
+            if lc == 'share':
                 # התמונה לשיתוף: כל צורה בכל פלטה, הבדיקות של הדף עצמו (גלישה, חפיפה, ניגודיות, מילים אסורות)
                 fr = next((f for f in pg.frames if 'share-desk' in f.url), None)
                 if not fr:
@@ -173,7 +181,7 @@ with sync_playwright() as pw:
                             r = fr.evaluate(f'window.__paint("{fm}","{pl}")')
                             bad += [f'share {fm}/{pl}: {x}' for x in r['out']]
                             text += ' ' + ' '.join(r['data']['shown'])
-            if lc == '9':
+            if lc == 'mosaic':
                 # הפסיפס: בודקים שהתמונות נטענו ושהקנבס צויר (לפחות אחד מכמה פיקסלים בתוך הלוגו לא כהה)
                 px = pg.evaluate("(()=>{const c=document.querySelector('.scr.on canvas.ms');if(!c)return null;const x=c.getContext('2d');return Math.max(...[[.5,.2],[.15,.36],[.85,.36],[.5,.5]].map(([u,v])=>{const d=x.getImageData(c.width*u|0,c.height*v|0,1,1).data;return d[0]+d[1]+d[2]}))})()")
                 if not px or px < 60:
@@ -202,7 +210,7 @@ with sync_playwright() as pw:
       if args.strip and pal:
         from PIL import Image
         W, H = 360, 640
-        strip = Image.new('RGB', (W * 5 + 4 * 12, H * 2 + 12), (20, 20, 20))
+        strip = Image.new('RGB', (W * 5 + 4 * 12, H * (-(-len(ACT) // 5)) + 12 * (-(-len(ACT) // 5) - 1)), (20, 20, 20))
         for k, c in enumerate([str(x) for x in range(1, len(ACT) + 1)]):
             f = os.path.join(OUT, f's{c}-1080{ptag}.png')
             if not os.path.exists(f):
