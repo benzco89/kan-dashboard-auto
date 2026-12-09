@@ -6,10 +6,10 @@
 <title>השנה שלך ברשתות · כאן חדשות</title>
 <link rel="icon" href="data:,">
 <style>
-  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Regular.otf) format("opentype");font-weight:400;font-display:block}
-  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Semibold.otf) format("opentype");font-weight:600;font-display:block}
-  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Bold.otf) format("opentype");font-weight:700;font-display:block}
-  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Black.otf) format("opentype");font-weight:900;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Regular.woff2) format("woff2"),url(fonts/SimplerPro_HLAR-Regular.otf) format("opentype");font-weight:400;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Semibold.woff2) format("woff2"),url(fonts/SimplerPro_HLAR-Semibold.otf) format("opentype");font-weight:600;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Bold.woff2) format("woff2"),url(fonts/SimplerPro_HLAR-Bold.otf) format("opentype");font-weight:700;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Black.woff2) format("woff2"),url(fonts/SimplerPro_HLAR-Black.otf) format("opentype");font-weight:900;font-display:block}
   /* הסיפור האישי בשפת "צבע חי" (כיוון ג', בן 7.12). נבנה מסך אחרי מסך:
      1 · פתיחה — המסך המאושר מ-directions.html, כמו שהוא.
      2 · כמה פוסטים — המספר הופך לתמונה: לוח השנה, יום-יום.
@@ -515,6 +515,11 @@ const head=t=>{t=(t||'').replace(BIDI,'').replace(/https?:\S+|@\S+/g,'').replace
 const KAN='M.89,77.51v418.03c0,42.22,34.22,76.44,76.44,76.44h418.03c42.22,0,76.44-34.22,76.44-76.44V77.51c0-42.22-34.22-76.44-76.44-76.44H77.33C35.11,1.07.89,35.3.89,77.51ZM282.6,373.8l-34.17,34.17-87.28-87.27-34.17-34.17,34.17-34.17,87.28-87.27,34.17,34.17-87.28,87.27,87.28,87.27ZM377.36,450.54h-47.38V122.51h47.38v328.03Z';
 const kan=()=>`<svg viewBox="0 0 571.48 572.69"><path d="${KAN}"/></svg>`;
 const loadImg=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+// בן (9.12): "הבנייה הראשונה של העמוד לקחה כמה שניות". העמוד חיכה לכל קובץ לפני שביקש את הבא (תמונות, מקומות, ערים,
+// ארבעה משקלי פונט), וכל אחד הוא נסיעה לשרת. עכשיו כולם יוצאים יחד כאן, והמקומות שצריכים אותם מחכים למה שכבר בדרך
+const PRE={ven:fetch('venues.json').then(r=>r.ok?r.json():null).then(j=>j&&j.venues).catch(()=>null),
+  ct:fetch('cities.json').then(r=>r.ok?r.json():null).catch(()=>null),
+  fonts:Promise.all(['400','600','700','900'].map(w=>document.fonts.load(`${w} 40px SimplerPro`)))};
 const src=g=>`img/${g.img}.jpg`;
 const A_=(a,d,du)=>`--a:${a};--d:${d}s${du?';--du:'+du+'s':''}`;
 const box_=r=>`left:${r.x.toFixed(2)}cqw;top:${r.y.toFixed(2)}cqw;width:${r.w.toFixed(2)}cqw;height:${r.h.toFixed(2)}cqw`;
@@ -790,7 +795,7 @@ function calScene(sec){
 // בן (7.12): השאלה והמספר הענק נשארים כמו בכיוון ג', היחידה בעברית ("מיליון צפיות"); "אחת מכל N צפיות בכאן" ירד.
 // החלק החדש: קהל לכל פוסט. פוסט טיפוסי (החציון: פוסט ויראלי אחד לא מזיז אותו) כמספר צפיות שממלא מקום מפורסם, ×N.
 // צפיות הן לא אנשים, אז הנוסח הוא "מספיק צפיות כדי למלא", לא "קהל של".
-const VEN=await fetch('venues.json').then(r=>r.ok?r.json():null).then(j=>j&&j.venues).catch(()=>null)||[];
+const VEN=await PRE.ven||[];
 // כל מקום שיוצא בו בין 1.5 ל-5 מילויים מתאים. מבין המתאימים בוחרים לפי גיבוב של השם, במשקל הפוך לכמה אנשים עוד הוא מתאים:
 // כך שלושת האצטדיונים הישראליים בני ~30 אלף לא לוקחים את רוב האנשים, ושכנים מקבלים מקומות שונים.
 const RLO=1.5, RHI=5, hash=s=>{let x=2166136261;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)>>>0}return x};
@@ -819,7 +824,7 @@ const VN=venueOf(p), VR=VN?p.median_post/VN.capacity:0;
 // העיר: הגדולה ברשימה (cities.json, הלמ"ס 2025) שמספר התושבים בה קטן מהצפיות בפוסט טיפוסי, או שווה להן.
 // כך הטענה נכונה (צפיות ≥ תושבים) והיחס קרוב ל-1. צפיות הן לא אנשים, לכן "מספיק צפיות כדי ש", לא "כל תושבי X צפו".
 const CMP=QS.get('cmp')==='venue'?'venue':'city';
-const CT=await fetch('cities.json').then(r=>r.ok?r.json():null).catch(()=>null);
+const CT=await PRE.ct;
 const CITIES=((CT&&CT.cities)||[]).slice().sort((a,b)=>a.pop-b.pop);
 // בן (7.12): "אולי שילוב, נגיד בת ים+אשקלון", אבל "לא חובה לצרף, הרצליה לבד נשמע טוב יותר". עיר בודדת קודמת; רק כשהיא משאירה יותר מ-13% רווח (החור בין 129 ל-155 אלף),
 // מחפשים זוג ערים שסכום התושבים בו עדיין ≤ החציון וקרוב אליו יותר. ?pair=0 מבטל.
@@ -2088,6 +2093,7 @@ prog.innerHTML=Array.from({length:S.length},   // nScr היה מהמבנה הי�
 box.innerHTML=S.map(s=>`<section class="scr" data-id="${s.id}"></section>`).join('');
 const secs=[...box.children];
 let cur=-1, T=0, last=performance.now(), paused=false, BEAT=0;
+let BSEC=null, BEL=[], BV='';   // הפעימה: המסך שהאלמנטים שלו ברשימה, האלמנטים, והערך האחרון שנכתב
 async function go(i,dir=1){i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;const prev=cur;cur=i;T=0;
   const s=S[i], sec=secs[i];sec.className=`scr ${s.cls}`;stage.classList.toggle('on-share',s.id==='share');sec.innerHTML=s.html();sec.scene=null;s.scene=null;
   secs.forEach((e,j)=>{e.classList.toggle('on',j===i);e.classList.toggle('out',j===prev)});
@@ -2100,7 +2106,10 @@ function finish(){const s=S[cur];secs[cur].classList.add('done');T=Math.max(T,s.
 const revealing=()=>!STATIC&&T<S[cur].revealEnd;
 function loop(now){const dt=now-last;last=now;
   if(cur>=0){const s=S[cur];if(!paused&&!STATIC)T+=Math.min(dt,100);
-    BEAT=beatNow();document.documentElement.style.setProperty('--beat',BEAT.toFixed(3));
+    // הפעימה של המוזיקה: רק על האלמנטים שמשתמשים בה במסך הנוכחי (הרקע, והתשובה הנכונה בחידה). כשהיא נכתבה על השורש של
+  // הדף, הדפדפן חישב מחדש את הסגנון של כל הדף בכל פריים, וזה מה שריצד כשהמוזיקה פועלת (בן, 9.12; עד 76% מהזמן)
+  BEAT=beatNow();{const on=document.querySelector('.scr.on');if(on!==BSEC){BSEC=on;BEL=on?[...on.querySelectorAll('.mesh,.opt')]:[]}
+    const v=BEAT.toFixed(3);if(v!==BV){BV=v;for(const e of BEL)e.style.setProperty('--beat',v)}}
     if(s.scene)s.scene.frame(T,now,BEAT);
     if(!STATIC&&!s.wait){const bar=prog.children[cur].firstChild;bar.style.transform=`scaleX(${Math.min(1,T/s.dur)})`;if(T>=s.dur&&cur<S.length-1)go(cur+1)}}
   if(!STATIC||!document.body.dataset.drawn){if(STATIC&&S[cur]&&S[cur].scene)document.body.dataset.drawn=1;requestAnimationFrame(loop)}}
@@ -2108,11 +2117,12 @@ function loop(now){const dt=now-last;last=now;
 // ── סאונד (כמו person.html): מתחיל בהקשה הראשונה, לולאה בלי תפר, כפתור השתקה; --beat פועם איתו ──
 const SND={on:localStorage.getItem('wrapped-sound')!==null?localStorage.getItem('wrapped-sound')==='1':!REDUCED&&!QS.has('mute'),ctx:null,buf:null,src:null,g:null,t0:0};
 const sndBtn=document.getElementById('snd');
-if(!STATIC&&SND0)fetch(SND0.src).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>{const AC=window.AudioContext||window.webkitAudioContext;
+// המוזיקה (2MB) יורדת רק אחרי שהעמוד מוכן, כדי לא להאט את המסך הראשון (בן, 9.12); מי שכבר הקיש, היא מתחילה לו מעצמה
+const sndLoad=()=>{if(!STATIC&&SND0)fetch(SND0.src).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>{const AC=window.AudioContext||window.webkitAudioContext;
   try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
   SND.ctx=new AC();SND.g=SND.ctx.createGain();SND.g.gain.value=0;SND.g.connect(SND.ctx.destination);return SND.ctx.decodeAudioData(a)})
- .then(b=>{SND.buf=b;sndBtn.hidden=false;sndBtn.classList.toggle('playing',SND.on)}).catch(()=>{});
-function sndStart(){if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;
+ .then(b=>{SND.buf=b;sndBtn.hidden=false;sndBtn.classList.toggle('playing',SND.on);if(SND.want)sndStart()}).catch(()=>{})};
+function sndStart(){SND.want=1;if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;
   if(SND0.loopEnd){SND.src.loopStart=SND0.loopStart||0;SND.src.loopEnd=SND0.loopEnd}SND.src.connect(SND.g);SND.src.start();SND.t0=SND.ctx.currentTime}sndLevel()}
 function sndLevel(){if(!SND.g)return;const v=SND.on?.8:0;SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setTargetAtTime(v,SND.ctx.currentTime,.35)}
 function beatNow(){if(!SND.src||!SND.on||SND.ctx.state!=='running'||!SND0.loopEnd)return 0;
@@ -2193,12 +2203,12 @@ if(QS.has('notes')){const n=document.createElement('aside');n.id='notes';
     return `רגיל ${a} · "מהפוסטים הראשונים" ${s} · התחלה מאוחרת ${l} · גם וגם ${b} · בלי כריכה ${nc} · עם שורת קצב ${pc}`})()}</p>`:''}`;
   document.body.append(n)}
 
-await document.fonts.load('900 40px SimplerPro');await document.fonts.load('600 40px SimplerPro');await document.fonts.load('400 40px SimplerPro');await document.fonts.load('700 40px SimplerPro');
+await PRE.fonts;
 await go(Math.max(0,Math.min(S.length,+(QS.get('c')||1))-1),1);
 if(QS.has('notes')&&S[cur].scene&&S[cur].id==='count'){const l=S[cur].scene.layout;document.getElementById('nlay').textContent=`החודש הגבוה: ${l.mx} פוסטים; נקודה ${(l.pitch/stage.clientWidth*100).toFixed(1)}cqw`+(l.nc?`, ${l.nc} לוחות בשורה`:'')+(l.k?`, ${l.k} ברוחב כל עמודה`:'')+(l.two?', שתי נקודות בגובה':'')+`. ${p.active_weeks} מתוך ${WK} שבועות.`}
 requestAnimationFrame(loop);
 await Promise.all([...document.querySelectorAll('.scr.on img')].map(i=>i.complete?0:new Promise(r=>i.onload=i.onerror=r)));
-requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.dataset.ready=1));
+requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.dataset.ready=1;sndLoad()}));
 })();
 </script>
 </body>

@@ -17,7 +17,7 @@ ap.add_argument('--extra', default='')
 ap.add_argument('--screens', default='all')
 ap.add_argument('--cpu', type=float, default=4)
 ap.add_argument('--secs', type=float, default=5)
-ap.add_argument('--variant', default='base', help='base | mute | nograin | noglass | nomesh | nobeat | none')
+ap.add_argument('--variant', default='base', help='base | mute | nomusic | nograin | noglass | nomesh | nobeat | none')
 args = ap.parse_args()
 
 CSS = {
@@ -35,6 +35,8 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(channel='chrome', args=['--autoplay-policy=no-user-gesture-required'])
     ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True)
     pg = ctx.new_page()
+    if args.variant == 'nomusic':   # בלי להוריד את המוזיקה בכלל: כמה עולה ההורדה והפענוח שלה
+        pg.route('**/*.mp3', lambda r: r.abort())
     cdp = ctx.new_cdp_session(pg)
     cdp.send('Performance.enable')
     extra = ('&' + args.extra) if args.extra else ''
@@ -45,15 +47,19 @@ with sync_playwright() as pw:
     cdp.send('Emulation.setCPUThrottlingRate', {'rate': args.cpu})
     rows = []
     for c in todo:
-        q = f"?c={c}{extra}" + ('&mute' if args.variant == 'mute' else '')
+        q = f"?c={c}{extra}" + ('&mute' if args.variant in ('mute', 'nomusic') else '')
         pg.goto(args.url + q)
         pg.wait_for_selector('body[data-ready]')
         if args.variant in CSS:
             pg.add_style_tag(content=CSS[args.variant])
         if args.variant == 'nobeat':
             pg.evaluate("document.documentElement.style.setProperty=()=>{}")
-        if args.variant != 'mute':   # המוזיקה מתחילה בהקשה הראשונה; כאן מדליקים אותה ישר (בלי לעבור מסך)
-            pg.evaluate("(async()=>{for(let k=0;k<40&&!(window.SND&&SND.buf);k++)await new Promise(r=>setTimeout(r,100));try{SND.ctx.resume();sndStart()}catch(e){}})()")
+        if args.variant not in ('mute', 'nomusic'):   # המוזיקה מתחילה בהקשה הראשונה. SND סגור בתוך הדף, אז מדליקים דרך כפתור הסאונד:
+            try:                      # הקשה מכבה (הוא דלוק כברירת מחדל), השנייה מדליקה ומתחילה, בלי לעבור מסך
+                pg.wait_for_selector('#snd:not([hidden])', timeout=15000)
+                pg.click('#snd'); pg.click('#snd')
+            except Exception:
+                print('  (no music)')
         pg.wait_for_timeout(600)
         m0 = {m['name']: m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}
         ft = pg.evaluate(MEASURE, int(args.secs * 1000))[1:]

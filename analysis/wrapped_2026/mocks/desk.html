@@ -6,10 +6,10 @@
 <title>דסק הסושיאל · סיכום השנה · כאן חדשות</title>
 <link rel="icon" href="data:,">
 <style>
-  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Regular.otf) format("opentype");font-weight:400;font-display:block}
-  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Semibold.otf) format("opentype");font-weight:600;font-display:block}
-  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Bold.otf) format("opentype");font-weight:700;font-display:block}
-  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Black.otf) format("opentype");font-weight:900;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Regular.woff2) format("woff2"),url(fonts/SimplerPro_HLAR-Regular.otf) format("opentype");font-weight:400;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Semibold.woff2) format("woff2"),url(fonts/SimplerPro_HLAR-Semibold.otf) format("opentype");font-weight:600;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Bold.woff2) format("woff2"),url(fonts/SimplerPro_HLAR-Bold.otf) format("opentype");font-weight:700;font-display:block}
+  @font-face{font-family:"SimplerPro";src:url(fonts/SimplerPro_HLAR-Black.woff2) format("woff2"),url(fonts/SimplerPro_HLAR-Black.otf) format("opentype");font-weight:900;font-display:block}
   /* הסיכום של דסק הסושיאל (TARGET_DESK.md, סבב 2). אותה שפה ואותו מנוע כמו story.html, מסכים משלו.
      ה"אתם" הוא הדסק, ברבים. כל מספר נקרא מ-desk/desk.js (make_desk.py), שום מספר לא כתוב ביד.
      1 · פתיחה — "דסק הסושיאל", שני המספרים הגדולים, והעיר של מסך 7 מסתובבת ברקע.
@@ -1325,6 +1325,7 @@ prog.innerHTML=S.map(()=>'<i><b></b></i>').join('');
 box.innerHTML=S.map(s=>`<section class="scr" data-id="${s.id}"></section>`).join('');
 const secs=[...box.children];
 let cur=-1, T=0, last=performance.now(), paused=false, BEAT=0;
+let BSEC=null, BEL=[], BV='';   // הפעימה: המסך שהאלמנטים שלו ברשימה, האלמנטים, והערך האחרון שנכתב
 async function go(i,dir=1){i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;const prev=cur;cur=i;T=0;
   const s=S[i], sec=secs[i];sec.className=`scr ${s.cls}`;stage.classList.toggle('on-card',s.id==='mosaic'||s.id==='share');if(i>=6)loadMos();
   if(PAL){const t=TH(s.id);sec.style.cssText=thVars(t);document.querySelector('.chrome').style.color=t.fg}sec.innerHTML=s.html();sec.scene=null;s.scene=null;
@@ -1338,7 +1339,10 @@ function finish(){const s=S[cur];secs[cur].classList.add('done');T=Math.max(T,s.
 const revealing=()=>!STATIC&&T<S[cur].revealEnd;
 function loop(now){const dt=now-last;last=now;
   if(cur>=0){const s=S[cur];if(!paused&&!STATIC)T+=Math.min(dt,100);
-    BEAT=beatNow();document.documentElement.style.setProperty('--beat',BEAT.toFixed(3));
+    // הפעימה של המוזיקה: רק על האלמנטים שמשתמשים בה במסך הנוכחי (הרקע, והתשובה הנכונה בחידה). כשהיא נכתבה על השורש של
+  // הדף, הדפדפן חישב מחדש את הסגנון של כל הדף בכל פריים, וזה מה שריצד כשהמוזיקה פועלת (בן, 9.12; עד 76% מהזמן)
+  BEAT=beatNow();{const on=document.querySelector('.scr.on');if(on!==BSEC){BSEC=on;BEL=on?[...on.querySelectorAll('.mesh,.opt')]:[]}
+    const v=BEAT.toFixed(3);if(v!==BV){BV=v;for(const e of BEL)e.style.setProperty('--beat',v)}}
     if(s.scene)s.scene.frame(T,now,BEAT);
     if(!STATIC&&!s.wait){const bar=prog.children[cur].firstChild;bar.style.transform=`scaleX(${Math.min(1,T/s.dur)})`;if(T>=s.dur&&cur<S.length-1)go(cur+1)}}
   if(!STATIC||!document.body.dataset.drawn){if(STATIC&&S[cur]&&S[cur].scene)document.body.dataset.drawn=1;requestAnimationFrame(loop)}}
@@ -1347,11 +1351,12 @@ function loop(now){const dt=now-last;last=now;
 const SND={on:localStorage.getItem('wrapped-sound')!==null?localStorage.getItem('wrapped-sound')==='1':!REDUCED&&!QS.has('mute'),ctx:null,buf:null,src:null,g:null,t0:0};
 if(QS.has('mute'))SND.on=false;
 const sndBtn=document.getElementById('snd');
-if(!STATIC&&SND0)fetch(SND0.src).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>{const AC=window.AudioContext||window.webkitAudioContext;
+// המוזיקה (2MB) יורדת רק אחרי שהעמוד מוכן, כדי לא להאט את המסך הראשון (בן, 9.12); מי שכבר הקיש, היא מתחילה לו מעצמה
+const sndLoad=()=>{if(!STATIC&&SND0)fetch(SND0.src).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>{const AC=window.AudioContext||window.webkitAudioContext;
   try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
   SND.ctx=new AC();SND.g=SND.ctx.createGain();SND.g.gain.value=0;SND.g.connect(SND.ctx.destination);return SND.ctx.decodeAudioData(a)})
- .then(b=>{SND.buf=b;sndBtn.hidden=false;sndBtn.classList.toggle('playing',SND.on)}).catch(()=>{});
-function sndStart(){if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;
+ .then(b=>{SND.buf=b;sndBtn.hidden=false;sndBtn.classList.toggle('playing',SND.on);if(SND.want)sndStart()}).catch(()=>{})};
+function sndStart(){SND.want=1;if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;
   if(SND0.loopEnd){SND.src.loopStart=SND0.loopStart||0;SND.src.loopEnd=SND0.loopEnd}SND.src.connect(SND.g);SND.src.start();SND.t0=SND.ctx.currentTime}sndLevel()}
 function sndLevel(){if(!SND.g)return;const v=SND.on?.8:0;SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setTargetAtTime(v,SND.ctx.currentTime,.35)}
 function beatNow(){if(!SND.src||!SND.on||SND.ctx.state!=='running'||!SND0.loopEnd)return 0;
@@ -1375,7 +1380,7 @@ addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowLeft'){e.preventDef
 await Promise.all(['400','600','700','900'].map(w=>document.fonts.load(`${w} 40px SimplerPro`,'אבג 0123456789')));
 await go(Math.max(0,Math.min(S.length,+(QS.get('c')||1))-1),1);
 requestAnimationFrame(loop);
-requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.dataset.ready=1));
+requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.dataset.ready=1;sndLoad()}));
 })().catch(e=>{console.error(e);document.body.dataset.ready='err'});
 </script>
 </body>

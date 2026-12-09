@@ -72,9 +72,21 @@ def rewrite(html):
     return html
 
 
+def woff2_fonts():
+    """fonts/*.otf -> *.woff2 next to them: the same font in about half the bytes (Ben 9.12: "the page took a few seconds")."""
+    from fontTools.ttLib import TTFont
+    for f in (HERE / 'fonts').glob('*.otf'):
+        w = f.with_suffix('.woff2')
+        if not w.exists() or w.stat().st_mtime < f.stat().st_mtime:
+            t = TTFont(f)
+            t.flavor = 'woff2'
+            t.save(w)
+
+
 def build_shared():
     s = OUT / '_s'
     s.mkdir(parents=True, exist_ok=True)
+    woff2_fonts()
     for d in SHARED_DIRS:
         shutil.copytree(HERE / d, s / d, dirs_exist_ok=True)
     for f in SHARED_FILES:
