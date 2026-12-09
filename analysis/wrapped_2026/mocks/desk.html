@@ -617,6 +617,13 @@ function cityRenderer(cv,o){
   const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
   const fpt=(f,u,v)=>lerp(lerp(f[0],f[1],u),lerp(f[3],f[2],u),v);   // f = [תחתון-א, תחתון-ב, עליון-ב, עליון-א]
   let hits=[];
+  // אילו חלונות דולקים תלוי רק בבניין, בפאה ובמספר הקומות: מחשבים פעם אחת ושומרים, במקום שתי פונקציות hash לכל חלון בכל פריים.
+  // on: הדולקים שלא מהבהבים (k2,cc,...). tw: אלה שמהבהבים, [k2,cc,h2,דולק-בבסיס]
+  const WL=new Map();
+  function winList(id,fi,fl,lit){const key=id*4096+fi*1024+fl;let t=WL.get(key);if(t)return t;t={on:[],tw:[]};
+    for(let k2=0;k2<fl;k2++)for(let cc=0;cc<2;cc++){const sd=id*131+k2*17+cc*7+fi*1009, on=hsh(sd)<=lit, h2=hsh(sd*3+11);
+      if(h2<.1)t.tw.push([k2,cc,h2,on]);else if(on)t.on.push(k2,cc)}
+    WL.set(key,t);return t}
   const SH={px:.66,nx:.44,pz:.52,nz:.78};
   // ציור של קופסה אחת: הפאות שפונות למצלמה, ואז הגג. בפאות: קומות של חלונות דולקים (יותר אור = יותר חלונות דולקים)
   function boxDraw(x0,x1,y0,y1,z0,z1,col,opt){
@@ -627,15 +634,15 @@ function cityRenderer(cv,o){
     if(cam.pz>z1)faces.push([[b11,b01,t01,t11],SH.pz,2]);
     if(cam.pz<z0)faces.push([[b00,b10,t10,t00],SH.nz,3]);
     const polys=[];
-    for(const [f,k,fi] of faces){quad(f,rgb(col,k*(opt.dim||1)));polys.push(f);
-      if(opt.win){const hh=Math.abs(f[3][1]-f[0][1]);if(hh>4){const fl=Math.max(1,Math.round((y1-y0)/1.05));c.beginPath();
-        for(let k2=0;k2<fl;k2++)for(let cc=0;cc<2;cc++){const sd=opt.id*131+k2*17+cc*7+fi*1009;let on=hsh(sd)<=opt.lit;
-          // חלונות שמהבהבים (רק בפלטות, ורק כשיש תנועה): כל חלון בקצב משלו
-          if(opt.tw!=null){const h2=hsh(sd*3+11);if(h2<.1&&((opt.tw/(700+h2*9000)+h2*13)|0)%3===0)on=!on}
-          if(!on)continue;
-          const v0=(k2+.3)/fl, v1=(k2+.7)/fl, u0=cc?.56:.16, u1=cc?.84:.44, q=[fpt(f,u0,v0),fpt(f,u1,v0),fpt(f,u1,v1),fpt(f,u0,v1)];
-          c.moveTo(q[0][0],q[0][1]);c.lineTo(q[1][0],q[1][1]);c.lineTo(q[2][0],q[2][1]);c.lineTo(q[3][0],q[3][1]);c.closePath()}
-        c.fillStyle=opt.wc;c.fill()}}}
+    for(const [f,k,fi] of faces){const fc=rgb(col,k*(opt.dim||1));quad(f,fc);polys.push(f);
+      if(opt.win){const hh=Math.abs(f[3][1]-f[0][1]);if(hh>4){const fl=Math.max(1,Math.round((y1-y0)/1.05)), L_=winList(opt.id,fi,fl,opt.lit);
+        // נקודה על הפאה: x באמצע גובה החלון, y באמצע רוחבו. החלון מצויר כמלבן ישר (2 על 4 פיקסלים בערך: נראה אותו דבר)
+        const [A0,A1,A2,A3]=f, bx=A0[0], dbx=A1[0]-A0[0], tx=A3[0], dtx=A2[0]-A3[0], by=A0[1], dby=A1[1]-A0[1], ty=A3[1], dty=A2[1]-A3[1];
+        const win=(k2,cc)=>{const v0=(k2+.3)/fl, v1=(k2+.7)/fl, vm=(v0+v1)/2, u0=cc?.56:.16, u1=cc?.84:.44, um=(u0+u1)/2;
+          const xa=bx+dbx*u0+(tx+dtx*u0-bx-dbx*u0)*vm, xb=bx+dbx*u1+(tx+dtx*u1-bx-dbx*u1)*vm, yb=by+dby*um, yt=ty+dty*um, ya=yb+(yt-yb)*v1, yc=yb+(yt-yb)*v0;
+          c.rect(xa<xb?xa:xb,ya<yc?ya:yc,Math.abs(xb-xa),Math.abs(yc-ya))};
+        const tw=opt.tw, flip=w=>tw!=null&&((tw/(700+w[2]*9000)+w[2]*13)|0)%3===0;
+        c.beginPath();for(let q=0;q<L_.on.length;q+=2)win(L_.on[q],L_.on[q+1]);for(const w of L_.tw)if(w[3]!==flip(w))win(w[0],w[1]);c.fillStyle=opt.wc;c.fill()}}}
     const top=[t00,t10,t11,t01];
     if(cam.py>y1){quad(top,rgb(col,opt.topk||1.15));polys.push(top);
       if(opt.edge){c.strokeStyle=opt.edge;c.lineWidth=opt.ew||.6;c.stroke()}}
@@ -668,6 +675,9 @@ function cityRenderer(cv,o){
   const top=(i,g=1)=>{const b=B[i];return P(b.x,b.h*g,b.z)};
   const ground=(x,z)=>P(x+X0,0,z-3);
   return {draw,hit,top,ground,B,get W(){return W},get H(){return H},ctx:()=>c,resize(){({c,W,H,dpr}=canv(cv))}}}
+// העיר (340 בניינים, וכל חלון לחוד) מצוירת מחדש בכל פריים, כי היא מתנדנדת והחלונות מהבהבים. בטלפון ציור אחד ארוך מפריים,
+// והכול מרצד (בן, 9.12: "ריצד ולא זרם"). כשהציור לוקח בממוצע יותר מ-10 מ"ש: העיר 30 פעם בשנייה, וכל השאר (טקסט, מעברים) נשאר ב-60
+const paced=fn=>{let cost=0, lastD=-1e9;return (T,now,beat)=>{if(!STATIC&&cost>10&&now-lastD<30)return;const t0=performance.now();fn(T,now,beat);cost=cost*.7+(performance.now()-t0)*.3;lastD=now}};
 const YAW0=-2.32, PITCH0=.6;   // ינואר מאחור מימין, דצמבר קרוב משמאל: השנה נקראת מימין לשמאל, מלמעלה למטה
 
 // ═════ 1 · פתיחה ═════
@@ -685,7 +695,7 @@ function fitNm(sec){const el=sec.querySelector('.nm'), W0=sec.clientWidth;el.sty
 function teaseScene(sec){const cv=sec.querySelector('.tease'), u=stage.clientWidth/100, R=cityRenderer(cv,{tease:true,hmax:15,pad:[6*u,0,10*u,0],zoom:1.75,dist:58});let ph=0, last=0;
   // קו רקיע: העיר של מסך 7 מהצד, רחבה מהמסך, ונעה לאט מצד לצד
   function frame(T,now,beat){const dt=last?Math.min(50,now-last):0;last=now;if(!STATIC&&!REDUCED)ph+=dt;R.draw({yaw:Math.PI-.42+.16*Math.sin(ph/7000),pitch:.34,beat,tw:PAL&&!STATIC&&!REDUCED?now:null})}
-  return {frame,end:0}}
+  return {frame:paced(frame),end:0}}
 
 // ═════ 2 · השנה ב-12 מילים ═════
 // חודש כל פעמה של הפסקול, כמו רשימת השירים של השנה: שורה נכנסת, נדלקת, והפס שלה גדל לפי כמה פוסטים.
@@ -992,7 +1002,7 @@ function cityScene(sec){
     const r=cv.getBoundingClientRect(), i=R.hit(e.clientX-r.left,e.clientY-r.top);
     if(i<0){if(st.sel>=0){st.sel=-1;showInfo();return true}return false}
     st.sel=st.sel===i?-1:i;showInfo();return true}
-  return {frame,end:T7.end+600,tap}}
+  return {frame:paced(frame),end:T7.end+600,tap}}
 
 // ═════ 8 · כל פוסט נקודה: שעון השנה (יום = זווית, שעה = מרחק מהמרכז), ואז הנקודות מתגבשות ללוגו ═════
 const E3io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
@@ -1024,14 +1034,15 @@ function swarmScene(sec){
   const d0=Date.UTC(+D.period.from.slice(0,4),+D.period.from.slice(5,7)-1,+D.period.from.slice(8,10));
   const MLAB=[];for(let m=0;m<12;m++){const d=(Date.UTC(+YEAR,m,15)-d0)/864e5;if(d>=0&&d<DAYS8)MLAB.push([MSHORT[m],-Math.PI/2+2*Math.PI*d/DAYS8])}
   const fg=PAL?TH('swarm').fg:'#fff';
-  function frame(T){if(STATIC)T=T8.end+1000;
+  let still=false;   // אחרי שכל הנקודות נחתו בלוגו אין מה לצייר מחדש
+  function frame(T){if(STATIC)T=T8.end+1000;if(still&&T>T8.end+300)return;still=T>T8.end+300;
     c.clearRect(0,0,W,H);
     const sw=C01((T-T8.sweep0)/T8.sweep), dH=sw*DAYS8, m=E3io(C01((T-T8.m0)/T8.m)), big=C01(1-(T-T8.sweep0-T8.sweep)/500);
     if(m<1){c.save();c.globalAlpha=(1-m)*.6*C01(T/500);c.fillStyle=fg;c.font=`600 ${3*u}px SimplerPro`;c.textAlign='center';c.textBaseline='middle';
       for(const [t,a] of MLAB)c.fillText(t,CX+Math.cos(a)*(R1+4.4*u),CY+Math.sin(a)*(R1+4.4*u));c.restore()}
     for(let n=0;n<NC.length;n++){c.fillStyle=NC[n];c.beginPath();
       for(const p of P){if(p.n!==n||p.di>dH)continue;const k=m<=0?0:E3io(C01((m*(T8.m+500)-p.dl)/T8.m)), x=p.ax+(p.bx-p.ax)*k, y=p.ay+(p.by-p.ay)*k;
-        const r=p.sz*(1+(1-C01((dH-p.di)/6))*1.8*big)*(1-.25*k);c.moveTo(x+r,y);c.arc(x,y,r,0,7)}
+        const r=p.sz*(1+(1-C01((dH-p.di)/6))*1.8*big)*(1-.25*k);if(r<1)c.rect(x-r,y-r,2*r,2*r);else{c.moveTo(x+r,y);c.arc(x,y,r,0,7)}}
       c.globalAlpha=.86;c.fill();c.globalAlpha=1}
     if(sw>0&&sw<1){const a=-Math.PI/2+2*Math.PI*sw;c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=.25*u;c.beginPath();
       c.moveTo(CX+Math.cos(a)*R0*.8,CY+Math.sin(a)*R0*.8);c.lineTo(CX+Math.cos(a)*R1*1.04,CY+Math.sin(a)*R1*1.04);c.stroke()}
@@ -1065,15 +1076,19 @@ function mosaicScene(sec){
   const OUT=new Path2D();OUT.rect(-W,-H,3*W,3*H);OUT.addPath(LP);   // הכול חוץ מהלוגו (evenodd: גם החורים שבתוכו)
   const sc0=W/tw, tcx=start.x+tw/2, tcy=start.y+th/2;
   const t0=sec.querySelector('.mt0'), t1=sec.querySelector('.mt1');
-  let tL=null, lastT=0;
+  let tL=null, lastT=0, still=false;   // אחרי הזום והצבע התמונה לא משתנה: לא מציירים 600 תמונות מחדש בכל פריים
   const ready=()=>MOSI.complete&&MOSI.naturalWidth>0&&TOPI.complete&&TOPI.naturalWidth>0;
+  // הפסיפס בגודל מלא, מצויר פעם אחת: בסוף הזום ובזמן האפור והאדום מציירים תמונה אחת במקום 600 (בן, 9.12: "ריצד")
+  let base=null;const mkBase=()=>{base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;const b=base.getContext('2d');b.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+    for(const e of cells){if(e.k<0){b.fillStyle='#1a1520';b.fillRect(e.x,e.y,tw,th)}else b.drawImage(MOSI,(e.k%M.cols)*M.tw,Math.floor(e.k/M.cols)*M.th,M.tw,M.th,e.x+.06*u,e.y+.06*u,tw-.12*u,th-.12*u)}};
   function frame(T){lastT=T;if(!ready()){c.fillStyle='#0d0a12';c.fillRect(0,0,W,H);t0.style.opacity=0;t1.style.opacity=0;return}
-    if(tL==null)tL=T;let t=STATIC?T9.end+2000:T-tL;
+    if(tL==null)tL=T;let t=STATIC?T9.end+2000:T-tL;if(still&&t>T9.end+300)return;
     const z=E3io(C01((t-T9.hold)/T9.zoom)), sc=Math.pow(sc0,1-z), f=(sc-1)/(sc0-1), cx=W/2+(tcx-W/2)*f, cy=H/2+(tcy-H/2)*f;
     const g=C01((t-T9.gray)/900), red=C01((t-T9.red)/900), gap=sc>3?0:.12*u;
     c.fillStyle='#0d0a12';c.fillRect(0,0,W,H);
     c.save();c.translate(W/2,H/2);c.scale(sc,sc);c.translate(-cx,-cy);
-    for(const e of cells){const X=(e.x-cx)*sc+W/2, Y=(e.y-cy)*sc+H/2;if(X>W||Y>H||X+tw*sc<0||Y+th*sc<0)continue;
+    if(sc<1.17){if(!base)mkBase();c.drawImage(base,0,0,W,H)}
+    else for(const e of cells){const X=(e.x-cx)*sc+W/2, Y=(e.y-cy)*sc+H/2;if(X>W||Y>H||X+tw*sc<0||Y+th*sc<0)continue;
       if(e.k<0){c.fillStyle='#1a1520';c.fillRect(e.x,e.y,tw,th);continue}
       if(e.k===0&&sc>2)c.drawImage(TOPI,e.x,e.y,tw,th);
       else c.drawImage(MOSI,(e.k%M.cols)*M.tw,Math.floor(e.k/M.cols)*M.th,M.tw,M.th,e.x+gap/2,e.y+gap/2,tw-gap,th-gap)}
@@ -1085,7 +1100,7 @@ function mosaicScene(sec){
     const gb=c.createLinearGradient(0,H*.6,0,H);gb.addColorStop(0,'rgba(13,10,18,0)');gb.addColorStop(1,`rgba(13,10,18,${.94*g})`);c.fillStyle=gb;c.fillRect(0,H*.6,W,H*.4);
     const ga=C01(1-(t-T9.hold)/500);if(ga>0){const gt=c.createLinearGradient(0,0,0,H*.55);gt.addColorStop(0,`rgba(13,10,18,${.9*ga})`);gt.addColorStop(1,'rgba(13,10,18,0)');c.fillStyle=gt;c.fillRect(0,0,W,H*.55)}
     t0.style.opacity=STATIC?0:Math.min(C01(t/400),C01(1-(t-T9.hold)/350));
-    const f1=STATIC?1:C01((t-T9.txt)/700);t1.style.opacity=f1;t1.style.transform=`translateY(${(1-E3(f1))*4}cqw)`}
+    const f1=STATIC?1:C01((t-T9.txt)/700);t1.style.opacity=f1;t1.style.transform=`translateY(${(1-E3(f1))*4}cqw)`;still=t>T9.end+300}
   const kick=()=>{if(ready())frame(lastT)};MOSI.addEventListener('load',kick);TOPI.addEventListener('load',kick);
   return {frame,get end(){return (tL||0)+T9.end}}}
 

@@ -752,7 +752,7 @@ function calScene(sec){
     sprite(TR[3]*1.15,dpr,[[0,'#ffffff'],[.45,'#fff1e8'],[.75,'rgba(255,200,160,.95)'],[1,'rgba(255,130,80,0)']])];
   const HALOS=[null,...[1,2,3].map(t=>sprite(TR[t]*HK[t],dpr,[[0,`rgba(255,110,50,${[0,.32,.45,.6][t]})`],[.38,`rgba(255,70,20,${[0,.12,.2,.28][t]})`],[1,'rgba(255,51,0,0)']]))];
   const easeBack=x=>1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2);
-  let shown=-1;
+  let shown=-1, SK=null;const SKT=T2.lab+12*40+500;
   function frame(T,now,beat){
     c.clearRect(0,0,cv.clientWidth,cv.clientHeight);
     const fillK=STATIC?1:Math.max(0,Math.min(1,(T-T2.fill)/(tEnd-T2.fill)));
@@ -760,13 +760,18 @@ function calScene(sec){
     gr.addColorStop(0,`rgba(255,80,30,${(.08+.26*fillK)*(1+beat*.35)})`);gr.addColorStop(1,'rgba(255,51,0,0)');
     c.save();c.translate(gx,gy);c.scale(1,.62);c.translate(-gx,-gy);c.fillStyle=gr;c.fillRect(0,gy-Lo.W,cv.clientWidth,Lo.W*1.2);c.restore();
     // השלד: ימי השבוע, עיגולים דקים לכל יום, וקווקוו אחרי סוף הנתונים. נכנס חודש אחרי חודש, מהר.
-    c.font=`600 ${1.9*u}px SimplerPro`;c.textAlign='center';c.textBaseline='middle';
-    const sa=m=>STATIC?1:Math.max(0,Math.min(1,(T-T2.lab-m*40)/450));
-    c.fillStyle='rgba(243,237,228,.42)';for(const w of Lo.wd){c.globalAlpha=sa(0);c.fillText(w.t,OX+w.x,w.y)}
-    c.lineWidth=Math.max(1,.13*u);
-    for(const o of Lo.days){const a=sa(o.m);if(!a)continue;c.globalAlpha=a;const x=OX+o.x;
-      if(o.out){c.strokeStyle='rgba(255,215,190,.2)';c.beginPath();c.moveTo(x-.2*P_,o.y+.2*P_);c.lineTo(x+.2*P_,o.y-.2*P_);c.stroke()}
-      else{c.strokeStyle='rgba(255,215,190,.17)';c.beginPath();c.arc(x,o.y,.24*P_,0,7);c.stroke()}}
+    // השלד (ימי השבוע ועיגול לכל יום, 365 קווים): אחרי שנכנס הוא לא משתנה, אז מציירים אותו פעם אחת לתמונה (בן, 9.12: "ריצד")
+    const skel=x=>{
+      x.font=`600 ${1.9*u}px SimplerPro`;x.textAlign='center';x.textBaseline='middle';
+      const sa=m=>STATIC?1:Math.max(0,Math.min(1,(T-T2.lab-m*40)/450));
+      x.fillStyle='rgba(243,237,228,.42)';for(const w of Lo.wd){x.globalAlpha=sa(0);x.fillText(w.t,OX+w.x,w.y)}
+      x.lineWidth=Math.max(1,.13*u);
+      for(const o of Lo.days){const a=sa(o.m);if(!a)continue;x.globalAlpha=a;const px=OX+o.x;
+        if(o.out){x.strokeStyle='rgba(255,215,190,.2)';x.beginPath();x.moveTo(px-.2*P_,o.y+.2*P_);x.lineTo(px+.2*P_,o.y-.2*P_);x.stroke()}
+        else{x.strokeStyle='rgba(255,215,190,.17)';x.beginPath();x.arc(px,o.y,.24*P_,0,7);x.stroke()}}
+      x.globalAlpha=1};
+    if(STATIC||T<SKT)skel(c);else{if(!SK){SK=document.createElement('canvas');SK.width=cv.width;SK.height=cv.height;const x=SK.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);skel(x)}
+      c.drawImage(SK,0,0,cv.clientWidth,cv.clientHeight)}
     c.globalAlpha=1;
     let cnt=0;const pts=[];
     for(const i of lit){const o=Lo.days[i], t=STATIC?1:(T-st[i])/LIT;if(t<=0)continue;
@@ -1001,7 +1006,7 @@ function cityScene(sec){
     c.globalAlpha=1}
   const litAt=(w,T)=>STATIC||T>=T0+w.r*FD;
   let shown=-1;
-  function frame(T,now,beat){
+  function frame0(T,now,beat){
     const kk=STATIC?1:Math.max(0,Math.min(1,(T-T3.num-150)/1300)), nv=fmtV(VIEWS*(1-Math.pow(1-kk,3)));if(nv!==shown){shown=nv;num.textContent=nv}
     c.clearRect(0,0,W,HC);
     const sa=STATIC?1:Math.max(0,Math.min(1,(T-T3.bowl)/600));if(!sa)return;
@@ -1037,6 +1042,13 @@ function cityScene(sec){
     for(const [w,f] of L){const b=w.b, S_=SPR[b.st][w.hue<.62?0:w.hue<.92?1:2], sc=(b.layer?.9:1)*(1+f*.35);c.globalAlpha=Math.min(1,(b.layer?.72:1)*w.lv*(.92+f*.08+beat*.05));
       const sw=S_.width/dpr*sc, sh=S_.height/dpr*sc;c.drawImage(S_,w.x+b.ww/2-sw/2,w.y+b.wh/2-sh/2,sw,sh)}
     c.globalAlpha=1}
+  // אחרי שכל החלונות נדלקו והגלים עברו, התמונה משתנה רק עם הפעימה. מציירים אותה פעם אחת בשקט ופעם אחת בשיא,
+  // ובכל פריים מערבבים את שתיהן לפי הפעימה, במקום מאות תמונות זוהר בכל פריים (בן, 9.12: "ריצד ולא זרם")
+  const settle=Math.max(T3.bowl+600,T0+FD*(1.05+(WAVES-1)*.8)+700, T3.num+1500);let SA=null, SB=null;
+  const snap=(T,b)=>{frame0(T,0,b);const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;o.getContext('2d').drawImage(cv,0,0);return o};
+  function frame(T,now,beat){if(STATIC||T<settle){SA=null;return frame0(T,now,beat)}
+    if(!SA){SA=snap(T,0);SB=snap(T,1)}
+    c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.globalAlpha=1;c.drawImage(SA,0,0);c.globalAlpha=Math.max(0,Math.min(1,beat));c.drawImage(SB,0,0);c.restore()}
   // "יראו אותו" נכנס כשהחלון האחרון נדלק
   const tT=(tEnd-250)/1000;tm.style.cssText=`--a:pop;--d:${tT.toFixed(2)}s;--du:.7s`;vd.style.cssText=`--a:fade;--d:${(tT+.4).toFixed(2)}s`;
   num.style.minWidth='';num.textContent=fmtV(VIEWS);num.style.minWidth=num.getBoundingClientRect().width+'px';
