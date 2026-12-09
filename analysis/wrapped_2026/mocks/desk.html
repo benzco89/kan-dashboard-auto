@@ -496,7 +496,7 @@ function clampWords(el,text){el.textContent=text;if(el.scrollWidth<=el.clientWid
   el.textContent=text;const w=text.split(' ');
   while(w.length>1){w.pop();el.textContent=w.join(' ').replace(/[\s,.:;–\-]+$/,'')+'…';if(el.scrollWidth<=el.clientWidth+1)return}}
 
-const SND0=window.SOUND, BPM=SND0&&SND0.loopEnd?37*4*60/(SND0.loopEnd-SND0.loopStart):116, BEATMS=60000/BPM;
+const SND0=window.SOUND, BPM=SND0&&SND0.bpm||(SND0&&SND0.loopEnd?37*4*60/(SND0.loopEnd-SND0.loopStart):116), BEATMS=60000/BPM;
 const MESH={
   open:[{c:'#ff7a3c',x:'72%',y:'22%',s:'120cqw',dx:'-14cqw',dy:'10cqw',t:'13s'},{c:'#d10a24',x:'18%',y:'46%',s:'115cqw',dx:'16cqw',dy:'-12cqw',t:'16s'},
         {c:'#141110',x:'50%',y:'92%',s:'150cqw',dx:'-10cqw',dy:'6cqw',t:'18s',o:.95},{c:'#7a0b1a',x:'92%',y:'64%',s:'85cqw',dx:'-12cqw',dy:'-14cqw',t:'12s'},
@@ -1357,7 +1357,7 @@ const sndLoad=()=>{if(!STATIC&&SND0)fetch(SND0.src).then(r=>r.ok?r.arrayBuffer()
   SND.ctx=new AC();SND.g=SND.ctx.createGain();SND.g.gain.value=0;SND.g.connect(SND.ctx.destination);return SND.ctx.decodeAudioData(a)})
  .then(b=>{SND.buf=b;sndBtn.hidden=false;sndBtn.classList.toggle('playing',SND.on);if(SND.want)sndStart()}).catch(()=>{})};
 function sndStart(){SND.want=1;if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;
-  if(SND0.loopEnd){SND.src.loopStart=SND0.loopStart||0;SND.src.loopEnd=SND0.loopEnd}SND.src.connect(SND.g);SND.src.start();SND.t0=SND.ctx.currentTime}sndLevel()}
+  if(SND0.loopEnd){SND.src.loopStart=SND0.loopStart||0;SND.src.loopEnd=SND0.loopEnd}SND.src.connect(SND.g);SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setValueAtTime(.8,SND.ctx.currentTime);SND.src.start();SND.t0=SND.ctx.currentTime}sndLevel()}
 function sndLevel(){if(!SND.g)return;const v=SND.on?.8:0;SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setTargetAtTime(v,SND.ctx.currentTime,.35)}
 function beatNow(){if(!SND.src||!SND.on||SND.ctx.state!=='running'||!SND0.loopEnd)return 0;
   const a=SND0.loopStart, b=SND0.loopEnd;let t=SND.ctx.currentTime-SND.t0;if(t>b)t=a+(t-a)%(b-a);

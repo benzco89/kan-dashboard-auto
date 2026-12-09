@@ -596,8 +596,8 @@ function deckRoom(sec){
 // ═════ 2 · כמה פוסטים ═════
 // הנוסח (בן, 7.12): "השם שלך הופיע ב־418 פוסטים בסושיאל של כאן חדשות השנה." בלי כרטיס הכיתוב.
 // "ב־" יושב צמוד למספר באותה שורה, כדי שהמקף לא ייתלה בסוף השורה הראשונה.
-// לוח הזמנים (מ"ש). חודש כל שמינית פעמה של הפסקול (indie, ~116 BPM), אז ההתמלאות נשמעת "על הקצב".
-const SND0=window.SOUND, BPM=SND0&&SND0.loopEnd?37*4*60/(SND0.loopEnd-SND0.loopStart):116;
+// לוח הזמנים (מ"ש). חודש כל שמינית פעמה של הפסקול (BPM מ-sound.js; הפתיח של כאן: 120), אז ההתמלאות נשמעת "על הקצב".
+const SND0=window.SOUND, BPM=SND0&&SND0.bpm||(SND0&&SND0.loopEnd?37*4*60/(SND0.loopEnd-SND0.loopStart):116);
 const T2={l1:200,big:500,l3:800,lab:1000,fill:1400,step:60000/BPM/2,fall:520};
 const BG2=({horizon:1,orbs:1,code:1})[QS.get('bg')]?QS.get('bg'):'code';   // רקע למסך 2: code = אור בקוד; horizon = אופק מ-Codex (gen/, לא בגיט)
 // הגרף: cal = לוח שנה, יום-יום (ברירת המחדל); rows = 12 שורות של נקודות; cols = 12 עמודות, קו רקיע
@@ -2123,7 +2123,7 @@ const sndLoad=()=>{if(!STATIC&&SND0)fetch(SND0.src).then(r=>r.ok?r.arrayBuffer()
   SND.ctx=new AC();SND.g=SND.ctx.createGain();SND.g.gain.value=0;SND.g.connect(SND.ctx.destination);return SND.ctx.decodeAudioData(a)})
  .then(b=>{SND.buf=b;sndBtn.hidden=false;sndBtn.classList.toggle('playing',SND.on);if(SND.want)sndStart()}).catch(()=>{})};
 function sndStart(){SND.want=1;if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;
-  if(SND0.loopEnd){SND.src.loopStart=SND0.loopStart||0;SND.src.loopEnd=SND0.loopEnd}SND.src.connect(SND.g);SND.src.start();SND.t0=SND.ctx.currentTime}sndLevel()}
+  if(SND0.loopEnd){SND.src.loopStart=SND0.loopStart||0;SND.src.loopEnd=SND0.loopEnd}SND.src.connect(SND.g);SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setValueAtTime(.8,SND.ctx.currentTime);SND.src.start();SND.t0=SND.ctx.currentTime}sndLevel()}
 function sndLevel(){if(!SND.g)return;const v=SND.on?.8:0;SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setTargetAtTime(v,SND.ctx.currentTime,.35)}
 function beatNow(){if(!SND.src||!SND.on||SND.ctx.state!=='running'||!SND0.loopEnd)return 0;
   const a=SND0.loopStart, b=SND0.loopEnd;let t=SND.ctx.currentTime-SND.t0;if(t>b)t=a+(t-a)%(b-a);

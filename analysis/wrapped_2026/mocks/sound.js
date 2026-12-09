@@ -7,6 +7,9 @@ window.SOUNDS = {
   indie:   {src: 'audio/indie.mp3',   loopStart: 7.988, loopEnd: 84.497},  // אינדי-אלקטרוני, ~117 BPM
   disco:   {src: 'audio/disco.mp3',   loopStart: 8.150, loopEnd: 84.149},  // נו-דיסקו, ~118 BPM
   marimba: {src: 'audio/marimba.mp3', loopStart: 6.664, loopEnd: 80.527},  // מרימבה/האוס רגוע, ~112 BPM
+  // הפתיח של כאן חדשות ואחריו המשך שלו (Stable Audio 2.5 inpaint + מיקס ב-mix_kan_open.py). דו מז'ור, 120 BPM.
+  // הפתיח מתנגן פעם אחת; הלופ: 20 תיבות על גבול תיבה (התיבות מתחילות ב-0.5 + 2k שניות).
+  kan:     {src: 'audio/kan_open.mp3', loopStart: 26.5, loopEnd: 66.5008, bpm: 120},
 };
-const TRACK = 'indie';   // נבחר ע"י בן, 2026-12-07
+const TRACK = 'kan';     // נבחר ע"י בן, 2026-12-09 (calm12). קודם: indie, 2026-12-07
 window.SOUND = SOUNDS[new URLSearchParams(location.search).get('snd')] || SOUNDS[TRACK] || null;
