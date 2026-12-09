@@ -262,6 +262,7 @@
   .Lv .lvd{flex:none;width:11cqw;text-align:center;line-height:1}
   .Lv .lvr .lvd b{display:block;font-size:8cqw;font-weight:900;color:#fff}
   .Lv .lvd span{font-size:3.1cqw;font-weight:700;color:#ffc2a3}
+  .Lv .lvi{flex:none;width:17cqw;aspect-ratio:4/3;border-radius:2.2cqw;background:center/cover no-repeat;box-shadow:0 .8cqw 2.4cqw rgba(0,0,0,.35)}
   .Lv .lvt{flex:1;min-width:0;font-size:3.6cqw;font-weight:600;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .Lv .lvv{flex:none;text-align:center;font-size:2.9cqw;font-weight:600;line-height:1.1;opacity:.85}
   .Lv .lvv b{display:block;font-size:5cqw;font-weight:900}
@@ -1237,7 +1238,7 @@ const wordsHtml=()=>{const WM=Math.max(...WDS.map(w=>w.n));return `${mesh('quiz'
     <div class="kick e" style="${A_('up',.2,.6)}"><i></i>השנה ב־${L(WDS.length)} מילים</div>
     <div class="qh"><div class="qq e" style="${A_('up',.42,.7)}">${SITE?'המילה של החודש, בכותרות באתר':'המילה של כל חודש, בפוסטים מהדסק'}</div></div>
     <ol class="wl">${WDS.map((w,i)=>`<li class="wr rv${w.n===WM?' top':''}" style="--d:${((TWD.rows+i*TWD.step)/1000).toFixed(2)}s;--w:${(w.n/WM).toFixed(3)}">
-      <span class="mo">${w.month}${w.partial?`<small>עד ${L(TO)}</small>`:''}</span>${SITE?'':`<span class="cvr${w.img&&OK[w.img]?'':' no'}"${w.img&&OK[w.img]?` style="background-image:url(img/${w.img}.jpg)"`:''}></span>`}
+      <span class="mo">${w.month}${w.partial?`<small>עד ${L(TO)}</small>`:''}</span><span class="cvr${w.img&&OK[w.img]?'':' no'}"${w.img&&OK[w.img]?` style="background-image:url(img/${w.img}.jpg)"`:''}></span>
       <span class="wt"><b class="wd">${esc(w.word)}</b><span class="ln" data-t="${esc(w.line||'')}"></span></span>
       <span class="wn">ב־<b>${L(fN(w.n))}</b> ${SITE?'כותרות':'פוסטים'}</span><i></i></li>`).join('')}</ol>
     <div class="fnoteW e" style="${A_('fade',((TWD.rows+WDS.length*TWD.step+300)/1000).toFixed(2),.6)}">${SITE?'רק חודשים שבהם מילה אחת באמת שלטה: לפחות 20 כותרות, ופי 4 משאר השנה. השורה: הכתבה הכי נקראת שבה היא מופיעה.':'המילה שהכי בלטה באותו חודש בפוסטים מהדסק, כולל X, לעומת שאר השנה, ובכמה מהם היא הופיעה. התמונה והשורה: הפוסט הכי נצפה שבו היא מופיעה.'}</div></div>`};
@@ -1254,6 +1255,7 @@ const liveHtml=()=>{const L_=SD.live;return `${mesh('views')}<div class="grainC"
     <div class="lvsub e" style="${A_('up',1.3,.6)}">עמודי עדכונים שוטפים פתחתם השנה, ו־<b>${thousands(L_.views)}</b> צפיות בהם.</div>
     <ol class="lvl">${L_.top.slice(0,3).map((x,i)=>`<li class="lvr glass e" style="${A_('rise',(1.9+i*.35).toFixed(2),.7)}">
       <div class="lvd"><b>${L(+x.date.slice(8,10))}</b><span>${MSHORT[+x.date.slice(5,7)-1]}</span></div>
+      ${x.img&&OK[x.img]?`<i class="lvi" style="background-image:url(img/${x.img}.jpg)"></i>`:''}
       <div class="lvt">${esc(head(x.day_top)||CAT[x.cat]||'')}</div>
       <div class="lvv"><b class="ltr">${heV(x.views).n}</b>${heV(x.views).u}</div></li>`).join('')}</ol>
     <div class="fnL e" style="${A_('fade',3.4,.6)}">שלושת עמודי העדכונים הכי נקראים, לפי היום שבו נקראו הכי הרבה. השורה: הכתבה הכי נקראת באותו יום.</div></div>`};
@@ -2100,7 +2102,6 @@ if(WDS)S.push({id:'words',cls:'Q Wd',html:wordsHtml,after:sec=>{sec.scene=wordsS
 // 5 · הקהל: אחרי החידה (מסך הפוסט הגדול ירד, TARGET.md)
 if(SITE){   // אתר: במקום הקהל והרשתות, עדכונים שוטפים ומקורות; במקום כרטיס השיתוף, סיום
   S.push({id:'live',cls:'Q Lv',html:liveHtml,revealEnd:3600,dur:9000});
-  S.push({id:'src',cls:'Q Sr',html:srcHtml,revealEnd:3800,dur:9500});
   S.push({id:'end',cls:'C En',wait:true,html:endHtml,revealEnd:0});
 }
 if(!SITE)S.push({id:'aud',cls:'A h-'+HERO,html:audHtml,after:sec=>{fitAud(sec);sec.scene=audScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+3500}});

@@ -30,7 +30,7 @@ TO = W['facts']['period_to']                      # '2026-12-06'
 TOK = TO[5:7] + TO[8:10]
 MON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר']
 
-py, dp, hp, cr = (N.load(n) for n in ('paths_year', 'day_path', 'hour_path', 'cref_path'))
+py, dp, hp = (N.load(n) for n in ('paths_year', 'day_path', 'hour_path'))
 dp['day'] = dp['tz_time'].str[:10]
 
 # ── הצפיות: כל עמודי החדשות בשנה, פחות מה שנקרא אחרי period_to (מהפירוק היומי) ──
@@ -61,7 +61,11 @@ arts = items[~items.live]
 median_post = int(arts['views'].median())
 
 
+WANT = {}   # מפתח תמונה -> הנתיב באתר (התמונה: og:image של הכתבה, ראו --images)
+
+
 def it(r):
+    WANT[f'site_{r.id}'] = r.path
     return {'network': 'site', 'id': str(r.id), 'date': r.date, 'views': int(r.views), 'text': r.title}
 
 
@@ -72,38 +76,34 @@ lv = items[items.live].sort_values('views', ascending=False)
 TITLE = py.drop_duplicates('path').set_index('path')['title']
 
 
-def day_top(day):   # הכתבה (לא עמוד עדכונים) הכי נקראת באותו יום: מה שקרה אז, במילים של הכותרת
+def day_top_path(day):   # הכתבה (לא עמוד עדכונים) הכי נקראת באותו יום: מה שקרה אז, במילים ובתמונה שלה
     x = dp[dp.art & ~dp['path'].str.contains('/live-') & (dp['day'] == day)].sort_values('page_views', ascending=False)
-    return TITLE.get(x.iloc[0]['path'], '') if len(x) else ''
+    return x.iloc[0]['path'] if len(x) else ''
+
+
+def day_top(day):
+    return TITLE.get(day_top_path(day), '')
+
+
+def img_of(path):
+    m = re.search(N.IDRE, path or '')
+    if not m:
+        return None
+    WANT[f'site_{m.group(1)}'] = path
+    return f'site_{m.group(1)}'
 
 
 live = {'pages': int(len(lv)), 'views': int(lv['views'].sum()),
-        'top': [{'date': r.date, 'views': int(r.views), 'title': r.title, 'cat': r.cat, 'day_top': day_top(r.date)}
+        'top': [{'date': r.date, 'views': int(r.views), 'title': r.title, 'cat': r.cat, 'day_top': day_top(r.date),
+                 'img': img_of(day_top_path(r.date))}
                 for r in lv.head(4).itertuples()],
         'by_month': [int(lv['date'].str[5:7].eq(f'{m:02d}').sum()) for m in range(1, 13)]}
-
-# ── מאיפה הגיעו הקוראים (Chartbeat canonical_referrer, רק עמודי חדשות) ──
-col = [c for c in cr.columns if 'referrer' in c][0]
-# he: השם בשורה; frm: איך אומרים "הגיעו מ..." בכותרת (בלי לגזור מהשם: "מ" + "הודעות" בלי ה' = "מודעות")
-SRC = [('msg', 'הודעות ואפליקציות', 'מהודעות ומאפליקציות', ['Email, Apps, and IM']),
-       ('internal', 'מתוך האתר', 'מתוך האתר עצמו', ['internal']),
-       ('discover', 'גוגל דיסקבר', 'מגוגל דיסקבר', ['Google Discover']),
-       ('direct', 'הקלדה ישירה וסימניות', 'מהקלדה ישירה', ['direct']),
-       ('search', 'חיפוש בגוגל', 'מחיפוש בגוגל', ['Google Search', 'Google News', 'Bing', 'DuckDuckGo']),
-       ('social', 'רשתות חברתיות', 'מהרשתות', ['Facebook', 'Twitter', 'Instagram', 'Threads', 'LinkedIn', 'Reddit', 'TikTok'])]
-nc = cr[cr.news]
-tot = nc['page_views'].sum()
-src = []
-for k, he, frm, names in SRC:
-    v = int(nc.loc[nc[col].isin(names), 'page_views'].sum())
-    src.append({'k': k, 'he': he, 'frm': frm, 'share': round(float(v / tot), 4)})
-src.append({'k': 'other', 'he': 'אחר', 'frm': '', 'share': round(1 - sum(s['share'] for s in src), 4)})
 
 # ── היום הכי עמוס (צפיות בעמודי חדשות), מול יום רגיל (חציון) ──
 dday = dp[dp.news & (dp['day'] <= TO)].groupby('day')['page_views'].sum()
 bd = dday.idxmax()
 top_day = {'date': bd, 'views': int(dday.max()), 'median': int(dday.median()),
-           'x': round(float(dday.max() / dday.median()), 1), 'title': day_top(bd)}
+           'x': round(float(dday.max() / dday.median()), 1), 'title': day_top(bd), 'img': img_of(day_top_path(bd))}
 print('top day', top_day)
 
 # ── שעות ──
@@ -128,7 +128,7 @@ for m, w in sorted(wp.items()):
     if hit.empty:
         continue
     words.append({'month': MON[int(m) - 1], 'm': m, 'word': c[0], 'n': int(c[1]), 'partial': False,
-                  'line': hit.iloc[0]['title'], 'img': None, 'lift': c[2]})
+                  'line': hit.iloc[0]['title'], 'img': img_of(hit.iloc[0]['path']), 'lift': c[2]})
 print('words', [(w['m'], w['word'], w['n'], w['lift']) for w in words])
 
 import datetime as _dt  # noqa: E402
@@ -140,10 +140,51 @@ p = {'key': 'news-site-desk', 'name': 'דסק החדשות', 'kind': 'site', 'it
      'top': top, 'covers': [], 'early': [], 'first': None, 'accolade': None,
      'views_by_net': {'facebook': 0, 'instagram': 0, 'tiktok': 0, 'youtube': 0}, 'by_net': {},
      'likes': 0, 'comments': 0, 'shares': 0, 'ig_follows': 0, 'lift': {'talk': None, 'like': None, 'share': None, 'follow': None},
-     'words': words, 'site': {'live': live, 'src': src, 'by_hour': by_hour, 'top_day': top_day, 'articles': int(len(arts)),
+     'words': words, 'site': {'live': live, 'by_hour': by_hour, 'top_day': top_day, 'articles': int(len(arts)),
                               'threshold': THR, 'source': 'Chartbeat'}}
 P = {'kind': 'site', 'base': {'period_weeks': 49}, 'people': [p]}
 (HERE / 'people' / 'site.js').write_text('window.P=' + json.dumps(P, ensure_ascii=False) + ';\n', encoding='utf-8')
 print(f'views {views:,}, items {p["items"]:,}, median article {median_post:,}, weeks {weeks}')
-print('src', [(s['he'], s['share']) for s in src])
 print('live', live['pages'], live['views'], [(x['date'], x['views']) for x in live['top']])
+
+
+# ── --images: התמונה הראשית של כל כתבה שמוצגת (og:image, כמו שהיא עולה בשיתוף), מהאתר הציבורי של כאן ──
+def fetch_images():
+    import html
+    import requests
+    img = HERE / 'img'
+    img.mkdir(exist_ok=True)
+    ua = {'User-Agent': 'Mozilla/5.0 (wrapped-2026 thumbnail fetch)'}
+    for k, path in sorted(WANT.items()):
+        if (img / f'{k}.jpg').exists():
+            continue
+        try:
+            r = requests.get('https://' + path, headers=ua, timeout=30)
+            m = (re.search(r'<meta[^>]+property="og:image"[^>]+content="([^"]+)"', r.text)
+                 or re.search(r'content="([^"]+)"[^>]+property="og:image"', r.text))
+            if not m:
+                print(k, 'no og:image')
+                continue
+            # המקור, בלי rmode=pad (מוסיף פסים ליחס 1200x630). השרת מסרב לכל שינוי גודל אחר (404),
+            # לכן מקטינים כאן: רוחב 1080 לכל היותר, JPEG
+            u = html.unescape(m.group(1)).split('?')[0]
+            i = requests.get(u, headers=ua, timeout=60)
+            if i.status_code == 200 and len(i.content) > 2000:
+                from io import BytesIO
+                from PIL import Image
+                im = Image.open(BytesIO(i.content)).convert('RGB')
+                if im.width > 1080:
+                    im = im.resize((1080, round(im.height * 1080 / im.width)), Image.LANCZOS)
+                im.save(img / f'{k}.jpg', 'JPEG', quality=84)
+                print(k, 'ok', im.size)
+            else:
+                print(k, 'image', i.status_code)
+        except requests.RequestException as ex:
+            print(k, 'FAILED', str(ex)[:100])
+    have = sorted(f.stem for f in img.glob('*.jpg'))
+    (img / 'available.js').write_text('window.IMG_OK=' + json.dumps({k: 1 for k in have}) + ';\n', encoding='utf-8', newline='\n')
+    print(f'{sum(k in have for k in WANT)} of {len(WANT)} site images')
+
+
+if '--images' in sys.argv:
+    fetch_images()
