@@ -2,7 +2,7 @@
 
 Runs in GitHub Actions (GEMINI_API_KEY is a secret there), never locally.
 Writes music_out/<name>.mp3 (+ .json with the prompt) for the artifact.
-Cost: lyria-3.5 is $0.08 per song (paid tier, no free tier), so three = $0.24.
+Cost: lyria-3.5 is $0.08 per song (paid tier, no free tier), so three = $0.24 (each set has three).
 
     MUSIC_ONLY=disco python analysis/wrapped_2026/mocks/make_music.py
 """
@@ -48,6 +48,43 @@ TRACKS = {
                "[0:08 - 0:40] Groove: kick and bass in. "
                "[0:40 - 1:10] Lift: kalimba counter-melody, airy pad. "
                "[1:10 - 1:30] Return: groove, ends on the downbeat.",
+}
+
+
+# Round 2 (Ben 9.12): the story now opens with Kan News' own broadcast opening (a sting, then at 6.5 s a rhythmic
+# news bed: a kick on every beat). The opening is in C major at 120 BPM; the indie track above came out in C# major
+# at 116, so after the switch the two clash by a semitone. These start where Kan's bed leaves off: same key, same
+# tempo, a kick on every beat from the first downbeat, no intro and no fade-in.
+#   MUSIC_SET=open python analysis/wrapped_2026/mocks/make_music.py
+COMMON_OPEN = (
+    "Instrumental only, no vocals, no spoken words. "
+    "This music follows straight after a TV news opening sting in C major at 120 BPM, as if it continued it: "
+    "it starts on the very first downbeat at full tempo with a kick on every beat, no intro, no fade-in, no silence. "
+    "Then it becomes a warm, proud, end-of-year celebration for a newsroom team: optimistic, modern, never cheesy, "
+    "no dramatic risers or drops. It plays under on-screen text, so leave room: clear steady groove, one memorable hook. "
+    "Exactly 120 BPM and C major all the way through. "
+    "Make it 90 seconds long, and make the last bar lead seamlessly back into the first so it can loop. "
+)
+TRACKS_OPEN = {
+    "bed": "Broadcast news bed that warms into indie electronic. "
+           "[0:00 - 0:08] Driving news bed: four-on-the-floor kick, ticking sixteenth hi-hats, staccato string "
+           "ostinato, low synth pulse, bright and confident. "
+           "[0:08 - 0:40] The same pulse opens into a groove: plucky synth arpeggio, warm bass, a bell-like lead hook. "
+           "[0:40 - 1:10] Lift: handclaps, airy pads, the string ostinato returns as a counter-line. "
+           "[1:10 - 1:30] Return: back to the groove, ends on the downbeat.",
+    "indie": "Indie electronic pop. Plucky synth arpeggio, tight drums with a kick on every beat, warm bass, "
+             "a whistled or bell-like lead hook. "
+             "[0:00 - 0:08] Arpeggio, kick and bass from the first beat. "
+             "[0:08 - 0:40] Groove: full drums, the hook enters. "
+             "[0:40 - 1:10] Lift: brighter, handclaps and pads. "
+             "[1:10 - 1:30] Return: back to the groove, ends on the downbeat.",
+    "cinematic": "Proud cinematic electronic in the sound world of a TV news theme: staccato strings, glassy synth "
+                 "plucks, a big but tight kick on every beat, soft timpani on the first beat of each bar, "
+                 "a restrained brass or synth-brass melody. "
+                 "[0:00 - 0:08] Strings and kick in full from the first beat. "
+                 "[0:08 - 0:40] Groove: bass and plucks join, the melody enters. "
+                 "[0:40 - 1:10] Lift: wider strings, light choir-like pad (no words). "
+                 "[1:10 - 1:30] Return: back to the groove, ends on the downbeat.",
 }
 
 
@@ -97,10 +134,12 @@ def generate(prompt):
 def main():
     OUT.mkdir(exist_ok=True)
     only = [s for s in os.environ.get("MUSIC_ONLY", "").split(",") if s]
-    names = [n for n in TRACKS if not only or n in only]
+    opening = os.environ.get("MUSIC_SET") == "open"
+    common, tracks = (COMMON_OPEN, TRACKS_OPEN) if opening else (COMMON, TRACKS)
+    names = [n for n in tracks if not only or n in only]
     ok = 0
     for name in names:
-        prompt = COMMON + TRACKS[name]
+        prompt = common + tracks[name]
         print(f"{name}: {MODEL} ...", flush=True)
         try:
             data, mime, path = generate(prompt)
@@ -108,6 +147,7 @@ def main():
             print(f"  FAILED: {e}", file=sys.stderr)
             continue
         ext = ".wav" if "wav" in mime else ".mp3"
+        name = ("open_" if opening else "") + name
         (OUT / f"{name}{ext}").write_bytes(data)
         (OUT / f"{name}.json").write_text(json.dumps(
             {"model": MODEL, "mime": mime, "via": path, "bytes": len(data), "prompt": prompt},
