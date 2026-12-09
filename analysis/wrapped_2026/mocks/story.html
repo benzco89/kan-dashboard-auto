@@ -251,6 +251,44 @@
   @keyframes wIn{from{transform:translateX(-9cqw);opacity:0}}
   @keyframes wFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
   @keyframes wBar{from{transform:scaleX(0)}}
+
+  /* ═════ אתר (make_site.py): עדכונים שוטפים, מקורות, סיום ═════ */
+  .Lv .lvbig{margin-top:6cqw;padding-inline:1cqw;font-size:24cqw;font-weight:900;line-height:.9;letter-spacing:-.02em;
+    background:linear-gradient(180deg,#fff 30%,#ffc2a3);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 4cqw rgba(255,90,40,.45))}
+  .Lv .lvsub{padding-inline:1cqw;margin-top:2cqw;font-size:4.8cqw;font-weight:700;line-height:1.25;text-wrap:balance}
+  .Lv .lvsub b{color:#ffc2a3;font-weight:900}
+  .Lv .lvl{list-style:none;margin-top:6cqw;display:flex;flex-direction:column;gap:2.6cqw}
+  .Lv .lvr{display:flex;align-items:center;gap:3.2cqw;padding:3.2cqw 3.6cqw;border-radius:3.4cqw}
+  .Lv .lvd{flex:none;width:11cqw;text-align:center;line-height:1}
+  .Lv .lvr .lvd b{display:block;font-size:8cqw;font-weight:900;color:#fff}
+  .Lv .lvd span{font-size:3.1cqw;font-weight:700;color:#ffc2a3}
+  .Lv .lvt{flex:1;min-width:0;font-size:3.6cqw;font-weight:600;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .Lv .lvv{flex:none;text-align:center;font-size:2.9cqw;font-weight:600;line-height:1.1;opacity:.85}
+  .Lv .lvv b{display:block;font-size:5cqw;font-weight:900}
+  .Lv .fnL,.Sr .fnS{margin-top:auto;text-align:center;font-size:3cqw;font-weight:600;line-height:1.3;opacity:.7;text-wrap:balance}
+  .Sr .srl{list-style:none;margin-top:5.4cqw;display:flex;flex-direction:column;gap:3.2cqw;padding-inline:1cqw}
+  .Sr .srr{display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:1.3cqw}
+  .Sr .srn{font-size:4.2cqw;font-weight:700;opacity:.9}
+  .Sr .srp{font-size:5.2cqw;font-weight:900}
+  .Sr .srr.top .srn{opacity:1}.Sr .srr.top .srp{font-size:7cqw;color:#fff}
+  .Sr .srb{grid-column:1/-1;height:2.2cqw;border-radius:2cqw;background:rgba(255,226,210,.1);overflow:hidden}
+  .Sr .srb i{display:block;height:100%;width:calc(var(--w)*100%);border-radius:inherit;transform-origin:right;
+    background:linear-gradient(to left,#fff1e6,#ffb08a 30%,#ff3300);box-shadow:0 0 2.2cqw rgba(255,80,30,.75);animation:wBar 1s cubic-bezier(.2,.8,.2,1) var(--d) both}
+  .Sr .srh{margin-top:6cqw;display:flex;align-items:center;gap:3.4cqw;padding:3.2cqw 3.8cqw;border-radius:3.4cqw}
+  .Sr .srh b{flex:none;font-size:8.4cqw;font-weight:900;color:#fff}
+  .Sr .srh span{font-size:3.6cqw;font-weight:600;line-height:1.25}
+  .En .enw{position:absolute;inset:22cqw 7cqw 12cqw;display:flex;flex-direction:column;z-index:10}
+  .En .enk{font-size:4.4cqw;font-weight:700;color:#ffc2a3}
+  .En .enl{margin-top:4.6cqw;font-size:6.4cqw;font-weight:700;line-height:1.15}
+  .En .enl b{font-size:11cqw;font-weight:900;display:block;line-height:1;text-align:right}
+  .V .tday{margin-top:9cqw;width:84cqw;padding:4.4cqw 5cqw;border-radius:4cqw;text-align:center}
+  .V .tdk{font-size:3.4cqw;font-weight:700;color:#ffc2a3}
+  .V .tdd{margin-top:1.2cqw;font-size:8.4cqw;font-weight:900;line-height:1.05}
+  .V .tdn{margin-top:1.4cqw;font-size:4.2cqw;font-weight:600}
+  .V .tdn b{font-weight:900}
+  .V .tdt{margin-top:2.4cqw;font-size:3.5cqw;font-weight:600;line-height:1.25;opacity:.8;text-wrap:balance}
+  .En .ent{margin-top:auto;font-size:8cqw;font-weight:900;line-height:1.08;text-wrap:balance}
+  .En .ens{margin-top:3cqw;font-size:3cqw;font-weight:600;opacity:.7}
   .Wd .fnoteW{margin-top:3cqw;font-size:3cqw;font-weight:600;line-height:1.3;opacity:.66;text-align:center;text-wrap:balance}
 
   /* ═════ 5 · הקהל ═════ */
@@ -452,7 +490,7 @@
       </button></div></div>
 </div>
 <script src="data.js"></script>
-<script>document.write('<script src="people/'+(new URLSearchParams(location.search).get('set')==='programs'?'programs':new URLSearchParams(location.search).get('set')==='desks'?'desks':'people')+'.js" onerror="window.P=null"><\/script>')</script>
+<script>document.write('<script src="people/'+(new URLSearchParams(location.search).get('set')==='programs'?'programs':new URLSearchParams(location.search).get('set')==='desks'?'desks':new URLSearchParams(location.search).get('set')==='site'?'site':'people')+'.js" onerror="window.P=null"><\/script>')</script>
 <script src="img/available.js" onerror="window.IMG_OK={}"></script>
 <script src="sound.js"></script>
 <script>
@@ -470,11 +508,13 @@ document.documentElement.style.setProperty('--grain',`url("data:image/svg+xml,${
 const F=W.facts, OK=window.IMG_OK||{}, YEAR=F.period_to.slice(0,4);
 // סיכום לתוכנית (make_people.py --programs, בן 8.12): אותו מנוע, פנייה ברבים לצוות, ומסך טופ 5 במקום החידה
 // דסק החוץ ודסק הערבים (make_people.py --desks, בן 8.12: "יותר כמו כתבים"): כמו תוכנית, "הדסק" במקום "התוכנית", ועוד מסך המילה של כל חודש
-const DK=P.kind==='desk', PG=P.kind==='program'||DK, Y=(a,b)=>PG?b:a, UNIT=DK?'הדסק':'התוכנית';
-if(PG)document.title='השנה שלכם ברשתות · כאן חדשות';
+// דסק החדשות באתר (make_site.py, בן 9.12: "דסק שמתפעל את האתר"): מ-Chartbeat. כתבות במקום פוסטים, בלי רשתות ובלי קהל;
+// במקומם שני מסכים משלו: עמודי העדכונים השוטפים, ומאיפה הגיעו הקוראים
+const SITE=P.kind==='site', DK=P.kind==='desk', PG=P.kind==='program'||DK||SITE, Y=(a,b)=>PG?b:a, UNIT=DK||SITE?'הדסק':'התוכנית';
+if(PG)document.title=SITE?'השנה שלכם באתר · כאן חדשות':'השנה שלכם ברשתות · כאן חדשות';
 const NETS=['facebook','instagram','tiktok','youtube'];
-const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב',x:'X'};
-const NETC={facebook:'#1877F2',instagram:'#E4405F',tiktok:'#00c2c7',youtube:'#FF0000',x:'#e7e7e7'};
+const NETN={facebook:'פייסבוק',instagram:'אינסטגרם',tiktok:'טיקטוק',youtube:'יוטיוב',x:'X',site:'האתר'};
+const NETC={facebook:'#1877F2',instagram:'#E4405F',tiktok:'#00c2c7',youtube:'#FF0000',x:'#e7e7e7',site:'#ff3300'};
 const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const MSHORT=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
 const L=s=>'<span class="ltr">'+s+'</span>';
@@ -546,7 +586,7 @@ function deckC(F3){
 const openHtml=()=>`${mesh('open')}<div class="bgimg" style="background-image:url(gen/shapes.png)"></div><div class="grainC"></div>
   <div class="ttl e" style="${A_('up',.2,.6)}"><span>סיכום</span><b>${YEAR}</b></div>
   <div class="deck o2">${deckC(d.FAN)}</div>
-  <div class="nb o2"><div class="nm e fitw" style="${A_('up',.7,.8)}">${esc(d.name)}</div><div class="lead e" style="${A_('up',.9,.6)}">${Y('השנה שלך ברשתות של כאן','השנה שלכם ברשתות של כאן')}<small>הנתונים עד ${long(F.period_to)}</small></div>
+  <div class="nb o2"><div class="nm e fitw" style="${A_('up',.7,.8)}">${esc(d.name)}</div><div class="lead e" style="${A_('up',.9,.6)}">${SITE?'השנה שלכם באתר של כאן':Y('השנה שלך ברשתות של כאן','השנה שלכם ברשתות של כאן')}<small>הנתונים עד ${long(F.period_to)}</small></div>
   <div class="go glass e" style="${A_('up',1.3,.6)}"><i></i>הקישו להתחלה</div></div>`;
 // שם עד שתי שורות ובלי מילה שחורגת (מ-directions.html)
 function fitAll(st){
@@ -576,15 +616,15 @@ const GV=({cal:1,rows:1,cols:1})[QS.get('g')]?QS.get('g'):'cal';
 // שורת התמיכה (בן, 7.12): "הופעת ב־X מתוך Y השבועות" רק למי שזה מחמיא לו (הופיע ב־60% מהשבועות ומעלה);
 // לשאר אין שורה בכלל. &x=weeks|none לבדיקה.
 const WK=P.base.period_weeks, XQ=QS.get('x'), XV=['auto','weeks','none'].includes(XQ)?XQ:'auto';
-const XK=XV==='auto'?(p.active_weeks/WK>=.6?'weeks':'none'):XV;
+const XK=SITE?'none':XV==='auto'?(p.active_weeks/WK>=.6?'weeks':'none'):XV;   // באתר עולות כתבות כל יום: אין מה להחמיא
 const xtraHtml=()=>`<i></i><span>${Y('הופעת',`פוסטים מ${UNIT} עלו`)} ב־<b>${p.active_weeks}</b> מתוך ${WK} השבועות</span>`;
 const countHtml=()=>`${mesh('count')}${BG2!=='code'?`<div class="bgimg" style="background-image:url(gen/${BG2}.png)"></div>`:''}<div class="grainC"></div>
   <div class="cw">
     <div class="l1 e" style="${A_('up',T2.l1/1000,.6)}">${Y('השם שלך הופיע',`מ${UNIT} שלכם עלו`)}</div>
     <div class="big e" style="${A_('up',T2.big/1000,.6)}">${PG?'':'<span class="pre">ב־</span>'}<b class="num">${fN(p.items)}</b></div>
-    <div class="l3 e" style="${A_('up',T2.l3/1000,.6)}"><b>פוסטים</b> בסושיאל של&nbsp;כאן&nbsp;חדשות השנה${p.x?`, כולל X`:''}.</div>
+    <div class="l3 e" style="${A_('up',T2.l3/1000,.6)}">${SITE?`<b>כתבות ועדכונים</b> באתר של&nbsp;כאן&nbsp;חדשות השנה.`:`<b>פוסטים</b> בסושיאל של&nbsp;כאן&nbsp;חדשות השנה${p.x?`, כולל X`:''}.`}</div>
     ${XK!=='none'?`<div class="xtra glass e" style="--a:up;--d:99s">${xtraHtml()}</div>`:''}
-    <div class="sky ${GV}"><canvas></canvas><div class="lab"></div><div class="key e" style="--a:fade;--d:99s">${GV==='cal'?`<span><i></i>כל נקודה מאירה היא ${Y('יום שהופעת בו','יום שעלה בו פוסט')}</span><span class="tiers"><i class="t1"></i>${L('1')}<i class="t2"></i>${L('2–3')}<i class="t3"></i>${L('4+')} פוסטים ביום</span>`:'<span><i></i>כל נקודה היא פוסט אחד</span>'}</div></div>
+    <div class="sky ${GV}"><canvas></canvas><div class="lab"></div><div class="key e" style="--a:fade;--d:99s">${GV==='cal'?SITE?`<span><i></i>כל נקודה היא יום, והאור לפי כמה עלו בו</span><span class="tiers"><i class="t1"></i>${L('עד 19')}<i class="t2"></i>${L('20–29')}<i class="t3"></i>${L('30+')} ביום</span>`:`<span><i></i>כל נקודה מאירה היא ${Y('יום שהופעת בו','יום שעלה בו פוסט')}</span><span class="tiers"><i class="t1"></i>${L('1')}<i class="t2"></i>${L('2–3')}<i class="t3"></i>${L('4+')} פוסטים ביום</span>`:'<span><i></i>כל נקודה היא פוסט אחד</span>'}</div></div>
   </div>`;
 
 // ── הגרף. כל פריסה מחזירה נקודות (x,y בפיקסלים, ביחס ל-.sky), תוויות, וגודל נקודה (pitch) ──
@@ -680,7 +720,7 @@ function skyScene(sec){
 // יום בלי פוסט = עיגול דק. בדצמבר, הימים אחרי סוף הנתונים (6.12) מקווקווים, לא "ריקים": אין עליהם נתונים.
 const DOW='אבגדהוש', dIn=m=>new Date(+YEAR,m+1,0).getDate(), off=m=>new Date(+YEAR,m,1).getDay();
 const ENDM=+F.period_to.slice(5,7)-1, ENDD=+F.period_to.slice(8,10);
-const tierOf=n=>n>=4?3:n>=2?2:n?1:0;
+const tierOf=SITE?n=>n>=30?3:n>=20?2:n?1:0:n=>n>=4?3:n>=2?2:n?1:0;   // באתר: כ-25 ביום, אז הדרגות בעשרות
 function calLayout(sky,u){
   const W=sky.clientWidth, H=sky.clientHeight-KEYH(u), HH=4.3*u, WD=2.8*u;
   const rowsOf=m=>Math.ceil((off(m)+dIn(m))/7);
@@ -807,14 +847,19 @@ const seeTimes=r=>r<1.8?'':' '+timesHe(r);   // "יראו אותו" / "יראו 
 const T3={q:200,num:600,unit:1100,typ:1700,bowl:2300,fill:2700,beat:60000/BPM};
 const viewsHtml=()=>`${mesh('views')}<div class="leak"></div><div class="amb">${d.FAN.filter(g=>g.img).map((g,i)=>`<i style="background-image:url(${src(g)});left:${[44,0,22][i]}cqw;top:${[4,30,96][i]}cqw"></i>`).join('')}</div><div class="grainC"></div>
   <div class="vw">
-    <div class="q e" style="${A_('up',T3.q/1000,.6)}">וכמה פעמים צפו בהם?</div>
+    <div class="q e" style="${A_('up',T3.q/1000,.6)}">${SITE?'וכמה פעמים קראו את החדשות באתר?':'וכמה פעמים צפו בהם?'}</div>
     <div class="vnum e" style="${A_('pop',T3.num/1000,.9)}">${fmtV(VIEWS)}</div>
     <div class="unit e" style="${A_('up',T3.unit/1000,.6)}">${vUnit}</div>
-    <div class="typ e" style="${A_('up',T3.typ/1000,.6)}">פוסט טיפוסי ${Y('שלך','שלכם')} נצפה בערך <b>${thousands(p.median_post)}</b> פעמים.</div>
+    <div class="typ e" style="${A_('up',T3.typ/1000,.6)}">${SITE?`כתבה טיפוסית שלכם נקראה בערך <b>${thousands(p.median_post)}</b> פעמים.`:`פוסט טיפוסי ${Y('שלך','שלכם')} נצפה בערך <b>${thousands(p.median_post)}</b> פעמים.`}</div>
+    ${SITE?(()=>{const t=p.site.top_day;return `<div class="tday glass e" style="${A_('up',T3.bowl/1000,.7)}">
+      <div class="tdk">היום הכי עמוס בשנה</div>
+      <div class="tdd">${long(t.date)}</div>
+      <div class="tdn"><b class="ltr">${thousands(t.views)}</b> צפיות, ${timesHe(t.x)==='פעם אחת'?'':`<b>פי ${L(Math.round(t.x))}</b> מיום רגיל`}</div>
+      <div class="tdt">${esc(head(t.title))}</div></div>`})():''}
     ${SHOW==='city'?`<div class="bowls city"><canvas></canvas></div>
     <div class="fill e" style="${A_('up',T3.bowl/1000,.6)}">כלומר, צפיות כמו כל התושבים של</div>
     <div class="ven e" style="${A_('up',(T3.bowl+150)/1000,.6)}">${esc(CN.name)}</div>
-    <div class="times e" style="--a:pop;--d:99s;--du:.7s">${CR>=1.8?timesHe(CR)+', ':''}בפוסט אחד</div>
+    <div class="times e" style="--a:pop;--d:99s;--du:.7s">${CR>=1.8?timesHe(CR)+', ':''}${SITE?'בכתבה אחת':'בפוסט אחד'}</div>
     <div class="vdesc e" style="--a:fade;--d:99s">${CN.parts?CN.parts.map(c=>fN(c.pop)).join(' + '):fN(CN.pop)} תושבים · ${esc(CT.source.label)}</div>`:
     SHOW==='venue'?`<div class="bowls"><canvas></canvas></div>
     <div class="fill e" style="${A_('up',T3.bowl/1000,.6)}">מספיק צפיות כדי למלא את</div>
@@ -1151,7 +1196,7 @@ const T5T={c0:1000,gap:560,run:900};
 const top5Html=()=>{const Z=QZ, n=Z.opts.length, H0=17.6;return `${mesh('quiz')}<div class="grainC"></div>
   <div class="qw">
     <div class="kick e" style="${A_('up',.2,.6)}"><i></i>הטופ ${L(n)}</div>
-    <div class="qh"><div class="qq e" style="${A_('up',.42,.7)}">הפוסטים הכי נצפים מ${UNIT} השנה</div></div>
+    <div class="qh"><div class="qq e" style="${A_('up',.42,.7)}">${SITE?'הכתבות הכי נקראות באתר השנה':`הפוסטים הכי נצפים מ${UNIT} השנה`}</div></div>
     <div class="opts">${Z.opts.map((o,j)=>{const dl=(T5T.c0+(n-1-j)*T5T.gap)/1000;
       let w=H0*o.ar, h=H0;if(w>26){w=26;h=26/o.ar}if(w<10)w=10;
       const cv=o.k?`<div class="cvg" style="background-image:url(img/${o.k}.jpg)"></div><div class="cv" style="width:${w.toFixed(2)}cqw;height:${h.toFixed(2)}cqw;background-image:url(img/${o.k}.jpg)"></div>`
@@ -1162,7 +1207,7 @@ const top5Html=()=>{const Z=QZ, n=Z.opts.length, H0=17.6;return `${mesh('quiz')}
         <div class="cvw" style="width:${w.toFixed(2)}cqw">${cv}</div>
         <div class="tx"><div class="cap">${esc(o.label)}</div><div class="meta"><span class="dt">${long(o.date)}</span>${chip(o.net)}</div>
           <div class="vrow"><span class="vn ltr">${heV(o.total).n}</span><span class="vu">${heV(o.total).u}</span></div></div></div></div>`}).join('')}</div>
-    <div class="fnote5 e" style="--a:fade;--d:99s">${Z.opts.some(o=>o.multi)?'סיפור שעלה בכמה רשתות מופיע כאן בפוסט הכי נצפה שלו.':'הצפיות של כל פוסט ברשת שבה עלה.'}</div>
+    <div class="fnote5 e" style="--a:fade;--d:99s">${SITE?'הצפיות בכל כתבה לאורך השנה, לפי Chartbeat. בלי עמודי העדכונים השוטפים (הם במסך הבא).':Z.opts.some(o=>o.multi)?'סיפור שעלה בכמה רשתות מופיע כאן בפוסט הכי נצפה שלו.':'הצפיות של כל פוסט ברשת שבה עלה.'}</div>
   </div>`};
 function top5Scene(sec){
   const Z=QZ, n=Z.opts.length, cards=[...sec.querySelectorAll('.opt')];
@@ -1179,7 +1224,7 @@ function top5Scene(sec){
 // ═════ 4ב · השנה ב-12 מילים (רק לדסקים, מ-desk.html) ═════
 // המילה של כל חודש (נבחרה ביד ב-people/desks.json, make_desk.py), עם הפוסט הכי נצפה מהדסק שבו היא מופיעה.
 // חודש כל שלושה רבעים של פעמה: שורה נכנסת, נדלקת, והפס שלה גדל לפי בכמה פוסטים היא הופיעה.
-const WDS=DK&&p.words&&p.words.length>=6?p.words:null, TWD={rows:900,step:60000/BPM*.75};
+const WDS=(DK||SITE)&&p.words&&p.words.length>=6?p.words:null, TWD={rows:900,step:60000/BPM*.75};
 function fitOne(el,min=.8){el.style.fontSize='';const fs=parseFloat(getComputedStyle(el).fontSize), W0=stage.clientWidth;let s=fs;
   while((el.scrollWidth>el.clientWidth+1||el.offsetWidth>el.parentElement.clientWidth+1)&&s>fs*min){s*=.97;el.style.fontSize=(s/W0*100).toFixed(3)+'cqw'}}
 function clampWords(el,text){el.textContent=text;if(el.scrollWidth<=el.clientWidth+1)return;
@@ -1190,12 +1235,54 @@ function clampWords(el,text){el.textContent=text;if(el.scrollWidth<=el.clientWid
 const wordsHtml=()=>{const WM=Math.max(...WDS.map(w=>w.n));return `${mesh('quiz')}<div class="grainC"></div>
   <div class="qw">
     <div class="kick e" style="${A_('up',.2,.6)}"><i></i>השנה ב־${L(WDS.length)} מילים</div>
-    <div class="qh"><div class="qq e" style="${A_('up',.42,.7)}">המילה של כל חודש, בפוסטים מהדסק</div></div>
+    <div class="qh"><div class="qq e" style="${A_('up',.42,.7)}">${SITE?'המילה של החודש, בכותרות באתר':'המילה של כל חודש, בפוסטים מהדסק'}</div></div>
     <ol class="wl">${WDS.map((w,i)=>`<li class="wr rv${w.n===WM?' top':''}" style="--d:${((TWD.rows+i*TWD.step)/1000).toFixed(2)}s;--w:${(w.n/WM).toFixed(3)}">
-      <span class="mo">${w.month}${w.partial?`<small>עד ${L(TO)}</small>`:''}</span><span class="cvr${w.img&&OK[w.img]?'':' no'}"${w.img&&OK[w.img]?` style="background-image:url(img/${w.img}.jpg)"`:''}></span>
+      <span class="mo">${w.month}${w.partial?`<small>עד ${L(TO)}</small>`:''}</span>${SITE?'':`<span class="cvr${w.img&&OK[w.img]?'':' no'}"${w.img&&OK[w.img]?` style="background-image:url(img/${w.img}.jpg)"`:''}></span>`}
       <span class="wt"><b class="wd">${esc(w.word)}</b><span class="ln" data-t="${esc(w.line||'')}"></span></span>
-      <span class="wn">ב־<b>${L(fN(w.n))}</b> פוסטים</span><i></i></li>`).join('')}</ol>
-    <div class="fnoteW e" style="${A_('fade',((TWD.rows+WDS.length*TWD.step+300)/1000).toFixed(2),.6)}">המילה שהכי בלטה באותו חודש בפוסטים מהדסק, כולל X, לעומת שאר השנה, ובכמה מהם היא הופיעה. התמונה והשורה: הפוסט הכי נצפה שבו היא מופיעה.</div></div>`};
+      <span class="wn">ב־<b>${L(fN(w.n))}</b> ${SITE?'כותרות':'פוסטים'}</span><i></i></li>`).join('')}</ol>
+    <div class="fnoteW e" style="${A_('fade',((TWD.rows+WDS.length*TWD.step+300)/1000).toFixed(2),.6)}">${SITE?'רק חודשים שבהם מילה אחת באמת שלטה: לפחות 20 כותרות, ופי 4 משאר השנה. השורה: הכתבה הכי נקראת שבה היא מופיעה.':'המילה שהכי בלטה באותו חודש בפוסטים מהדסק, כולל X, לעומת שאר השנה, ובכמה מהם היא הופיעה. התמונה והשורה: הפוסט הכי נצפה שבו היא מופיעה.'}</div></div>`};
+// ═════ אתר · עמודי העדכונים השוטפים ═════
+// הכותרת של עמוד עדכונים מתחלפת כל הזמן, אז כל עמוד מוצג לפי היום שבו נקרא הכי הרבה,
+// ומתחתיו הכתבה הכי נקראת באותו יום: מה שקרה אז, במילים של הכותרת.
+const CAT={defense:'ביטחון',politic:'פוליטי',local:'בארץ',global:'בעולם',culture:'תרבות',sport:'ספורט',economic:'כלכלה'};
+const SD=SITE?p.site:null;
+const liveHtml=()=>{const L_=SD.live;return `${mesh('views')}<div class="grainC"></div>
+  <div class="qw">
+    <div class="kick e" style="${A_('up',.2,.6)}"><i></i>עדכונים שוטפים</div>
+    <div class="qh"><div class="qq e" style="${A_('up',.42,.7)}">כשהכל קרה בבת אחת</div></div>
+    <div class="lvbig e" style="${A_('pop',.9,.9)}">${L(fN(L_.pages))}</div>
+    <div class="lvsub e" style="${A_('up',1.3,.6)}">עמודי עדכונים שוטפים פתחתם השנה, ו־<b>${thousands(L_.views)}</b> צפיות בהם.</div>
+    <ol class="lvl">${L_.top.slice(0,3).map((x,i)=>`<li class="lvr glass e" style="${A_('rise',(1.9+i*.35).toFixed(2),.7)}">
+      <div class="lvd"><b>${L(+x.date.slice(8,10))}</b><span>${MSHORT[+x.date.slice(5,7)-1]}</span></div>
+      <div class="lvt">${esc(head(x.day_top)||CAT[x.cat]||'')}</div>
+      <div class="lvv"><b class="ltr">${heV(x.views).n}</b>${heV(x.views).u}</div></li>`).join('')}</ol>
+    <div class="fnL e" style="${A_('fade',3.4,.6)}">שלושת עמודי העדכונים הכי נקראים, לפי היום שבו נקראו הכי הרבה. השורה: הכתבה הכי נקראת באותו יום.</div></div>`};
+
+// ═════ אתר · מאיפה הגיעו הקוראים ═════
+// Chartbeat (canonical_referrer, רק עמודי חדשות). "הודעות ואפליקציות" הוא סל אחד אצלם: פושים, וואטסאפ ושאר האפליקציות.
+const HOURS=SITE?SD.by_hour:null, PEAKH=SITE?HOURS.indexOf(Math.max(...HOURS)):0;
+const NIGHT=SITE?Math.round(HOURS[3]/Object.keys(p.by_day).length/100)*100:0;
+const shareHe=s=>s>=.47&&s<.5?'כמעט חצי':s>=.5&&s<.53?'חצי':s>=.3&&s<.34?'כשליש':s>=.23&&s<.27?'רבע':Math.round(s*100)+'%';
+const srcHtml=()=>{const R=SD.src.filter(s=>s.k!=='other'), M=Math.max(...R.map(s=>s.share));return `${mesh('quiz')}<div class="grainC"></div>
+  <div class="qw">
+    <div class="kick e" style="${A_('up',.2,.6)}"><i></i>מאיפה הגיעו הקוראים</div>
+    <div class="qh"><div class="qq e" style="${A_('up',.42,.7)}">${shareHe(R[0].share)} הגיעו ${R[0].frm}</div></div>
+    <ol class="srl">${R.map((s,i)=>`<li class="srr${i?'':' top'} e" style="${A_('up',(1+i*.28).toFixed(2),.5)}">
+      <span class="srn">${s.he}</span><span class="srp ltr">${(s.share*100).toFixed(s.share<.1?1:0)}%</span>
+      <span class="srb"><i style="--w:${(s.share/M).toFixed(3)};--d:${(1.15+i*.28).toFixed(2)}s"></i></span></li>`).join('')}</ol>
+    <div class="srh glass e" style="${A_('up',(1.4+R.length*.28).toFixed(2),.6)}"><b class="ltr">${String(PEAKH).padStart(2,'0')}:00</b><span>השעה הכי עמוסה. וגם בשלוש בלילה: כ־${L(fN(NIGHT))} צפיות, בכל לילה.</span></div>
+    <div class="fnS e" style="${A_('fade',(1.9+R.length*.28).toFixed(2),.6)}">לפי Chartbeat. "הודעות ואפליקציות" הוא סל אחד: פושים, וואטסאפ ושאר האפליקציות.</div></div>`};
+
+// ═════ אתר · סיום (בטיוטה: עוד אין כרטיס שיתוף לאתר) ═════
+const endHtml=()=>`${mesh('open')}<div class="grainC"></div>
+  <div class="enw">
+    <div class="enk e" style="${A_('up',.2,.6)}">${esc(d.name)} · ${YEAR}</div>
+    <div class="enl e" style="${A_('up',.5,.7)}"><b class="ltr">${fN(p.items)}</b> כתבות ועדכונים.</div>
+    <div class="enl e" style="${A_('up',.8,.7)}"><b class="ltr">${fmtV(VIEWS)}</b> ${vUnit}.</div>
+    <div class="enl e" style="${A_('up',1.1,.7)}"><b class="ltr">${fN(SD.live.pages)}</b> עמודי עדכונים שוטפים.</div>
+    <div class="ent e" style="${A_('up',1.6,.7)}">וזו הייתה השנה שלכם באתר.</div>
+    <div class="ens e" style="${A_('fade',2.1,.6)}">הנתונים מ-Chartbeat, עד ${long(F.period_to)}</div></div>`;
+
 function wordsScene(sec){sec.querySelectorAll('.wd').forEach(el=>fitOne(el,.7));sec.querySelectorAll('.ln').forEach(el=>clampWords(el,el.dataset.t));return {frame(){},end:TWD.rows+WDS.length*TWD.step+900}}
 
 // ═════ 5 · הקהל ═════
@@ -2011,13 +2098,18 @@ if(QZ&&PG)S.push({id:'top5',cls:'Q T5',html:top5Html,after:sec=>{sec.scene=top5S
 else if(QZ)S.push({id:'quiz',cls:'Q',html:quizHtml,after:sec=>{sec.scene=quizScene(sec)},get revealEnd(){return this.scene?this.scene.end:2400},get dur(){return this.scene?this.scene.dur:Infinity}});
 if(WDS)S.push({id:'words',cls:'Q Wd',html:wordsHtml,after:sec=>{sec.scene=wordsScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+4000}});
 // 5 · הקהל: אחרי החידה (מסך הפוסט הגדול ירד, TARGET.md)
-S.push({id:'aud',cls:'A h-'+HERO,html:audHtml,after:sec=>{fitAud(sec);sec.scene=audScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+3500}});
+if(SITE){   // אתר: במקום הקהל והרשתות, עדכונים שוטפים ומקורות; במקום כרטיס השיתוף, סיום
+  S.push({id:'live',cls:'Q Lv',html:liveHtml,revealEnd:3600,dur:9000});
+  S.push({id:'src',cls:'Q Sr',html:srcHtml,revealEnd:3800,dur:9500});
+  S.push({id:'end',cls:'C En',wait:true,html:endHtml,revealEnd:0});
+}
+if(!SITE)S.push({id:'aud',cls:'A h-'+HERO,html:audHtml,after:sec=>{fitAud(sec);sec.scene=audScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+3500}});
 // 6 · איפה בלטת: אחרי הקהל (מסך התגים ירד, TARGET.md)
-S.push({id:'net',cls:'N n-'+NET+(NFALL?' fall':''),html:netHtml,after:sec=>{sec.scene=netScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+3500}});
+if(!SITE)S.push({id:'net',cls:'N n-'+NET+(NFALL?' fall':''),html:netHtml,after:sec=>{sec.scene=netScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return this.revealEnd+3500}});
 // 7 · ונחזור להתחלה: אחרי "איפה בלטת"
 if(FP)S.push({id:'first',cls:'F'+(FV.late?' late':'')+(FV.sw?' swp':'')+(FHAS?'':' nocv'),html:firstHtml,after:sec=>{sec.scene=firstScene(sec)},get revealEnd(){return this.scene?this.scene.end:7500},get dur(){return this.revealEnd+3500}});
 // 8 · כרטיס השיתוף (share-d.html, נעול 8.12): הדף עצמו בתוך המסך, עם הבורר שלו. לא מתקדם לבד.
-S.push({id:'share',cls:'SH',wait:true,html:()=>`<iframe class="shf" title="${Y('הכרטיס שלי לשיתוף','הכרטיס שלנו לשיתוף')}" src="share-d.html?embed&i=${P.people.indexOf(p)}${PG&&['programs','desks'].includes(QS.get('set'))?'&set='+QS.get('set'):''}"></iframe>`,revealEnd:0});
+if(!SITE)S.push({id:'share',cls:'SH',wait:true,html:()=>`<iframe class="shf" title="${Y('הכרטיס שלי לשיתוף','הכרטיס שלנו לשיתוף')}" src="share-d.html?embed&i=${P.people.indexOf(p)}${PG&&['programs','desks'].includes(QS.get('set'))?'&set='+QS.get('set'):''}"></iframe>`,revealEnd:0});
 addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.wrapped==='back'&&cur>0)go(cur-1,-1)});
 document.getElementById('bug').innerHTML=`${kan()}<span>חדשות</span>`;
 const prog=document.getElementById('prog');

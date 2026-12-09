@@ -42,6 +42,7 @@ ap.add_argument('--extra', default='', help='more query, e.g. "copy=1" or "bg=ho
 ap.add_argument('--motion', action='store_true')
 ap.add_argument('--programs', action='store_true', help='the programme summaries (people/programs.js); screen 4 is the top 5')
 ap.add_argument('--desks', action='store_true', help='the foreign and Arab desks (people/desks.js); screen 5 is the words of the year')
+ap.add_argument('--site', action='store_true', help='the news desk on the site (people/site.js, make_site.py)')
 args = ap.parse_args()
 os.makedirs(OUT, exist_ok=True)
 errors, problems = [], []
@@ -72,7 +73,9 @@ CHECK3 = '''(()=>{const st=document.getElementById('stage').getBoundingClientRec
   for(let i=1;i<parts.length;i++){if(parts[i][1].top<parts[i-1][1].bottom-1)out.push(parts[i][0]+' overlaps '+parts[i-1][0])}
   const v=sec.querySelector('.ven');if(v&&v.scrollWidth>v.clientWidth+2)out.push('venue name too wide');
   if(window.__views&&window.__views.over)out.push('stadiums do not fit');
-  if(!sec.querySelector('.bowls'))out.push('no venue fits');
+  if(!sec.querySelector('.bowls')&&P.kind!=='site')out.push('no venue fits');   // באתר כתבה טיפוסית קטנה מכל עיר ברשימה: במקום זה, היום הכי עמוס
+  const td=sec.querySelector('.tday');if(td){const b=td.getBoundingClientRect(), t=sec.querySelector('.typ').getBoundingClientRect();
+    if(b.bottom>st.bottom+1)out.push('busiest day outside the screen');if(b.top<t.bottom-1)out.push('busiest day overlaps the line above')}
   return out})()'''
 
 # מסך 4: החידה. הבלוקים בתוך המסך ולא נוגעים זה בזה, כל כרטיס בתוך המסך, הכיתוב מקוצר ולא נוגע בשורת התאריך,
@@ -245,7 +248,16 @@ CHECKW = '''(()=>{const st=document.getElementById('stage').getBoundingClientRec
   if(n&&rows.length&&R(n).top<R(rows[rows.length-1]).bottom-1)out.push('note overlaps the list');
   if(n&&R(n).bottom>st.bottom+1)out.push('note outside the screen');
   return out})()'''
-BYID = {'count': CHECK, 'views': CHECK3, 'quiz': CHECK4, 'top5': CHECK4, 'aud': CHECK5, 'net': CHECK6, 'first': CHECK7, 'words': CHECKW}
+# מסכי האתר (עדכונים שוטפים, מקורות, סיום): כל רכיב בתוך המסך, שום טקסט לא גולש לרוחב, ורכיבים ברצף לא עולים זה על זה
+CHECKS = '''(()=>{const st=document.getElementById('stage').getBoundingClientRect(), sec=document.querySelector('.scr.on'), out=[], R=e=>e.getBoundingClientRect();
+  const box=sec.querySelector('.qw,.enw'), kids=[...box.children];
+  for(const e of sec.querySelectorAll('.e')){const b=R(e);if(b.top<st.top-1||b.bottom>st.bottom+1||b.left<st.left-1||b.right>st.right+1)out.push((e.className.split(' ')[0])+' outside the screen');
+    if(e.scrollWidth>e.clientWidth+2)out.push(e.className.split(' ')[0]+' text too wide')}
+  for(let i=1;i<kids.length;i++){const a=R(kids[i-1]), b=R(kids[i]);if(b.height&&a.height&&b.top<a.bottom-1)out.push(kids[i].className.split(' ')[0]+' overlaps '+kids[i-1].className.split(' ')[0])}
+  for(const l of sec.querySelectorAll('.lvr,.srr')){const k=[...l.children];for(let i=1;i<k.length;i++){const a=R(k[i-1]),b=R(k[i]);if(a.top<b.bottom&&b.top<a.bottom&&a.left<b.right-1&&b.left<a.right-1&&k[i].tagName!=='SPAN'||0)out.push('row parts touch')}}
+  return out})()'''
+BYID = {'count': CHECK, 'views': CHECK3, 'quiz': CHECK4, 'top5': CHECK4, 'aud': CHECK5, 'net': CHECK6, 'first': CHECK7, 'words': CHECKW,
+        'live': CHECKS, 'src': CHECKS, 'end': CHECKS}
 
 # רגע באמצע התנועה, לכל מסך (ברירת מחדל 4300ms, באמצע הנפילה של מסך 2); במסך 5 הקהל עדיין מתאסף ב-2300,
 # במסך 6 האייקון כבר קפץ והתג עוד סופר ב-3000, ובמסך 7 המונה באמצע הגלילה אחורה והערימה מתקלפת ב-2400
@@ -257,12 +269,12 @@ with sync_playwright() as pw:
     pg = ctx.new_page()
     pg.on('console', lambda m: m.type == 'error' and errors.append(f'{pg.url}: {m.text}'))
     pg.on('pageerror', lambda e: errors.append(f'{pg.url}: {e}'))
-    SET = '&set=programs' if args.programs else '&set=desks' if args.desks else ''
+    SET = '&set=programs' if args.programs else '&set=desks' if args.desks else '&set=site' if args.site else ''
     pg.goto(BASE + '?static' + SET)
     pg.wait_for_selector('body[data-ready]')
     keys = pg.evaluate('P.people.map(p=>p.key)')
     people = keys if args.all else [keys[int(i)] for i in args.idx.split(',')] if args.idx else ([w.strip() for w in args.people.split(',') if w.strip()] or pg.evaluate(PICK))
-    slug = {k: f'{"g" if args.programs else "d" if args.desks else "p"}{keys.index(k):02d}' for k in people}
+    slug = {k: f'{"g" if args.programs else "d" if args.desks else "s" if args.site else "p"}{keys.index(k):02d}' for k in people}
     with open(os.path.join(OUT, 'index.txt'), 'a', encoding='utf-8') as f:
         f.writelines(f'{slug[k]}\t{k}\n' for k in people)
     extra = (('&' + args.extra) if args.extra else '') + SET
