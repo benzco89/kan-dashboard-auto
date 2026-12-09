@@ -22,7 +22,7 @@
 הקודים נשמרים ב-out/site_slugs.json, כך שבנייה חוזרת לא משנה קישורים שכבר נשלחו.
 הסקריפט עצמו לא מכיל שמות (הם רק ב-people/ וב-out/, מחוץ לגיט).
 """
-import json, re, secrets, shutil, string, sys
+import hashlib, json, re, secrets, shutil, string, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -32,6 +32,7 @@ HOST = 'https://shana2026.benzcohq.com'   # ה-subdomain של האירוע; לה
 
 DESK_KEY = 'דסק הסושיאל'
 SHARED_DIRS = ['fonts', 'gen', 'audio']
+STAMP = time.strftime('%y%m%d%H%M%S')
 SHARED_FILES = ['sound.js', 'venues.json', 'cities.json']
 HEAD_EXTRA = ('<meta name="robots" content="noindex,nofollow">'
               '<meta name="referrer" content="no-referrer">')
@@ -60,6 +61,20 @@ def code(n=6):
     return ''.join(secrets.choice(abc) for _ in range(n))
 
 
+def ver(p):
+    """גרסה לפי התוכן, לקבצים שהשרת שומר בדפדפן יום שלם (max-age=86400). בלי זה הטלפון של בן (9.12) המשיך עם sound.js ישן
+    ולא ראה את הפתיח של כאן, אף שהדף עצמו היה חדש."""
+    return hashlib.md5(p.read_bytes()).hexdigest()[:8]
+
+
+def versioned(text):
+    """../_s/<קובץ> -> ../_s/<קובץ>?v=<hash>, לכל קובץ שכבר נבנה ב-out/site/_s (ולכן build_shared רץ לפני rewrite)."""
+    def one(m):
+        f = OUT / '_s' / m.group(1)
+        return m.group(0) + (f'?v={ver(f)}' if f.is_file() else '')
+    return re.sub(r'\.\./_s/([\w./-]+?\.(?:js|json|mp3|mp4|jpg|png|webp|woff2|otf|svg))(?![\w?])', one, text)
+
+
 def rewrite(html):
     """נתיבים יחסיים למשאבים המשותפים -> ../_s/ . הנתיבים של people/, img/ ו-share-d.html נשארים בתיקייה של הכתב."""
     for d in SHARED_DIRS:
@@ -69,6 +84,11 @@ def rewrite(html):
         html = html.replace(f"fetch('{f}')", f"fetch('../_s/{f}')")
     html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + HEAD_EXTRA, 1)
     assert HEAD_EXTRA in html, 'meta charset not found'
+    html = versioned(html)
+    # הקבצים של כל דף (הנתונים של הכתב או הדסק): גרסה לפי זמן הבנייה, כי הם נכתבים אחרי הדף
+    for a, b in (('src="img/available.js"', f'src="img/available.js?v={STAMP}"'), ("+'.js\"", f"+'.js?v={STAMP}\""),
+                 ('src="desk/desk.js"', f'src="desk/desk.js?v={STAMP}"'), ("'+DDIR+'/desk.js\"", f"'+DDIR+'/desk.js?v={STAMP}\"")):
+        html = html.replace(a, b)
     return html
 
 
@@ -92,7 +112,7 @@ def build_shared():
     for f in SHARED_FILES:
         shutil.copy2(HERE / f, s / f)
     # sound.js מביא את המוזיקה בנתיב יחסי למסמך (התיקייה של הכתב), לא לסקריפט
-    (s / 'sound.js').write_text((HERE / 'sound.js').read_text(encoding='utf-8').replace("'audio/", "'../_s/audio/"), encoding='utf-8')
+    (s / 'sound.js').write_text(versioned((HERE / 'sound.js').read_text(encoding='utf-8').replace("'audio/", "'../_s/audio/")), encoding='utf-8')
     W = load_js(HERE / 'data.js', 'W')
     (s / 'data.js').write_text('window.W=' + json.dumps({'facts': W['facts']}, ensure_ascii=False) + ';', encoding='utf-8')
     (OUT / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf-8')
@@ -150,9 +170,9 @@ def main(args):
     names = sorted(names, key=len, reverse=True)
     slugs = json.loads(SLUGS.read_text(encoding='utf-8')) if SLUGS.exists() else {}
 
+    build_shared()   # קודם: rewrite נותן לכל קובץ משותף גרסה לפי מה שנבנה כאן
     story = rewrite((HERE / 'story.html').read_text(encoding='utf-8'))
     share = rewrite((HERE / 'share-d.html').read_text(encoding='utf-8'))
-    build_shared()
 
     links = []
     for i in idx:

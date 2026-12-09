@@ -1375,27 +1375,30 @@ const sndLoad=()=>{if(SND.loading)return;SND.loading=1;if(!STATIC&&SND0)fetch(SN
 // טלפונים מנגנים קול רק אחרי נגיעה, ולכן ההקשה. אם המוזיקה או הסרטון עוד לא ירדו, מחכים להם עד 4 שניות ואז חושפים בכל
 // מקרה. השער קיים רק כשהמוזיקה תתנגן (הסקריפט שאחרי sound.js); בזמנו הסיפור עומד והקשות לא נספרות.
 const GATE=document.getElementById('kangate');
-const INTRO={v:null,done:false};
+const INTRO={v:null,done:false,ok:false};
 const introLoad=()=>{if(!GATE||INTRO.v)return;const v=document.createElement('video');
   v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';INTRO.v=v;
-  // כולו לזיכרון (blob): כך הוא תמיד ירד עד הסוף ואפשר לקפוץ בו ל-introFrom גם משרת שלא עונה על Range
-  fetch(SND0.intro).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.src=URL.createObjectURL(b);v.load()}).catch(()=>{})};
+  // כולו לזיכרון (blob): כך הוא תמיד ירד עד הסוף ואפשר לקפוץ בו ל-introFrom גם משרת שלא עונה על Range.
+  // מוכן = הבייטים בזיכרון והמטא-דאטה נקרא; לא מחכים לפענוח (באייפון אין פענוח לפני play)
+  fetch(SND0.intro).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.addEventListener('loadedmetadata',()=>{INTRO.ok=true},{once:true});v.src=URL.createObjectURL(b);v.load()}).catch(()=>{})};
 const introOn=()=>stage.classList.contains('intro');
-// כל הסרטון כבר בזיכרון, כדי שלא ייעצר באמצע (בדסק הוא נתקע ב-1.0 כשחיכינו רק לתחילתו)
-const introReady=()=>{const v=INTRO.v;return !!v&&v.readyState>=4&&v.buffered.length>0&&v.buffered.end(v.buffered.length-1)>=v.duration-.05};
 function introEnd(){INTRO.done=true;if(!GATE||GATE.classList.contains('out'))return;GATE.classList.add('out');paused=false;stage.classList.remove('paused','intro');setTimeout(()=>GATE.remove(),700)}
-function introPlay(){const v=INTRO.v;if(!GATE||INTRO.done||!v||!introReady())return introEnd();INTRO.done=true;
-  GATE.appendChild(v);v.addEventListener('ended',introEnd);setTimeout(introEnd,2700);const f=SND0.introFrom||0;v.currentTime=f;v.playbackRate=(v.duration-f)/v.duration;v.play().catch(introEnd)}   // מהפריים של השער, קצת לאט, כדי שהסוף ינחת עם המוזיקה
+// הסרטון מוביל: הוא מתחיל מהפריים של השער, קצת לאט (כך שהסוף, המסך האדום, נוחת עם המוזיקה), והמוזיקה נכנסת כשהוא
+// באמת מתנגן, בנקודה שמתאימה לו
+function introGo(){const v=INTRO.v;INTRO.done=true;GATE.appendChild(v);const f=SND0.introFrom||0, r=(v.duration-f)/v.duration;
+  v.addEventListener('ended',introEnd);v.currentTime=f;v.playbackRate=r;setTimeout(()=>{introEnd();sndStart()},3500);
+  v.play().then(()=>sndStart(Math.max(0,(v.currentTime-f)/r))).catch(()=>{introEnd();sndStart()})}
 if(GATE){introLoad();
   GATE.addEventListener('pointerdown',e=>e.stopPropagation());
   GATE.addEventListener('pointerup',e=>{e.stopPropagation();if(GATE.classList.contains('go'))return;GATE.classList.add('go');
     // ה-AudioContext נפתח בתוך הנגיעה עצמה (ב-iOS אחרת אין קול), גם אם המוזיקה עוד יורדת
     if(!SND.ctx){const AC=window.AudioContext||window.webkitAudioContext;SND.ctx=new AC();SND.g=SND.ctx.createGain();SND.g.gain.value=0;SND.g.connect(SND.ctx.destination)}
     SND.ctx.resume();sndLoad();const t0=performance.now();
-    (function wait(){if(SND.buf&&introReady())return sndStart();if(performance.now()-t0>4000){introEnd();return sndStart()}setTimeout(wait,60)})()});
+    (function wait(){if(SND.buf&&INTRO.ok)return introGo();if(performance.now()-t0>4000){introEnd();return sndStart()}setTimeout(wait,60)})()});
 }
-function sndStart(){SND.want=1;if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;
-  if(SND0.loopEnd){SND.src.loopStart=SND0.loopStart||0;SND.src.loopEnd=SND0.loopEnd}SND.src.connect(SND.g);SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setValueAtTime(.8,SND.ctx.currentTime);SND.src.start();SND.t0=SND.ctx.currentTime;introPlay()}sndLevel()}
+// off: מאיפה בשיר להתחיל (בפתיח: איפה שהסרטון כבר נמצא)
+function sndStart(off=0){SND.want=1;if(!SND.buf||!SND.on)return;SND.ctx.resume();if(!SND.src){SND.src=SND.ctx.createBufferSource();SND.src.buffer=SND.buf;SND.src.loop=true;
+  if(SND0.loopEnd){SND.src.loopStart=SND0.loopStart||0;SND.src.loopEnd=SND0.loopEnd}SND.src.connect(SND.g);SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setValueAtTime(.8,SND.ctx.currentTime);SND.src.start(0,off);SND.t0=SND.ctx.currentTime-off}sndLevel()}
 function sndLevel(){if(!SND.g)return;const v=SND.on?.8:0;SND.g.gain.cancelScheduledValues(SND.ctx.currentTime);SND.g.gain.setTargetAtTime(v,SND.ctx.currentTime,.35)}
 function beatNow(){if(!SND.src||!SND.on||SND.ctx.state!=='running'||!SND0.loopEnd)return 0;
   const a=SND0.loopStart, b=SND0.loopEnd;let t=SND.ctx.currentTime-SND.t0;if(t>b)t=a+(t-a)%(b-a);
