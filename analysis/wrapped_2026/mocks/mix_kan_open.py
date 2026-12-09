@@ -118,6 +118,10 @@ def ball(src):
                     'crop=353:628:464:92,scale=720:1280:flags=lanczos,format=yuv420p', '-c:v', 'libx264',
                     '-profile:v', 'high', '-crf', '20', '-preset', 'slow', '-movflags', '+faststart',
                     str(HERE / 'audio' / 'kan_ball.mp4')], check=True)
+    # the tap-to-start gate shows the clip at 0.24 s (full red with the mark; at 0 a white band is still at the top).
+    # Keep in step with introFrom in sound.js; with a new source, look for its first fully red frame.
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '0.24', '-i', str(HERE / 'audio' / 'kan_ball.mp4'), '-frames:v', '1',
+                    '-q:v', '3', str(HERE / 'audio' / 'kan_ball.jpg')], check=True)
 
 
 if __name__ == '__main__':

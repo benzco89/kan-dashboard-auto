@@ -39,9 +39,12 @@
   /* הפתיח של כאן: הכדור, ואז המסך האדום עולה וחושף את הסיפור */
   .kanintro{position:absolute;inset:0;z-index:60;background:#eb2003;overflow:hidden;transition:transform .42s cubic-bezier(.55,0,.85,.35)}
   .kanintro img,.kanintro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-  .kanintro .tap{position:absolute;left:0;right:0;bottom:14%;text-align:center;color:#fff;font-weight:700;font-size:4.6cqw;letter-spacing:.02em;animation:kanpulse 1.6s ease-in-out infinite}
-  .kanintro.go .tap{opacity:0;transition:opacity .2s;animation:none}
-  @keyframes kanpulse{50%{opacity:.55}}
+  .kanintro .play{position:absolute;left:50%;bottom:20%;width:19cqw;height:19cqw;margin-left:-9.5cqw;border-radius:50%;border:.7cqw solid #fff;background:rgba(255,255,255,.14);
+    display:grid;place-items:center;padding:0;cursor:pointer;animation:kanpulse 1.8s ease-in-out infinite}
+  .kanintro .play svg{width:38%;height:38%;margin-left:7%;fill:#fff}
+  .kanintro .tap{position:absolute;left:0;right:0;bottom:13%;text-align:center;color:#fff;font-weight:700;font-size:4.2cqw;letter-spacing:.02em}
+  .kanintro.go .play,.kanintro.go .tap{opacity:0;transition:opacity .2s;animation:none}
+  @keyframes kanpulse{50%{transform:scale(1.07);background:rgba(255,255,255,.26)}}
   .kanintro.out{transform:translateY(-100%)}
   @keyframes up{from{transform:translateY(8cqw);opacity:0}}
   @keyframes fade{from{opacity:0}}
@@ -434,7 +437,7 @@
 </style>
 </head>
 <body>
-<div class="stage" id="stage"><div class="kanintro gate" id="kangate"><img src="audio/kan_ball.jpg" alt=""><div class="tap">הקישו להתחלה</div></div>
+<div class="stage" id="stage"><div class="kanintro gate" id="kangate"><img src="audio/kan_ball.jpg" alt=""><button class="play" type="button" aria-label="הפעלה"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12Z"/></svg></button><div class="tap">הקישו להתחלה</div></div>
   <div id="screens"></div>
   <div class="chrome"><div class="prog" id="prog"></div>
     <div class="bar"><div class="bug" id="bug"></div>
@@ -1374,13 +1377,15 @@ const sndLoad=()=>{if(SND.loading)return;SND.loading=1;if(!STATIC&&SND0)fetch(SN
 const GATE=document.getElementById('kangate');
 const INTRO={v:null,done:false};
 const introLoad=()=>{if(!GATE||INTRO.v)return;const v=document.createElement('video');
-  v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=SND0.intro;v.load();INTRO.v=v};
+  v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';INTRO.v=v;
+  // כולו לזיכרון (blob): כך הוא תמיד ירד עד הסוף ואפשר לקפוץ בו ל-introFrom גם משרת שלא עונה על Range
+  fetch(SND0.intro).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.src=URL.createObjectURL(b);v.load()}).catch(()=>{})};
 const introOn=()=>stage.classList.contains('intro');
 // כל הסרטון כבר בזיכרון, כדי שלא ייעצר באמצע (בדסק הוא נתקע ב-1.0 כשחיכינו רק לתחילתו)
 const introReady=()=>{const v=INTRO.v;return !!v&&v.readyState>=4&&v.buffered.length>0&&v.buffered.end(v.buffered.length-1)>=v.duration-.05};
 function introEnd(){INTRO.done=true;if(!GATE||GATE.classList.contains('out'))return;GATE.classList.add('out');paused=false;stage.classList.remove('paused','intro');setTimeout(()=>GATE.remove(),700)}
 function introPlay(){const v=INTRO.v;if(!GATE||INTRO.done||!v||!introReady())return introEnd();INTRO.done=true;
-  GATE.appendChild(v);v.addEventListener('ended',introEnd);setTimeout(introEnd,2700);v.currentTime=0;v.play().catch(introEnd)}
+  GATE.appendChild(v);v.addEventListener('ended',introEnd);setTimeout(introEnd,2700);const f=SND0.introFrom||0;v.currentTime=f;v.playbackRate=(v.duration-f)/v.duration;v.play().catch(introEnd)}   // מהפריים של השער, קצת לאט, כדי שהסוף ינחת עם המוזיקה
 if(GATE){introLoad();
   GATE.addEventListener('pointerdown',e=>e.stopPropagation());
   GATE.addEventListener('pointerup',e=>{e.stopPropagation();if(GATE.classList.contains('go'))return;GATE.classList.add('go');
