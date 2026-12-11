@@ -696,13 +696,16 @@ const YAW0=-2.32, PITCH0=.6;   // ינואר מאחור מימין, דצמבר �
 
 // ═════ 1 · פתיחה ═════
 const VV=bigV(D.views);
+// נכנסו דרך הפתיח של כאן (הקשה אחת): השער ממשיך לבד ובלי "הקישו להתחלה" (בן, 11.12: "למנוע לחיצה כפולה"). 4.5 שניות מרגע
+// שהאדום עלה = 6.5 במוזיקה, כשנכנס המקצב של כאן. בלי פתיח (סאונד כבוי): השער מחכה להקשה, והיא היחידה
+const GATED=!!document.getElementById('kangate');
 const openHtml=()=>`${mesh('open')}<canvas class="tease"></canvas><div class="grainC"></div>
   <div class="ttl e" style="${A_('up',.2,.6)}"><span>סיכום</span><b>${YEAR}</b></div>
   <div class="nb"><div class="nm e" style="${A_('up',.6,.8)}">${esc(ALL?'כאן חדשות':D.name||'דסק הסושיאל')}</div>
     <div class="lead e" style="${A_('up',.85,.6)}">${ALL?'השנה שלנו ברשתות ובאתר':`השנה שלכם ${Y('ברשתות','באתר')} של כאן`}<small>הנתונים עד ${+D.period.to.slice(8)} ב${MONTHS[+D.period.to.slice(5,7)-1]}</small></div>
     ${ALL?duoNums():`<div class="nums e" style="${A_('up',1.1,.6)}"><div class="st"><b class="gnum">${fN(D.items)}</b><span>${IT}</span></div>
       <div class="st"><b class="gnum">${VV.n}</b><span>${VV.u} ${VW}</span></div></div>`}
-    <div class="go glass e" style="${A_('up',1.45,.6)}"><i></i>הקישו להתחלה</div></div>`;
+    ${GATED?'':`<div class="go glass e" style="${A_('up',1.45,.6)}"><i></i>הקישו להתחלה</div>`}</div>`;
 function fitNm(sec){const el=sec.querySelector('.nm'), W0=sec.clientWidth;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);
   const r=()=>{const g=document.createRange();g.selectNodeContents(el);return Math.max(...[...g.getClientRects()].map(x=>x.width))};
   for(let n=0;n<30&&(r()>el.clientWidth+1||el.getBoundingClientRect().height>fs*.92*2.3);n++){fs*=.95;el.style.fontSize=(fs/W0*100)+'cqw'}}
@@ -1316,7 +1319,7 @@ const ALLS=ALL?[
 // ═════ המנוע: מסכים, שעון שעוצר בהחזקה, הקשה/רווח לבא (כמו story.html) ═════
 const DUR=s=>s.revealEnd+3500;
 const S0=[
-  {id:'open',cls:'O',wait:true,html:openHtml,after:sec=>{fitNm(sec);sec.scene=teaseScene(sec)},revealEnd:0},
+  {id:'open',cls:'O',wait:!GATED,dur:4500,html:openHtml,after:sec=>{fitNm(sec);sec.scene=teaseScene(sec)},revealEnd:0},
   ...(D.words.length?[{id:'words',cls:'Wd',html:wordsHtml,after:sec=>{sec.scene=wordsScene(sec)},get revealEnd(){return this.scene?this.scene.end:6000},get dur(){return DUR(this)}}]:[]),   // דסק בלי מילה שבולטת בכל חודש: בלי המסך
   ...(SITE?[{id:'eve',cls:'Ev',html:eveHtml,after:sec=>{sec.scene=eveScene(sec)},get revealEnd(){return this.scene?this.scene.end:T10.end},get dur(){return DUR(this)}},
             {id:'live',cls:'Lv',html:liveHtml,after:sec=>{sec.scene=liveScene(sec)},get revealEnd(){return this.scene?this.scene.end:T11.end},get dur(){return DUR(this)}}]:[]),

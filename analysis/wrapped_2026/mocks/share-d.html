@@ -28,14 +28,17 @@
   #card{display:block;height:min(calc(100dvh - 196px),calc((100vw - 24px)*16/9));width:auto;aspect-ratio:9/16;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
   .ui{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:420px}
   .forms{display:flex;gap:10px;justify-content:center}
-  .fm{display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 9px 6px;border:0;border-radius:12px;background:transparent;color:var(--paper);font:600 14px/1 "SimplerPro",system-ui,sans-serif;cursor:pointer;opacity:.62}
+  .fm{display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 9px 6px;border:0;border-radius:12px;background:transparent;color:var(--paper);font:600 14px/1 "SimplerPro",system-ui,sans-serif;cursor:pointer;opacity:.85}
   .fm canvas{display:block;width:45px;height:80px;border-radius:6px;outline:2px solid transparent;outline-offset:2px}
   .fm[aria-pressed="true"]{opacity:1;background:#231d1a;font-weight:700}
   .fm[aria-pressed="true"] canvas{outline-color:var(--paper)}
   .row{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
   .pl{width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;outline:2px solid transparent;outline-offset:3px;flex:none}
   .pl[aria-pressed="true"]{outline-color:var(--paper)}
-  .go{font:700 17px/1 "SimplerPro",system-ui,sans-serif;padding:13px 26px;border-radius:99px;border:0;cursor:pointer;background:var(--kan);color:#141110;margin-inline-start:8px}
+  .go{font:700 17px/1 "SimplerPro",system-ui,sans-serif;padding:13px 26px;border-radius:99px;border:0;cursor:pointer;background:var(--kan);color:#141110;margin-inline-start:8px;display:inline-flex;align-items:center;gap:8px}
+  .go svg,.dl svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .dl{width:40px;height:40px;flex:none;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:var(--paper);background:#2a2320}
+  .dl[hidden]{display:none}
   .nv{font:700 18px/1 system-ui,sans-serif;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;color:var(--paper);background:#2a2320;display:none}
   .nav .nv{display:block}
   .nv:disabled{opacity:.35;cursor:default}
@@ -45,8 +48,13 @@
   .raw .ui{display:none}
   /* &embed: המסך האחרון בתוך story.html. רקע שקוף, מקום למעלה לפס ההתקדמות של הסיפור, בורר קומפקטי */
   .embed,.embed body{background:transparent}
-  .embed body{justify-content:flex-start;padding:15vw 10px 10px;gap:9px}
-  .embed #card{height:min(calc(100dvh - 15vw - 178px),calc((100vw - 20px)*16/9));border-radius:10px}
+  .embed body{justify-content:flex-start;padding:18vw 10px 10px;gap:9px}
+  /* הכותרת של המסך, מול כפתור הסאונד (בן, 11.12: "איזה סימון ברור לזה שזה לשיתוף ואפשר לבחור כמה סוגים") */
+  .hd{display:none}
+  .embed .hd{display:block;position:absolute;top:5.4vw;right:4vw;text-align:right}
+  .hd b{display:block;font-weight:900;font-size:5.2vw;line-height:1.1}
+  .hd span{display:block;font-size:3.7vw;line-height:1.25;opacity:.8}
+  .embed #card{height:min(calc(100dvh - 18vw - 178px),calc((100vw - 20px)*16/9));border-radius:10px}
   .embed .fm canvas{width:34px;height:60px}
   .embed .fm{font-size:13px;padding:4px 8px 5px}
   .embed .pl{width:34px;height:34px}
@@ -56,6 +64,7 @@
 </style>
 </head>
 <body>
+<div class="hd"><b id="hdt">התמונה שלכם לשיתוף</b><span>אפשר לבחור עיצוב וצבע</span></div>
 <canvas id="card" width="1080" height="1920"></canvas>
 <div class="ui">
   <div class="forms" role="group" aria-label="צורת הכרטיס">
@@ -68,7 +77,8 @@
     <button class="pl" data-pal="night" aria-label="צבע: לילה" title="לילה"></button>
     <button class="pl" data-pal="paper" aria-label="צבע: נייר" title="נייר"></button>
     <button class="pl" data-pal="mint" aria-label="צבע: מנטה" title="מנטה"></button>
-    <button id="save" class="go">שמירת התמונה</button>
+    <button id="save" class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12"/></svg><span>שמירת התמונה</span></button>
+    <button id="dl" class="dl" aria-label="שמירת התמונה" title="שמירת התמונה" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg></button>
     <button id="next" class="nv" aria-label="הבא">‹</button>
   </div>
 </div>
@@ -94,6 +104,7 @@ const F=W.facts, YEAR=F.period_to.slice(0,4);
 // דסק (make_people.py --desks): כמו תוכנית. דסק החדשות באתר (make_site.py, Chartbeat): צוות כמו דסק, אבל בלי רשתות ובלי קהל;
 // הכרטיס שלו מדבר על כתבות, עדכונים שוטפים וקריאות, ואין לו את צורת "הרשתות"
 const SITE=P.kind==='site', DK=P.kind==='desk', PG=P.kind==='program'||DK||SITE, Y=(a,b)=>PG?b:a, UNIT=DK||SITE?'הדסק':'התוכנית';
+document.getElementById('hdt').textContent=Y('התמונה שלך לשיתוף','התמונה שלכם לשיתוף');
 if(PG)document.title='הכרטיס שלנו לשיתוף · כאן חדשות';
 if(SITE)document.querySelector('.fm[data-form="nets"]').remove();
 const NETS=['facebook','instagram','tiktok','youtube'];
@@ -515,9 +526,14 @@ show(true);
 window.__paint=(form,pal)=>paint(off,form,pal);
 window.__forms=FKEYS;window.__pals=PKEYS;
 
-document.getElementById('save').onclick=()=>cv.toBlob(b=>{const f=new File([b],`kan-${YEAR}-${(p.name||p.key).replace(/\s+/g,'-')}-${ST.form}.png`,{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}},'image/png');
+// איפה שאפשר לשתף קובץ (טלפון): הכפתור הגדול פותח את השיתוף, ולידו שמירה למכשיר. איפה שאי אפשר: הכפתור הגדול שומר
+const mkFile=b=>new File([b],`kan-${YEAR}-${(p.name||p.key).replace(/\s+/g,'-')}-${ST.form}.png`,{type:'image/png'});
+const CANSH=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]}));
+const dlCard=()=>cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=mkFile(b).name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
+const svB=document.getElementById('save'), dlB=document.getElementById('dl');
+svB.querySelector('span').textContent=CANSH?'שיתוף':'שמירת התמונה';if(!CANSH)svB.querySelector('svg').replaceWith(dlB.querySelector('svg'));dlB.hidden=!CANSH;
+svB.onclick=CANSH?()=>cv.toBlob(b=>navigator.share({files:[mkFile(b)]}).catch(()=>{}),'image/png'):dlCard;
+dlB.onclick=dlCard;
 document.body.dataset.ready='1';
 })().catch(e=>{console.error(e);document.body.dataset.ready='err'});
 </script>
